@@ -337,7 +337,7 @@ brands ─1:1─ brand_kits
 | Column | Type | Notes |
 |---|---|---|
 | `domain` | text | Normalized host, unique per owner |
-| `store_url` | text | As entered, normalized to https |
+| `store_url` | text | The https origin the store answered on, after redirects (path dropped) [E2, #29] |
 | `platform` | text | `'shopify'` (only value in v1) |
 | `currency` | text | From `/meta.json` |
 | `research_status` | `brand_status` | |

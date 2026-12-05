@@ -11,6 +11,39 @@ Action that uploads a fixed 9:16 PNG to `healthcheck/sample.png`; the page then
 looks up that object on the server and shows it from its public URL, with the
 upload time appended as a cache-buster so a re-upload is visible.
 
+## Home and adding a store
+**The home page** (`src/app/page.tsx`) asks for a store URL. With no brands it
+shows the headline, the three steps and "Shopify stores only for now"; with
+brands it shows the same input above one card per brand (logo or first letter,
+name, domain, ads ready and approved, last activity). Cards come from one
+query of `brands` with their kit name and logo and their ads' statuses.
+
+**Submitting a URL** runs the `startBrand` server action (`src/app/actions.ts`):
+1. `parseStoreUrl` turns what was typed into an https origin and a domain
+   (lowercase, no `www.`, path dropped). Anything that isn't a public web
+   address stops here with "That doesn't look like a web address."
+2. If this workspace already has a brand on that domain, it opens it.
+3. `detectStore` (`src/lib/store/`) asks the store for `/meta.json` and
+   `/products.json?limit=1` at the same time, giving up after 5 seconds. No
+   answer at all means "couldn't reach that site" (with a Retry button). An
+   answer that isn't Shopify's JSON means "Shopify stores only for now", and
+   nothing is saved. Shopify with no public products gets its own message.
+4. A Shopify store creates three rows as the visitor (so RLS applies): the
+   `brands` row (domain, origin after redirects, currency), its `chats` row,
+   and a `brand_kits` row holding just the store name from `/meta.json`. Then
+   the browser goes to `/brands/<id>`, for now a placeholder until the
+   workspace is built.
+
+`fetchCatalog(domain)`, in the same module, reads every product from
+`/products.json` 250 at a time and shapes it into `products` rows: price of
+the first available variant, sale price only when it's really higher, GIFs
+dropped, and images linked to a variant marked as packshots. Research will
+call it. All Shopify-specific code sits behind `detectStore` and
+`fetchCatalog`, so another kind of store can be added in one place.
+
+On a first visit the form waits for the anonymous sign-in to finish before it
+submits, so a brand is never created without an owner.
+
 ## Data and auth
 **Who you are.** There is no login screen. The first time a browser opens the
 app, `AnonymousSignIn` (in the root layout) sees there is no Supabase session

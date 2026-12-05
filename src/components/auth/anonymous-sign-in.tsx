@@ -25,12 +25,21 @@ async function ensureSession(): Promise<boolean> {
   return true;
 }
 
+/**
+ * Resolves once the browser has a session (or sign-in has failed). Forms that
+ * write rows await this first, so a fast first-visit submit doesn't reach the
+ * server before the anonymous user exists.
+ */
+export function whenSignedIn(): Promise<boolean> {
+  pending ??= ensureSession();
+  return pending;
+}
+
 export function AnonymousSignIn() {
   const router = useRouter();
 
   useEffect(() => {
-    pending ??= ensureSession();
-    pending.then((signedIn) => {
+    whenSignedIn().then((signedIn) => {
       if (signedIn) router.refresh();
     });
   }, [router]);
