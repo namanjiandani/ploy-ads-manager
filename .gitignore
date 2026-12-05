@@ -20,3 +20,13 @@ next-env.d.ts
 .DS_Store
 *.log
 *.tsbuildinfo
+
+# testing / build
+/coverage
+/build
+*.pem
+.pnpm-debug.log*
+
+# Supabase local
+supabase/.temp
+supabase/.branches
