@@ -1,0 +1,397 @@
+{
+  "task": "briefs",
+  "model": "anthropic/claude-fable-5.2",
+  "calls": [
+    {
+      "model": "anthropic/claude-fable-5.2",
+      "startedAt": "2026-12-05T06:09:13.798Z",
+      "totalMs": 41819.174374999995,
+      "ttftAnyMs": 28970.198792000003,
+      "ttftVisibleMs": 28970.568542,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 243,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"offer\",\"angle_idea\":\"The Leopard case is on sale right now at $27.99 instead of $39.99, so this is the moment to grab it.\",\"headline\":\"Leopard for less. Go on, pounce.\",\"cta\":\"Shop the sale\",\"price_text\":\"$27.99 (was $39.99)\",\"scene_description\":\"Bright, clean studio photo, vertical 9:16. Seamless white backdrop fading to a soft mint-green (#8FE8B3) gradient. A hand reaches in from the right edge at mid-frame, holding a phone in the matte leopard-print case with its back to the camera, one finger slipped through the black finger loop. The product sits centered in the 35-68% zone, sharply lit by soft daylight with a gentle shadow. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of plain gradient backdrop with no objects, faces or text in them; the top 14% and bottom 20% are equally plain. Do not add any text, letters, logos or UI.\"},{\"angle\":\"problem-solution\",\"angle_idea\":\"If you keep dropping your phone, the built-in finger loop gives you a secure one-handed grip even when your hands are full.\",\"headline\":\"Dropped your phone again? Get a grip.\",\"cta\":\"StoptheDrop® today\",\"price_text\":\"$27.99 (was $39.99)\",\"scene_description\":\"Bright lifestyle photo, vertical 9:16, on a sunny morning commute. A hand comes in from the left edge at mid-frame, holding a phone in the matte leopard-print case by its black finger loop, back of the case to the camera, with a takeaway coffee cup held in the same hand to show a secure one-handed grip. The product is centered in the 35-68% zone in crisp focus. The background is a heavily blurred pale city street. The headline band (15-35%) is soft, out-of-focus pale sky and the CTA band (68-80%) is smooth, blurred light pavement; both are calm, low-detail areas with no objects, faces or text in them. Top 14% and bottom 20% stay plain. Do not add any text, letters, logos or UI.\"},{\"angle\":\"social-proof\",\"angle_idea\":\"Loopy Cases has earned 70,000+ five-star reviews, and you can find out why with a risk-free 30 day trial.\",\"headline\":\"Loved in 70,000+ five-star reviews\",\"cta\":\"Try it risk-free\",\"price_text\":\"$27.99 (was $39.99)\",\"scene_description\":\"Clean overhead studio flat lay, vertical 9:16. A smooth, matte, pale mint-green (#8FE8B3) surface fills the whole frame, lit by soft, even daylight. In the 35-68% zone, a phone in the matte leopard-print case lies back side up with its black finger loop clearly visible, angled slightly, with the matching microfiber bag resting neatly beside it. Soft natural shadows fall under both items. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of empty mint surface with no objects, faces or text in them; the top 14% and bottom 20% are the same plain surface. Do not add any text, letters, logos, stars or UI.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1878,
+        "inputTokenDetails": {
+          "noCacheTokens": 1878,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 3026,
+        "outputTokenDetails": {
+          "textTokens": 1073,
+          "reasoningTokens": 1953
+        },
+        "totalTokens": 4904,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 1878,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 3026,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 1953
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.136064",
+          "marketCost": "0.136064",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "offer",
+            "angle_idea": "The Leopard case is on sale right now at $27.99 instead of $39.99, so this is the moment to grab it.",
+            "headline": "Leopard for less. Go on, pounce.",
+            "cta": "Shop the sale",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Bright, clean studio photo, vertical 9:16. Seamless white backdrop fading to a soft mint-green (#8FE8B3) gradient. A hand reaches in from the right edge at mid-frame, holding a phone in the matte leopard-print case with its back to the camera, one finger slipped through the black finger loop. The product sits centered in the 35-68% zone, sharply lit by soft daylight with a gentle shadow. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of plain gradient backdrop with no objects, faces or text in them; the top 14% and bottom 20% are equally plain. Do not add any text, letters, logos or UI."
+          },
+          {
+            "angle": "problem-solution",
+            "angle_idea": "If you keep dropping your phone, the built-in finger loop gives you a secure one-handed grip even when your hands are full.",
+            "headline": "Dropped your phone again? Get a grip.",
+            "cta": "StoptheDrop® today",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Bright lifestyle photo, vertical 9:16, on a sunny morning commute. A hand comes in from the left edge at mid-frame, holding a phone in the matte leopard-print case by its black finger loop, back of the case to the camera, with a takeaway coffee cup held in the same hand to show a secure one-handed grip. The product is centered in the 35-68% zone in crisp focus. The background is a heavily blurred pale city street. The headline band (15-35%) is soft, out-of-focus pale sky and the CTA band (68-80%) is smooth, blurred light pavement; both are calm, low-detail areas with no objects, faces or text in them. Top 14% and bottom 20% stay plain. Do not add any text, letters, logos or UI."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Loopy Cases has earned 70,000+ five-star reviews, and you can find out why with a risk-free 30 day trial.",
+            "headline": "Loved in 70,000+ five-star reviews",
+            "cta": "Try it risk-free",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Clean overhead studio flat lay, vertical 9:16. A smooth, matte, pale mint-green (#8FE8B3) surface fills the whole frame, lit by soft, even daylight. In the 35-68% zone, a phone in the matte leopard-print case lies back side up with its black finger loop clearly visible, angled slightly, with the matching microfiber bag resting neatly beside it. Soft natural shadows fall under both items. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of empty mint surface with no objects, faces or text in them; the top 14% and bottom 20% are the same plain surface. Do not add any text, letters, logos, stars or UI."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.136064,
+        "source": "gateway"
+      },
+      "product": "leopard"
+    },
+    {
+      "model": "anthropic/claude-fable-5.2",
+      "startedAt": "2026-12-05T06:09:55.619Z",
+      "totalMs": 38857.353584,
+      "ttftAnyMs": 27509.849042,
+      "ttftVisibleMs": 27510.56816699999,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 209,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"problem-solution\",\"angle_idea\":\"If you keep dropping your phone, the built-in finger loop gives you a secure one-handed grip.\",\"headline\":\"Tired of dropping your phone?\",\"cta\":\"StoptheDrop® today\",\"price_text\":\"$42.99\",\"scene_description\":\"Bright, clean studio photo, vertical 9:16. A hand enters from the right edge at mid-frame, holding a phone in the Matcha Green Loopy case one-handed with the middle finger slipped through the built-in finger loop, back of the case and loop facing the camera, grip relaxed. The product sits fully within 35-68% from the top. Seamless white background with a faint mint-green gradient, soft daylight, gentle shadow. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail soft gradient with no objects, faces or text in them. Top 14% and bottom 20% are plain background. No text, letters, logos or UI anywhere.\"},{\"angle\":\"social-proof\",\"angle_idea\":\"Tens of thousands of happy customers have already given Loopy five stars, so you can buy with confidence.\",\"headline\":\"Loved in 70,000+ five-star reviews\",\"cta\":\"Get in the Loop™\",\"price_text\":\"$42.99\",\"scene_description\":\"Bright lifestyle photo, vertical 9:16. A hand reaches in from the left edge at mid-frame and happily holds up a phone in the Matcha Green Loopy case by its finger loop, back of the case toward the camera, sharp focus on the product. The product stays within 35-68% from the top. Behind it, a softly blurred sunlit wall in warm white with a hint of mint green, natural daylight, cheerful and clean. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail blurred wall with no objects, faces or text in them. Top 14% and bottom 20% are plain blurred background. No text, letters, logos or UI anywhere.\"},{\"angle\":\"gift\",\"angle_idea\":\"A Matcha Green Loopy is a fun, useful gift they will use every day.\",\"headline\":\"The gift they'll actually hold onto\",\"cta\":\"Gift a Loopy\",\"price_text\":\"$42.99\",\"scene_description\":\"Clean overhead studio photo, vertical 9:16. On a plain white tabletop, a small open gift box lined with pale mint tissue paper sits at mid-frame, with the Matcha Green Loopy case resting inside, back and finger loop facing up and clearly visible. A thin cream ribbon curls right beside the box. Box, case and ribbon all stay within 35-68% from the top. Soft, even daylight, light natural shadows, fresh green and white palette. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail empty white tabletop with no objects, faces or text in them. Top 14% and bottom 20% are plain tabletop. No text, letters, logos or UI anywhere.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1847,
+        "inputTokenDetails": {
+          "noCacheTokens": 1847,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 2848,
+        "outputTokenDetails": {
+          "textTokens": 992,
+          "reasoningTokens": 1856
+        },
+        "totalTokens": 4695,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 1847,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2848,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 1856
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.128696",
+          "marketCost": "0.128696",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "If you keep dropping your phone, the built-in finger loop gives you a secure one-handed grip.",
+            "headline": "Tired of dropping your phone?",
+            "cta": "StoptheDrop® today",
+            "price_text": "$42.99",
+            "scene_description": "Bright, clean studio photo, vertical 9:16. A hand enters from the right edge at mid-frame, holding a phone in the Matcha Green Loopy case one-handed with the middle finger slipped through the built-in finger loop, back of the case and loop facing the camera, grip relaxed. The product sits fully within 35-68% from the top. Seamless white background with a faint mint-green gradient, soft daylight, gentle shadow. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail soft gradient with no objects, faces or text in them. Top 14% and bottom 20% are plain background. No text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Tens of thousands of happy customers have already given Loopy five stars, so you can buy with confidence.",
+            "headline": "Loved in 70,000+ five-star reviews",
+            "cta": "Get in the Loop™",
+            "price_text": "$42.99",
+            "scene_description": "Bright lifestyle photo, vertical 9:16. A hand reaches in from the left edge at mid-frame and happily holds up a phone in the Matcha Green Loopy case by its finger loop, back of the case toward the camera, sharp focus on the product. The product stays within 35-68% from the top. Behind it, a softly blurred sunlit wall in warm white with a hint of mint green, natural daylight, cheerful and clean. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail blurred wall with no objects, faces or text in them. Top 14% and bottom 20% are plain blurred background. No text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "gift",
+            "angle_idea": "A Matcha Green Loopy is a fun, useful gift they will use every day.",
+            "headline": "The gift they'll actually hold onto",
+            "cta": "Gift a Loopy",
+            "price_text": "$42.99",
+            "scene_description": "Clean overhead studio photo, vertical 9:16. On a plain white tabletop, a small open gift box lined with pale mint tissue paper sits at mid-frame, with the Matcha Green Loopy case resting inside, back and finger loop facing up and clearly visible. A thin cream ribbon curls right beside the box. Box, case and ribbon all stay within 35-68% from the top. Soft, even daylight, light natural shadows, fresh green and white palette. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail empty white tabletop with no objects, faces or text in them. Top 14% and bottom 20% are plain tabletop. No text, letters, logos or UI anywhere."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.128696,
+        "source": "gateway"
+      },
+      "product": "matcha-green"
+    },
+    {
+      "model": "anthropic/claude-fable-5.2",
+      "startedAt": "2026-12-05T06:10:34.477Z",
+      "totalMs": 55453.291832999996,
+      "ttftAnyMs": 44553.977125000005,
+      "ttftVisibleMs": 44555.12724999999,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 204,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"problem-solution\",\"angle_idea\":\"If you keep dropping your phone, the built-in finger loop on the Sienna Sketches case keeps it securely in your hand.\",\"headline\":\"Tired of dropping your phone?\",\"cta\":\"StoptheDrop® today\",\"price_text\":\"$39.99\",\"scene_description\":\"Vertical 9:16 studio photo, seamless white background, soft even daylight. In the middle zone (35-68% from top), a hand enters from the right and holds a phone in the Sienna Sketches case with one finger slipped through the built-in loop, the phone tilted as if caught mid-slip but hanging securely; the case back faces the camera, fully visible and exactly as in the product photo. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of plain white fading to a soft mint gradient, with no objects, faces or text in them. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere.\"},{\"angle\":\"social-proof\",\"angle_idea\":\"Loopy Cases have earned 70,000+ five-star reviews, so you are joining a crowd that already loves the loop.\",\"headline\":\"Loved in 70,000+ five-star reviews\",\"cta\":\"Get in the Loop™\",\"price_text\":\"$39.99\",\"scene_description\":\"Vertical 9:16 studio photo against a smooth pale mint (#8FE8B3) wall with bright, soft light. In the middle zone (35-68% from top), the phone in the Sienna Sketches case stands upright on a plain white tabletop, case back and built-in loop facing the camera, crisp and centered with a gentle shadow, exactly as in the product photo. The headline band (15-35%) is calm, low-detail plain mint wall and the CTA band (68-80%) is plain white tabletop, with no objects, faces or text in either. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere.\"},{\"angle\":\"gift\",\"angle_idea\":\"The Sienna Sketches case is a fun, useful gift, and the risk-free 30 day trial makes it an easy one to give.\",\"headline\":\"A gift they'll hold onto\",\"cta\":\"Gift a Loopy\",\"price_text\":\"$39.99\",\"scene_description\":\"Vertical 9:16 photo in warm, bright window light with a softly blurred cream wall behind. In the middle zone (35-68% from top), a hand lifts the phone in the Sienna Sketches case by its built-in loop out of a small open white gift box lined with mint tissue paper, a loose mint ribbon beside it; the case back faces the camera, fully visible. The box sits on a plain white tabletop. The headline band (15-35%) is calm, low-detail blurred cream wall and the CTA band (68-80%) is plain white tabletop, with no objects, faces or text in either. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1853,
+        "inputTokenDetails": {
+          "noCacheTokens": 1853,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 4187,
+        "outputTokenDetails": {
+          "textTokens": 991,
+          "reasoningTokens": 3196
+        },
+        "totalTokens": 6040,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 1853,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 4187,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 3196
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.182304",
+          "marketCost": "0.182304",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "If you keep dropping your phone, the built-in finger loop on the Sienna Sketches case keeps it securely in your hand.",
+            "headline": "Tired of dropping your phone?",
+            "cta": "StoptheDrop® today",
+            "price_text": "$39.99",
+            "scene_description": "Vertical 9:16 studio photo, seamless white background, soft even daylight. In the middle zone (35-68% from top), a hand enters from the right and holds a phone in the Sienna Sketches case with one finger slipped through the built-in loop, the phone tilted as if caught mid-slip but hanging securely; the case back faces the camera, fully visible and exactly as in the product photo. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of plain white fading to a soft mint gradient, with no objects, faces or text in them. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Loopy Cases have earned 70,000+ five-star reviews, so you are joining a crowd that already loves the loop.",
+            "headline": "Loved in 70,000+ five-star reviews",
+            "cta": "Get in the Loop™",
+            "price_text": "$39.99",
+            "scene_description": "Vertical 9:16 studio photo against a smooth pale mint (#8FE8B3) wall with bright, soft light. In the middle zone (35-68% from top), the phone in the Sienna Sketches case stands upright on a plain white tabletop, case back and built-in loop facing the camera, crisp and centered with a gentle shadow, exactly as in the product photo. The headline band (15-35%) is calm, low-detail plain mint wall and the CTA band (68-80%) is plain white tabletop, with no objects, faces or text in either. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "gift",
+            "angle_idea": "The Sienna Sketches case is a fun, useful gift, and the risk-free 30 day trial makes it an easy one to give.",
+            "headline": "A gift they'll hold onto",
+            "cta": "Gift a Loopy",
+            "price_text": "$39.99",
+            "scene_description": "Vertical 9:16 photo in warm, bright window light with a softly blurred cream wall behind. In the middle zone (35-68% from top), a hand lifts the phone in the Sienna Sketches case by its built-in loop out of a small open white gift box lined with mint tissue paper, a loose mint ribbon beside it; the case back faces the camera, fully visible. The box sits on a plain white tabletop. The headline band (15-35%) is calm, low-detail blurred cream wall and the CTA band (68-80%) is plain white tabletop, with no objects, faces or text in either. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.182304,
+        "source": "gateway"
+      },
+      "product": "sienna-sketches"
+    }
+  ],
+  "output": {
+    "leopard": {
+      "briefs": [
+        {
+          "angle": "offer",
+          "angle_idea": "The Leopard case is on sale right now at $27.99 instead of $39.99, so this is the moment to grab it.",
+          "headline": "Leopard for less. Go on, pounce.",
+          "cta": "Shop the sale",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Bright, clean studio photo, vertical 9:16. Seamless white backdrop fading to a soft mint-green (#8FE8B3) gradient. A hand reaches in from the right edge at mid-frame, holding a phone in the matte leopard-print case with its back to the camera, one finger slipped through the black finger loop. The product sits centered in the 35-68% zone, sharply lit by soft daylight with a gentle shadow. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of plain gradient backdrop with no objects, faces or text in them; the top 14% and bottom 20% are equally plain. Do not add any text, letters, logos or UI."
+        },
+        {
+          "angle": "problem-solution",
+          "angle_idea": "If you keep dropping your phone, the built-in finger loop gives you a secure one-handed grip even when your hands are full.",
+          "headline": "Dropped your phone again? Get a grip.",
+          "cta": "StoptheDrop® today",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Bright lifestyle photo, vertical 9:16, on a sunny morning commute. A hand comes in from the left edge at mid-frame, holding a phone in the matte leopard-print case by its black finger loop, back of the case to the camera, with a takeaway coffee cup held in the same hand to show a secure one-handed grip. The product is centered in the 35-68% zone in crisp focus. The background is a heavily blurred pale city street. The headline band (15-35%) is soft, out-of-focus pale sky and the CTA band (68-80%) is smooth, blurred light pavement; both are calm, low-detail areas with no objects, faces or text in them. Top 14% and bottom 20% stay plain. Do not add any text, letters, logos or UI."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Loopy Cases has earned 70,000+ five-star reviews, and you can find out why with a risk-free 30 day trial.",
+          "headline": "Loved in 70,000+ five-star reviews",
+          "cta": "Try it risk-free",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Clean overhead studio flat lay, vertical 9:16. A smooth, matte, pale mint-green (#8FE8B3) surface fills the whole frame, lit by soft, even daylight. In the 35-68% zone, a phone in the matte leopard-print case lies back side up with its black finger loop clearly visible, angled slightly, with the matching microfiber bag resting neatly beside it. Soft natural shadows fall under both items. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of empty mint surface with no objects, faces or text in them; the top 14% and bottom 20% are the same plain surface. Do not add any text, letters, logos, stars or UI."
+        }
+      ]
+    },
+    "matcha-green": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "If you keep dropping your phone, the built-in finger loop gives you a secure one-handed grip.",
+          "headline": "Tired of dropping your phone?",
+          "cta": "StoptheDrop® today",
+          "price_text": "$42.99",
+          "scene_description": "Bright, clean studio photo, vertical 9:16. A hand enters from the right edge at mid-frame, holding a phone in the Matcha Green Loopy case one-handed with the middle finger slipped through the built-in finger loop, back of the case and loop facing the camera, grip relaxed. The product sits fully within 35-68% from the top. Seamless white background with a faint mint-green gradient, soft daylight, gentle shadow. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail soft gradient with no objects, faces or text in them. Top 14% and bottom 20% are plain background. No text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Tens of thousands of happy customers have already given Loopy five stars, so you can buy with confidence.",
+          "headline": "Loved in 70,000+ five-star reviews",
+          "cta": "Get in the Loop™",
+          "price_text": "$42.99",
+          "scene_description": "Bright lifestyle photo, vertical 9:16. A hand reaches in from the left edge at mid-frame and happily holds up a phone in the Matcha Green Loopy case by its finger loop, back of the case toward the camera, sharp focus on the product. The product stays within 35-68% from the top. Behind it, a softly blurred sunlit wall in warm white with a hint of mint green, natural daylight, cheerful and clean. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail blurred wall with no objects, faces or text in them. Top 14% and bottom 20% are plain blurred background. No text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "gift",
+          "angle_idea": "A Matcha Green Loopy is a fun, useful gift they will use every day.",
+          "headline": "The gift they'll actually hold onto",
+          "cta": "Gift a Loopy",
+          "price_text": "$42.99",
+          "scene_description": "Clean overhead studio photo, vertical 9:16. On a plain white tabletop, a small open gift box lined with pale mint tissue paper sits at mid-frame, with the Matcha Green Loopy case resting inside, back and finger loop facing up and clearly visible. A thin cream ribbon curls right beside the box. Box, case and ribbon all stay within 35-68% from the top. Soft, even daylight, light natural shadows, fresh green and white palette. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail empty white tabletop with no objects, faces or text in them. Top 14% and bottom 20% are plain tabletop. No text, letters, logos or UI anywhere."
+        }
+      ]
+    },
+    "sienna-sketches": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "If you keep dropping your phone, the built-in finger loop on the Sienna Sketches case keeps it securely in your hand.",
+          "headline": "Tired of dropping your phone?",
+          "cta": "StoptheDrop® today",
+          "price_text": "$39.99",
+          "scene_description": "Vertical 9:16 studio photo, seamless white background, soft even daylight. In the middle zone (35-68% from top), a hand enters from the right and holds a phone in the Sienna Sketches case with one finger slipped through the built-in loop, the phone tilted as if caught mid-slip but hanging securely; the case back faces the camera, fully visible and exactly as in the product photo. The headline band (15-35%) and the CTA band (68-80%) are calm, low-detail areas of plain white fading to a soft mint gradient, with no objects, faces or text in them. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Loopy Cases have earned 70,000+ five-star reviews, so you are joining a crowd that already loves the loop.",
+          "headline": "Loved in 70,000+ five-star reviews",
+          "cta": "Get in the Loop™",
+          "price_text": "$39.99",
+          "scene_description": "Vertical 9:16 studio photo against a smooth pale mint (#8FE8B3) wall with bright, soft light. In the middle zone (35-68% from top), the phone in the Sienna Sketches case stands upright on a plain white tabletop, case back and built-in loop facing the camera, crisp and centered with a gentle shadow, exactly as in the product photo. The headline band (15-35%) is calm, low-detail plain mint wall and the CTA band (68-80%) is plain white tabletop, with no objects, faces or text in either. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "gift",
+          "angle_idea": "The Sienna Sketches case is a fun, useful gift, and the risk-free 30 day trial makes it an easy one to give.",
+          "headline": "A gift they'll hold onto",
+          "cta": "Gift a Loopy",
+          "price_text": "$39.99",
+          "scene_description": "Vertical 9:16 photo in warm, bright window light with a softly blurred cream wall behind. In the middle zone (35-68% from top), a hand lifts the phone in the Sienna Sketches case by its built-in loop out of a small open white gift box lined with mint tissue paper, a loose mint ribbon beside it; the case back faces the camera, fully visible. The box sits on a plain white tabletop. The headline band (15-35%) is calm, low-detail blurred cream wall and the CTA band (68-80%) is plain white tabletop, with no objects, faces or text in either. Top 14% and bottom 20% stay plain. No text, letters, logos or UI anywhere."
+        }
+      ]
+    }
+  },
+  "outputValid": true,
+  "run": 1,
+  "ranAt": "2026-12-05T06:11:29.931Z",
+  "totalMs": 136129.819792,
+  "costUsd": 0.447064
+}

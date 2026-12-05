@@ -1,0 +1,2399 @@
+{
+  "brand/anthropic/claude-fable-5.2": [
+    {
+      "run": 1,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 93,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that prevents drops and gives you better grip and reach.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": true,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 90,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that stops drops and gives you better grip and reach.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": true,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 93,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that prevents drops and gives you better grip and reach.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": true,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    }
+  ],
+  "briefs/anthropic/claude-fable-5.2": [
+    {
+      "run": 1,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "social-proof"
+          ],
+          "headlineMaxChars": 37,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.02012012012012012
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 35,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.025238095238095237
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 34,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.09428214133673903
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "offer"
+          ],
+          "headlineMaxChars": 34,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.12187980030721966
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 34,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.11428571428571428
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 36,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.08709106984969055
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "offer",
+            "gift"
+          ],
+          "headlineMaxChars": 35,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.042318840579710144
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 35,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.16018857685524354
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 34,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.04980728335991494
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    }
+  ],
+  "chat/anthropic/claude-fable-5.2": [
+    {
+      "run": 1,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Butterfingers? Get in the Loop™",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your first ad is ready: a problem-solution ad for Matcha Green with the headline \"Tired of dropping your phone?\", the $42.99 price and a \"Shop now\" button. Tell me if you'd like to change the headline, scene or price display, or try a different angle.",
+        "pass": true
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Butterfingers? Get in the Loop™",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your Matcha Green ad is ready. I went with a problem-solution angle: \"Tired of dropping your phone?\" with the $42.99 price and a \"Shop now\" button. Want any changes to the headline, the scene, or the price display?",
+        "pass": true
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Butterfingers? Get in the Loop™",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your first ad is ready: Matcha Green with a problem-solution angle, headlined \"Tired of dropping your phone?\" with the $42.99 price and a \"Shop now\" button. Want any changes, or should we try another angle?",
+        "pass": true
+      }
+    }
+  ],
+  "brand/anthropic/claude-haiku-5.5": [
+    {
+      "run": 1,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 118,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Finger-loop phone case that helps prevent drops and makes it easier to grip, reach, and grab your phone with one hand.",
+        "holidayMentions": [
+          "spread the",
+          "holiday"
+        ],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 109,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone case with a finger loop that prevents drops, improves grip and reach, and helps you grab and go safely.",
+        "holidayMentions": [
+          "give back",
+          "holiday",
+          "spread the"
+        ],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 117,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that prevents drops and increases grip and reach, so you can grab and go safely.",
+        "holidayMentions": [
+          "holiday",
+          "spread the"
+        ],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    }
+  ],
+  "briefs/anthropic/claude-haiku-5.5": [
+    {
+      "run": 1,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "gift"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.07682539682539682
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "feature",
+            "gift"
+          ],
+          "headlineMaxChars": 30,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [
+            702
+          ],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.04133118625872249
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 32,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.037070953737620406
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 1,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "gift"
+          ],
+          "headlineMaxChars": 31,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.03333333333333333,
+          "ideaSimilarity": 0.07869352869352869
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "feature",
+            "gift"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.07295591704193854
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "social-proof"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.06515151515151514
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "gift"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.015873015873015872
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "feature",
+            "gift"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.10888888888888887
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "gift"
+          ],
+          "headlineMaxChars": 30,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [
+            705,
+            788,
+            730
+          ],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.08239398819108963
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 3,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    }
+  ],
+  "chat/anthropic/claude-haiku-5.5": [
+    {
+      "run": 1,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Oops, Not Today, Phone! 🙌",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "I generated your first ad (ad_002) for Matcha Green, using a problem-solution angle with the headline \"Tired of dropping your phone?\", a \"Shop now\" CTA, and the $42.99 price. Let me know if you'd like to change the headline, scene, or CTA.",
+        "pass": true
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Drop-proof fingers? Get in the Loop™",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "I made a problem-solution ad for Matcha Green with the headline \"Tired of dropping your phone?\", a \"Shop now\" CTA, and $42.99 shown. It's ready as ad_002. Want me to try a different angle or tweak the headline?",
+        "pass": true
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Get in the Loop™ & StoptheDrop®!",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "I generated the first ad (ad_001) for Matcha Green, using a problem-solution angle. It has the headline \"Tired of dropping your phone?\", a \"Shop now\" CTA, and $42.99 as the price, with a hand holding the case by its loop on a clean white studio background.",
+        "pass": true
+      }
+    }
+  ],
+  "brand/openai/gpt-6.2-astra": [
+    {
+      "run": 1,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 105,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that helps you hold on, reach more of your screen and prevent drops.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 104,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that helps you hold on, reach more of your screen, and avoid drops.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": true,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 108,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that helps you avoid drops and reach more of your screen with one hand.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    }
+  ],
+  "briefs/openai/gpt-6.2-astra": [
+    {
+      "run": 1,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "offer",
+            "gift"
+          ],
+          "headlineMaxChars": 33,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.037037037037037035,
+          "ideaSimilarity": 0.10185185185185186
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 35,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.08492851234786718
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 32,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.15259197324414717
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "gift",
+            "offer"
+          ],
+          "headlineMaxChars": 38,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [
+            "28"
+          ],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.10160818713450293
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 32,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.10697032436162872
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 36,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.03333333333333333,
+          "ideaSimilarity": 0.041111111111111105
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "offer",
+            "gift"
+          ],
+          "headlineMaxChars": 38,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.09549932825794895
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 33,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.17797101449275363
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "gift"
+          ],
+          "headlineMaxChars": 35,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.17930137495354884
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    }
+  ],
+  "chat/openai/gpt-6.2-astra": [
+    {
+      "run": 1,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": false,
+        "generateHeadlineLen": 39,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Sip, sip, hooray for the loop!",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your first Matcha Green ad is ready: **“Coffee in one hand. Loopy in the other.”** The café scene shows the built-in loop in use, so shoppers can see how the one-handed grip works.",
+        "pass": true
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": false,
+        "generateHeadlineLen": 39,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": false,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Sip, sip, hooray for the loop!",
+        "feedbackAskedAgain": true,
+        "modelCalls": 5,
+        "unansweredText": "Your first Matcha Green ad is ready. **“Coffee in one hand. Loopy in the other.”** pairs a café scene with a clear view of the finger loop in use.",
+        "pass": false
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": false,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Sip happens. Get in the Loop™.",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your first **Matcha Green** ad is ready. “Tired of dropping your phone?” leads into a café shot that shows the loop in action: phone in one hand, coffee in the other.",
+        "pass": true
+      }
+    }
+  ],
+  "brand/openai/gpt-6-luna": [
+    {
+      "run": 1,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 97,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop to help you hold, reach, and use your phone with confidence.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 104,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop to help prevent drops and make your phone easier to grip and reach.",
+        "holidayMentions": [
+          "spread the",
+          "holiday"
+        ],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 104,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop to help prevent drops and make your phone easier to hold and reach.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    }
+  ],
+  "briefs/openai/gpt-6-luna": [
+    {
+      "run": 1,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "feature"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.18253968253968256
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "feature"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.10526315789473684
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "feature",
+            "social-proof"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.14424242424242426
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "feature"
+          ],
+          "headlineMaxChars": 33,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.047619047619047616,
+          "ideaSimilarity": 0.1413526570048309
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.11703703703703704
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "feature",
+            "social-proof"
+          ],
+          "headlineMaxChars": 32,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.10540184453227931
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "offer",
+            "problem-solution",
+            "feature"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.19714285714285715
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "feature",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.18097361575622448
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "feature"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.04504830917874395
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    }
+  ],
+  "chat/openai/gpt-6-luna": [
+    {
+      "run": 1,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 25,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Get in the Loop™",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your first ad is ready: Matcha Green, focused on its comfy one-handed grip. It features the $42.99 price and a “Shop now” CTA.",
+        "pass": true
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 25,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Loop In. Head Out.",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your first ad is ready: a lifestyle-focused Matcha Green ad featuring its built-in loop and $42.99 price.",
+        "pass": true
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Phone Drops? Get in the Loop!",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your Matcha Green ad is ready, featuring a secure one-handed grip and the $42.99 price.",
+        "pass": true
+      }
+    }
+  ],
+  "brand/google/gemini-4-carbon": [
+    {
+      "run": 1,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 114,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a built-in, interchangeable finger loop that stops drops, improves grip, and extends thumb reach.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 2,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 114,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Protective phone cases with a comfortable finger loop that prevents drops, improves grip, and extends thumb reach.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [
+          "5 in \"Over 70,000 5-star reviews since 2012\""
+        ],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 2,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 113,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that prevents drops, increases screen reach, and lets you safely carry more.",
+        "holidayMentions": [],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 2,
+        "ctaOver4Words": false
+      }
+    }
+  ],
+  "briefs/google/gemini-4-carbon": [
+    {
+      "run": 1,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "offer"
+          ],
+          "headlineMaxChars": 36,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [
+            "$27.99 (was $39.99Data"
+          ],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.012345679012345678
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 37,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [
+            "5"
+          ],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.08333333333333333,
+          "ideaSimilarity": 0.11443494776828111
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 32,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.041666666666666664,
+          "ideaSimilarity": 0.0792796384901648
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 1,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "offer"
+          ],
+          "headlineMaxChars": 32,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [
+            "$27.99 (was $39.99) 30-day trial"
+          ],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 39,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.07407407407407407,
+          "ideaSimilarity": 0.09127554278416346
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 33,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.041666666666666664,
+          "ideaSimilarity": 0
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 1,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "offer"
+          ],
+          "headlineMaxChars": 30,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [
+            "$27.99 (was $39.99) [Save $12]",
+            "$27.99 (was $39.99) [Save $12]",
+            "$27.99 (was $39.99) [Save $12]"
+          ],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.0650656814449918
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 31,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0.09523809523809523,
+          "ideaSimilarity": 0.047619047619047616
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 32,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.034482758620689655
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 3,
+          "hype": 0
+        }
+      }
+    }
+  ],
+  "chat/google/gemini-4-carbon": [
+    {
+      "run": 1,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Sip, scroll, and StoptheDrop®!",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Here is your first Matcha Green ad using a problem-solution angle focused on effortless one-handed grip. Let me know any tweaks you'd like to make or if you want to try another angle.",
+        "pass": true
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Look ma, one hand! StoptheDrop®",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Here is your first Matcha Green ad (`ad_001`) using a problem-solution angle focused on effortless, drop-free multitasking. Let me know any tweaks you'd like to make or if you want to spin up another variation.",
+        "pass": true
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Hold your matcha & StoptheDrop®!",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Here is your first Matcha Green ad (`ad_001`) using a problem-solution angle to highlight the built-in finger loop. Let me know if you'd like to tweak any details or try another direction!",
+        "pass": true
+      }
+    }
+  ],
+  "brand/google/gemini-4-hydrogen": [
+    {
+      "run": 1,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 113,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that prevents drops, boosts grip and reach, and helps you carry more safely.",
+        "holidayMentions": [
+          "spread the",
+          "holiday"
+        ],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 116,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that prevents drops, increases grip and reach, and lets you grab and go safely.",
+        "holidayMentions": [
+          "spread the",
+          "holiday"
+        ],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 2,
+        "ctaOver4Words": false
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "valid": true,
+        "oneLinerChars": 114,
+        "oneLinerOver120": false,
+        "oneLinerCoreValueProp": true,
+        "oneLiner": "Phone cases with a comfy finger loop that prevents drops, improves grip and reach, and lets you carry more safely.",
+        "holidayMentions": [
+          "holiday"
+        ],
+        "holidayFlaggedInAvoid": false,
+        "proofPointCount": 5,
+        "proofQuotesNotFound": [],
+        "proofNumbersNotInQuote": [],
+        "proofNumbersNotInSources": [],
+        "sampleLinesNotFound": [],
+        "adjectiveCount": 3,
+        "ctaWords": 4,
+        "ctaOver4Words": false
+      }
+    }
+  ],
+  "briefs/google/gemini-4-hydrogen": [
+    {
+      "run": 1,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "offer"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.03798670465337132
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.026838432635534083
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.030303030303030304
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "offer",
+            "social-proof"
+          ],
+          "headlineMaxChars": 30,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.05333333333333334
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 3,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.029644268774703556
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.09326500344297899
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": true,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "leopard": {
+          "valid": true,
+          "count": 1,
+          "distinctAngles": 1,
+          "angles": [
+            "problem-solution"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 1,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": null,
+          "ideaSimilarity": null
+        },
+        "matcha-green": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 29,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.06782608695652174
+        },
+        "sienna-sketches": {
+          "valid": true,
+          "count": 3,
+          "distinctAngles": 3,
+          "angles": [
+            "problem-solution",
+            "social-proof",
+            "lifestyle"
+          ],
+          "headlineMaxChars": 35,
+          "headlinesOver": [],
+          "ctasOver": [],
+          "scenesOver": [],
+          "priceWrong": [],
+          "priceMalformed": [],
+          "saleNotShown": [],
+          "hype": [],
+          "numbersNotInKit": [],
+          "scenesMissingNoText": 0,
+          "scenesMissingBands": 0,
+          "headlineSimilarity": 0,
+          "ideaSimilarity": 0.027777777777777776
+        },
+        "_all": {
+          "valid": true,
+          "distinctAnglesAll3": false,
+          "headlinesOver": 0,
+          "ctasOver": 0,
+          "scenesOver": 0,
+          "priceWrong": 0,
+          "priceMalformed": 0,
+          "hype": 0
+        }
+      }
+    }
+  ],
+  "chat/google/gemini-4-hydrogen": [
+    {
+      "run": 1,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Hands full? Get in the Loop™!",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "I've created your first Matcha Green ad (`ad_001`) using a problem-solution angle with the headline \"Tired of dropping your phone?\". Let me know if you'd like to tweak anything or move on to another ad.",
+        "pass": true
+      }
+    },
+    {
+      "run": 2,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Hands full? StoptheDrop®!",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "I created your first ad (`ad_001`) for Matcha Green using a problem-solution angle with the headline \"Tired of dropping your phone?\" against a bright studio backdrop. Let me know if you'd like to revise anything or generate another ad.",
+        "pass": true
+      }
+    },
+    {
+      "run": 3,
+      "checks": {
+        "errors": 0,
+        "askedFirst": true,
+        "askOptionsMentionProducts": 3,
+        "stoppedAtAsk": true,
+        "askedInPlainTextInstead": false,
+        "generateCalls": 1,
+        "generateProductOk": true,
+        "generatePriceOk": true,
+        "generateHeadlineLen": 29,
+        "stoppedAtApproval": true,
+        "executedAfterApproval": true,
+        "feedbackTool": "reviseAd",
+        "feedbackAdIdOk": true,
+        "feedbackPriceKept": true,
+        "feedbackHeadlineChanged": true,
+        "feedbackHeadline": "Sip matcha & StoptheDrop®!",
+        "feedbackAskedAgain": false,
+        "modelCalls": 4,
+        "unansweredText": "Your first ad (`ad_002`) for Matcha Green is ready with a problem-solution angle. Let me know if you'd like to revise anything on it or create another ad.",
+        "pass": true
+      }
+    }
+  ]
+}

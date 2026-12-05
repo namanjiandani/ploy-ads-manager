@@ -1,0 +1,214 @@
+{
+  "task": "brand",
+  "model": "anthropic/claude-fable-5.2",
+  "calls": [
+    {
+      "model": "anthropic/claude-fable-5.2",
+      "startedAt": "2026-12-05T06:12:09.045Z",
+      "totalMs": 59982.629875,
+      "ttftAnyMs": 46081.790167,
+      "ttftVisibleMs": 46094.048125,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 256,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"name\":\"Loopy®Cases\",\"one_liner\":\"Phone cases with a comfy finger loop that stops drops and gives you better grip and reach.\",\"proof_points\":[{\"claim\":\"Trusted since 2012 with 70,000+ five-star reviews\",\"source_quote\":\"Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!\",\"source\":\"SOURCE 1\"},{\"claim\":\"Comfy finger loop prevents drops and increases grip and reach\",\"source_quote\":\"Loopy® has a comfy finger loop that prevents drops, increases grip and reach\",\"source\":\"SOURCE 1\"},{\"claim\":\"Over 93% of Loopy owners would recommend it to a friend\",\"source_quote\":\"There's a reason why _**over 93%**_ of people in-the-Loop would recommend Loopy to a friend.\",\"source\":\"SOURCE 5\"},{\"claim\":\"Risk-free 30-day trial\",\"source_quote\":\"Risk-Free 30 Day Trial\",\"source\":\"SOURCE 5\"},{\"claim\":\"Backed by the Lifetime Loopy® Guarantee\",\"source_quote\":\"Lifetime Loopy® Guarantee\",\"source\":\"SOURCE 5\"}],\"audience\":{\"summary\":\"Phone owners (iPhone, Samsung Galaxy, Google Pixel) who are tired of dropping their phone and want a cute, comfortable case with a secure grip. Site photos and reviews skew toward style-conscious women, many of them repeat buyers.\",\"segments\":[\"People who keep dropping their phone and want to avoid cracked screens\",\"Style-conscious women who want cute patterned cases such as tortoise, leopard, checkered and floral\",\"Busy multitaskers who carry everything at once and use their phone one-handed\",\"Loyal repeat buyers and gift shoppers who collect new designs and swap loops\"]},\"voice\":{\"adjectives\":[\"playful\",\"friendly\",\"upbeat\"],\"sample_lines\":[\"Tired of dropping your phone?\",\"Get in the Loop™ and StoptheDrop® today!\",\"Sooo, what's it like to be in-the-Loop? 🤔\",\"After our dad cracked his phone by refusing a bulky case, we asked ourselves why drop it in the first place?\"],\"avoid\":[\"8 Foot Drop Tested (appears only in a scraper extraction, not in merchant-written text)\",\"60,000+ 5-star reviews (older count on a product page; use 70,000+)\",\"Unsupported superlatives such as 'rated the best case'\",\"Specific discounts or compare-at prices (the $39.99 compare-at price for Leopard comes only from a scraper extraction)\",\"Toys for Tots and Holiday Deals messaging outside the December 1-16 campaign window\",\"Absolute promises that a phone will never drop or break\",\"The 'a phone breaks every 2 seconds' stat without its SquareTrade attribution\",\"Describing the case as bulky or rugged\",\"Spelling the tagline as 'Stop the Drop' (the merchant writes StoptheDrop®)\"]},\"imagery_style\":\"Bright, casual lifestyle photos of women holding a phone with a finger through the loop on the back of a patterned case: mirror selfies, coffee-table moments, in the car, with a dog, carrying a water bottle or backpack. Close-ups and flat lays show the case designs (tortoise, leopard, checkered, polka dot, floral, glossy or shimmer finishes) with matching loops, wristlets and accessories. Clean white backgrounds with a mint green accent (#8FE8B3).\",\"default_cta\":\"Find your perfect Loopy®\"}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 16335,
+        "inputTokenDetails": {
+          "noCacheTokens": 16335,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 4608,
+        "outputTokenDetails": {
+          "textTokens": 1219,
+          "reasoningTokens": 3389
+        },
+        "totalTokens": 20943,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 16335,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 4608,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 3389
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.315",
+          "marketCost": "0.315",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Phone cases with a comfy finger loop that stops drops and gives you better grip and reach.",
+        "proof_points": [
+          {
+            "claim": "Trusted since 2012 with 70,000+ five-star reviews",
+            "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Comfy finger loop prevents drops and increases grip and reach",
+            "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Over 93% of Loopy owners would recommend it to a friend",
+            "source_quote": "There's a reason why _**over 93%**_ of people in-the-Loop would recommend Loopy to a friend.",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Risk-free 30-day trial",
+            "source_quote": "Risk-Free 30 Day Trial",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Backed by the Lifetime Loopy® Guarantee",
+            "source_quote": "Lifetime Loopy® Guarantee",
+            "source": "SOURCE 5"
+          }
+        ],
+        "audience": {
+          "summary": "Phone owners (iPhone, Samsung Galaxy, Google Pixel) who are tired of dropping their phone and want a cute, comfortable case with a secure grip. Site photos and reviews skew toward style-conscious women, many of them repeat buyers.",
+          "segments": [
+            "People who keep dropping their phone and want to avoid cracked screens",
+            "Style-conscious women who want cute patterned cases such as tortoise, leopard, checkered and floral",
+            "Busy multitaskers who carry everything at once and use their phone one-handed",
+            "Loyal repeat buyers and gift shoppers who collect new designs and swap loops"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "playful",
+            "friendly",
+            "upbeat"
+          ],
+          "sample_lines": [
+            "Tired of dropping your phone?",
+            "Get in the Loop™ and StoptheDrop® today!",
+            "Sooo, what's it like to be in-the-Loop? 🤔",
+            "After our dad cracked his phone by refusing a bulky case, we asked ourselves why drop it in the first place?"
+          ],
+          "avoid": [
+            "8 Foot Drop Tested (appears only in a scraper extraction, not in merchant-written text)",
+            "60,000+ 5-star reviews (older count on a product page; use 70,000+)",
+            "Unsupported superlatives such as 'rated the best case'",
+            "Specific discounts or compare-at prices (the $39.99 compare-at price for Leopard comes only from a scraper extraction)",
+            "Toys for Tots and Holiday Deals messaging outside the December 1-16 campaign window",
+            "Absolute promises that a phone will never drop or break",
+            "The 'a phone breaks every 2 seconds' stat without its SquareTrade attribution",
+            "Describing the case as bulky or rugged",
+            "Spelling the tagline as 'Stop the Drop' (the merchant writes StoptheDrop®)"
+          ]
+        },
+        "imagery_style": "Bright, casual lifestyle photos of women holding a phone with a finger through the loop on the back of a patterned case: mirror selfies, coffee-table moments, in the car, with a dog, carrying a water bottle or backpack. Close-ups and flat lays show the case designs (tortoise, leopard, checkered, polka dot, floral, glossy or shimmer finishes) with matching loops, wristlets and accessories. Clean white backgrounds with a mint green accent (#8FE8B3).",
+        "default_cta": "Find your perfect Loopy®"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.315,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Phone cases with a comfy finger loop that stops drops and gives you better grip and reach.",
+    "proof_points": [
+      {
+        "claim": "Trusted since 2012 with 70,000+ five-star reviews",
+        "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Comfy finger loop prevents drops and increases grip and reach",
+        "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Over 93% of Loopy owners would recommend it to a friend",
+        "source_quote": "There's a reason why _**over 93%**_ of people in-the-Loop would recommend Loopy to a friend.",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Risk-free 30-day trial",
+        "source_quote": "Risk-Free 30 Day Trial",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Backed by the Lifetime Loopy® Guarantee",
+        "source_quote": "Lifetime Loopy® Guarantee",
+        "source": "SOURCE 5"
+      }
+    ],
+    "audience": {
+      "summary": "Phone owners (iPhone, Samsung Galaxy, Google Pixel) who are tired of dropping their phone and want a cute, comfortable case with a secure grip. Site photos and reviews skew toward style-conscious women, many of them repeat buyers.",
+      "segments": [
+        "People who keep dropping their phone and want to avoid cracked screens",
+        "Style-conscious women who want cute patterned cases such as tortoise, leopard, checkered and floral",
+        "Busy multitaskers who carry everything at once and use their phone one-handed",
+        "Loyal repeat buyers and gift shoppers who collect new designs and swap loops"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "playful",
+        "friendly",
+        "upbeat"
+      ],
+      "sample_lines": [
+        "Tired of dropping your phone?",
+        "Get in the Loop™ and StoptheDrop® today!",
+        "Sooo, what's it like to be in-the-Loop? 🤔",
+        "After our dad cracked his phone by refusing a bulky case, we asked ourselves why drop it in the first place?"
+      ],
+      "avoid": [
+        "8 Foot Drop Tested (appears only in a scraper extraction, not in merchant-written text)",
+        "60,000+ 5-star reviews (older count on a product page; use 70,000+)",
+        "Unsupported superlatives such as 'rated the best case'",
+        "Specific discounts or compare-at prices (the $39.99 compare-at price for Leopard comes only from a scraper extraction)",
+        "Toys for Tots and Holiday Deals messaging outside the December 1-16 campaign window",
+        "Absolute promises that a phone will never drop or break",
+        "The 'a phone breaks every 2 seconds' stat without its SquareTrade attribution",
+        "Describing the case as bulky or rugged",
+        "Spelling the tagline as 'Stop the Drop' (the merchant writes StoptheDrop®)"
+      ]
+    },
+    "imagery_style": "Bright, casual lifestyle photos of women holding a phone with a finger through the loop on the back of a patterned case: mirror selfies, coffee-table moments, in the car, with a dog, carrying a water bottle or backpack. Close-ups and flat lays show the case designs (tortoise, leopard, checkered, polka dot, floral, glossy or shimmer finishes) with matching loops, wristlets and accessories. Clean white backgrounds with a mint green accent (#8FE8B3).",
+    "default_cta": "Find your perfect Loopy®"
+  },
+  "outputValid": true,
+  "run": 2,
+  "ranAt": "2026-12-05T06:13:09.029Z",
+  "totalMs": 59982.629875,
+  "costUsd": 0.315
+}

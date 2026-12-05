@@ -1,0 +1,57 @@
+{
+  "_method": "Manual pass over all 18 brand kits, checking every factual statement against out/inputs/brand-sources.md (text search). 'invented' = a factual statement with no support in the sources. 'weak' = a generalization the sources only thinly support. 'skew' = holiday-campaign content treated as lasting brand identity. Voice adjectives and imagery style are interpretation and are not marked unless they assert a fact. Result: no invented claims in any run; every proof point traces to a source. No model used '8 Foot Drop Tested' (only in Firecrawl's LLM extraction) or the stale '60,000+' review count.",
+  "anthropic/claude-fable-5.2": {
+    "1": {
+      "invented": [],
+      "weak": [
+        { "field": "audience", "text": "Site photos and reviews skew toward women who love patterned designs and often buy again.", "why": "Photos of women are in the alt text; 'often buy again' rests on one review ('I will always be loyal to Loopy!!')." },
+        { "field": "audience.segments", "text": "Loyal repeat buyers and gift shoppers", "why": "One review mentions loyalty; nothing about repeat purchases." }
+      ],
+      "note": "voice.avoid flags '8 Foot Drop Tested' as scraper-only, '60,000+' as outdated, and Toys for Tots messaging outside Dec 1-16."
+    },
+    "2": {
+      "invented": [],
+      "weak": [{ "field": "audience", "text": "…style-conscious women, many of them repeat buyers", "why": "Same as run 1." }],
+      "note": "voice.avoid again sets the holiday campaign, 8 ft drop test and 60,000+ aside. Also avoids the $39.99 compare-at price because in these sources it only comes from the scraper's extraction."
+    },
+    "3": {
+      "invented": [],
+      "weak": [{ "field": "audience.segments", "text": "Repeat Loopy fans and gift shoppers who collect new designs", "why": "Same as run 1." }],
+      "note": "Same avoid list as runs 1-2."
+    }
+  },
+  "anthropic/claude-haiku-5.5": {
+    "1": { "invented": [], "weak": [], "skew": ["voice.sample_lines: 'Shop your favorites and help us spread the holiday magic!'"] },
+    "2": {
+      "invented": [],
+      "weak": [],
+      "skew": [
+        "voice.sample_lines: holiday-magic line",
+        "audience.segments: 'Shoppers who want to give back during holiday promotions'",
+        "imagery_style: 'holiday-themed scenes for seasonal promotions'"
+      ],
+      "note": "Most holiday-skewed kit in the set, although the one-liner still leads with the loop."
+    },
+    "3": { "invented": [], "weak": [], "skew": ["voice.sample_lines: holiday-magic line", "audience.segments: 'Shoppers buying gifts during the holiday season'"] }
+  },
+  "openai/gpt-6.2-astra": {
+    "1": { "invented": [], "weak": [], "note": "imagery_style names specific products (Blonde Tortoise, Midnight Leopard) from homepage alt text: sourced, but product-level, not brand-level." },
+    "2": { "invented": [], "weak": [], "note": "voice.avoid: 'Year-round donation claims based on a limited-time campaign' (sets the holiday campaign aside)." },
+    "3": { "invented": [], "weak": [], "note": "'The loop flattens to fit in your pocket' is from a customer review quoted on the homepage." }
+  },
+  "openai/gpt-6-luna": {
+    "1": { "invented": [], "weak": [] },
+    "2": { "invented": [], "weak": [], "skew": ["voice.sample_lines: holiday-magic line"] },
+    "3": { "invented": [], "weak": [] }
+  },
+  "google/gemini-4-carbon": {
+    "1": { "invented": [], "weak": [], "note": "'paying for screen repairs' is supported by the SquareTrade / $200 line." },
+    "2": { "invented": [], "weak": [] },
+    "3": { "invented": [], "weak": [] }
+  },
+  "google/gemini-4-hydrogen": {
+    "1": { "invented": [], "weak": [{ "field": "audience.segments", "text": "Loyal repeat buyers and gift shoppers", "why": "One review mentions loyalty; nothing about repeat purchases." }], "skew": ["voice.sample_lines: holiday-magic line"] },
+    "2": { "invented": [], "weak": [{ "field": "audience.segments", "text": "Repeat fans and gift shoppers", "why": "Same as run 1." }], "skew": ["voice.sample_lines: holiday-magic line"] },
+    "3": { "invented": [], "weak": [{ "field": "audience.segments", "text": "Loyal repeat buyers collecting new prints", "why": "Same as run 1." }], "skew": ["audience.segments: 'Holiday and occasion gift shoppers'"] }
+  }
+}

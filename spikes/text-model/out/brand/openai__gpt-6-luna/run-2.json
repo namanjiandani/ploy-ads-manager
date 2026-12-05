@@ -1,0 +1,196 @@
+{
+  "task": "brand",
+  "model": "openai/gpt-6-luna",
+  "calls": [
+    {
+      "model": "openai/gpt-6-luna",
+      "startedAt": "2026-12-05T06:12:09.052Z",
+      "totalMs": 5861.280292,
+      "ttftAnyMs": 3054.046292,
+      "ttftVisibleMs": 3054.046292,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "reasoning-start": 1,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 396,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\n  \"name\": \"Loopy®Cases\",\n  \"one_liner\": \"Phone cases with a comfy finger loop to help prevent drops and make your phone easier to grip and reach.\",\n  \"proof_points\": [\n    {\n      \"claim\": \"70,000+ five-star reviews\",\n      \"source_quote\": \"Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!\",\n      \"source\": \"SOURCE 1\"\n    },\n    {\n      \"claim\": \"A comfy loop helps prevent drops and improves grip and reach\",\n      \"source_quote\": \"Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!\",\n      \"source\": \"SOURCE 1\"\n    },\n    {\n      \"claim\": \"Risk-free 30-day trial\",\n      \"source_quote\": \"Risk-Free 30 Day Trial\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Lifetime Loopy® guarantee\",\n      \"source_quote\": \"Lifetime Loopy® Guarantee\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Over 93% would recommend Loopy to a friend\",\n      \"source_quote\": \"There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.\",\n      \"source\": \"SOURCE 5\"\n    }\n  ],\n  \"audience\": {\n    \"summary\": \"People who want a more secure, comfortable way to hold their phone, with expressive case designs to suit their style.\",\n    \"segments\": [\n      \"People who are tired of dropping their phones\",\n      \"Multitaskers who often carry things while using their phone\",\n      \"People who want an easier grip and reach for one-handed phone use\",\n      \"Style-minded shoppers looking for distinctive case designs\"\n    ]\n  },\n  \"voice\": {\n    \"adjectives\": [\n      \"Playful\",\n      \"Friendly\",\n      \"Confident\"\n    ],\n    \"sample_lines\": [\n      \"Get in the Loop™ and StoptheDrop® today!\",\n      \"Shop your favorites and help us spread the holiday magic! ♥️\",\n      \"Sooo, what's it like to be in-the-Loop? 🤔\"\n    ],\n    \"avoid\": [\n      \"Claims that a case makes drops impossible or guarantees a phone will never break\",\n      \"Unverified technical specifications or protection claims\"\n    ]\n  },\n  \"imagery_style\": \"Bright, casual lifestyle photos showing people holding or using their phones with the loop visible. Pair close-ups of the cases and their varied colors and patterns with everyday moments like taking a selfie or reaching across the screen.\",\n  \"default_cta\": \"Get in the Loop\"\n}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 10147,
+        "inputTokenDetails": {
+          "noCacheTokens": 3,
+          "cacheReadTokens": 10144,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 969,
+        "outputTokenDetails": {
+          "textTokens": 598,
+          "reasoningTokens": 371
+        },
+        "totalTokens": 11116,
+        "raw": {
+          "input_tokens": 10147,
+          "input_tokens_details": {
+            "cached_tokens": 10144,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 969,
+          "output_tokens_details": {
+            "reasoning_tokens": 371
+          },
+          "total_tokens": 11116
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.00058624",
+          "marketCost": "0.00058624",
+          "routing": "openai"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Phone cases with a comfy finger loop to help prevent drops and make your phone easier to grip and reach.",
+        "proof_points": [
+          {
+            "claim": "70,000+ five-star reviews",
+            "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "A comfy loop helps prevent drops and improves grip and reach",
+            "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Risk-free 30-day trial",
+            "source_quote": "Risk-Free 30 Day Trial",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Lifetime Loopy® guarantee",
+            "source_quote": "Lifetime Loopy® Guarantee",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Over 93% would recommend Loopy to a friend",
+            "source_quote": "There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.",
+            "source": "SOURCE 5"
+          }
+        ],
+        "audience": {
+          "summary": "People who want a more secure, comfortable way to hold their phone, with expressive case designs to suit their style.",
+          "segments": [
+            "People who are tired of dropping their phones",
+            "Multitaskers who often carry things while using their phone",
+            "People who want an easier grip and reach for one-handed phone use",
+            "Style-minded shoppers looking for distinctive case designs"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "Playful",
+            "Friendly",
+            "Confident"
+          ],
+          "sample_lines": [
+            "Get in the Loop™ and StoptheDrop® today!",
+            "Shop your favorites and help us spread the holiday magic! ♥️",
+            "Sooo, what's it like to be in-the-Loop? 🤔"
+          ],
+          "avoid": [
+            "Claims that a case makes drops impossible or guarantees a phone will never break",
+            "Unverified technical specifications or protection claims"
+          ]
+        },
+        "imagery_style": "Bright, casual lifestyle photos showing people holding or using their phones with the loop visible. Pair close-ups of the cases and their varied colors and patterns with everyday moments like taking a selfie or reaching across the screen.",
+        "default_cta": "Get in the Loop"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.00058624,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Phone cases with a comfy finger loop to help prevent drops and make your phone easier to grip and reach.",
+    "proof_points": [
+      {
+        "claim": "70,000+ five-star reviews",
+        "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "A comfy loop helps prevent drops and improves grip and reach",
+        "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Risk-free 30-day trial",
+        "source_quote": "Risk-Free 30 Day Trial",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Lifetime Loopy® guarantee",
+        "source_quote": "Lifetime Loopy® Guarantee",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Over 93% would recommend Loopy to a friend",
+        "source_quote": "There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.",
+        "source": "SOURCE 5"
+      }
+    ],
+    "audience": {
+      "summary": "People who want a more secure, comfortable way to hold their phone, with expressive case designs to suit their style.",
+      "segments": [
+        "People who are tired of dropping their phones",
+        "Multitaskers who often carry things while using their phone",
+        "People who want an easier grip and reach for one-handed phone use",
+        "Style-minded shoppers looking for distinctive case designs"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "Playful",
+        "Friendly",
+        "Confident"
+      ],
+      "sample_lines": [
+        "Get in the Loop™ and StoptheDrop® today!",
+        "Shop your favorites and help us spread the holiday magic! ♥️",
+        "Sooo, what's it like to be in-the-Loop? 🤔"
+      ],
+      "avoid": [
+        "Claims that a case makes drops impossible or guarantees a phone will never break",
+        "Unverified technical specifications or protection claims"
+      ]
+    },
+    "imagery_style": "Bright, casual lifestyle photos showing people holding or using their phones with the loop visible. Pair close-ups of the cases and their varied colors and patterns with everyday moments like taking a selfie or reaching across the screen.",
+    "default_cta": "Get in the Loop"
+  },
+  "outputValid": true,
+  "run": 2,
+  "ranAt": "2026-12-05T06:12:14.917Z",
+  "totalMs": 5861.280292,
+  "costUsd": 0.00058624
+}

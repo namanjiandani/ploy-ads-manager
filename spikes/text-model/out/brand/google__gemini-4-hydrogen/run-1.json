@@ -1,0 +1,198 @@
+{
+  "task": "brand",
+  "model": "google/gemini-4-hydrogen",
+  "calls": [
+    {
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:08:27.981Z",
+      "totalMs": 31661.502875,
+      "ttftAnyMs": 28143.70075,
+      "ttftVisibleMs": 28143.70075,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 23,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"name\":\"Loopy®Cases\",\"one_liner\":\"Phone cases with a comfy finger loop that prevents drops, boosts grip and reach, and helps you carry more safely.\",\"proof_points\":[{\"claim\":\"70,000+ five-star customer reviews\",\"source_quote\":\"Loopy® has 70,000+ five star reviews\",\"source\":\"SOURCE 1\"},{\"claim\":\"Family-owned brand founded in 2012 to prevent phone drops\",\"source_quote\":\"Loopy was founded in 2012 by three brothers and their dad with one goal: to build the best product possible to StoptheDrop®️.\",\"source\":\"SOURCE 5\"},{\"claim\":\"Risk-free 30-day trial\",\"source_quote\":\"Risk-Free 30 Day Trial\",\"source\":\"SOURCE 5\"},{\"claim\":\"Backed by a lifetime guarantee\",\"source_quote\":\"Lifetime Loopy® Guarantee\",\"source\":\"SOURCE 5\"},{\"claim\":\"Available for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel\",\"source_quote\":\"Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!\",\"source\":\"SOURCE 6\"}],\"audience\":{\"summary\":\"Everyday smartphone users and style-focused shoppers across iPhone, Samsung, and Google Pixel devices who want drop protection, easier one-handed reach, and hands-free multitasking without a bulky case.\",\"segments\":[\"Frequent phone droppers seeking secure grip and screen protection\",\"Multitaskers who carry multiple items at once and need one-handed reach\",\"Style-conscious shoppers looking for patterned, glossy, and seasonal cases with interchangeable loops\",\"Loyal repeat buyers and gift shoppers\"]},\"voice\":{\"adjectives\":[\"Playful\",\"Friendly\",\"Enthusiastic\"],\"sample_lines\":[\"Get in the Loop™ and StoptheDrop® today!\",\"After our dad cracked his phone by refusing a bulky case, we asked ourselves why drop it in the first place?\",\"Shop your favorites and help us spread the holiday magic! ♥️\",\"Sooo, what's it like to be in-the-Loop? 🤔\"],\"avoid\":[\"Describing the case as bulky\",\"Using outdated 60,000+ review counts instead of 70,000+\"]},\"imagery_style\":\"Bright, clean white backgrounds paired with mint green (#8FE8B3) accents and warm, everyday lifestyle photography featuring women taking mirror selfies, holding patterned phone cases alongside coffee cups, water bottles, backpacks, dogs, and jeans pockets, plus close-ups showing thumb reach and interchangeable loops.\",\"default_cta\":\"Get in the Loop™\"}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 13275,
+        "inputTokenDetails": {
+          "noCacheTokens": 13275,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 5019,
+        "outputTokenDetails": {
+          "textTokens": 568,
+          "reasoningTokens": 4451
+        },
+        "totalTokens": 18294,
+        "raw": {
+          "thoughtsTokenCount": 4451,
+          "promptTokenCount": 13275,
+          "candidatesTokenCount": 568,
+          "totalTokenCount": 18294,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 13275
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 568
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.057555",
+          "marketCost": "0.057555",
+          "routing": "vertex"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Phone cases with a comfy finger loop that prevents drops, boosts grip and reach, and helps you carry more safely.",
+        "proof_points": [
+          {
+            "claim": "70,000+ five-star customer reviews",
+            "source_quote": "Loopy® has 70,000+ five star reviews",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Family-owned brand founded in 2012 to prevent phone drops",
+            "source_quote": "Loopy was founded in 2012 by three brothers and their dad with one goal: to build the best product possible to StoptheDrop®️.",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Risk-free 30-day trial",
+            "source_quote": "Risk-Free 30 Day Trial",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Backed by a lifetime guarantee",
+            "source_quote": "Lifetime Loopy® Guarantee",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Available for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel",
+            "source_quote": "Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+            "source": "SOURCE 6"
+          }
+        ],
+        "audience": {
+          "summary": "Everyday smartphone users and style-focused shoppers across iPhone, Samsung, and Google Pixel devices who want drop protection, easier one-handed reach, and hands-free multitasking without a bulky case.",
+          "segments": [
+            "Frequent phone droppers seeking secure grip and screen protection",
+            "Multitaskers who carry multiple items at once and need one-handed reach",
+            "Style-conscious shoppers looking for patterned, glossy, and seasonal cases with interchangeable loops",
+            "Loyal repeat buyers and gift shoppers"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "Playful",
+            "Friendly",
+            "Enthusiastic"
+          ],
+          "sample_lines": [
+            "Get in the Loop™ and StoptheDrop® today!",
+            "After our dad cracked his phone by refusing a bulky case, we asked ourselves why drop it in the first place?",
+            "Shop your favorites and help us spread the holiday magic! ♥️",
+            "Sooo, what's it like to be in-the-Loop? 🤔"
+          ],
+          "avoid": [
+            "Describing the case as bulky",
+            "Using outdated 60,000+ review counts instead of 70,000+"
+          ]
+        },
+        "imagery_style": "Bright, clean white backgrounds paired with mint green (#8FE8B3) accents and warm, everyday lifestyle photography featuring women taking mirror selfies, holding patterned phone cases alongside coffee cups, water bottles, backpacks, dogs, and jeans pockets, plus close-ups showing thumb reach and interchangeable loops.",
+        "default_cta": "Get in the Loop™"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.057555,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Phone cases with a comfy finger loop that prevents drops, boosts grip and reach, and helps you carry more safely.",
+    "proof_points": [
+      {
+        "claim": "70,000+ five-star customer reviews",
+        "source_quote": "Loopy® has 70,000+ five star reviews",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Family-owned brand founded in 2012 to prevent phone drops",
+        "source_quote": "Loopy was founded in 2012 by three brothers and their dad with one goal: to build the best product possible to StoptheDrop®️.",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Risk-free 30-day trial",
+        "source_quote": "Risk-Free 30 Day Trial",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Backed by a lifetime guarantee",
+        "source_quote": "Lifetime Loopy® Guarantee",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Available for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel",
+        "source_quote": "Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+        "source": "SOURCE 6"
+      }
+    ],
+    "audience": {
+      "summary": "Everyday smartphone users and style-focused shoppers across iPhone, Samsung, and Google Pixel devices who want drop protection, easier one-handed reach, and hands-free multitasking without a bulky case.",
+      "segments": [
+        "Frequent phone droppers seeking secure grip and screen protection",
+        "Multitaskers who carry multiple items at once and need one-handed reach",
+        "Style-conscious shoppers looking for patterned, glossy, and seasonal cases with interchangeable loops",
+        "Loyal repeat buyers and gift shoppers"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "Playful",
+        "Friendly",
+        "Enthusiastic"
+      ],
+      "sample_lines": [
+        "Get in the Loop™ and StoptheDrop® today!",
+        "After our dad cracked his phone by refusing a bulky case, we asked ourselves why drop it in the first place?",
+        "Shop your favorites and help us spread the holiday magic! ♥️",
+        "Sooo, what's it like to be in-the-Loop? 🤔"
+      ],
+      "avoid": [
+        "Describing the case as bulky",
+        "Using outdated 60,000+ review counts instead of 70,000+"
+      ]
+    },
+    "imagery_style": "Bright, clean white backgrounds paired with mint green (#8FE8B3) accents and warm, everyday lifestyle photography featuring women taking mirror selfies, holding patterned phone cases alongside coffee cups, water bottles, backpacks, dogs, and jeans pockets, plus close-ups showing thumb reach and interchangeable loops.",
+    "default_cta": "Get in the Loop™"
+  },
+  "outputValid": true,
+  "run": 1,
+  "ranAt": "2026-12-05T06:08:59.643Z",
+  "totalMs": 31661.502875,
+  "costUsd": 0.057555
+}

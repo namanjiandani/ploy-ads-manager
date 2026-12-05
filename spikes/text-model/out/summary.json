@@ -1,0 +1,1223 @@
+{
+  "brand/anthropic/claude-fable-5.2": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 50.04722469466666,
+      "min": 44.34097716699998,
+      "max": 59.982629875,
+      "sd": 7.051224749301965
+    },
+    "ttftVisibleSec": {
+      "n": 3,
+      "mean": 36.22516854166666,
+      "min": 30.504011624999986,
+      "max": 46.094048125,
+      "sd": 7.007853309324641
+    },
+    "ttftAnySec": {
+      "n": 3,
+      "mean": 36.22052136133333,
+      "min": 30.503405708999985,
+      "max": 46.081790167,
+      "sd": 7.0024766856223115
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.28298666666666666,
+      "min": 0.26584,
+      "max": 0.315,
+      "sd": 0.02265597394850981
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 3807.6666666666665,
+      "min": 3379,
+      "max": 4608,
+      "sd": 566.3993487127455
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 2624.6666666666665,
+      "min": 2234,
+      "max": 3389,
+      "sd": 540.5098416207505
+    },
+    "validRate": 1,
+    "coreValueProp": 3,
+    "runsWithHoliday": 0,
+    "runsHolidayInAvoid": 3,
+    "quotesNotFound": 0,
+    "numbersNotInSources": 0,
+    "oneLinerSimilarity": 0.9166666666666666,
+    "proofSetSimilarity": 0.5802172364672364,
+    "adjectiveSets": [
+      "playful/friendly/upbeat",
+      "playful/friendly/upbeat",
+      "playful/friendly/enthusiastic"
+    ]
+  },
+  "briefs/anthropic/claude-fable-5.2": {
+    "runs": 3,
+    "failedAttempts": 1,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 117.91789105566664,
+      "min": 106.071521167,
+      "max": 136.129819792,
+      "sd": 13.07072004238864
+    },
+    "ttftVisibleSec": {
+      "n": 9,
+      "mean": 27.603915092666668,
+      "min": 19.499723791999976,
+      "max": 44.55512724999999,
+      "sd": 8.062970085927532
+    },
+    "ttftAnySec": {
+      "n": 9,
+      "mean": 27.603056143555552,
+      "min": 19.498988041999983,
+      "max": 44.553977125,
+      "sd": 8.062905819649664
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.39247733333333334,
+      "min": 0.356504,
+      "max": 0.447064,
+      "sd": 0.03924385755192214
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 8696.333333333334,
+      "min": 7797,
+      "max": 10061,
+      "sd": 981.0964387980532
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 5661,
+      "min": 4727,
+      "max": 7005,
+      "sd": 974.1307236026727
+    },
+    "validRate": 1,
+    "distinctAnglesRuns": 3,
+    "headlinesOver": 0,
+    "ctasOver": 0,
+    "scenesOver": 0,
+    "priceWrong": 0,
+    "priceMalformed": 0,
+    "hype": 0,
+    "angleSetsPerProduct": {
+      "leopard": [
+        "offer+problem-solution+social-proof",
+        "offer+problem-solution+social-proof",
+        "gift+offer+problem-solution"
+      ],
+      "matcha-green": [
+        "gift+problem-solution+social-proof",
+        "gift+problem-solution+social-proof",
+        "gift+problem-solution+social-proof"
+      ],
+      "sienna-sketches": [
+        "gift+problem-solution+social-proof",
+        "gift+problem-solution+social-proof",
+        "gift+problem-solution+social-proof"
+      ]
+    }
+  },
+  "chat/anthropic/claude-fable-5.2": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 21.969961889333362,
+      "min": 21.411798792000017,
+      "max": 22.85187716600005,
+      "sd": 0.6309083589201422
+    },
+    "ttftVisibleSec": {
+      "n": 12,
+      "mean": 3.255899257083336,
+      "min": 1.8065694169999915,
+      "max": 5.7755712500000085,
+      "sd": 1.1327666622425192
+    },
+    "ttftAnySec": {
+      "n": 12,
+      "mean": 3.334374170166664,
+      "min": 2.2690802919999986,
+      "max": 5.7751575420000005,
+      "sd": 1.046395873708313
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.17340533333333333,
+      "min": 0.16886400000000001,
+      "max": 0.179624,
+      "sd": 0.0045500538702549645
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 1461,
+      "min": 1380,
+      "max": 1575,
+      "sd": 82.95782060782456
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 438.3333333333333,
+      "min": 394,
+      "max": 511,
+      "sd": 51.79661078573471
+    },
+    "passRate": 1,
+    "failedChecks": [
+      [],
+      [],
+      []
+    ],
+    "feedbackHeadlines": [
+      "Butterfingers? Get in the Loop™",
+      "Butterfingers? Get in the Loop™",
+      "Butterfingers? Get in the Loop™"
+    ],
+    "firstAdShowedPrice": 3,
+    "firstHeadlines": [
+      "Tired of dropping your phone?",
+      "Tired of dropping your phone?",
+      "Tired of dropping your phone?"
+    ],
+    "modelCalls": {
+      "n": 3,
+      "mean": 4,
+      "min": 4,
+      "max": 4,
+      "sd": 0
+    }
+  },
+  "brand/anthropic/claude-haiku-5.5": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 12.641007694666667,
+      "min": 11.362997542000004,
+      "max": 14.515641375,
+      "sd": 1.3544397389726106
+    },
+    "ttftVisibleSec": {
+      "n": 3,
+      "mean": 9.910946944666666,
+      "min": 8.625890041999998,
+      "max": 11.794190500000001,
+      "sd": 1.3608581610175667
+    },
+    "ttftAnySec": {
+      "n": 3,
+      "mean": 9.910627639000001,
+      "min": 8.625711167000002,
+      "max": 11.793832875,
+      "sd": 1.3608112465294837
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.0030326666666666666,
+      "min": 0.002961,
+      "max": 0.0030705,
+      "sd": 0.00005070229010826059
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 2798.3333333333335,
+      "min": 2655,
+      "max": 2874,
+      "sd": 101.40458021652123
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 2002.6666666666667,
+      "min": 1867,
+      "max": 2093,
+      "sd": 97.67406115352335
+    },
+    "validRate": 1,
+    "coreValueProp": 3,
+    "runsWithHoliday": 3,
+    "runsHolidayInAvoid": 0,
+    "quotesNotFound": 0,
+    "numbersNotInSources": 0,
+    "oneLinerSimilarity": 0.5318181818181819,
+    "proofSetSimilarity": 0.566060606060606,
+    "adjectiveSets": [
+      "Playful/Friendly/Supportive",
+      "Playful/Friendly/Supportive",
+      "Playful/Friendly/Supportive"
+    ]
+  },
+  "briefs/anthropic/claude-haiku-5.5": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 32.011661972000006,
+      "min": 31.174530374,
+      "max": 32.663619,
+      "sd": 0.6218592820736083
+    },
+    "ttftVisibleSec": {
+      "n": 9,
+      "mean": 5.347860999999999,
+      "min": 4.0276450409999995,
+      "max": 6.381354499999998,
+      "sd": 0.6770403503427904
+    },
+    "ttftAnySec": {
+      "n": 9,
+      "mean": 5.347368157444443,
+      "min": 4.026947666,
+      "max": 6.381158166999998,
+      "sd": 0.677096509754716
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.0030763,
+      "min": 0.0030653,
+      "max": 0.0030943,
+      "sd": 0.000012832251036613396
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 5037,
+      "min": 5015,
+      "max": 5073,
+      "sd": 25.664502073226878
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 2173,
+      "min": 2126,
+      "max": 2238,
+      "sd": 47.462265713582056
+    },
+    "validRate": 1,
+    "distinctAnglesRuns": 3,
+    "headlinesOver": 0,
+    "ctasOver": 0,
+    "scenesOver": 4,
+    "priceWrong": 0,
+    "priceMalformed": 0,
+    "hype": 0,
+    "angleSetsPerProduct": {
+      "leopard": [
+        "gift+offer+problem-solution",
+        "gift+offer+problem-solution",
+        "gift+offer+problem-solution"
+      ],
+      "matcha-green": [
+        "feature+gift+problem-solution",
+        "feature+gift+problem-solution",
+        "feature+gift+problem-solution"
+      ],
+      "sienna-sketches": [
+        "gift+problem-solution+social-proof",
+        "offer+problem-solution+social-proof",
+        "gift+offer+problem-solution"
+      ]
+    }
+  },
+  "chat/anthropic/claude-haiku-5.5": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 7.44703629166666,
+      "min": 6.537347708000001,
+      "max": 8.42357254199998,
+      "sd": 0.7714974568995215
+    },
+    "ttftVisibleSec": {
+      "n": 12,
+      "mean": 0.886158336833332,
+      "min": 0.5213054999999995,
+      "max": 1.4912380419999973,
+      "sd": 0.3769927612215736
+    },
+    "ttftAnySec": {
+      "n": 12,
+      "mean": 0.9600934514999988,
+      "min": 0.5477795419999966,
+      "max": 1.4907601670000004,
+      "sd": 0.3387993875022813
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.0019393,
+      "min": 0.001818,
+      "max": 0.0020532,
+      "sd": 0.00009616246669049203
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 1128.6666666666667,
+      "min": 964,
+      "max": 1291,
+      "sd": 133.507386395743
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 296,
+      "min": 230,
+      "max": 374,
+      "sd": 59.39696961966999
+    },
+    "passRate": 1,
+    "failedChecks": [
+      [],
+      [],
+      []
+    ],
+    "feedbackHeadlines": [
+      "Oops, Not Today, Phone! 🙌",
+      "Drop-proof fingers? Get in the Loop™",
+      "Get in the Loop™ & StoptheDrop®!"
+    ],
+    "firstAdShowedPrice": 3,
+    "firstHeadlines": [
+      "Tired of dropping your phone?",
+      "Tired of dropping your phone?",
+      "Tired of dropping your phone?"
+    ],
+    "modelCalls": {
+      "n": 3,
+      "mean": 4,
+      "min": 4,
+      "max": 4,
+      "sd": 0
+    }
+  },
+  "brand/openai/gpt-6.2-astra": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 9.765020208333333,
+      "min": 9.143824582999999,
+      "max": 10.460845957999998,
+      "sd": 0.5402552280451828
+    },
+    "ttftVisibleSec": {
+      "n": 3,
+      "mean": 2.6290878890000022,
+      "min": 2.294931583,
+      "max": 3.2203499170000067,
+      "sd": 0.4192670488997785
+    },
+    "ttftAnySec": {
+      "n": 3,
+      "mean": 2.6290878890000022,
+      "min": 2.294931583,
+      "max": 3.2203499170000067,
+      "sd": 0.4192670488997785
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.06047546666666667,
+      "min": 0.0279512,
+      "max": 0.125164,
+      "sd": 0.04574193669280837
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 591.6666666666666,
+      "min": 574,
+      "max": 605,
+      "sd": 13.02134998974974
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "sd": 0
+    },
+    "validRate": 1,
+    "coreValueProp": 3,
+    "runsWithHoliday": 0,
+    "runsHolidayInAvoid": 1,
+    "quotesNotFound": 0,
+    "numbersNotInSources": 0,
+    "oneLinerSimilarity": 0.8269980506822612,
+    "proofSetSimilarity": 0.7475537738695633,
+    "adjectiveSets": [
+      "playful/conversational/upbeat",
+      "playful/conversational/encouraging",
+      "playful/conversational/reassuring"
+    ]
+  },
+  "briefs/openai/gpt-6.2-astra": {
+    "runs": 3,
+    "failedAttempts": 1,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 36.09855663899999,
+      "min": 34.763127083999976,
+      "max": 38.406997042,
+      "sd": 1.6390057251167103
+    },
+    "ttftVisibleSec": {
+      "n": 9,
+      "mean": 2.202960254666665,
+      "min": 1.654636290999999,
+      "max": 4.061297875,
+      "sd": 0.7002242124719739
+    },
+    "ttftAnySec": {
+      "n": 9,
+      "mean": 2.202960254666665,
+      "min": 1.654636290999999,
+      "max": 4.061297875,
+      "sd": 0.7002242124719739
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.087442,
+      "min": 0.07684200000000001,
+      "max": 0.108042,
+      "sd": 0.014568459081179446
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 1903,
+      "min": 1888,
+      "max": 1918,
+      "sd": 12.24744871391589
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "sd": 0
+    },
+    "validRate": 1,
+    "distinctAnglesRuns": 3,
+    "headlinesOver": 0,
+    "ctasOver": 0,
+    "scenesOver": 0,
+    "priceWrong": 0,
+    "priceMalformed": 0,
+    "hype": 0,
+    "angleSetsPerProduct": {
+      "leopard": [
+        "gift+offer+problem-solution",
+        "gift+offer+problem-solution",
+        "gift+offer+problem-solution"
+      ],
+      "matcha-green": [
+        "gift+problem-solution+social-proof",
+        "gift+problem-solution+social-proof",
+        "gift+problem-solution+social-proof"
+      ],
+      "sienna-sketches": [
+        "gift+problem-solution+social-proof",
+        "gift+problem-solution+social-proof",
+        "gift+problem-solution+social-proof"
+      ]
+    }
+  },
+  "chat/openai/gpt-6.2-astra": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 17.80213880566667,
+      "min": 14.730448082999995,
+      "max": 21.246733126000006,
+      "sd": 2.673298276196276
+    },
+    "ttftVisibleSec": {
+      "n": 13,
+      "mean": 1.7998062981538443,
+      "min": 1.1545915830000013,
+      "max": 3.108980416999999,
+      "sd": 0.5128088615680385
+    },
+    "ttftAnySec": {
+      "n": 13,
+      "mean": 1.7999173781538451,
+      "min": 1.1545915830000013,
+      "max": 3.1091436669999966,
+      "sd": 0.5128527947331357
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.0408784,
+      "min": 0.0293924,
+      "max": 0.0490232,
+      "sd": 0.00835522950971426
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 453.3333333333333,
+      "min": 366,
+      "max": 540,
+      "sd": 71.03676669318658
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 29.666666666666668,
+      "min": 0,
+      "max": 65,
+      "sd": 26.83695627716046
+    },
+    "passRate": 0.6666666666666666,
+    "failedChecks": [
+      [],
+      [
+        "feedbackPriceKept",
+        "feedbackAskedAgain"
+      ],
+      []
+    ],
+    "feedbackHeadlines": [
+      "Sip, sip, hooray for the loop!",
+      "Sip, sip, hooray for the loop!",
+      "Sip happens. Get in the Loop™."
+    ],
+    "firstAdShowedPrice": 0,
+    "firstHeadlines": [
+      "Coffee in one hand. Loopy in the other.",
+      "Coffee in one hand. Loopy in the other.",
+      "Tired of dropping your phone?"
+    ],
+    "modelCalls": {
+      "n": 3,
+      "mean": 4.333333333333333,
+      "min": 4,
+      "max": 5,
+      "sd": 0.4714045207910317
+    }
+  },
+  "brand/openai/gpt-6-luna": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 5.564705791666667,
+      "min": 4.965764416000002,
+      "max": 5.8670726669999995,
+      "sd": 0.42352211002193135
+    },
+    "ttftVisibleSec": {
+      "n": 3,
+      "mean": 3.031054805666667,
+      "min": 2.900186375000001,
+      "max": 3.1389317500000002,
+      "sd": 0.09881394926437743
+    },
+    "ttftAnySec": {
+      "n": 3,
+      "mean": 3.031054805666667,
+      "min": 2.900186375000001,
+      "max": 3.1389317500000002,
+      "sd": 0.09881394926437743
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.0009304266666666667,
+      "min": 0.00049424,
+      "max": 0.0017108,
+      "sd": 0.0005530840228713496
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 879.6666666666666,
+      "min": 785,
+      "max": 969,
+      "sd": 75.21229213957577
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 327,
+      "min": 278,
+      "max": 371,
+      "sd": 38.13135192987524
+    },
+    "validRate": 1,
+    "coreValueProp": 3,
+    "runsWithHoliday": 1,
+    "runsHolidayInAvoid": 0,
+    "quotesNotFound": 0,
+    "numbersNotInSources": 0,
+    "oneLinerSimilarity": 0.6708089668615984,
+    "proofSetSimilarity": 0.532258064516129,
+    "adjectiveSets": [
+      "playful/friendly/confident",
+      "Playful/Friendly/Confident",
+      "playful/reassuring/practical"
+    ]
+  },
+  "briefs/openai/gpt-6-luna": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 14.34610029133333,
+      "min": 11.996108207999997,
+      "max": 16.220369875,
+      "sd": 1.7570487719161805
+    },
+    "ttftVisibleSec": {
+      "n": 9,
+      "mean": 2.3710881572222227,
+      "min": 1.4003749160000007,
+      "max": 3.4354305409999997,
+      "sd": 0.7000326864664599
+    },
+    "ttftAnySec": {
+      "n": 9,
+      "mean": 2.3710881572222227,
+      "min": 1.4003749160000007,
+      "max": 3.4354305409999997,
+      "sd": 0.7000326864664599
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.0016517333333333332,
+      "min": 0.0015664,
+      "max": 0.0017388999999999998,
+      "sd": 0.0000704347609888438
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 2697.6666666666665,
+      "min": 2527,
+      "max": 2872,
+      "sd": 140.86952197768764
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 1086,
+      "min": 916,
+      "max": 1276,
+      "sd": 147.648230602334
+    },
+    "validRate": 1,
+    "distinctAnglesRuns": 3,
+    "headlinesOver": 0,
+    "ctasOver": 0,
+    "scenesOver": 0,
+    "priceWrong": 0,
+    "priceMalformed": 0,
+    "hype": 0,
+    "angleSetsPerProduct": {
+      "leopard": [
+        "feature+offer+problem-solution",
+        "feature+offer+problem-solution",
+        "feature+offer+problem-solution"
+      ],
+      "matcha-green": [
+        "feature+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof",
+        "feature+lifestyle+problem-solution"
+      ],
+      "sienna-sketches": [
+        "feature+problem-solution+social-proof",
+        "feature+problem-solution+social-proof",
+        "feature+problem-solution+social-proof"
+      ]
+    }
+  },
+  "chat/openai/gpt-6-luna": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 5.445208528666665,
+      "min": 5.208598791999997,
+      "max": 5.885981708999999,
+      "sd": 0.31195505857760136
+    },
+    "ttftVisibleSec": {
+      "n": 12,
+      "mean": 0.7296583368333334,
+      "min": 0.4187208329999994,
+      "max": 1.1371729170000036,
+      "sd": 0.25063047587320153
+    },
+    "ttftAnySec": {
+      "n": 12,
+      "mean": 0.7297746459166675,
+      "min": 0.4187208329999994,
+      "max": 1.1373639170000025,
+      "sd": 0.2506966659185122
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.0006580316666666666,
+      "min": 0.00063494,
+      "max": 0.00067124,
+      "sd": 0.0000163846006630888
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 593.6666666666666,
+      "min": 555,
+      "max": 613,
+      "sd": 27.341462205879836
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 215.33333333333334,
+      "min": 181,
+      "max": 240,
+      "sd": 25.037749277618566
+    },
+    "passRate": 1,
+    "failedChecks": [
+      [],
+      [],
+      []
+    ],
+    "feedbackHeadlines": [
+      "Get in the Loop™",
+      "Loop In. Head Out.",
+      "Phone Drops? Get in the Loop!"
+    ],
+    "firstAdShowedPrice": 3,
+    "firstHeadlines": [
+      "A Comfier One-Handed Grip",
+      "A Comfier Grip, On the Go",
+      "Tired of Dropping Your Phone?"
+    ],
+    "modelCalls": {
+      "n": 3,
+      "mean": 4,
+      "min": 4,
+      "max": 4,
+      "sd": 0
+    }
+  },
+  "brand/google/gemini-4-carbon": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 17.063467110999998,
+      "min": 16.408784124999997,
+      "max": 18.263439,
+      "sd": 0.8496827514398257
+    },
+    "ttftVisibleSec": {
+      "n": 3,
+      "mean": 5.762034819333334,
+      "min": 5.151383167,
+      "max": 6.872263625,
+      "sd": 0.7863588607334651
+    },
+    "ttftAnySec": {
+      "n": 3,
+      "mean": 5.762034819333334,
+      "min": 5.151383167,
+      "max": 6.872263625,
+      "sd": 0.7863588607334651
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.05499186666666667,
+      "min": 0.0262596,
+      "max": 0.069488,
+      "sd": 0.02031705787186936
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 805.6666666666666,
+      "min": 790,
+      "max": 820,
+      "sd": 12.283683848458853
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "sd": 0
+    },
+    "validRate": 1,
+    "coreValueProp": 3,
+    "runsWithHoliday": 0,
+    "runsHolidayInAvoid": 0,
+    "quotesNotFound": 0,
+    "numbersNotInSources": 0,
+    "oneLinerSimilarity": 0.4869590643274854,
+    "proofSetSimilarity": 0.5500809268251129,
+    "adjectiveSets": [
+      "playful/enthusiastic/personable",
+      "playful/friendly/enthusiastic",
+      "playful/friendly/customer-obsessed"
+    ]
+  },
+  "briefs/google/gemini-4-carbon": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 74.24209574933333,
+      "min": 65.73682483200001,
+      "max": 78.998933833,
+      "sd": 6.0282084303704435
+    },
+    "ttftVisibleSec": {
+      "n": 9,
+      "mean": 18.206303976666668,
+      "min": 8.846921458,
+      "max": 40.708831583,
+      "sd": 12.406056891712481
+    },
+    "ttftAnySec": {
+      "n": 9,
+      "mean": 18.206303976666668,
+      "min": 8.846921458,
+      "max": 40.708831583,
+      "sd": 12.406056891712481
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.09653333333333335,
+      "min": 0.08978,
+      "max": 0.10146000000000001,
+      "sd": 0.004940184432004766
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 3976.6666666666665,
+      "min": 3639,
+      "max": 4223,
+      "sd": 247.00922160023816
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 2109.6666666666665,
+      "min": 1808,
+      "max": 2323,
+      "sd": 219.32978720537608
+    },
+    "validRate": 1,
+    "distinctAnglesRuns": 3,
+    "headlinesOver": 0,
+    "ctasOver": 0,
+    "scenesOver": 0,
+    "priceWrong": 0,
+    "priceMalformed": 5,
+    "hype": 0,
+    "angleSetsPerProduct": {
+      "leopard": [
+        "offer+problem-solution+social-proof",
+        "offer+problem-solution+social-proof",
+        "offer+problem-solution+social-proof"
+      ],
+      "matcha-green": [
+        "lifestyle+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof"
+      ],
+      "sienna-sketches": [
+        "lifestyle+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof"
+      ]
+    }
+  },
+  "chat/google/gemini-4-carbon": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 60.723038084,
+      "min": 50.010514750999995,
+      "max": 66.10165462600003,
+      "sd": 7.5749198834271905
+    },
+    "ttftVisibleSec": {
+      "n": 12,
+      "mean": 13.043061465500001,
+      "min": 4.694942125000002,
+      "max": 34.37310191699999,
+      "sd": 9.54658548629574
+    },
+    "ttftAnySec": {
+      "n": 12,
+      "mean": 13.043191125,
+      "min": 4.694942125000002,
+      "max": 34.373300208,
+      "sd": 9.546653743081695
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.07818693333333333,
+      "min": 0.075948,
+      "max": 0.08136399999999999,
+      "sd": 0.0023084388105865396
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 1835,
+      "min": 1682,
+      "max": 1945,
+      "sd": 111.59151700136827
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 1348.3333333333333,
+      "min": 1159,
+      "max": 1494,
+      "sd": 140.2054048728349
+    },
+    "passRate": 1,
+    "failedChecks": [
+      [],
+      [],
+      []
+    ],
+    "feedbackHeadlines": [
+      "Sip, scroll, and StoptheDrop®!",
+      "Look ma, one hand! StoptheDrop®",
+      "Hold your matcha & StoptheDrop®!"
+    ],
+    "firstAdShowedPrice": 3,
+    "firstHeadlines": [
+      "Tired of dropping your phone?",
+      "Tired of dropping your phone?",
+      "Tired of dropping your phone?"
+    ],
+    "modelCalls": {
+      "n": 3,
+      "mean": 4,
+      "min": 4,
+      "max": 4,
+      "sd": 0
+    }
+  },
+  "brand/google/gemini-4-hydrogen": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 29.331413708333333,
+      "min": 26.794655791999997,
+      "max": 31.661502875,
+      "sd": 1.992248999061613
+    },
+    "ttftVisibleSec": {
+      "n": 3,
+      "mean": 25.974634847,
+      "min": 23.72695175,
+      "max": 28.14370075,
+      "sd": 1.8039869603454408
+    },
+    "ttftAnySec": {
+      "n": 3,
+      "mean": 25.974634847,
+      "min": 23.72695175,
+      "max": 28.14370075,
+      "sd": 1.8039869603454408
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.05010395,
+      "min": 0.04027185,
+      "max": 0.057555,
+      "sd": 0.007253912406763679
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 4736,
+      "min": 4343,
+      "max": 5019,
+      "sd": 286.7275129224028
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 4181.333333333333,
+      "min": 3825,
+      "max": 4451,
+      "sd": 262.80833742905156
+    },
+    "validRate": 1,
+    "coreValueProp": 3,
+    "runsWithHoliday": 3,
+    "runsHolidayInAvoid": 0,
+    "quotesNotFound": 0,
+    "numbersNotInSources": 0,
+    "oneLinerSimilarity": 0.7388888888888889,
+    "proofSetSimilarity": 0.5017459532056266,
+    "adjectiveSets": [
+      "Playful/Friendly/Enthusiastic",
+      "Playful/Friendly/Supportive",
+      "Playful/Warm/Confident"
+    ]
+  },
+  "briefs/google/gemini-4-hydrogen": {
+    "runs": 3,
+    "failedAttempts": 0,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 61.544524249333335,
+      "min": 55.794656708000005,
+      "max": 66.788934249,
+      "sd": 4.502602962506241
+    },
+    "ttftVisibleSec": {
+      "n": 9,
+      "mean": 16.816271449000002,
+      "min": 13.231475208000003,
+      "max": 25.716286542000002,
+      "sd": 3.613487039059595
+    },
+    "ttftAnySec": {
+      "n": 9,
+      "mean": 16.816271449000002,
+      "min": 13.231475208000003,
+      "max": 25.716286542000002,
+      "sd": 3.613487039059595
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.07936349999999999,
+      "min": 0.0717285,
+      "max": 0.0866535,
+      "sd": 0.006097987372896075
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 9730,
+      "min": 8712,
+      "max": 10702,
+      "sd": 813.0649830528102
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 7925,
+      "min": 6844,
+      "max": 9104,
+      "sd": 925.2397887394741
+    },
+    "validRate": 1,
+    "distinctAnglesRuns": 2,
+    "headlinesOver": 0,
+    "ctasOver": 0,
+    "scenesOver": 0,
+    "priceWrong": 0,
+    "priceMalformed": 0,
+    "hype": 0,
+    "angleSetsPerProduct": {
+      "leopard": [
+        "offer+problem-solution+social-proof",
+        "offer+problem-solution+social-proof",
+        "problem-solution"
+      ],
+      "matcha-green": [
+        "lifestyle+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof"
+      ],
+      "sienna-sketches": [
+        "lifestyle+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof",
+        "lifestyle+problem-solution+social-proof"
+      ]
+    }
+  },
+  "chat/google/gemini-4-hydrogen": {
+    "runs": 3,
+    "failedAttempts": 1,
+    "callErrors": 0,
+    "totalSec": {
+      "n": 3,
+      "mean": 15.161240971666665,
+      "min": 14.330812540999991,
+      "max": 16.03672637500001,
+      "sd": 0.6971647822179851
+    },
+    "ttftVisibleSec": {
+      "n": 12,
+      "mean": 3.134582159666665,
+      "min": 1.3152188329999916,
+      "max": 6.732921707999995,
+      "sd": 1.8516438334348218
+    },
+    "ttftAnySec": {
+      "n": 12,
+      "mean": 3.134656913250002,
+      "min": 1.315310750000004,
+      "max": 6.733012499999997,
+      "sd": 1.8516714669093697
+    },
+    "costUsd": {
+      "n": 3,
+      "mean": 0.0292732,
+      "min": 0.0287373,
+      "max": 0.029670299999999997,
+      "sd": 0.0003933372852908799
+    },
+    "outputTokens": {
+      "n": 3,
+      "mean": 1868.6666666666667,
+      "min": 1749,
+      "max": 1991,
+      "sd": 98.81407906883624
+    },
+    "reasoningTokens": {
+      "n": 3,
+      "mean": 1424.3333333333333,
+      "min": 1312,
+      "max": 1525,
+      "sd": 87.34732712313271
+    },
+    "passRate": 1,
+    "failedChecks": [
+      [],
+      [],
+      []
+    ],
+    "feedbackHeadlines": [
+      "Hands full? Get in the Loop™!",
+      "Hands full? StoptheDrop®!",
+      "Sip matcha & StoptheDrop®!"
+    ],
+    "firstAdShowedPrice": 3,
+    "firstHeadlines": [
+      "Tired of dropping your phone?",
+      "Tired of dropping your phone?",
+      "Tired of dropping your phone?"
+    ],
+    "modelCalls": {
+      "n": 3,
+      "mean": 4,
+      "min": 4,
+      "max": 4,
+      "sd": 0
+    }
+  }
+}

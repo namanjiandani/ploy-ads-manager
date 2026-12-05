@@ -1,0 +1,397 @@
+{
+  "task": "briefs",
+  "model": "anthropic/claude-haiku-5.5",
+  "calls": [
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "startedAt": "2026-12-05T06:12:21.097Z",
+      "totalMs": 10885.123833000001,
+      "ttftAnyMs": 5748.41475,
+      "ttftVisibleMs": 5749.187000000002,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 234,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"offer\",\"angle_idea\":\"The Leopard case is on sale now, so the sale price is the reason to buy today.\",\"headline\":\"Save $12 on the Leopard case\",\"cta\":\"Shop now\",\"price_text\":\"$27.99 (was $39.99)\",\"scene_description\":\"Bright, clean studio shot on a soft white background. A hand with relaxed fingers holds a phone in a matte leopard-print case, the built-in finger loop visible and hooked over the fingers. The case shows warm tan and dark brown spots with a matte, soft-touch finish. Soft diffused daylight from the upper left, gentle shadow under the phone. The top 15-35% of the frame is a calm, low-detail white wall with no objects, faces or text. The 68-80% band is a calm, low-detail soft gradient with no objects, faces or text. No text, letters, logos or UI anywhere in the image.\"},{\"angle\":\"problem-solution\",\"angle_idea\":\"The finger loop stops your phone from slipping out of your hand, so you stop dropping it.\",\"headline\":\"Tired of dropping your phone?\",\"cta\":\"Get in the Loop\",\"price_text\":\"$27.99 (was $39.99)\",\"scene_description\":\"Bright lifestyle shot of a commuter standing on a sunlit city sidewalk, blurred street and greenery in the background. Their hand, seen from the side, grips a phone in a matte leopard-print case by the finger loop, fingers through the loop, the phone angled slightly as if mid-step with no panic. Warm, natural morning light, cream and tan tones with soft green accents from the background. The top 15-35% of the frame is a calm, low-detail soft blurred sky with no objects, faces or text. The 68-80% band is a calm, low-detail blurred pavement area with no objects, faces or text. No text, letters, logos or UI anywhere in the image.\"},{\"angle\":\"gift\",\"angle_idea\":\"The Leopard case is a fun, useful gift that comes ready to give with a matching microfiber bag.\",\"headline\":\"The gift they will actually use\",\"cta\":\"Shop now\",\"price_text\":\"$27.99 (was $39.99)\",\"scene_description\":\"Bright, clean studio shot on a plain soft white background. A matte leopard-print phone case sits upright on a neatly folded microfiber bag of matching color, with a black and gold loop strap laid beside it. The arrangement is simple and gift-ready, lit by soft diffused light from the upper right with gentle shadows. Warm tan, dark brown and gold tones. The top 15-35% of the frame is a calm, low-detail white background with no objects, faces or text. The 68-80% band is a calm, low-detail soft gradient with no objects, faces or text. No text, letters, logos or UI anywhere in the image.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1878,
+        "inputTokenDetails": {
+          "noCacheTokens": 1878,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 1651,
+        "outputTokenDetails": {
+          "textTokens": 926,
+          "reasoningTokens": 725
+        },
+        "totalTokens": 3529,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 1878,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1651,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 725
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0010133",
+          "marketCost": "0.0010133",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "offer",
+            "angle_idea": "The Leopard case is on sale now, so the sale price is the reason to buy today.",
+            "headline": "Save $12 on the Leopard case",
+            "cta": "Shop now",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Bright, clean studio shot on a soft white background. A hand with relaxed fingers holds a phone in a matte leopard-print case, the built-in finger loop visible and hooked over the fingers. The case shows warm tan and dark brown spots with a matte, soft-touch finish. Soft diffused daylight from the upper left, gentle shadow under the phone. The top 15-35% of the frame is a calm, low-detail white wall with no objects, faces or text. The 68-80% band is a calm, low-detail soft gradient with no objects, faces or text. No text, letters, logos or UI anywhere in the image."
+          },
+          {
+            "angle": "problem-solution",
+            "angle_idea": "The finger loop stops your phone from slipping out of your hand, so you stop dropping it.",
+            "headline": "Tired of dropping your phone?",
+            "cta": "Get in the Loop",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Bright lifestyle shot of a commuter standing on a sunlit city sidewalk, blurred street and greenery in the background. Their hand, seen from the side, grips a phone in a matte leopard-print case by the finger loop, fingers through the loop, the phone angled slightly as if mid-step with no panic. Warm, natural morning light, cream and tan tones with soft green accents from the background. The top 15-35% of the frame is a calm, low-detail soft blurred sky with no objects, faces or text. The 68-80% band is a calm, low-detail blurred pavement area with no objects, faces or text. No text, letters, logos or UI anywhere in the image."
+          },
+          {
+            "angle": "gift",
+            "angle_idea": "The Leopard case is a fun, useful gift that comes ready to give with a matching microfiber bag.",
+            "headline": "The gift they will actually use",
+            "cta": "Shop now",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Bright, clean studio shot on a plain soft white background. A matte leopard-print phone case sits upright on a neatly folded microfiber bag of matching color, with a black and gold loop strap laid beside it. The arrangement is simple and gift-ready, lit by soft diffused light from the upper right with gentle shadows. Warm tan, dark brown and gold tones. The top 15-35% of the frame is a calm, low-detail white background with no objects, faces or text. The 68-80% band is a calm, low-detail soft gradient with no objects, faces or text. No text, letters, logos or UI anywhere in the image."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0010133,
+        "source": "gateway"
+      },
+      "product": "leopard"
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "startedAt": "2026-12-05T06:12:31.984Z",
+      "totalMs": 9374.054790999999,
+      "ttftAnyMs": 4026.947666,
+      "ttftVisibleMs": 4027.6450409999998,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 247,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"problem-solution\",\"angle_idea\":\"The built-in finger loop stops the drop before it happens, so the phone stays put in your hand.\",\"headline\":\"Tired of dropping your phone?\",\"cta\":\"Get in the Loop\",\"price_text\":\"$42.99\",\"scene_description\":\"Bright, clean lifestyle photo of a hand holding a Matcha Green phone case by its built-in finger loop, phone angled slightly as if caught mid-move, with a soft mint-tinted shadow beneath. Light is airy daylight from the left on a plain white studio backdrop with a gentle mint gradient. The case is the clear focal point, sharp and centered in the middle third of the frame, showing its matcha green color and the loop. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: plain white or soft mint gradient, with no objects, faces, hands, or text in them. No text, letters, logos, or UI anywhere in the image.\"},{\"angle\":\"feature\",\"angle_idea\":\"The loop gives you a secure one-handed grip and reach, so you can use your phone while juggling other things.\",\"headline\":\"Reach more with one hand\",\"cta\":\"Shop now\",\"price_text\":\"$42.99\",\"scene_description\":\"Friendly lifestyle shot of a person's thumb and fingers resting through the finger loop of a Matcha Green phone case while the phone is held comfortably in one hand, with a coffee cup or tote bag suggested softly out of focus in the background. Warm natural window light on a simple, uncluttered neutral background with mint accents. The phone and hand fill the middle of the frame, clearly visible and sharp, with the matcha green case color prominent. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: blurred wall or soft gradient, with no objects, faces, or text in them. No text, letters, logos, or UI anywhere in the image.\"},{\"angle\":\"gift\",\"angle_idea\":\"A fun, useful Matcha Green case is an easy gift for anyone who uses a phone every day.\",\"headline\":\"A gift they'll actually use\",\"cta\":\"Grab yours\",\"price_text\":\"$42.99\",\"scene_description\":\"Playful, bright studio still life of a Matcha Green phone case with its finger loop visible, resting on a clean white surface beside a small wrapped gift box with a mint ribbon, slightly out of focus. Soft even studio lighting with a faint mint reflection on the surface. The phone case sits centered in the middle of the frame, sharp and clearly visible, showing its matcha green color and loop. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: plain white or soft pale mint gradient, with no objects, faces, or text in them. No text, letters, logos, or UI anywhere in the image.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1847,
+        "inputTokenDetails": {
+          "noCacheTokens": 1847,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 1480,
+        "outputTokenDetails": {
+          "textTokens": 967,
+          "reasoningTokens": 513
+        },
+        "totalTokens": 3327,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 1847,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1480,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 513
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0009247",
+          "marketCost": "0.0009247",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "The built-in finger loop stops the drop before it happens, so the phone stays put in your hand.",
+            "headline": "Tired of dropping your phone?",
+            "cta": "Get in the Loop",
+            "price_text": "$42.99",
+            "scene_description": "Bright, clean lifestyle photo of a hand holding a Matcha Green phone case by its built-in finger loop, phone angled slightly as if caught mid-move, with a soft mint-tinted shadow beneath. Light is airy daylight from the left on a plain white studio backdrop with a gentle mint gradient. The case is the clear focal point, sharp and centered in the middle third of the frame, showing its matcha green color and the loop. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: plain white or soft mint gradient, with no objects, faces, hands, or text in them. No text, letters, logos, or UI anywhere in the image."
+          },
+          {
+            "angle": "feature",
+            "angle_idea": "The loop gives you a secure one-handed grip and reach, so you can use your phone while juggling other things.",
+            "headline": "Reach more with one hand",
+            "cta": "Shop now",
+            "price_text": "$42.99",
+            "scene_description": "Friendly lifestyle shot of a person's thumb and fingers resting through the finger loop of a Matcha Green phone case while the phone is held comfortably in one hand, with a coffee cup or tote bag suggested softly out of focus in the background. Warm natural window light on a simple, uncluttered neutral background with mint accents. The phone and hand fill the middle of the frame, clearly visible and sharp, with the matcha green case color prominent. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: blurred wall or soft gradient, with no objects, faces, or text in them. No text, letters, logos, or UI anywhere in the image."
+          },
+          {
+            "angle": "gift",
+            "angle_idea": "A fun, useful Matcha Green case is an easy gift for anyone who uses a phone every day.",
+            "headline": "A gift they'll actually use",
+            "cta": "Grab yours",
+            "price_text": "$42.99",
+            "scene_description": "Playful, bright studio still life of a Matcha Green phone case with its finger loop visible, resting on a clean white surface beside a small wrapped gift box with a mint ribbon, slightly out of focus. Soft even studio lighting with a faint mint reflection on the surface. The phone case sits centered in the middle of the frame, sharp and clearly visible, showing its matcha green color and loop. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: plain white or soft pale mint gradient, with no objects, faces, or text in them. No text, letters, logos, or UI anywhere in the image."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0009247,
+        "source": "gateway"
+      },
+      "product": "matcha-green"
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "startedAt": "2026-12-05T06:12:41.360Z",
+      "totalMs": 10915.351749999998,
+      "ttftAnyMs": 6381.158166999998,
+      "ttftVisibleMs": 6381.354499999998,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 209,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"offer\",\"angle_idea\":\"Try the Sienna Sketches case risk-free for 30 days, so there is nothing to lose.\",\"headline\":\"Try it risk-free for 30 days\",\"cta\":\"Shop now\",\"price_text\":\"$39.99\",\"scene_description\":\"Bright, clean studio shot on a plain white background with soft mint accents. A relaxed hand holds the Sienna Sketches phone case by its built-in finger loop, phone upright and fully visible, centered in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail soft white wall area with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Even natural light, crisp focus on the case, friendly and simple mood. No text, letters, logos or UI anywhere in the image.\"},{\"angle\":\"problem-solution\",\"angle_idea\":\"The built-in finger loop stops the drop, so the phone stays secure in one hand.\",\"headline\":\"Tired of dropping your phone?\",\"cta\":\"Get in the Loop™\",\"price_text\":\"$39.99\",\"scene_description\":\"Bright, clean lifestyle shot with a plain white and soft mint color palette. A person's hand grips the Sienna Sketches phone case by its finger loop, phone angled slightly as if just caught mid-motion, with the case clearly visible in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail blurred white background with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Sharp focus on the loop and case, cheerful and direct mood. No text, letters, logos or UI anywhere in the image.\"},{\"angle\":\"social-proof\",\"angle_idea\":\"Thousands of happy customers rate the case five stars, so it is a trusted choice.\",\"headline\":\"70,000+ five-star reviews\",\"cta\":\"Shop now\",\"price_text\":\"$39.99\",\"scene_description\":\"Bright, clean studio shot on a simple white background with soft mint accents. Two hands hold the Sienna Sketches phone case by its finger loop, one hand steadying the phone while the other shows the loop, case centered in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail plain white wall area with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Warm, friendly, even lighting with crisp detail on the case. No text, letters, logos or UI anywhere in the image.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1853,
+        "inputTokenDetails": {
+          "noCacheTokens": 1853,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 1892,
+        "outputTokenDetails": {
+          "textTokens": 892,
+          "reasoningTokens": 1000
+        },
+        "totalTokens": 3745,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 1853,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1892,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 1000
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0011313",
+          "marketCost": "0.0011313",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "offer",
+            "angle_idea": "Try the Sienna Sketches case risk-free for 30 days, so there is nothing to lose.",
+            "headline": "Try it risk-free for 30 days",
+            "cta": "Shop now",
+            "price_text": "$39.99",
+            "scene_description": "Bright, clean studio shot on a plain white background with soft mint accents. A relaxed hand holds the Sienna Sketches phone case by its built-in finger loop, phone upright and fully visible, centered in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail soft white wall area with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Even natural light, crisp focus on the case, friendly and simple mood. No text, letters, logos or UI anywhere in the image."
+          },
+          {
+            "angle": "problem-solution",
+            "angle_idea": "The built-in finger loop stops the drop, so the phone stays secure in one hand.",
+            "headline": "Tired of dropping your phone?",
+            "cta": "Get in the Loop™",
+            "price_text": "$39.99",
+            "scene_description": "Bright, clean lifestyle shot with a plain white and soft mint color palette. A person's hand grips the Sienna Sketches phone case by its finger loop, phone angled slightly as if just caught mid-motion, with the case clearly visible in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail blurred white background with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Sharp focus on the loop and case, cheerful and direct mood. No text, letters, logos or UI anywhere in the image."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Thousands of happy customers rate the case five stars, so it is a trusted choice.",
+            "headline": "70,000+ five-star reviews",
+            "cta": "Shop now",
+            "price_text": "$39.99",
+            "scene_description": "Bright, clean studio shot on a simple white background with soft mint accents. Two hands hold the Sienna Sketches phone case by its finger loop, one hand steadying the phone while the other shows the loop, case centered in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail plain white wall area with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Warm, friendly, even lighting with crisp detail on the case. No text, letters, logos or UI anywhere in the image."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0011313,
+        "source": "gateway"
+      },
+      "product": "sienna-sketches"
+    }
+  ],
+  "output": {
+    "leopard": {
+      "briefs": [
+        {
+          "angle": "offer",
+          "angle_idea": "The Leopard case is on sale now, so the sale price is the reason to buy today.",
+          "headline": "Save $12 on the Leopard case",
+          "cta": "Shop now",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Bright, clean studio shot on a soft white background. A hand with relaxed fingers holds a phone in a matte leopard-print case, the built-in finger loop visible and hooked over the fingers. The case shows warm tan and dark brown spots with a matte, soft-touch finish. Soft diffused daylight from the upper left, gentle shadow under the phone. The top 15-35% of the frame is a calm, low-detail white wall with no objects, faces or text. The 68-80% band is a calm, low-detail soft gradient with no objects, faces or text. No text, letters, logos or UI anywhere in the image."
+        },
+        {
+          "angle": "problem-solution",
+          "angle_idea": "The finger loop stops your phone from slipping out of your hand, so you stop dropping it.",
+          "headline": "Tired of dropping your phone?",
+          "cta": "Get in the Loop",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Bright lifestyle shot of a commuter standing on a sunlit city sidewalk, blurred street and greenery in the background. Their hand, seen from the side, grips a phone in a matte leopard-print case by the finger loop, fingers through the loop, the phone angled slightly as if mid-step with no panic. Warm, natural morning light, cream and tan tones with soft green accents from the background. The top 15-35% of the frame is a calm, low-detail soft blurred sky with no objects, faces or text. The 68-80% band is a calm, low-detail blurred pavement area with no objects, faces or text. No text, letters, logos or UI anywhere in the image."
+        },
+        {
+          "angle": "gift",
+          "angle_idea": "The Leopard case is a fun, useful gift that comes ready to give with a matching microfiber bag.",
+          "headline": "The gift they will actually use",
+          "cta": "Shop now",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Bright, clean studio shot on a plain soft white background. A matte leopard-print phone case sits upright on a neatly folded microfiber bag of matching color, with a black and gold loop strap laid beside it. The arrangement is simple and gift-ready, lit by soft diffused light from the upper right with gentle shadows. Warm tan, dark brown and gold tones. The top 15-35% of the frame is a calm, low-detail white background with no objects, faces or text. The 68-80% band is a calm, low-detail soft gradient with no objects, faces or text. No text, letters, logos or UI anywhere in the image."
+        }
+      ]
+    },
+    "matcha-green": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "The built-in finger loop stops the drop before it happens, so the phone stays put in your hand.",
+          "headline": "Tired of dropping your phone?",
+          "cta": "Get in the Loop",
+          "price_text": "$42.99",
+          "scene_description": "Bright, clean lifestyle photo of a hand holding a Matcha Green phone case by its built-in finger loop, phone angled slightly as if caught mid-move, with a soft mint-tinted shadow beneath. Light is airy daylight from the left on a plain white studio backdrop with a gentle mint gradient. The case is the clear focal point, sharp and centered in the middle third of the frame, showing its matcha green color and the loop. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: plain white or soft mint gradient, with no objects, faces, hands, or text in them. No text, letters, logos, or UI anywhere in the image."
+        },
+        {
+          "angle": "feature",
+          "angle_idea": "The loop gives you a secure one-handed grip and reach, so you can use your phone while juggling other things.",
+          "headline": "Reach more with one hand",
+          "cta": "Shop now",
+          "price_text": "$42.99",
+          "scene_description": "Friendly lifestyle shot of a person's thumb and fingers resting through the finger loop of a Matcha Green phone case while the phone is held comfortably in one hand, with a coffee cup or tote bag suggested softly out of focus in the background. Warm natural window light on a simple, uncluttered neutral background with mint accents. The phone and hand fill the middle of the frame, clearly visible and sharp, with the matcha green case color prominent. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: blurred wall or soft gradient, with no objects, faces, or text in them. No text, letters, logos, or UI anywhere in the image."
+        },
+        {
+          "angle": "gift",
+          "angle_idea": "A fun, useful Matcha Green case is an easy gift for anyone who uses a phone every day.",
+          "headline": "A gift they'll actually use",
+          "cta": "Grab yours",
+          "price_text": "$42.99",
+          "scene_description": "Playful, bright studio still life of a Matcha Green phone case with its finger loop visible, resting on a clean white surface beside a small wrapped gift box with a mint ribbon, slightly out of focus. Soft even studio lighting with a faint mint reflection on the surface. The phone case sits centered in the middle of the frame, sharp and clearly visible, showing its matcha green color and loop. Keep the headline band (15-35% from the top) and the CTA band (68-80% from the top) calm, low-detail areas: plain white or soft pale mint gradient, with no objects, faces, or text in them. No text, letters, logos, or UI anywhere in the image."
+        }
+      ]
+    },
+    "sienna-sketches": {
+      "briefs": [
+        {
+          "angle": "offer",
+          "angle_idea": "Try the Sienna Sketches case risk-free for 30 days, so there is nothing to lose.",
+          "headline": "Try it risk-free for 30 days",
+          "cta": "Shop now",
+          "price_text": "$39.99",
+          "scene_description": "Bright, clean studio shot on a plain white background with soft mint accents. A relaxed hand holds the Sienna Sketches phone case by its built-in finger loop, phone upright and fully visible, centered in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail soft white wall area with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Even natural light, crisp focus on the case, friendly and simple mood. No text, letters, logos or UI anywhere in the image."
+        },
+        {
+          "angle": "problem-solution",
+          "angle_idea": "The built-in finger loop stops the drop, so the phone stays secure in one hand.",
+          "headline": "Tired of dropping your phone?",
+          "cta": "Get in the Loop™",
+          "price_text": "$39.99",
+          "scene_description": "Bright, clean lifestyle shot with a plain white and soft mint color palette. A person's hand grips the Sienna Sketches phone case by its finger loop, phone angled slightly as if just caught mid-motion, with the case clearly visible in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail blurred white background with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Sharp focus on the loop and case, cheerful and direct mood. No text, letters, logos or UI anywhere in the image."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Thousands of happy customers rate the case five stars, so it is a trusted choice.",
+          "headline": "70,000+ five-star reviews",
+          "cta": "Shop now",
+          "price_text": "$39.99",
+          "scene_description": "Bright, clean studio shot on a simple white background with soft mint accents. Two hands hold the Sienna Sketches phone case by its finger loop, one hand steadying the phone while the other shows the loop, case centered in the middle of the frame between roughly 35% and 68% of the height. The top 15-35% is a calm, low-detail plain white wall area with no objects, faces or text. The lower 68-80% is a calm, low-detail soft mint gradient with no objects, faces or text. Warm, friendly, even lighting with crisp detail on the case. No text, letters, logos or UI anywhere in the image."
+        }
+      ]
+    }
+  },
+  "outputValid": true,
+  "run": 2,
+  "ranAt": "2026-12-05T06:12:52.276Z",
+  "totalMs": 31174.530373999998,
+  "costUsd": 0.0030693
+}

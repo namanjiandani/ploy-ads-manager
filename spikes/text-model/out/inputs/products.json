@@ -1,0 +1,26 @@
+[
+  {
+    "handle": "leopard",
+    "title": "Leopard",
+    "url": "https://www.loopycases.com/products/leopard",
+    "price": "$27.99",
+    "compare_at_price": "$39.99",
+    "copy": "Matte finish, comes with a Black with Gold Text Super Loop and matching microfiber bag."
+  },
+  {
+    "handle": "matcha-green",
+    "title": "Matcha Green",
+    "url": "https://www.loopycases.com/products/matcha-green",
+    "price": "$42.99",
+    "compare_at_price": null,
+    "copy": null
+  },
+  {
+    "handle": "sienna-sketches",
+    "title": "Sienna Sketches",
+    "url": "https://www.loopycases.com/products/sienna-sketches",
+    "price": "$39.99",
+    "compare_at_price": null,
+    "copy": null
+  }
+]

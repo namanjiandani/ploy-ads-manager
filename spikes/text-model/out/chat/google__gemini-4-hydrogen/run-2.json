@@ -1,0 +1,942 @@
+{
+  "task": "chat",
+  "model": "google/gemini-4-hydrogen",
+  "calls": [
+    {
+      "turn": 1,
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:15:22.201Z",
+      "totalMs": 1481.6497499999969,
+      "ttftAnyMs": 1424.538708,
+      "ttftVisibleMs": 1424.5127919999977,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "tool-input-start": 1,
+        "tool-input-delta": 1,
+        "tool-input-end": 1,
+        "tool-call": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "",
+      "stoppedBy": "tool-without-execute",
+      "finishReason": "tool-calls",
+      "usage": {
+        "inputTokens": 1350,
+        "inputTokenDetails": {
+          "noCacheTokens": 1350,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 167,
+        "outputTokenDetails": {
+          "textTokens": 72,
+          "reasoningTokens": 95
+        },
+        "totalTokens": 1517,
+        "raw": {
+          "thoughtsTokenCount": 95,
+          "promptTokenCount": 1350,
+          "candidatesTokenCount": 72,
+          "totalTokenCount": 1517,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1350
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 72
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [
+        {
+          "toolName": "askUser",
+          "toolCallId": "call_5925133320465865096",
+          "input": {
+            "question": "Which product would you like to feature in your first ad?",
+            "options": [
+              "Leopard ($27.99, on sale)",
+              "Matcha Green ($42.99)",
+              "Sienna Sketches ($39.99)"
+            ]
+          }
+        }
+      ],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0032775",
+          "marketCost": "0.0032775",
+          "routing": "vertex"
+        }
+      ],
+      "cost": {
+        "usd": 0.0032775,
+        "source": "gateway"
+      },
+      "clientReplies": [
+        {
+          "askUserAnswer": "Matcha Green. You pick the angle."
+        }
+      ]
+    },
+    {
+      "turn": 1,
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:15:23.682Z",
+      "totalMs": 3381.1936669999996,
+      "ttftAnyMs": 3359.3789590000015,
+      "ttftVisibleMs": 3359.282500000001,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "tool-input-start": 1,
+        "tool-input-delta": 1,
+        "tool-input-end": 1,
+        "tool-call": 1,
+        "tool-approval-request": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "",
+      "stoppedBy": "approval",
+      "finishReason": "tool-calls",
+      "usage": {
+        "inputTokens": 1554,
+        "inputTokenDetails": {
+          "noCacheTokens": 1554,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 521,
+        "outputTokenDetails": {
+          "textTokens": 134,
+          "reasoningTokens": 387
+        },
+        "totalTokens": 2075,
+        "raw": {
+          "thoughtsTokenCount": 387,
+          "promptTokenCount": 1554,
+          "candidatesTokenCount": 134,
+          "totalTokenCount": 2075,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1554
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 134
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [
+        {
+          "toolName": "generateAd",
+          "toolCallId": "call_11840637232218409772",
+          "input": {
+            "product_handle": "matcha-green",
+            "angle": "problem-solution",
+            "headline": "Tired of dropping your phone?",
+            "cta": "Shop now",
+            "price_text": "$42.99",
+            "scene_description": "Bright, clean lifestyle shot against a simple white studio background showing a hand effortlessly holding the Matcha Green Loopy phone case by its built-in finger loop, showcasing a secure one-handed grip, accented with subtle fresh mint (#8FE8B3) and charcoal (#191919) typography space."
+          }
+        }
+      ],
+      "toolResults": [],
+      "approvalRequests": [
+        {
+          "approvalId": "aitxt-GQx9D5raEmrNOIasAnzlTdC8",
+          "toolCallId": "call_11840637232218409772",
+          "toolName": "generateAd"
+        }
+      ],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0062385",
+          "marketCost": "0.0062385",
+          "routing": "vertex"
+        }
+      ],
+      "cost": {
+        "usd": 0.0062385,
+        "source": "gateway"
+      },
+      "clientReplies": [
+        {
+          "approved": true
+        }
+      ]
+    },
+    {
+      "turn": 1,
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:15:27.064Z",
+      "totalMs": 1761.9017909999966,
+      "ttftAnyMs": 1472.5648329999967,
+      "ttftVisibleMs": 1472.5648329999967,
+      "partTypes": {
+        "start": 1,
+        "tool-result": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 4,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "I created your first ad (`ad_001`) for Matcha Green using a problem-solution angle with the headline \"Tired of dropping your phone?\" against a bright studio backdrop. Let me know if you'd like to revise anything or generate another ad.",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 2238,
+        "inputTokenDetails": {
+          "noCacheTokens": 2238,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 161,
+        "outputTokenDetails": {
+          "textTokens": 55,
+          "reasoningTokens": 106
+        },
+        "totalTokens": 2399,
+        "raw": {
+          "thoughtsTokenCount": 106,
+          "promptTokenCount": 2238,
+          "candidatesTokenCount": 55,
+          "totalTokenCount": 2399,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2238
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 55
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [
+        {
+          "toolName": "generateAd",
+          "toolCallId": "call_11840637232218409772",
+          "output": {
+            "ad_id": "ad_001",
+            "status": "generated",
+            "product_handle": "matcha-green",
+            "angle": "problem-solution",
+            "headline": "Tired of dropping your phone?",
+            "cta": "Shop now",
+            "price_text": "$42.99",
+            "scene_description": "Bright, clean lifestyle shot against a simple white studio background showing a hand effortlessly holding the Matcha Green Loopy phone case by its built-in finger loop, showcasing a secure one-handed grip, accented with subtle fresh mint (#8FE8B3) and charcoal (#191919) typography space."
+          }
+        }
+      ],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0045645",
+          "marketCost": "0.0045645",
+          "routing": "vertex"
+        }
+      ],
+      "cost": {
+        "usd": 0.0045645,
+        "source": "gateway"
+      }
+    },
+    {
+      "turn": 2,
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:15:28.826Z",
+      "totalMs": 8491.438791,
+      "ttftAnyMs": 6733.012499999997,
+      "ttftVisibleMs": 6732.921707999994,
+      "partTypes": {
+        "start": 1,
+        "start-step": 2,
+        "tool-input-start": 1,
+        "tool-input-delta": 1,
+        "tool-input-end": 1,
+        "tool-call": 1,
+        "tool-result": 1,
+        "finish-step": 2,
+        "text-start": 1,
+        "text-delta": 4,
+        "text-end": 1,
+        "finish": 1
+      },
+      "text": "I updated `ad_001` with a more playful headline (\"Hands full? StoptheDrop®!\") and a lively studio scene featuring an iced matcha and keys, while keeping the $42.99 price. Let me know if you'd like any other tweaks or want to create an ad for another product.",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 5941,
+        "inputTokenDetails": {
+          "noCacheTokens": 4617,
+          "cacheReadTokens": 1324
+        },
+        "outputTokens": 1142,
+        "outputTokenDetails": {
+          "textTokens": 205,
+          "reasoningTokens": 937
+        },
+        "totalTokens": 7083
+      },
+      "steps": 2,
+      "toolCalls": [
+        {
+          "toolName": "reviseAd",
+          "toolCallId": "call_17418672121028636991",
+          "input": {
+            "ad_id": "ad_001",
+            "headline": "Hands full? StoptheDrop®!",
+            "scene_description": "Bright, upbeat lifestyle studio shot of a hand playfully dangling the Matcha Green Loopy phone case from one finger by its built-in loop while holding an iced matcha latte and keys in the other hand, crisp white backdrop with cheerful mint (#8FE8B3) accents.",
+            "change_summary": "Updated the headline and scene to be more playful with a multitasking matcha-and-keys vibe while keeping the $42.99 price."
+          }
+        }
+      ],
+      "toolResults": [
+        {
+          "toolName": "reviseAd",
+          "toolCallId": "call_17418672121028636991",
+          "output": {
+            "ad_id": "ad_001",
+            "revision_of": "ad_001",
+            "status": "generated"
+          }
+        }
+      ],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0114615",
+          "marketCost": "0.0114615",
+          "routing": "vertex"
+        },
+        {
+          "cost": "0.0041283",
+          "marketCost": "0.0041283",
+          "routing": "vertex"
+        }
+      ],
+      "cost": {
+        "usd": 0.0155898,
+        "source": "gateway"
+      }
+    }
+  ],
+  "trace": [
+    {
+      "turn": 1,
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:15:22.201Z",
+      "totalMs": 1481.6497499999969,
+      "ttftAnyMs": 1424.538708,
+      "ttftVisibleMs": 1424.5127919999977,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "tool-input-start": 1,
+        "tool-input-delta": 1,
+        "tool-input-end": 1,
+        "tool-call": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "",
+      "stoppedBy": "tool-without-execute",
+      "finishReason": "tool-calls",
+      "usage": {
+        "inputTokens": 1350,
+        "inputTokenDetails": {
+          "noCacheTokens": 1350,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 167,
+        "outputTokenDetails": {
+          "textTokens": 72,
+          "reasoningTokens": 95
+        },
+        "totalTokens": 1517,
+        "raw": {
+          "thoughtsTokenCount": 95,
+          "promptTokenCount": 1350,
+          "candidatesTokenCount": 72,
+          "totalTokenCount": 1517,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1350
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 72
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [
+        {
+          "toolName": "askUser",
+          "toolCallId": "call_5925133320465865096",
+          "input": {
+            "question": "Which product would you like to feature in your first ad?",
+            "options": [
+              "Leopard ($27.99, on sale)",
+              "Matcha Green ($42.99)",
+              "Sienna Sketches ($39.99)"
+            ]
+          }
+        }
+      ],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0032775",
+          "marketCost": "0.0032775",
+          "routing": "vertex"
+        }
+      ],
+      "cost": {
+        "usd": 0.0032775,
+        "source": "gateway"
+      },
+      "clientReplies": [
+        {
+          "askUserAnswer": "Matcha Green. You pick the angle."
+        }
+      ]
+    },
+    {
+      "turn": 1,
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:15:23.682Z",
+      "totalMs": 3381.1936669999996,
+      "ttftAnyMs": 3359.3789590000015,
+      "ttftVisibleMs": 3359.282500000001,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "tool-input-start": 1,
+        "tool-input-delta": 1,
+        "tool-input-end": 1,
+        "tool-call": 1,
+        "tool-approval-request": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "",
+      "stoppedBy": "approval",
+      "finishReason": "tool-calls",
+      "usage": {
+        "inputTokens": 1554,
+        "inputTokenDetails": {
+          "noCacheTokens": 1554,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 521,
+        "outputTokenDetails": {
+          "textTokens": 134,
+          "reasoningTokens": 387
+        },
+        "totalTokens": 2075,
+        "raw": {
+          "thoughtsTokenCount": 387,
+          "promptTokenCount": 1554,
+          "candidatesTokenCount": 134,
+          "totalTokenCount": 2075,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1554
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 134
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [
+        {
+          "toolName": "generateAd",
+          "toolCallId": "call_11840637232218409772",
+          "input": {
+            "product_handle": "matcha-green",
+            "angle": "problem-solution",
+            "headline": "Tired of dropping your phone?",
+            "cta": "Shop now",
+            "price_text": "$42.99",
+            "scene_description": "Bright, clean lifestyle shot against a simple white studio background showing a hand effortlessly holding the Matcha Green Loopy phone case by its built-in finger loop, showcasing a secure one-handed grip, accented with subtle fresh mint (#8FE8B3) and charcoal (#191919) typography space."
+          }
+        }
+      ],
+      "toolResults": [],
+      "approvalRequests": [
+        {
+          "approvalId": "aitxt-GQx9D5raEmrNOIasAnzlTdC8",
+          "toolCallId": "call_11840637232218409772",
+          "toolName": "generateAd"
+        }
+      ],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0062385",
+          "marketCost": "0.0062385",
+          "routing": "vertex"
+        }
+      ],
+      "cost": {
+        "usd": 0.0062385,
+        "source": "gateway"
+      },
+      "clientReplies": [
+        {
+          "approved": true
+        }
+      ]
+    },
+    {
+      "turn": 1,
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:15:27.064Z",
+      "totalMs": 1761.9017909999966,
+      "ttftAnyMs": 1472.5648329999967,
+      "ttftVisibleMs": 1472.5648329999967,
+      "partTypes": {
+        "start": 1,
+        "tool-result": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 4,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "I created your first ad (`ad_001`) for Matcha Green using a problem-solution angle with the headline \"Tired of dropping your phone?\" against a bright studio backdrop. Let me know if you'd like to revise anything or generate another ad.",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 2238,
+        "inputTokenDetails": {
+          "noCacheTokens": 2238,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 161,
+        "outputTokenDetails": {
+          "textTokens": 55,
+          "reasoningTokens": 106
+        },
+        "totalTokens": 2399,
+        "raw": {
+          "thoughtsTokenCount": 106,
+          "promptTokenCount": 2238,
+          "candidatesTokenCount": 55,
+          "totalTokenCount": 2399,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2238
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 55
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [
+        {
+          "toolName": "generateAd",
+          "toolCallId": "call_11840637232218409772",
+          "output": {
+            "ad_id": "ad_001",
+            "status": "generated",
+            "product_handle": "matcha-green",
+            "angle": "problem-solution",
+            "headline": "Tired of dropping your phone?",
+            "cta": "Shop now",
+            "price_text": "$42.99",
+            "scene_description": "Bright, clean lifestyle shot against a simple white studio background showing a hand effortlessly holding the Matcha Green Loopy phone case by its built-in finger loop, showcasing a secure one-handed grip, accented with subtle fresh mint (#8FE8B3) and charcoal (#191919) typography space."
+          }
+        }
+      ],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0045645",
+          "marketCost": "0.0045645",
+          "routing": "vertex"
+        }
+      ],
+      "cost": {
+        "usd": 0.0045645,
+        "source": "gateway"
+      }
+    },
+    {
+      "turn": 2,
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:15:28.826Z",
+      "totalMs": 8491.438791,
+      "ttftAnyMs": 6733.012499999997,
+      "ttftVisibleMs": 6732.921707999994,
+      "partTypes": {
+        "start": 1,
+        "start-step": 2,
+        "tool-input-start": 1,
+        "tool-input-delta": 1,
+        "tool-input-end": 1,
+        "tool-call": 1,
+        "tool-result": 1,
+        "finish-step": 2,
+        "text-start": 1,
+        "text-delta": 4,
+        "text-end": 1,
+        "finish": 1
+      },
+      "text": "I updated `ad_001` with a more playful headline (\"Hands full? StoptheDrop®!\") and a lively studio scene featuring an iced matcha and keys, while keeping the $42.99 price. Let me know if you'd like any other tweaks or want to create an ad for another product.",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 5941,
+        "inputTokenDetails": {
+          "noCacheTokens": 4617,
+          "cacheReadTokens": 1324
+        },
+        "outputTokens": 1142,
+        "outputTokenDetails": {
+          "textTokens": 205,
+          "reasoningTokens": 937
+        },
+        "totalTokens": 7083
+      },
+      "steps": 2,
+      "toolCalls": [
+        {
+          "toolName": "reviseAd",
+          "toolCallId": "call_17418672121028636991",
+          "input": {
+            "ad_id": "ad_001",
+            "headline": "Hands full? StoptheDrop®!",
+            "scene_description": "Bright, upbeat lifestyle studio shot of a hand playfully dangling the Matcha Green Loopy phone case from one finger by its built-in loop while holding an iced matcha latte and keys in the other hand, crisp white backdrop with cheerful mint (#8FE8B3) accents.",
+            "change_summary": "Updated the headline and scene to be more playful with a multitasking matcha-and-keys vibe while keeping the $42.99 price."
+          }
+        }
+      ],
+      "toolResults": [
+        {
+          "toolName": "reviseAd",
+          "toolCallId": "call_17418672121028636991",
+          "output": {
+            "ad_id": "ad_001",
+            "revision_of": "ad_001",
+            "status": "generated"
+          }
+        }
+      ],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0114615",
+          "marketCost": "0.0114615",
+          "routing": "vertex"
+        },
+        {
+          "cost": "0.0041283",
+          "marketCost": "0.0041283",
+          "routing": "vertex"
+        }
+      ],
+      "cost": {
+        "usd": 0.0155898,
+        "source": "gateway"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Let's make our first ad. Just one product for now."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool-call",
+          "toolCallId": "call_5925133320465865096",
+          "toolName": "askUser",
+          "input": {
+            "question": "Which product would you like to feature in your first ad?",
+            "options": [
+              "Leopard ($27.99, on sale)",
+              "Matcha Green ($42.99)",
+              "Sienna Sketches ($39.99)"
+            ]
+          },
+          "providerOptions": {
+            "googleVertex": {
+              "thoughtSignature": "AY89a18AybFwiO77H3xBcNly3aVISgzi1aAUj6QlBzfPfuzzaMXz79wY4ZPeAvALZPlFeojjcSrryEHXDaS+TD2aj/4BDX4jdmnJGCb/5yxdLP/MSdl7YC8u+6ZLsbcY4HyXpgungrEOfr9NLe36INnu03k6bHTe4LTHXZ5SAtNI+duvR39pzodtV/rG//V7HAAXfLoAEV4eAf7KAmeD+jCVZZK4FSHDrY4Lv9ARbKgFbbIb7nPWgbwgAwsqJUaMIZeIY9uFaz0wDeUTbuDV5/hxdr1PiiQ0FDK+anFJziR6hsCth6Yq6gMMnklQjBfK/Vis1r0kd6QUHKUH+8RS8GqD+z3u0N16PlMFGAQUppnreYG81z/SwzNsqFYJM17JcIWn+eqSxQjqcHa1hDWmCXUwGmSk2FQl1FeAH3uZDUTW/X/T2GJrMFrjVOWIjJZeHospzU+EyWKSQbHzEbgXqwE3wjrghjOi2Nzd9hv4IzbwyNiZP6+34Kjl5VjBzG+08xMhKFvuQkVjpMmNNdFPzn+V0j9sib1tor15jTq5CWB9BB8hbajwO8UcntU6Qen6mpp11gaKhys7bp+qHTXQqM8zjqQu88u9gFzoW2Do5ugdaLHrzWsyJuG9G3FOp62AYohidT+feYkY9IyXtvAlsiRLmpSiPhr0aXhPW5+EyfsCQGwjSdT3+7uAXj79jMBfIUmDC+qsCSTRS2zgfTGDVKQvvZ6SbCrK"
+            },
+            "vertex": {
+              "thoughtSignature": "AY89a18AybFwiO77H3xBcNly3aVISgzi1aAUj6QlBzfPfuzzaMXz79wY4ZPeAvALZPlFeojjcSrryEHXDaS+TD2aj/4BDX4jdmnJGCb/5yxdLP/MSdl7YC8u+6ZLsbcY4HyXpgungrEOfr9NLe36INnu03k6bHTe4LTHXZ5SAtNI+duvR39pzodtV/rG//V7HAAXfLoAEV4eAf7KAmeD+jCVZZK4FSHDrY4Lv9ARbKgFbbIb7nPWgbwgAwsqJUaMIZeIY9uFaz0wDeUTbuDV5/hxdr1PiiQ0FDK+anFJziR6hsCth6Yq6gMMnklQjBfK/Vis1r0kd6QUHKUH+8RS8GqD+z3u0N16PlMFGAQUppnreYG81z/SwzNsqFYJM17JcIWn+eqSxQjqcHa1hDWmCXUwGmSk2FQl1FeAH3uZDUTW/X/T2GJrMFrjVOWIjJZeHospzU+EyWKSQbHzEbgXqwE3wjrghjOi2Nzd9hv4IzbwyNiZP6+34Kjl5VjBzG+08xMhKFvuQkVjpMmNNdFPzn+V0j9sib1tor15jTq5CWB9BB8hbajwO8UcntU6Qen6mpp11gaKhys7bp+qHTXQqM8zjqQu88u9gFzoW2Do5ugdaLHrzWsyJuG9G3FOp62AYohidT+feYkY9IyXtvAlsiRLmpSiPhr0aXhPW5+EyfsCQGwjSdT3+7uAXj79jMBfIUmDC+qsCSTRS2zgfTGDVKQvvZ6SbCrK"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": [
+        {
+          "type": "tool-result",
+          "toolCallId": "call_5925133320465865096",
+          "toolName": "askUser",
+          "output": {
+            "type": "json",
+            "value": {
+              "answer": "Matcha Green. You pick the angle."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool-call",
+          "toolCallId": "call_11840637232218409772",
+          "toolName": "generateAd",
+          "input": {
+            "product_handle": "matcha-green",
+            "angle": "problem-solution",
+            "headline": "Tired of dropping your phone?",
+            "cta": "Shop now",
+            "price_text": "$42.99",
+            "scene_description": "Bright, clean lifestyle shot against a simple white studio background showing a hand effortlessly holding the Matcha Green Loopy phone case by its built-in finger loop, showcasing a secure one-handed grip, accented with subtle fresh mint (#8FE8B3) and charcoal (#191919) typography space."
+          },
+          "providerOptions": {
+            "googleVertex": {
+              "thoughtSignature": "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"
+            },
+            "vertex": {
+              "thoughtSignature": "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"
+            }
+          }
+        },
+        {
+          "type": "tool-approval-request",
+          "approvalId": "aitxt-GQx9D5raEmrNOIasAnzlTdC8",
+          "toolCallId": "call_11840637232218409772"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": [
+        {
+          "type": "tool-approval-response",
+          "approvalId": "aitxt-GQx9D5raEmrNOIasAnzlTdC8",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": [
+        {
+          "type": "tool-result",
+          "toolCallId": "call_11840637232218409772",
+          "toolName": "generateAd",
+          "output": {
+            "type": "json",
+            "value": {
+              "ad_id": "ad_001",
+              "status": "generated",
+              "product_handle": "matcha-green",
+              "angle": "problem-solution",
+              "headline": "Tired of dropping your phone?",
+              "cta": "Shop now",
+              "price_text": "$42.99",
+              "scene_description": "Bright, clean lifestyle shot against a simple white studio background showing a hand effortlessly holding the Matcha Green Loopy phone case by its built-in finger loop, showcasing a secure one-handed grip, accented with subtle fresh mint (#8FE8B3) and charcoal (#191919) typography space."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I created your first ad (`ad_001`) for Matcha Green using a problem-solution angle with the headline \"Tired of dropping your phone?\" against a bright studio backdrop. Let me know if you'd like to revise anything or generate another ad.",
+          "providerOptions": {
+            "googleVertex": {
+              "thoughtSignature": "AY89a18vbBmNpPw5kmCWgd5ZFbG2EUC5xEEEH+Eza7zOXsxaHcQrGjppZ1xFuFE+NfvsYtNBS50l9hAg/FjJvKXNHq+X2y5s7Y3g3aZyN3gFDOmWmup0id4hfWSSMbrRtop2hXtdbKJsQbZ+Pp5wu1P4LHnnEeLHU4F/zZLB76xmaAXaObk1nQkYenrVWGIJ4K04+mVNMeIyl+xslFd2aV64vW2WY7rBn7aBizuVbmPo7eSgsmc5jcceLnSexTjbgiSBbCcwWOzzznrZaY0ldwz/N0TtfUdzkzq+yBYinri4/+2jqnrd8BdAM8Y7oGucRCExCUVA6xCQCT3wxqhvb7xHiF4CPhsmoXcdcAbrKiuHFvfKMEK1Vui5mo6WoHkW+NEueHI5t4lJzSG9o3u7EeXlwWH/Y67DJ3GhXpeovcBrhJFbzW9uRAXOGo1ouMKgXyJ/MQ2eh8xSVIx3yi9znFobf4+fdrG6LdDIt7kSfWDZ+lv4TLAiN8R+ocgT8dVTSBpsCu9jALvh4iZiGUaU69JeOvhOkDwaHccPgW2U9HSOftUTXPh/2i1HRITEs+T0BFu0R3sNqAHX0YPFAI+DBpoumXvxHuE6J/2kdDZItWVgkvX+QbMvHrfdpRgovRy7MnvMcv+Dr13uDp4uUb0mzCLnqDw1PVjRVlrVTkgCKTWNdPbW7BYJn0mfcmdl5g2jc/oKz14KV3djebeISzO6wkMWBVexBrHJBLaq0CXGj750x4Ie8Ei0WPGYDWCnlLufjlx2rfR9VPEsalhaSHYgSAOJsYoFolnVd/MK5rOSZrOj+AsHopuLgoRVkR4qXwKblgQrgjWMHUtqS7eINBQiPUhSUFw="
+            },
+            "vertex": {
+              "thoughtSignature": "AY89a18vbBmNpPw5kmCWgd5ZFbG2EUC5xEEEH+Eza7zOXsxaHcQrGjppZ1xFuFE+NfvsYtNBS50l9hAg/FjJvKXNHq+X2y5s7Y3g3aZyN3gFDOmWmup0id4hfWSSMbrRtop2hXtdbKJsQbZ+Pp5wu1P4LHnnEeLHU4F/zZLB76xmaAXaObk1nQkYenrVWGIJ4K04+mVNMeIyl+xslFd2aV64vW2WY7rBn7aBizuVbmPo7eSgsmc5jcceLnSexTjbgiSBbCcwWOzzznrZaY0ldwz/N0TtfUdzkzq+yBYinri4/+2jqnrd8BdAM8Y7oGucRCExCUVA6xCQCT3wxqhvb7xHiF4CPhsmoXcdcAbrKiuHFvfKMEK1Vui5mo6WoHkW+NEueHI5t4lJzSG9o3u7EeXlwWH/Y67DJ3GhXpeovcBrhJFbzW9uRAXOGo1ouMKgXyJ/MQ2eh8xSVIx3yi9znFobf4+fdrG6LdDIt7kSfWDZ+lv4TLAiN8R+ocgT8dVTSBpsCu9jALvh4iZiGUaU69JeOvhOkDwaHccPgW2U9HSOftUTXPh/2i1HRITEs+T0BFu0R3sNqAHX0YPFAI+DBpoumXvxHuE6J/2kdDZItWVgkvX+QbMvHrfdpRgovRy7MnvMcv+Dr13uDp4uUb0mzCLnqDw1PVjRVlrVTkgCKTWNdPbW7BYJn0mfcmdl5g2jc/oKz14KV3djebeISzO6wkMWBVexBrHJBLaq0CXGj750x4Ie8Ei0WPGYDWCnlLufjlx2rfR9VPEsalhaSHYgSAOJsYoFolnVd/MK5rOSZrOj+AsHopuLgoRVkR4qXwKblgQrgjWMHUtqS7eINBQiPUhSUFw="
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Make it more playful, keep the price."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool-call",
+          "toolCallId": "call_17418672121028636991",
+          "toolName": "reviseAd",
+          "input": {
+            "ad_id": "ad_001",
+            "headline": "Hands full? StoptheDrop®!",
+            "scene_description": "Bright, upbeat lifestyle studio shot of a hand playfully dangling the Matcha Green Loopy phone case from one finger by its built-in loop while holding an iced matcha latte and keys in the other hand, crisp white backdrop with cheerful mint (#8FE8B3) accents.",
+            "change_summary": "Updated the headline and scene to be more playful with a multitasking matcha-and-keys vibe while keeping the $42.99 price."
+          },
+          "providerOptions": {
+            "googleVertex": {
+              "thoughtSignature": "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"
+            },
+            "vertex": {
+              "thoughtSignature": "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"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": [
+        {
+          "type": "tool-result",
+          "toolCallId": "call_17418672121028636991",
+          "toolName": "reviseAd",
+          "output": {
+            "type": "json",
+            "value": {
+              "ad_id": "ad_001",
+              "revision_of": "ad_001",
+              "status": "generated"
+            }
+          },
+          "providerOptions": {
+            "googleVertex": {
+              "thoughtSignature": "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"
+            },
+            "vertex": {
+              "thoughtSignature": "AY89a1/2EsGqxdhuhcjJpHajPu67rPdCBHZCfexphGRv+e/ITr1rlfTmQUNoZJGiiZN/mttwxge5usS80WCyMbRacs1qMQZM5MEek/FSA09Rr2QPg+KAMVGuernVC9lpNNHOv06i83p306VAlpA8ZqDC+3yDc+7F2X028yziigbCAD+Y3VPHkfZx3L9vwDDErzMfWw11FRxjHD5QfeVpZbv3hScU+DYOwtYONvsSg4a8MgvEakRXmZH6aE8G/WF17TtwEuirBgf/FK5rB3HCcCbs2iDalDxoDuF3F64sKt8GsfXYthdKnIVGH3+Onash7ldxvQdptFicpoIeIhdbk7cgJCpw3R7pMKV+NVlLTizGPz6QHgreQDalUzMq1UWR3p7dmL7gUxLe+QqV0of4t3XDWmHKatSnX2bMkEn/WQpOCgGfyqXoJ3KmKSJSmw8qu4gcIv7geirpvnNgMtJ1iC/SRUGuaUO7OPT8CwkVIyC+726twYtlfChrllxGFO9ASfEdSo5IEVxQvxRsCLOWjzDw/YsfuwJ2nDyj9P1Ova5jZ1zUY7CY6rc1L42uMctSUYqr85VubH2Ix9TDO+ibhYnAshwstb95sDNHHhtuDB7cDpG8KW1tNxljj2CraXLzk2XUwFkdn0b7v3OjUyU03zkWXfMMMl8dtXR/wJ7R58MSSEeCjtQXkl21ip/q5k4+hgPjfxFc6gJkx8d8EiMyVMsYrYbE21MMgVBprenIKszFz57vt/AO9RIb1/yxWybh9LuyMZI68KTbRpiUMXe044VF+BaXS18i06tN3m9evYVNhgwSawL9YQ+vEgKKw08GihMsp1N7m6AHMp9MQxW3acLlGklp8dieCef6h0FI79XtQYvZ1cpfhkwZaXqIjE/Z4/NI9tYaQVHSCidYbNK07dd1Ckup5vHTJDlV9lbAtD4/fECjJfUfuEK608Vv6nXMCKzNoe4Kzy4axK8btyZkU/j+J6mTxeZhaTH8lgZQK9KfXZTI43R+XcVVEBXYbJbkQI1yY9ga93q5yPrYAKzKGzEFcXutqICSlw9tdCS3tZHuMjZbtoh22oslJ8pKq8s8aiIOboJLzXxuXdHVM2CutjFEPwflcLP0SufBBfMaf5J/BRIAvyv8hNd7Q/KGOKkA5O+3nrY+0/w4fQKuhQfzKm9YXWSqGWeM1OhKJ8neSOvL8ZdOZ02xvxLHaRjuf4MuCtyhsGwVyuJq1Dlya14Oi5gs450ZfKQu4h76SJa3bnl8JW6ndCWJs5s6rxvn5Ke+6uFFo1RB/8eCL26St0QHRUlhp2Jx+KeeMQCItLjpcxH/wPB7pWkVrBc9bVnK0qzmi2YAs33MGg9XxjuR1gQIRh7FuxiS780a4Kp5OsVNlPE1wqHvypBPYHMbfCcC03cDFEuxsti8nlbsMvEEWmh6oOOVk1si4oKPRTFBbWGvbLtEX7Gf2I9uBFa4B70tfW6SkwUHB3mvve3nQdG7XqZDDReDWy8qshWkIfXtFhiMFoJ5NmtDxrcsKXbTd6E9WkXGDw+M5wkxSQEsOWg4mXzXLAjQ1hAKpv/5LLOi6cYCTScC6897rNMZCKr8TPL3N/MoJQ2829ZvxQMphr/w0R6SOLH1Ke+bs2pqYytGpe0YcCN6G9ojy5zR+RfdwACnQl+zbgxyeOK39Spc71TNIHIUPlh15JbOQWS4ORk3w1e5p/iWZcxbaOaLYGgWVcTjVR6/RhkWLv/KKe3PFfAPQHXBrmYjGcQKYQ+sBLAnfFwzGyxGPAuVBlMgPf913cAfm5PEmx685zD+EpTIaHhm91G+xaWhDYkPC6vKX14xNCj/R1y0zjsapEiOPVCQyJH2nbNpO7+3W4C0rS4rVhwjTYfMMTmphvTGU3uH1ObrMycyJB2UFSeWuE4a8MLJhp9q2cfC59CDq7GqoNnZnILjEq+GsZEQKe88kimehUdVYsV8G1fH2/wkQMEofG16yHmKlO2ZEpuo65o8tihhBGb3F19eOuMHGYHCoOUQ2h61rtUsRz1gKSF03AarIlO3G4rYOCJJZDttP2WDyxiyPkwWf77Ac9L1aErGfX44iItoZAK7G1z97Qxmj2nXterT9VTMDq+p2PRX/8RGfriduscFa/FJ4B4x9MCnOZSaeJz3JFCAWTrhBNuQLt0BCCZ0+MmwGnlFF22fxcKVWURINk+DcrnCPDn7CEGKB97oRFHNQVEJ9GuzKgzGRei5rjuX0wy2uUZan+5M+Wp5pz4SDGSpnoBYB7PZ9jio+LI92pu6mu3hwxixNFdr6jy8wrDB+z7Fs5X2Hy4xws7DC8dhYdNoYNY6LqwEquouTUFGRyQ9TZgkmWLI3wg5Gfe5qowgyO2pmbPLZr+q0HHRgaM97mDwdDD71dHkPwOGSSFxs6VhOAKSzPcJTb7xyprYpo+RMBnAuydD/w7liW3038R2kMTigPqejzWAc6yJUbVuGHYyNLqQ6myoHn4RsGfcC/LDkKjRBhpQ25XQPUz0wmxiN/Ju8UHIQ8hYpnQSJSVY2OxABtzDqPDhultfO5ROKwsWKBRA+wAWfy8ni+9gXa0K78VcPymyldE5WlhQC2DCS8W/WLLOKE92mzFD8wACCNP7tOklNgJhidBjy4YltkDvOjz1TpTfcJAFMX8qXgTfeMClAnHyO8gy0j1kIT4RWks+tbNlbvra6RjHrh6Vjfs5IUPlye0iiYoJrReiu8langTAOQ401s9dAo5pzo3xmuRuFL7kRJak54Pbf2UmQv2IaPy2fY/IuAshry1x3LDKthWrhiS+eFcXtxFugWO/jI4xvgc1l6tt4mWWIywMp1L2KLxgCfXmqfW6GOBXpkxBDxLMgFspubq28lhcfsjGNSZ4Bl7a3pb4huullBUb4/XDxpw593F/EQAOutJckjKJ8ghr0g+SsFTacMOcxBDBDPxvoid5T/uPylN3D1RMPZ64tZTSzNLsXVmQ4GybcLU48Vcptrp4YurbJM+qfPgdjK4el4/h/oEQz3fpE3+U2/o9B8eKysd+ahETJGTJk2XEVNl6JUga0xDBk3bQh9F/h5MyHe0J95U0JAsHlrEVsk22YcyiI1N84jENv03aeGCb0E/FmeeY8K55D0VV2DOsPWvEvZxKGysT98VOKOZv+liiZULNEhWC4cpAmI379u6VOkVTCGAsE2+T5h+1N+Qech/sD/UVkw59wA9/MHpfqDJaZaurvNpMIq1a7IDWbdQnqyGL7WN0Ln9tiZ653EPHLUimxhBrNXunELlVPiE/x8/wERMPUq57mOe5IL4ltdxxU2Ol3df8XRBOx4sWGrUGR5/qqSnZBZjgt6PJK6R00tAg+s8mPDdHie3VZ2eEaOCM4ntWqvp4HXIC3AUhsMLRPNLe/apw+3uXiXxM5ToxpOUe06VXnspZ5RsYWGBKYdNT6HZD3RVvynEM5Ied5BKabszbPL4z7e+c809eFxU17b0DjjAeSiJYan9dwCJOqHMQwXOJq+3ju8r3f6O/oPR1r1shguMVxK85P4IW1I2jLr5YuUPHx4xhSwxqlloL0pRgOYyJlaFNJ7+GzSEk8Q1FAVthcGRYaKf2rfBVsEwAv57kvlAgFllasm1Ls5dklBu5LQsRXsuQV2OHumB028o8ZE1LokVf2fsKhnJzI7bpe2a2jX2QOABS1uKHa8UB0uV+82usnCAJGuGa58EicYWqSa3z0gCVCBzqYApPfuvu6fZpodp88vvLz4nF2IQGYB64ACPC7rM2Fd4AtsZm+85Wpm81cdrtQ0p0CTK4SYuiJS2a4Hnjw5HJ2cIUaJy8Y7TfYwmnlyRdmbSF9BBQWrBh2uZFEUfCYK2neeuP+P3RvWBOM4eo9wyVH7DpPsw8n7KVY5j1ThLsamtbTdWSmNLz9yROjkHu9DsSALd4UpYWfMBld0Ga5sycNweImEwSgU6rjf65/NdvDwb/IwpBalLSuJzp/EqLc+1Q+vx6hvgiPS9EocEA/Ci+i60GtuUYaXPM3OiIaXJBXBETZuBM0kpdTyrYMU30RUtWPJIYyQOoWS2hxd188wxqQunMMer9oYBmfL782nVjnkm7N6r6db7B2+nhFEfENhb529Z7TB/gZPwtd3H+vujj2A8ICxtxo+WetKRc4QwNzUPbcPlwPgKXJYj/x/toLqVLrVy+laKch/xLvi3684GXL1fvitQz4Qx2zOWyd1ZbHJaU72qjas/CzvTgdyIC3VT+bPpyN7AWy3iAaFfVPNDsz8q/kgmu+LyLQcTtKiqN5B7a6kJQxTgUlJoBCD6/y9861wxiyMJLcDGcktPPTlTq5NkMNXykDerrrUZczNNBp4ogxN9trnCpl1ED+8BUZesH+W+czgqw33q2fRfMCdmx7cxK4gHQYsJWGPcN2cEneAndlEvdk0k+4M0cgbg9SG55fBgI5wfmQ0t7W3gzU0d3zeKn7rE17AwJ8FcwsEWs0X0nOESmpoZS2mPA7D4gxXS5PPZqjDN55/9/mcEOAeT6mNkLB6jYiSB5ERprHGtWdDN0635jtBjUi7a06nnMspT1m+2Zpj8khKM78MB/5QxuR5iA7xJBdAY="
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I updated `ad_001` with a more playful headline (\"Hands full? StoptheDrop®!\") and a lively studio scene featuring an iced matcha and keys, while keeping the $42.99 price. Let me know if you'd like any other tweaks or want to create an ad for another product.",
+          "providerOptions": {
+            "googleVertex": {
+              "thoughtSignature": "AY89a1++BKXsg5hcUbSWLmVsNISezb5c6KpMRtVIHBbj5LxBlVUdiqU+3pEx2h+vO/5BSQagMtwvAj+pia/NCOIbOQQ7rlwHvCBKCYC0FFXrr0kV6Ye5ilAkiuRknxfmIJlalcBHKG9WlVchxEueH0pq66ps7dz9ajdSU7chb8g2QHF9smJfjcx+ZmAtq4bdBmXK3zhg77OU8d31Q5PdiEEJxw5w4wkin/4aaHNGi0mUO1rJSFuJxEqIHPGYxLsbKYyW2cjik5XwwGmg900m2t4JCHMbJQV+pWyzJaK80A5cabzweANIQBOhwBE/+iZdCrXXxDaKtb0ZF++sEVNw/E2bvGqjv+uVNwX9/BkD0+zTxdttNRmRHhIYj88="
+            },
+            "vertex": {
+              "thoughtSignature": "AY89a1++BKXsg5hcUbSWLmVsNISezb5c6KpMRtVIHBbj5LxBlVUdiqU+3pEx2h+vO/5BSQagMtwvAj+pia/NCOIbOQQ7rlwHvCBKCYC0FFXrr0kV6Ye5ilAkiuRknxfmIJlalcBHKG9WlVchxEueH0pq66ps7dz9ajdSU7chb8g2QHF9smJfjcx+ZmAtq4bdBmXK3zhg77OU8d31Q5PdiEEJxw5w4wkin/4aaHNGi0mUO1rJSFuJxEqIHPGYxLsbKYyW2cjik5XwwGmg900m2t4JCHMbJQV+pWyzJaK80A5cabzweANIQBOhwBE/+iZdCrXXxDaKtb0ZF++sEVNw/E2bvGqjv+uVNwX9/BkD0+zTxdttNRmRHhIYj88="
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "errors": 0,
+    "askedFirst": true,
+    "askOptionsMentionProducts": 3,
+    "stoppedAtAsk": true,
+    "askedInPlainTextInstead": false,
+    "generateCalls": 1,
+    "generateProductOk": true,
+    "generatePriceOk": true,
+    "generateHeadlineLen": 29,
+    "stoppedAtApproval": true,
+    "executedAfterApproval": true,
+    "feedbackTool": "reviseAd",
+    "feedbackAdIdOk": true,
+    "feedbackPriceKept": true,
+    "feedbackHeadlineChanged": true,
+    "feedbackHeadline": "Hands full? StoptheDrop®!",
+    "feedbackAskedAgain": false,
+    "modelCalls": 4,
+    "unansweredText": "I created your first ad (`ad_001`) for Matcha Green using a problem-solution angle with the headline \"Tired of dropping your phone?\" against a bright studio backdrop. Let me know if you'd like to revise anything or generate another ad.",
+    "pass": true
+  },
+  "failedAttempts": [
+    {
+      "at": "2026-12-05T06:14:52.199Z",
+      "rateLimited": true,
+      "errors": [
+        "No access to this model at this time.",
+        "No access to this model at this time."
+      ]
+    }
+  ],
+  "run": 2,
+  "ranAt": "2026-12-05T06:15:37.318Z",
+  "totalMs": 15116.183998999993,
+  "costUsd": 0.029670299999999997
+}

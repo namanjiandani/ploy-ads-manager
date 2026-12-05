@@ -1,0 +1,204 @@
+{
+  "task": "brand",
+  "model": "google/gemini-4-carbon",
+  "calls": [
+    {
+      "model": "google/gemini-4-carbon",
+      "startedAt": "2026-12-05T06:12:09.053Z",
+      "totalMs": 18263.439000000002,
+      "ttftAnyMs": 6872.2636250000005,
+      "ttftVisibleMs": 6872.2636250000005,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 30,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\n  \"name\": \"Loopy®Cases\",\n  \"one_liner\": \"Protective phone cases with a comfortable finger loop that prevents drops, improves grip, and extends thumb reach.\",\n  \"proof_points\": [\n    {\n      \"claim\": \"Over 70,000 5-star reviews since 2012\",\n      \"source_quote\": \"Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!\",\n      \"source\": \"SOURCE 1\"\n    },\n    {\n      \"claim\": \"Over 93% of customers recommend Loopy to a friend\",\n      \"source_quote\": \"There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Risk-free 30-day trial\",\n      \"source_quote\": \"Risk-Free 30 Day Trial\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Backed by a lifetime warranty\",\n      \"source_quote\": \"Lifetime Loopy® Guarantee\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Family-owned since 2012\",\n      \"source_quote\": \"Loopy was founded in 2012 by three brothers and their dad with one goal: to build the best product possible to StoptheDrop®️.\",\n      \"source\": \"SOURCE 5\"\n    }\n  ],\n  \"audience\": {\n    \"summary\": \"Smartphone owners who want drop protection, comfortable one-handed grip, and stylish patterns without bulky cases.\",\n    \"segments\": [\n      \"Busy multitaskers who carry multiple items and want to prevent accidental phone drops\",\n      \"Style-conscious shoppers looking for cute, customizable cases and interchangeable loops\",\n      \"Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel users seeking comfortable thumb reach\"\n    ]\n  },\n  \"voice\": {\n    \"adjectives\": [\n      \"playful\",\n      \"friendly\",\n      \"enthusiastic\"\n    ],\n    \"sample_lines\": [\n      \"Tired of dropping your phone?  Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!\",\n      \"Get in the Loop™ and StoptheDrop® today!\",\n      \"Sooo, what's it like to be in-the-Loop? 🤔\",\n      \"Being family-owned, we’ve spent over a decade obsessed with treating our customers exactly how we’d want to be treated.\"\n    ],\n    \"avoid\": [\n      \"Outdated '60,000+ 5-star reviews' figure when newer sources state '70,000+ five star reviews'\",\n      \"Unverified LLM-extracted claims like '8 Foot Drop Tested' not present in merchant-written copy\",\n      \"Promoting bulky phone case aesthetics\"\n    ]\n  },\n  \"imagery_style\": \"Bright, casual, everyday lifestyle photos and mirror selfies featuring women holding patterned phone cases, demonstrating the finger loop while multitasking with coffee cups or water bottles, taking selfies with pets, or sliding the case into a jean pocket.\",\n  \"default_cta\": \"StoptheDrop® Today\"\n}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 13272,
+        "inputTokenDetails": {
+          "noCacheTokens": 2054,
+          "cacheReadTokens": 11218
+        },
+        "outputTokens": 790,
+        "outputTokenDetails": {
+          "textTokens": 790,
+          "reasoningTokens": 0
+        },
+        "totalTokens": 14062,
+        "raw": {
+          "cachedContentTokenCount": 11218,
+          "promptTokenCount": 13272,
+          "candidatesTokenCount": 790,
+          "totalTokenCount": 14062,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 13272
+            }
+          ],
+          "cacheTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 11218
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 790
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0262596",
+          "marketCost": "0.0262596",
+          "routing": "vertex"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Protective phone cases with a comfortable finger loop that prevents drops, improves grip, and extends thumb reach.",
+        "proof_points": [
+          {
+            "claim": "Over 70,000 5-star reviews since 2012",
+            "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Over 93% of customers recommend Loopy to a friend",
+            "source_quote": "There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Risk-free 30-day trial",
+            "source_quote": "Risk-Free 30 Day Trial",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Backed by a lifetime warranty",
+            "source_quote": "Lifetime Loopy® Guarantee",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Family-owned since 2012",
+            "source_quote": "Loopy was founded in 2012 by three brothers and their dad with one goal: to build the best product possible to StoptheDrop®️.",
+            "source": "SOURCE 5"
+          }
+        ],
+        "audience": {
+          "summary": "Smartphone owners who want drop protection, comfortable one-handed grip, and stylish patterns without bulky cases.",
+          "segments": [
+            "Busy multitaskers who carry multiple items and want to prevent accidental phone drops",
+            "Style-conscious shoppers looking for cute, customizable cases and interchangeable loops",
+            "Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel users seeking comfortable thumb reach"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "playful",
+            "friendly",
+            "enthusiastic"
+          ],
+          "sample_lines": [
+            "Tired of dropping your phone?  Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+            "Get in the Loop™ and StoptheDrop® today!",
+            "Sooo, what's it like to be in-the-Loop? 🤔",
+            "Being family-owned, we’ve spent over a decade obsessed with treating our customers exactly how we’d want to be treated."
+          ],
+          "avoid": [
+            "Outdated '60,000+ 5-star reviews' figure when newer sources state '70,000+ five star reviews'",
+            "Unverified LLM-extracted claims like '8 Foot Drop Tested' not present in merchant-written copy",
+            "Promoting bulky phone case aesthetics"
+          ]
+        },
+        "imagery_style": "Bright, casual, everyday lifestyle photos and mirror selfies featuring women holding patterned phone cases, demonstrating the finger loop while multitasking with coffee cups or water bottles, taking selfies with pets, or sliding the case into a jean pocket.",
+        "default_cta": "StoptheDrop® Today"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0262596,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Protective phone cases with a comfortable finger loop that prevents drops, improves grip, and extends thumb reach.",
+    "proof_points": [
+      {
+        "claim": "Over 70,000 5-star reviews since 2012",
+        "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Over 93% of customers recommend Loopy to a friend",
+        "source_quote": "There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Risk-free 30-day trial",
+        "source_quote": "Risk-Free 30 Day Trial",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Backed by a lifetime warranty",
+        "source_quote": "Lifetime Loopy® Guarantee",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Family-owned since 2012",
+        "source_quote": "Loopy was founded in 2012 by three brothers and their dad with one goal: to build the best product possible to StoptheDrop®️.",
+        "source": "SOURCE 5"
+      }
+    ],
+    "audience": {
+      "summary": "Smartphone owners who want drop protection, comfortable one-handed grip, and stylish patterns without bulky cases.",
+      "segments": [
+        "Busy multitaskers who carry multiple items and want to prevent accidental phone drops",
+        "Style-conscious shoppers looking for cute, customizable cases and interchangeable loops",
+        "Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel users seeking comfortable thumb reach"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "playful",
+        "friendly",
+        "enthusiastic"
+      ],
+      "sample_lines": [
+        "Tired of dropping your phone?  Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+        "Get in the Loop™ and StoptheDrop® today!",
+        "Sooo, what's it like to be in-the-Loop? 🤔",
+        "Being family-owned, we’ve spent over a decade obsessed with treating our customers exactly how we’d want to be treated."
+      ],
+      "avoid": [
+        "Outdated '60,000+ 5-star reviews' figure when newer sources state '70,000+ five star reviews'",
+        "Unverified LLM-extracted claims like '8 Foot Drop Tested' not present in merchant-written copy",
+        "Promoting bulky phone case aesthetics"
+      ]
+    },
+    "imagery_style": "Bright, casual, everyday lifestyle photos and mirror selfies featuring women holding patterned phone cases, demonstrating the finger loop while multitasking with coffee cups or water bottles, taking selfies with pets, or sliding the case into a jean pocket.",
+    "default_cta": "StoptheDrop® Today"
+  },
+  "outputValid": true,
+  "run": 2,
+  "ranAt": "2026-12-05T06:12:27.316Z",
+  "totalMs": 18263.439000000002,
+  "costUsd": 0.0262596
+}

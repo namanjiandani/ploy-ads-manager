@@ -1,0 +1,13 @@
+{
+  "name": "spike-text-model",
+  "private": true,
+  "type": "module",
+  "description": "S3 text model bake-off (issue #17). Throwaway, not part of the app.",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ai": "7.1.1",
+    "zod": "^4.6.7"
+  }
+}

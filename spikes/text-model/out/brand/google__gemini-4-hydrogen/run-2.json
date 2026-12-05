@@ -1,0 +1,205 @@
+{
+  "task": "brand",
+  "model": "google/gemini-4-hydrogen",
+  "calls": [
+    {
+      "model": "google/gemini-4-hydrogen",
+      "startedAt": "2026-12-05T06:12:09.053Z",
+      "totalMs": 29538.082458,
+      "ttftAnyMs": 26053.252041,
+      "ttftVisibleMs": 26053.252041,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 24,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"name\":\"Loopy®Cases\",\"one_liner\":\"Phone cases with a comfy finger loop that prevents drops, increases grip and reach, and lets you grab and go safely.\",\"proof_points\":[{\"claim\":\"Trusted since 2012 with 70,000+ five-star reviews\",\"source_quote\":\"Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!\",\"source\":\"SOURCE 1\"},{\"claim\":\"Comfy finger loop prevents drops and increases grip and reach\",\"source_quote\":\"Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!\",\"source\":\"SOURCE 1\"},{\"claim\":\"Risk-free 30-day trial with money-back guarantee\",\"source_quote\":\"Risk-Free 30 Day Trial\",\"source\":\"SOURCE 5\"},{\"claim\":\"Backed by a Lifetime Loopy Guarantee\",\"source_quote\":\"Lifetime Loopy® Guarantee\",\"source\":\"SOURCE 5\"},{\"claim\":\"Family-owned brand with over a decade of customer-first focus\",\"source_quote\":\"Being family-owned, we’ve spent over a decade obsessed with treating our customers exactly how we’d want to be treated.\",\"source\":\"SOURCE 5\"}],\"audience\":{\"summary\":\"Everyday smartphone users across Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel devices—especially style-conscious women and busy multitaskers—who want secure one-handed grip, drop protection, and stylish designs without bulk.\",\"segments\":[\"Busy multitaskers carrying bags, drinks, or pets who need secure one-handed grip\",\"Phone droppers looking to prevent cracked screens without a bulky case\",\"Style-conscious shoppers wanting patterned cases and interchangeable loops\",\"Repeat fans and gift shoppers looking for matching cases and accessories\"]},\"voice\":{\"adjectives\":[\"Playful\",\"Friendly\",\"Supportive\"],\"sample_lines\":[\"Tired of dropping your phone?\",\"Get in the Loop™ and StoptheDrop® today!\",\"With Loopy®, you'll not only StoptheDrop®, but you'll also make your phone far more functional and comfortable to use than you ever imagined.\",\"Shop your favorites and help us spread the holiday magic! ♥️\"],\"avoid\":[\"Describing the case as bulky\",\"Cold or overly corporate language\"]},\"imagery_style\":\"Bright, clean lifestyle photography on light backgrounds accented with mint green (#8FE8B3), featuring women in everyday moments like mirror selfies, holding coffee or water bottles, walking with dogs, sitting in cars, or sliding patterned cases into jeans pockets alongside close-ups of glossy, matte, and shimmer prints and interchangeable loops.\",\"default_cta\":\"Shop Now\"}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 13275,
+        "inputTokenDetails": {
+          "noCacheTokens": 2057,
+          "cacheReadTokens": 11218
+        },
+        "outputTokens": 4846,
+        "outputTokenDetails": {
+          "textTokens": 578,
+          "reasoningTokens": 4268
+        },
+        "totalTokens": 18121,
+        "raw": {
+          "cachedContentTokenCount": 11218,
+          "thoughtsTokenCount": 4268,
+          "promptTokenCount": 13275,
+          "candidatesTokenCount": 578,
+          "totalTokenCount": 18121,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 13275
+            }
+          ],
+          "cacheTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 11218
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 578
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.04027185",
+          "marketCost": "0.04027185",
+          "routing": "vertex"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Phone cases with a comfy finger loop that prevents drops, increases grip and reach, and lets you grab and go safely.",
+        "proof_points": [
+          {
+            "claim": "Trusted since 2012 with 70,000+ five-star reviews",
+            "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Comfy finger loop prevents drops and increases grip and reach",
+            "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Risk-free 30-day trial with money-back guarantee",
+            "source_quote": "Risk-Free 30 Day Trial",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Backed by a Lifetime Loopy Guarantee",
+            "source_quote": "Lifetime Loopy® Guarantee",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Family-owned brand with over a decade of customer-first focus",
+            "source_quote": "Being family-owned, we’ve spent over a decade obsessed with treating our customers exactly how we’d want to be treated.",
+            "source": "SOURCE 5"
+          }
+        ],
+        "audience": {
+          "summary": "Everyday smartphone users across Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel devices—especially style-conscious women and busy multitaskers—who want secure one-handed grip, drop protection, and stylish designs without bulk.",
+          "segments": [
+            "Busy multitaskers carrying bags, drinks, or pets who need secure one-handed grip",
+            "Phone droppers looking to prevent cracked screens without a bulky case",
+            "Style-conscious shoppers wanting patterned cases and interchangeable loops",
+            "Repeat fans and gift shoppers looking for matching cases and accessories"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "Playful",
+            "Friendly",
+            "Supportive"
+          ],
+          "sample_lines": [
+            "Tired of dropping your phone?",
+            "Get in the Loop™ and StoptheDrop® today!",
+            "With Loopy®, you'll not only StoptheDrop®, but you'll also make your phone far more functional and comfortable to use than you ever imagined.",
+            "Shop your favorites and help us spread the holiday magic! ♥️"
+          ],
+          "avoid": [
+            "Describing the case as bulky",
+            "Cold or overly corporate language"
+          ]
+        },
+        "imagery_style": "Bright, clean lifestyle photography on light backgrounds accented with mint green (#8FE8B3), featuring women in everyday moments like mirror selfies, holding coffee or water bottles, walking with dogs, sitting in cars, or sliding patterned cases into jeans pockets alongside close-ups of glossy, matte, and shimmer prints and interchangeable loops.",
+        "default_cta": "Shop Now"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.04027185,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Phone cases with a comfy finger loop that prevents drops, increases grip and reach, and lets you grab and go safely.",
+    "proof_points": [
+      {
+        "claim": "Trusted since 2012 with 70,000+ five-star reviews",
+        "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Comfy finger loop prevents drops and increases grip and reach",
+        "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Risk-free 30-day trial with money-back guarantee",
+        "source_quote": "Risk-Free 30 Day Trial",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Backed by a Lifetime Loopy Guarantee",
+        "source_quote": "Lifetime Loopy® Guarantee",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Family-owned brand with over a decade of customer-first focus",
+        "source_quote": "Being family-owned, we’ve spent over a decade obsessed with treating our customers exactly how we’d want to be treated.",
+        "source": "SOURCE 5"
+      }
+    ],
+    "audience": {
+      "summary": "Everyday smartphone users across Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel devices—especially style-conscious women and busy multitaskers—who want secure one-handed grip, drop protection, and stylish designs without bulk.",
+      "segments": [
+        "Busy multitaskers carrying bags, drinks, or pets who need secure one-handed grip",
+        "Phone droppers looking to prevent cracked screens without a bulky case",
+        "Style-conscious shoppers wanting patterned cases and interchangeable loops",
+        "Repeat fans and gift shoppers looking for matching cases and accessories"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "Playful",
+        "Friendly",
+        "Supportive"
+      ],
+      "sample_lines": [
+        "Tired of dropping your phone?",
+        "Get in the Loop™ and StoptheDrop® today!",
+        "With Loopy®, you'll not only StoptheDrop®, but you'll also make your phone far more functional and comfortable to use than you ever imagined.",
+        "Shop your favorites and help us spread the holiday magic! ♥️"
+      ],
+      "avoid": [
+        "Describing the case as bulky",
+        "Cold or overly corporate language"
+      ]
+    },
+    "imagery_style": "Bright, clean lifestyle photography on light backgrounds accented with mint green (#8FE8B3), featuring women in everyday moments like mirror selfies, holding coffee or water bottles, walking with dogs, sitting in cars, or sliding patterned cases into jeans pockets alongside close-ups of glossy, matte, and shimmer prints and interchangeable loops.",
+    "default_cta": "Shop Now"
+  },
+  "outputValid": true,
+  "run": 2,
+  "ranAt": "2026-12-05T06:12:38.593Z",
+  "totalMs": 29538.082458,
+  "costUsd": 0.04027185
+}
