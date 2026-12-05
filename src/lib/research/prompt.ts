@@ -1,0 +1,108 @@
+// The research model's input and output (spec §4.3 step 4). Built on the S3
+// brand task (spikes/text-model/task-brand.mjs), plus set_aside [D1.8] and
+// the 3 product picks.
+import "server-only";
+import { z } from "zod";
+import { LIMITS } from "@/lib/limits";
+
+// Length limits on strings are in the descriptions and checked in code, not
+// in the schema: a schema violation would throw away the whole kit for one
+// long field. Array counts are in the schema (S3: "exactly 3" in a
+// description alone was missed once).
+export const ResearchOutput = z.object({
+  one_liner: z
+    .string()
+    .describe(`What the brand sells and why it matters to the customer, at most ${LIMITS.oneLinerMaxChars} characters`),
+  proof_points: z
+    .array(
+      z.object({
+        text: z.string().describe("A short, concrete, ad-ready claim"),
+        source_quote: z.string().describe("Exact text copied from the SOURCES that supports the claim"),
+      }),
+    )
+    .max(8)
+    .describe(`The ${LIMITS.proofPointsMax} most concrete, year-round proof points`),
+  audience: z.object({
+    summary: z.string(),
+    segments: z.array(z.string()).min(1).max(4).describe("2 to 4 short segment names"),
+  }),
+  voice: z.object({
+    adjectives: z.array(z.string()).length(3).describe("Exactly 3 adjectives"),
+    sample_lines: z
+      .array(z.string())
+      .max(4)
+      .describe("2 to 4 lines quoted exactly from the SOURCES that show the voice"),
+  }),
+  imagery_style: z.string().describe("What the brand's photos look like, to steer a generated scene"),
+  default_cta: z
+    .string()
+    .describe(`A call to action in the brand's voice, at most ${LIMITS.ctaMaxWords} words`),
+  set_aside: z
+    .array(z.object({ text: z.string(), reason: z.string() }))
+    .describe("Time-limited promotions, discounts, seasonal or holiday campaigns you left out of the kit"),
+  suggested_products: z
+    .array(
+      z.object({
+        id: z.string().describe("The product's id from the PRODUCTS list, e.g. P4"),
+        reason: z.string().describe("One short line on why this product makes a good first ad. No prices"),
+      }),
+    )
+    .length(3)
+    .describe("Exactly 3 different products to make the first ads for"),
+});
+export type ResearchOutput = z.infer<typeof ResearchOutput>;
+
+export const RESEARCH_INSTRUCTIONS = `You are the research step of an AI ads manager. You read what we gathered from a brand's online store and fill in the brand kit that every later ad is written from. Then you pick 3 products for the first ads.
+
+Rules:
+- Use only the SOURCES. Do not add facts, numbers, certifications, materials or features that are not in them.
+- The kit must hold for the whole year. Time-limited promotions, discounts, sales, holiday or seasonal campaigns and charity drives do not belong in the one-liner, proof points, audience, voice or imagery style. List each one you notice in set_aside with the reason (for example its dates).
+- proof_points: concrete, ad-worthy claims (reviews, guarantees, years in business, tested features). Copy the supporting text exactly into source_quote.
+- voice.sample_lines: exact quotes from the SOURCES, copied character for character.
+- one_liner: plain words, says what the product does for the customer.
+- default_cta: short, in the brand's voice.
+- Some SOURCES are extractions by our scraper and may be wrong; prefer text the merchant wrote.
+- suggested_products: pick 3 different products from PRODUCTS that would make strong, distinct first ads (a bestseller, something on sale, something new, a clear hero product). Use their ids. Do not state prices in the reason; the app shows prices itself.`;
+
+export type ResearchSources = {
+  storeName: string | null;
+  metaDescription: string | null;
+  homepageTitle: string | null;
+  homepageDescription: string | null;
+  homepageMarkdown: string | null;
+  scraperExtraction: Record<string, unknown> | null;
+  firecrawlSkipped: boolean;
+};
+
+export type CandidateLine = { id: string; line: string };
+
+/** The user prompt: every source in labelled blocks, then the product list. */
+export function researchPrompt(s: ResearchSources, candidates: CandidateLine[]): string {
+  const blocks: string[] = [];
+  if (s.storeName) blocks.push(`STORE NAME\n${s.storeName}`);
+  if (s.metaDescription) blocks.push(`STORE DESCRIPTION (written by the merchant, from Shopify)\n${s.metaDescription}`);
+  if (s.homepageTitle) blocks.push(`HOMEPAGE TITLE\n${s.homepageTitle}`);
+  if (s.homepageDescription && s.homepageDescription !== s.metaDescription) {
+    blocks.push(`HOMEPAGE META DESCRIPTION\n${s.homepageDescription}`);
+  }
+  if (s.homepageMarkdown) blocks.push(`HOMEPAGE TEXT (markdown)\n${s.homepageMarkdown}`);
+  if (s.scraperExtraction) {
+    blocks.push(`SCRAPER EXTRACTION (an LLM summary of the homepage; may be wrong, not quotable)\n${JSON.stringify(s.scraperExtraction)}`);
+  }
+  if (s.firecrawlSkipped) {
+    blocks.push("NOTE\nWe couldn't read the homepage this time. Work from the store description and the product list; keep inferred fields modest.");
+  }
+  const products = candidates.map((c) => `${c.id} | ${c.line}`).join("\n");
+  return `Fill in the brand kit for this store and pick 3 products.\n\nSOURCES\n\n${blocks.join("\n\n")}\n\nPRODUCTS (id | title | price | type | tags)\n${products}`;
+}
+
+/** Text that quotes are checked against: merchant text only, not the scraper's LLM summary. */
+export function quotableText(s: ResearchSources): { text: string; url: "meta" | "homepage" }[] {
+  return [
+    { text: [s.storeName, s.metaDescription].filter(Boolean).join("\n"), url: "meta" as const },
+    {
+      text: [s.homepageTitle, s.homepageDescription, s.homepageMarkdown].filter(Boolean).join("\n"),
+      url: "homepage" as const,
+    },
+  ].filter((x) => x.text);
+}
