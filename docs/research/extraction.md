@@ -26,10 +26,18 @@ Issue #1. Run on 2026-12-04 against https://www.loopycases.com.
 - **Ask the user:** whether the logo, the value prop and the products are
   right. The site is mid-holiday campaign: the header logo wears a Santa hat,
   and the LLM's value prop came out as "supporting meaningful causes".
+- **Firecrawl's LLM formats aren't stable between runs.** I ran Firecrawl
+  twice: first keyless, then with our key. The `product` format returned all
+  56 Leopard variants with sale prices the first time, and a single variant
+  with no sale price the second. The value prop wording also changed.
+  `branding` and `/map` were consistent. Don't rely on `product` or `json`
+  for facts Shopify can give exactly.
 
 ## Field-by-field
 
-Both columns are the actual results from this run.
+Both columns are actual results. Firecrawl ran twice: run 1 keyless, run 2
+with our key. Where the runs differ, the table says so. Run 1's raw output is
+kept as `out/firecrawl-*-run1-keyless.json`.
 
 | Field | Firecrawl (v2 `/scrape`) | Shopify public endpoints | Reliable source |
 |---|---|---|---|
@@ -37,16 +45,16 @@ Both columns are the actual results from this run.
 | **Colors** | primary/accent/link `#8FE8B3` (mint), background `#FFFFFF`, text `#000000`; button = mint with text `#2C2B23`; confidence 0.86 | Theme CSS vars: primary `#166534`, accent `#15803D`, secondary `#374151`. These are theme defaults: mint `#8FE8B3` is what the badges, stars and buttons actually use (it appears 36 times in the homepage HTML) | **Firecrawl.** Add the logo's own colours: green `#39D52D` and charcoal `#3C4541`, each the most common opaque pixel in the og logo |
 | **Fonts** | heading Exo2, body Roboto, sizes, full font stacks | `--heading-font: Exo2`, `--primary-font: Roboto`, plus the woff2 URLs on the Shopify CDN | Both agree. Firecrawl gives the fonts already structured; Shopify gives the font files |
 | **Voice** | `personality.tone: "playful"` (too generic). The `json` extraction gave *"Friendly, supportive and community-focused"*, quoting a holiday-campaign line | Only the meta description, which is good raw material for voice: *"Tired of dropping your phone? Loopy® has a comfy finger loop…"* | Firecrawl `json`, given the meta description and product copy as context. Confirm with the user |
-| **Value prop** | `json.valueProposition`: *"Stylish phone cases that combine functionality and aesthetics while supporting meaningful causes"*. This is skewed by the Toys for Tots banner and misses the core idea (a finger loop that prevents drops) | `/meta.json` `description` states it plainly: finger loop, prevents drops, grip, reach, "StoptheDrop®" | Infer from the meta description plus Firecrawl's extraction, **then ask** |
+| **Value prop** | Run 1 `json.valueProposition`: *"Stylish phone cases that combine functionality and aesthetics while supporting meaningful causes"*. This is skewed by the Toys for Tots banner. Run 2: *"…combines style and functionality to ensure your phone stays safe and stylish."* Both runs miss the core idea (a finger loop that prevents drops) | `/meta.json` `description` states it plainly: finger loop, prevents drops, grip, reach, "StoptheDrop®" | Infer from the meta description plus Firecrawl's extraction, **then ask** |
 | **Audience** | `personality.targetAudience: "shoppers"` (useless). `json.targetAudience`: *"Stylish individuals looking for functional phone protection…"* | none | Infer (LLM), then ask. Low confidence from either source |
 | **Proof points** | `json.proofPoints`: 70,000+ 5-star reviews, Risk-Free 30 Day Trial, Lifetime Guarantee. The product page also listed: 8 Foot Drop Tested, MultiGrasp®, Interchangeable Loops | Meta description: "Trusted since 2012, 70,000+ five star reviews, risk-free returns, lifetime warranty" | Both. Strong ad copy material |
-| **Product titles** | Homepage `json` returned 10 featured products. The `product` format on a product page returned the title and all 56 variants | All 238 products, with `product_type`, tags, and 55 collections | **Shopify** |
-| **Prices** | `product` format: per-variant price and sale `originalPrice` with currency, e.g. Leopard $27.99, was $39.99. Matched Shopify | `variants[].price` and `compare_at_price`. 109 of 238 products are on sale right now | **Shopify** (exact, whole catalog). Currency from `/meta.json` (USD) |
-| **Availability** | `product` format: 43/56 variants in stock (Leopard) | `/products/<handle>.js`: 43/56 available. Matched. `/products.json` has `available` per variant | Shopify |
+| **Product titles** | Homepage `json` returned 10 featured products. `/map` (run 2) listed 463 URLs. Its `/products/*` URLs cover exactly the same 238 handles as Shopify, each with page title and meta description. The `product` format returned the title, plus all 56 variants in run 1 but only 1 in run 2 | All 238 products, with `product_type`, tags, and 55 collections | **Shopify** |
+| **Prices** | Run 1 `product` format: per-variant price and sale `originalPrice` with currency, e.g. Leopard $27.99, was $39.99. Matched Shopify. Run 2: $27.99 with **no sale price** (only the `json` format still had `compareAtPrice` $39.99) | `variants[].price` and `compare_at_price`. 109 of 238 products are on sale right now | **Shopify** (exact, whole catalog). Currency from `/meta.json` (USD) |
+| **Availability** | Run 1 `product` format: 43/56 variants in stock (Leopard). Run 2: one "In stock" | `/products/<handle>.js`: 43/56 available. Matched. `/products.json` has `available` per variant | Shopify |
 | **Description / benefits** | Product-page `json`: *"matte finish… Black with Gold Text Super Loop…"* plus 9 benefit bullets | `body_html` is **empty for 167 of 213 cases**. The copy lives in theme sections, not the product record | **Firecrawl** (or our own scrape of the page) when ads need product copy |
 | **Image URLs** | Product page `images`: 36 URLs, mixed. 14 product photos plus UI badges, icons, and 6 GIFs. All at the `width=` the theme asked for (300–1800). `json.imageUrls` returned only 6 of 57 | `images[]`: all 57 for Leopard, with original `width`/`height` and `variant_ids` mapping each per-phone render to its variant. Average about 27 images per product: about 5 lifestyle shots plus one white-background render per phone model | **Shopify**. Alt text exists only in `/products/<handle>.js` `media[].alt` (e.g. "A woman holding a Leopard Loopy Case."). `/products.json` images have no `alt` field |
 | **Actual image resolution** | Probed: whatever `width=` the page used, capped at the original. Product photos 720×960; homepage editorial banner 3840×5771 | JSON-reported sizes matched downloaded bytes in 12/12 samples. Long side: min 432, median 960, max 5576. Only 24 images exceed 1024px | Same files either way. The size limit is the merchant's uploads |
-| **Speed / cost** | Homepage 18.9 s, product page 5.6 s, 5 credits each (1 base + 4 for `json`). Ran **keyless**: `/scrape` works, `/map` returns 401 without a key | About 1 s per endpoint, free, no key. Whole catalog in 1 request (250 per page) | |
+| **Speed / cost** | Homepage about 19 s, product page about 6 s, 5 credits each (1 base + 4 for `json`). `/map` 7.4 s. Keyless: `/scrape` works, `/map` returns 401. With a key: both work | About 1 s per endpoint, free, no key. Whole catalog in 1 request (250 per page) | |
 
 ### Image details that matter for generation
 
@@ -72,7 +80,7 @@ Both columns are the actual results from this run.
 
 | Job | Source | Why |
 |---|---|---|
-| Detect store | `GET /meta.json`, then `/products.json?limit=1` | Free, about 1 s, tells us if it's Shopify. If not, fall back to Firecrawl `product` format per page |
+| Detect store | `GET /meta.json`, then `/products.json?limit=1` | Free, about 1 s, tells us if it's Shopify. If not, fall back to Firecrawl `/map` to find product URLs, then scrape the products the user picks. That fallback inherits the run-to-run instability of the `product` format |
 | Catalog (titles, prices, sale, variants, availability, images + sizes) | Shopify `/products.json` (paginate by `page`) | Complete, exact, free. Firecrawl would need 1 scrape per product |
 | Image alt text, media order | Shopify `/products/<handle>.js` for the products the user picks | Only source of per-image alt. One request per chosen product |
 | Logo | og:image first, header logo second. Show both and ask | The header logo is seasonal |
@@ -88,7 +96,7 @@ This is about 1 Firecrawl call (homepage, about 6 credits) plus 1 per chosen
 product (about 5 credits), plus free Shopify calls. Firecrawl `/map` isn't
 needed when the store is on Shopify.
 
-Open question for the spec: we need our own Firecrawl key. The keyless tier
+The app needs our Firecrawl key (now in `.env.local`). The keyless tier
 blocks `/map` and is rate-limited, so it can't serve a deployed app.
 
 ## 3 products for spike #2 (image-gen bake-off)

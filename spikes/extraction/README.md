@@ -32,7 +32,8 @@ Firecrawl's keyless tier. `/scrape` works there, but `/map` returns 401.
 | `shopify-image-stats.json` | size distribution, formats, measured-vs-reported check, resize check |
 | `firecrawl-home.json` | raw scrape of the homepage |
 | `firecrawl-product-leopard.json` | raw scrape of `/products/leopard` |
-| `firecrawl-map.json` | the `/map` error on the keyless tier |
+| `firecrawl-map.json` | `/map` result: 463 URLs (run 2, with key) |
+| `firecrawl-*-run1-keyless.json` | homepage and product scrapes from run 1 (keyless), kept to show run-to-run differences |
 | `firecrawl-image-probes.json` | measured pixel sizes of the image URLs Firecrawl returned |
 | `logo-og.png`, `logo-header-seasonal.png` | the two logos the site exposes |
 | `spike2-products.json` | the 3 products picked for spike #2, with their best image URLs and brand basics |

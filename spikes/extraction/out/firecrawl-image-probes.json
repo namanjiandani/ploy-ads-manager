@@ -31,13 +31,53 @@
   },
   {
     "source": "product.images",
-    "url": "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=300",
+    "url": "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-2.jpg?v=1770144354&width=300",
     "status": 200,
     "contentType": "image/jpeg",
-    "bytes": 42135,
+    "bytes": 34608,
     "format": "jpeg",
     "width": 300,
     "height": 400
+  },
+  {
+    "source": "product.images",
+    "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/single-loops-hero--neutrals.jpg?v=1763139469&width=720&crop=center",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 56246,
+    "format": "jpeg",
+    "width": 720,
+    "height": 960
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/measure_a184f577-a8f6-477b-a4cc-8cf74ae1eeaf.jpg?v=1770141356&width=750",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 35721,
+    "format": "jpeg",
+    "width": 640,
+    "height": 360
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/Loopy-Guarantee-Logos-2.png?v=1725652405&width=750",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 111157,
+    "format": "png",
+    "width": 750,
+    "height": 488
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/drop-with-logo.gif?v=1694387074&width=750",
+    "status": 200,
+    "contentType": "image/gif",
+    "bytes": 4829688,
+    "format": "gif",
+    "width": 640,
+    "height": 360
   },
   {
     "source": "product.images",
@@ -51,62 +91,22 @@
   },
   {
     "source": "product.images",
-    "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-screen-glass.jpg?v=1723566621&width=720&crop=center",
-    "status": 200,
-    "contentType": "image/jpeg",
-    "bytes": 115270,
-    "format": "jpeg",
-    "width": 720,
-    "height": 960
-  },
-  {
-    "source": "product.images",
-    "url": "https://www.loopycases.com/cdn/shop/files/reach2_232d8b2f-a9ed-4455-831c-ce1da56d21d5.gif?v=1708449259&width=750",
-    "status": 200,
-    "contentType": "image/gif",
-    "bytes": 7967030,
-    "format": "gif",
-    "width": 360,
-    "height": 360
-  },
-  {
-    "source": "product.images",
-    "url": "https://www.loopycases.com/cdn/shop/files/new-install2.gif?v=1708449807&width=750",
-    "status": 200,
-    "contentType": "image/gif",
-    "bytes": 20037573,
-    "format": "gif",
-    "width": 360,
-    "height": 360
-  },
-  {
-    "source": "product.images",
-    "url": "https://www.loopycases.com/cdn/shop/files/lifetime-guarantee_1b6826b0-229e-410b-be77-6633ecafb35c.jpg?v=1694395425&width=750",
-    "status": 200,
-    "contentType": "image/jpeg",
-    "bytes": 15819,
-    "format": "jpeg",
-    "width": 648,
-    "height": 385
-  },
-  {
-    "source": "product.images",
-    "url": "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=1110",
-    "status": 200,
-    "contentType": "image/jpeg",
-    "bytes": 139086,
-    "format": "jpeg",
-    "width": 720,
-    "height": 960
-  },
-  {
-    "source": "product.images",
     "url": "https://www.loopycases.com/cdn/shop/files/less-is-more.jpg?v=1770141506&width=750",
     "status": 200,
     "contentType": "image/jpeg",
     "bytes": 9772,
     "format": "jpeg",
     "width": 640,
+    "height": 360
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/multigrasp4_4d0ad481-ff7d-4e77-815b-e248d19d9602.gif?v=1708449168&width=750",
+    "status": 200,
+    "contentType": "image/gif",
+    "bytes": 7119122,
+    "format": "gif",
+    "width": 360,
     "height": 360
   },
   {
