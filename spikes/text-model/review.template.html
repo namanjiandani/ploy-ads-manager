@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Model Review</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1b1d1f; --muted: #646a70; --line: #e2e3e0;
+  --accent: #1f6f52; --accent-soft: #e3f2ea; --warn: #a15c00; --warn-soft: #fdf1dd;
+  --bad: #b42318; --bad-soft: #fde7e5; --ok: #1f6f52; --chip: #eef0f2; --user: #e8eefc; --tool: #f3f0fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141517; --panel: #1d1f22; --ink: #e8e9ea; --muted: #9aa0a6; --line: #2e3135;
+    --accent: #5cc79a; --accent-soft: #1d3329; --warn: #f0b35a; --warn-soft: #3a2c14;
+    --bad: #f28b82; --bad-soft: #3b1f1d; --ok: #5cc79a; --chip: #2a2d31; --user: #1f2a40; --tool: #2a2538;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141517; --panel: #1d1f22; --ink: #e8e9ea; --muted: #9aa0a6; --line: #2e3135;
+  --accent: #5cc79a; --accent-soft: #1d3329; --warn: #f0b35a; --warn-soft: #3a2c14;
+  --bad: #f28b82; --bad-soft: #3b1f1d; --ok: #5cc79a; --chip: #2a2d31; --user: #1f2a40; --tool: #2a2538;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav button, .seg button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+nav button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+label.toggle { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; }
+.spacer { flex: 1; }
+main { padding: 16px; }
+.intro { max-width: 900px; color: var(--muted); margin: 0 0 14px; }
+.row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: flex-start; }
+.col { flex: 0 0 340px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+.col h2 { font-size: 15px; margin: 0 0 2px; }
+.sub { color: var(--muted); font-size: 12px; }
+.run { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.run h3 { font-size: 13px; margin: 0 0 6px; display: flex; justify-content: space-between; gap: 6px; }
+.metrics { color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.hide-metrics .metrics { display: none; }
+.field { margin: 6px 0; }
+.field b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+ul { margin: 2px 0; padding-left: 18px; }
+li { margin: 2px 0; }
+.q { color: var(--muted); font-size: 12px; }
+.chip { display: inline-block; background: var(--chip); border-radius: 4px; padding: 0 6px; margin: 1px 2px 1px 0; font-size: 12px; }
+.flag { display: inline-block; border-radius: 4px; padding: 0 6px; font-size: 12px; margin: 1px 2px 1px 0; }
+.flag.bad { background: var(--bad-soft); color: var(--bad); }
+.flag.warn { background: var(--warn-soft); color: var(--warn); }
+.flag.ok { background: var(--accent-soft); color: var(--ok); }
+.over { color: var(--bad); font-weight: 600; }
+.brief { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 6px 0; }
+.headline { font-weight: 650; font-size: 15px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.bubble { border-radius: 8px; padding: 6px 8px; margin: 5px 0; font-size: 13px; }
+.bubble.user { background: var(--user); }
+.bubble.asst { background: var(--chip); }
+.bubble.tool { background: var(--tool); font-size: 12px; }
+.bubble.client { border: 1px dashed var(--line); font-size: 12px; color: var(--muted); }
+pre { white-space: pre-wrap; word-break: break-word; margin: 2px 0; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.score { background: var(--accent-soft); border-radius: 8px; padding: 8px; margin: 8px 0; }
+.score .grid { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; font-size: 12px; }
+.score select { font: inherit; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+.score textarea { width: 100%; margin-top: 6px; font: inherit; font-size: 12px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; min-height: 44px; }
+table { border-collapse: collapse; background: var(--panel); font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: var(--chip); }
+.tablewrap { overflow-x: auto; }
+.blind-only { display: none; }
+.blind .blind-only { display: inline; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; align-items: center; }
+@media (max-width: 600px) { .col { flex-basis: 86vw; } main { padding: 12px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Text model review</h1>
+  <nav id="tabs"></nav>
+  <span class="spacer"></span>
+  <label class="toggle"><input type="checkbox" id="blind"> Hide model labels (blind)</label>
+  <label class="toggle"><input type="checkbox" id="showMetrics" checked> Show latency and cost</label>
+</header>
+<main id="main"></main>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+// Blind letters: a fixed shuffle, so A is not always the first family.
+const ORDER = [3, 0, 5, 1, 4, 2];
+const LETTER = {};
+DATA.models.forEach((m, i) => { LETTER[m.id] = "Model " + "ABCDEF"[ORDER[i]]; });
+const state = { tab: store.get("tm.tab", "brand"), blind: store.get("tm.blind", false), metrics: store.get("tm.metrics", true), product: DATA.products[0].handle, chatRun: 1 };
+let scores = store.get("tm.scores", {});
+
+const label = (id) => (state.blind ? LETTER[id] : id);
+const sub = (m) => (state.blind ? "" : `${m.family} · ${m.tier}`);
+const models = () => (state.blind ? [...DATA.models].sort((a, b) => LETTER[a.id].localeCompare(LETTER[b.id])) : DATA.models);
+const money = (x) => (x == null ? "-" : "$" + (x < 0.01 ? x.toFixed(4) : x.toFixed(3)));
+const metricLine = (r) => `<span class="metrics">${r.totalSec}s · TTFT ${r.ttftSec ?? "-"}s · ${money(r.costUsd)}${r.retried ? " · retried" : ""}</span>`;
+
+const CRITERIA = {
+  brand: [["accuracy", "Accuracy (no invented claims, sees core value prop)"], ["copy", "Copy quality"], ["consistency", "Consistency across runs"]],
+  briefs: [["accuracy", "Accuracy (claims, prices, limits)"], ["copy", "Copy quality (on-voice, specific, no hype)"], ["angles", "Angles really distinct"], ["consistency", "Consistency across runs"]],
+  chat: [["tools", "Tool-call correctness"], ["copy", "Copy quality (replies, playful revision)"], ["consistency", "Consistency across runs"]],
+};
+function scoreBox(task, id) {
+  const s = scores[task]?.[id] ?? {};
+  const opts = (v) => ['<option value="">-</option>', ...[1, 2, 3, 4, 5].map((n) => `<option ${v == n ? "selected" : ""}>${n}</option>`)].join("");
+  return `<div class="score" data-task="${task}" data-model="${esc(id)}"><div class="grid">${CRITERIA[task]
+    .map(([k, t]) => `<span>${t}</span><select data-k="${k}">${opts(s[k])}</select>`)
+    .join("")}</div><textarea data-k="notes" placeholder="Notes">${esc(s.notes ?? "")}</textarea></div>`;
+}
+document.addEventListener("change", (e) => {
+  const box = e.target.closest(".score");
+  if (!box) return;
+  const { task, model } = box.dataset;
+  scores[task] ??= {};
+  scores[task][model] ??= {};
+  scores[task][model][e.target.dataset.k] = e.target.value;
+  store.set("tm.scores", scores);
+});
+document.addEventListener("input", (e) => { if (e.target.matches(".score textarea")) e.target.dispatchEvent(new Event("change", { bubbles: true })); });
+
+function colHead(task, m) {
+  const s = DATA.summary[`${task}/${m.id}`];
+  return `<h2>${esc(label(m.id))}</h2><div class="sub">${esc(sub(m))}</div>${
+    s ? `<div class="metrics">mean ${s.totalSec?.mean.toFixed(1)}s (${s.totalSec?.min.toFixed(1)}-${s.totalSec?.max.toFixed(1)}) · ${money(s.costUsd?.mean)}/run</div>` : ""
+  }${scoreBox(task, m.id)}`;
+}
+
+// ---------------- Brand ----------------
+function renderBrand() {
+  const intro = `<p class="intro">Task 1. Each model read the same raw Loopy scrapes (homepage + Leopard page via Firecrawl, /meta.json) and filled R3's brand kit. Look for: does it lead with the finger loop that prevents drops, or with the holiday / Toys for Tots campaign? Is every claim backed by the quoted source? Red flags come from the automatic checks and from a manual pass that marked invented claims.</p>`;
+  const cols = models().map((m) => `<section class="col">${colHead("brand", m)}${(DATA.brand[m.id] ?? []).map((r) => brandRun(r)).join("")}</section>`);
+  return intro + `<div class="row">${cols.join("")}</div>`;
+}
+function brandRun(r) {
+  const o = r.output, c = r.checks ?? {};
+  if (!o) return `<div class="run"><h3>Run ${r.run}${metricLine(r)}</h3><span class="flag bad">no valid output</span> ${esc(r.errors.join("; "))}</div>`;
+  const notFound = new Set([...(c.proofQuotesNotFound ?? []), ...(c.sampleLinesNotFound ?? [])]);
+  const flags = [
+    c.oneLinerCoreValueProp ? `<span class="flag ok">core value prop</span>` : `<span class="flag bad">misses loop/drop</span>`,
+    c.holidayMentions?.length ? `<span class="flag warn">holiday in kit: ${esc(c.holidayMentions.join(", "))}</span>` : "",
+    c.holidayFlaggedInAvoid ? `<span class="flag ok">holiday set aside in avoid</span>` : "",
+    c.oneLinerOver120 ? `<span class="flag bad">one-liner ${c.oneLinerChars} chars</span>` : "",
+    c.ctaOver4Words ? `<span class="flag bad">CTA over 4 words</span>` : "",
+    notFound.size ? `<span class="flag bad">${notFound.size} quote(s) not in sources</span>` : "",
+  ].join("");
+  const invented = r.claims?.invented ?? [];
+  return `<div class="run"><h3>Run ${r.run}${metricLine(r)}</h3><div>${flags}</div>
+  ${invented.length ? `<div class="field"><b>Invented (manual review)</b><ul>${invented.map((x) => `<li class="over">${esc(x.text)} <span class="q">(${esc(x.field)}: ${esc(x.why)})</span></li>`).join("")}</ul></div>` : r.claims ? `<div class="field"><span class="flag ok">manual review: no invented claims</span></div>` : ""}
+  ${r.claims?.weak?.length ? `<div class="field"><b>Weakly supported (manual review)</b><ul>${r.claims.weak.map((x) => `<li><span class="flag warn">weak</span>${esc(x.text)} <span class="q">(${esc(x.field)}: ${esc(x.why)})</span></li>`).join("")}</ul></div>` : ""}
+  ${r.claims?.skew?.length ? `<div class="field"><b>Holiday skew (manual review)</b><ul>${r.claims.skew.map((x) => `<li><span class="flag warn">skew</span>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+  ${r.claims?.note ? `<div class="q">${esc(r.claims.note)}</div>` : ""}
+  <div class="field"><b>One-liner (${o.one_liner?.length ?? 0} chars)</b>${esc(o.one_liner)}</div>
+  <div class="field"><b>Proof points</b><ul>${(o.proof_points ?? []).map((p) => `<li>${esc(p.claim)}<br><span class="q">${notFound.has(p.source_quote) ? '<span class="over">quote not found:</span> ' : ""}“${esc(p.source_quote)}” · ${esc(p.source)}</span></li>`).join("")}</ul></div>
+  <div class="field"><b>Audience</b>${esc(o.audience?.summary)}<div>${(o.audience?.segments ?? []).map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div></div>
+  <div class="field"><b>Voice</b>${(o.voice?.adjectives ?? []).map((s) => `<span class="chip">${esc(s)}</span>`).join("")}<ul>${(o.voice?.sample_lines ?? []).map((l) => `<li class="${notFound.has(l) ? "over" : ""}">“${esc(l)}”</li>`).join("")}</ul>${o.voice?.avoid?.length ? `<div class="q">Avoid: ${esc(o.voice.avoid.join(" · "))}</div>` : ""}</div>
+  <div class="field"><b>Imagery style</b>${esc(o.imagery_style)}</div>
+  <div class="field"><b>Default CTA</b>${esc(o.default_cta)}</div></div>`;
+}
+
+// ---------------- Briefs ----------------
+function renderBriefs() {
+  const L = DATA.limits;
+  const intro = `<p class="intro">Task 2. Same hand-written brand kit and product facts for every model. 3 briefs per product, each a different selling angle. Limits stated in the prompt: headline ≤ ${L.headlineChars} chars, CTA ≤ ${L.ctaWords} words and ≤ ${L.ctaChars} chars, scene ≤ ${L.sceneChars} chars. The scene must leave the headline band (15-35%) and CTA band (68-80%) calm, because text is drawn in code. Red = over a limit.</p>`;
+  const seg = `<div class="toolbar seg">${DATA.products.map((p) => `<button data-product="${p.handle}" aria-pressed="${p.handle === state.product}">${esc(p.title)} · ${esc(p.price)}${p.compare_at_price ? " (was " + esc(p.compare_at_price) + ")" : ""}</button>`).join("")}</div>`;
+  const cols = models().map((m) => `<section class="col">${colHead("briefs", m)}${(DATA.briefs[m.id] ?? []).map((r) => briefRun(r)).join("")}</section>`);
+  return intro + seg + `<div class="row">${cols.join("")}</div>`;
+}
+function briefRun(r) {
+  const L = DATA.limits;
+  const o = r.output?.[state.product];
+  const c = r.checks?.[state.product] ?? {};
+  const pm = r.perProduct?.[state.product];
+  const head = `<h3>Run ${r.run}${pm ? `<span class="metrics">${pm.totalSec}s · TTFT ${pm.ttftSec ?? "-"}s · ${money(pm.costUsd)}</span>` : ""}</h3>`;
+  if (!o) return `<div class="run">${head}<span class="flag bad">no valid output</span> ${esc(r.errors.join("; "))}</div>`;
+  const flags = [
+    c.distinctAngles === 3 ? `<span class="flag ok">3 distinct angles</span>` : `<span class="flag bad">${c.distinctAngles} distinct angle(s)</span>`,
+    c.hype?.length ? `<span class="flag bad">hype: ${esc(c.hype.join(", "))}</span>` : "",
+    c.priceWrong?.length ? `<span class="flag bad">wrong price</span>` : "",
+    c.priceMalformed?.length ? `<span class="flag bad">malformed price: ${esc(c.priceMalformed.join(" | "))}</span>` : "",
+    c.saleNotShown?.length ? `<span class="flag warn">sale price not shown in ${c.saleNotShown.length}</span>` : "",
+    c.numbersNotInKit?.length ? `<span class="flag bad">numbers not in kit: ${esc(c.numbersNotInKit.join(", "))}</span>` : "",
+    c.scenesMissingNoText ? `<span class="flag warn">${c.scenesMissingNoText} scene(s) don't say "no text"</span>` : "",
+  ].join("");
+  return `<div class="run">${head}<div>${flags}</div>${(o.briefs ?? [])
+    .map((b) => {
+      const hOver = b.headline.length > L.headlineChars;
+      const cOver = b.cta.length > L.ctaChars || b.cta.trim().split(/\s+/).length > L.ctaWords;
+      const sOver = b.scene_description.length > L.sceneChars;
+      return `<div class="brief"><span class="chip">${esc(b.angle)}</span><div class="headline ${hOver ? "over" : ""}">${esc(b.headline)} <span class="q">${b.headline.length}</span></div>
+      <div><span class="${cOver ? "over" : ""}">[ ${esc(b.cta)} ]</span> <span class="q">${esc(b.price_text ?? "no price")}</span></div>
+      <div class="q">${esc(b.angle_idea)}</div>
+      <details><summary class="${sOver ? "over" : ""}">Scene (${b.scene_description.length} chars)</summary><div class="q">${esc(b.scene_description)}</div></details></div>`;
+    })
+    .join("")}</div>`;
+}
+
+// ---------------- Chat ----------------
+function renderChat() {
+  const S = DATA.script;
+  const intro = `<p class="intro">Task 3. AI SDK v7 agent loop run server-side with mock tools. <b>askUser</b> has no execute (the loop must stop and wait for the answer); <b>generateAd</b> is under <code>toolApproval: 'user-approval'</code> (must stop until approved); <b>reviseAd</b> runs immediately. Script: “${esc(S.user1)}” → the client answers any askUser with “${esc(S.askAnswer)}” and approves every generateAd → “${esc(S.user2)}”. Expected: askUser → generateAd(matcha-green, $42.99) → approval → reviseAd(ad_001) with a more playful headline and the price kept.</p>`;
+  const runs = [...new Set(Object.values(DATA.chat).flat().map((r) => r.run))].sort();
+  const seg = `<div class="toolbar seg">${runs.map((n) => `<button data-chatrun="${n}" aria-pressed="${n === state.chatRun}">Run ${n}</button>`).join("")}</div>`;
+  const cols = models().map((m) => {
+    const r = (DATA.chat[m.id] ?? []).find((x) => x.run === state.chatRun);
+    return `<section class="col">${colHead("chat", m)}${r ? chatRun(r) : '<div class="q">no run</div>'}</section>`;
+  });
+  return intro + seg + `<div class="row">${cols.join("")}</div>`;
+}
+function chatRun(r) {
+  const c = r.checks ?? {};
+  const S = DATA.script;
+  const ck = (ok, t) => `<span class="flag ${ok ? "ok" : "bad"}">${t}</span>`;
+  const flags = [
+    ck(c.askedFirst && c.stoppedAtAsk, "asked + stopped"),
+    ck(c.generateProductOk, "generateAd product"),
+    c.generatePriceOk ? "" : `<span class="flag warn">first ad had no price</span>`,
+    ck(c.stoppedAtApproval && c.executedAfterApproval, "stopped for approval"),
+    ck(c.feedbackTool === "reviseAd" && c.feedbackAdIdOk, `feedback via ${c.feedbackTool}`),
+    ck(c.feedbackPriceKept, "price kept"),
+    ck(c.feedbackHeadlineChanged, "headline changed"),
+    c.feedbackAskedAgain ? ck(false, "asked again on feedback") : "",
+  ].join("");
+  let html = `<div class="run"><h3>Run ${r.run}${metricLine(r)}</h3><div>${flags}</div>`;
+  let lastTurn = 0;
+  for (const t of r.trace) {
+    if (t.turn !== lastTurn) {
+      html += `<div class="bubble user">${esc(t.turn === 1 ? S.user1 : S.user2)}</div>`;
+      lastTurn = t.turn;
+    }
+    if (t.note) { html += `<div class="flag bad">${esc(t.note)}</div>`; continue; }
+    if (t.error) html += `<div class="flag bad">${esc(t.error)}</div>`;
+    for (const res of t.toolResults ?? []) html += `<div class="bubble tool">← ${esc(res.toolName)} result <pre>${esc(JSON.stringify(res.output).slice(0, 160))}</pre></div>`;
+    for (const tc of t.toolCalls ?? []) {
+      const appr = (t.approvalRequests ?? []).some((a) => a.toolCallId === tc.toolCallId);
+      html += `<div class="bubble tool"><b>${esc(tc.toolName)}</b>${appr ? ' <span class="flag warn">awaiting approval</span>' : ""}<pre>${esc(JSON.stringify(tc.input, null, 1))}</pre></div>`;
+    }
+    if (t.text) html += `<div class="bubble asst">${esc(t.text)}</div>`;
+    html += `<div class="metrics">call: ${t.totalSec}s · TTFT ${t.ttftSec ?? "-"}s · ${money(t.costUsd)} · stopped by ${esc(t.stoppedBy)}</div>`;
+    for (const cr of t.clientReplies ?? []) html += `<div class="bubble client">client: ${cr.approved ? "approved generateAd" : "answered askUser: " + esc(cr.askUserAnswer)}</div>`;
+  }
+  return html + "</div>";
+}
+
+// ---------------- Overview + scores ----------------
+function renderOverview() {
+  const f = (x, d = 1) => (x == null ? "-" : x.toFixed(d));
+  const rows = [];
+  for (const task of ["brand", "briefs", "chat"]) {
+    for (const m of models()) {
+      const s = DATA.summary[`${task}/${m.id}`];
+      if (!s) continue;
+      const ok = task === "chat" ? s.passRate : s.validRate;
+      rows.push(`<tr><td>${task}</td><td>${esc(label(m.id))}</td><td>${s.runs}</td><td>${f(ok * 100, 0)}%</td><td class="mcell">${f(s.totalSec?.mean)} (${f(s.totalSec?.min)}–${f(s.totalSec?.max)}, sd ${f(s.totalSec?.sd)})</td><td class="mcell">${f(s.ttftVisibleSec?.mean)}</td><td class="mcell">${money(s.costUsd?.mean)}</td><td class="mcell">${s.reasoningTokens ? Math.round(s.reasoningTokens.mean) : "-"}</td><td>${s.callErrors + s.failedAttempts}</td></tr>`);
+    }
+  }
+  const metricsNote = state.metrics ? "" : `<p class="intro">Latency and cost are hidden. Turn on “Show latency and cost” to see them.</p>`;
+  return `<p class="intro">Automatic numbers per model and task. “Valid / pass” is structured-output validity for brand and briefs, and the full set of tool-flow checks for chat. Times are per run (briefs = 3 calls, chat = all calls in the conversation). TTFT is time to the first visible text or tool-call token, averaged over calls. Cost is what the Gateway reported for each call.</p>${metricsNote}
+  <div class="tablewrap"><table><thead><tr><th>Task</th><th>Model</th><th>Runs</th><th>Valid / pass</th><th class="mcell">Total s, mean (min–max, sd)</th><th class="mcell">TTFT s</th><th class="mcell">$/run</th><th class="mcell">Reasoning tok/run</th><th>Errors + retries</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+function renderScores() {
+  const crit = (task) => CRITERIA[task];
+  let html = `<p class="intro">Your scores (1–5), saved in this browser. When you are done, download or copy them and paste into issue #17. Exported scores always use real model ids.</p><div class="toolbar"><button id="dl">Download scores.json</button><button id="cp">Copy as JSON</button><span id="cpmsg" class="q"></span></div>`;
+  for (const task of ["brand", "briefs", "chat"]) {
+    html += `<h3>${task}</h3><div class="tablewrap"><table><thead><tr><th>Model</th>${crit(task).map(([, t]) => `<th>${esc(t)}</th>`).join("")}<th>Notes</th></tr></thead><tbody>${models()
+      .map((m) => `<tr><td>${esc(label(m.id))}</td>${crit(task).map(([k]) => `<td>${esc(scores[task]?.[m.id]?.[k] ?? "")}</td>`).join("")}<td>${esc(scores[task]?.[m.id]?.notes ?? "")}</td></tr>`)
+      .join("")}</tbody></table></div>`;
+  }
+  if (!state.blind) html += `<h3>Why these models</h3><div class="tablewrap"><table><tbody>${DATA.models.map((m) => `<tr><td>${esc(m.id)}</td><td>${esc(m.family)} ${esc(m.tier)}</td><td>${esc(m.why)}</td></tr>`).join("")}</tbody></table></div>`;
+  return html;
+}
+
+const TABS = [["overview", "Overview", renderOverview], ["brand", "1 · Brand research", renderBrand], ["briefs", "2 · Briefs", renderBriefs], ["chat", "3 · Chat loop", renderChat], ["scores", "Scores", renderScores]];
+function render() {
+  document.body.classList.toggle("blind", state.blind);
+  document.body.classList.toggle("hide-metrics", !state.metrics);
+  document.querySelectorAll(".mcell").forEach(() => {});
+  $("#tabs").innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}" aria-pressed="${k === state.tab}">${t}</button>`).join("");
+  const tab = TABS.find((t) => t[0] === state.tab) ?? TABS[1];
+  $("#main").innerHTML = tab[2]();
+  if (!state.metrics) document.querySelectorAll(".mcell").forEach((el) => (el.style.display = "none"));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tab) { state.tab = b.dataset.tab; store.set("tm.tab", state.tab); render(); }
+  if (b.dataset.product) { state.product = b.dataset.product; render(); }
+  if (b.dataset.chatrun) { state.chatRun = Number(b.dataset.chatrun); render(); }
+  if (b.id === "dl") {
+    const blob = new Blob([JSON.stringify(scores, null, 2)], { type: "application/json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "text-model-scores.json" });
+    a.click();
+  }
+  if (b.id === "cp") navigator.clipboard?.writeText(JSON.stringify(scores, null, 2)).then(() => ($("#cpmsg").textContent = "Copied."), () => ($("#cpmsg").textContent = "Copy failed; use Download."));
+});
+$("#blind").checked = state.blind;
+$("#showMetrics").checked = state.metrics;
+$("#blind").addEventListener("change", (e) => {
+  state.blind = e.target.checked;
+  store.set("tm.blind", state.blind);
+  // Latency and cost reveal the tier, so blind mode hides them too.
+  if (state.blind) { state.metrics = false; $("#showMetrics").checked = false; store.set("tm.metrics", false); }
+  render();
+});
+$("#showMetrics").addEventListener("change", (e) => { state.metrics = e.target.checked; store.set("tm.metrics", state.metrics); render(); });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+{
+  "task": "brand",
+  "model": "openai/gpt-6.2-astra",
+  "calls": [
+    {
+      "model": "openai/gpt-6.2-astra",
+      "startedAt": "2026-12-05T06:15:51.498Z",
+      "totalMs": 10460.845957999998,
+      "ttftAnyMs": 3220.349917000007,
+      "ttftVisibleMs": 3220.349917000007,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 411,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\n  \"name\": \"Loopy®Cases\",\n  \"one_liner\": \"Phone cases with a comfy finger loop that helps you avoid drops and reach more of your screen with one hand.\",\n  \"proof_points\": [\n    {\n      \"claim\": \"The comfy finger loop helps prevent drops and gives you better grip and reach.\",\n      \"source_quote\": \"Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!\",\n      \"source\": \"SOURCE 1\"\n    },\n    {\n      \"claim\": \"The loop flattens to fit in your pocket.\",\n      \"source_quote\": \"Love how the loop flattens to fit in my pocket SUPER easily!!\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Swap loops to change your case’s look.\",\n      \"source_quote\": \"Interchangeable Loops\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"70,000+ five-star reviews\",\n      \"source_quote\": \"70,000+ 5-Star Reviews\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Risk-free returns and a lifetime warranty\",\n      \"source_quote\": \"risk-free returns, and a lifetime warranty!\",\n      \"source\": \"SOURCE 1\"\n    }\n  ],\n  \"audience\": {\n    \"summary\": \"People who want a phone case that feels secure in one hand and comes in a pattern they love.\",\n    \"segments\": [\n      \"People tired of dropping their phones\",\n      \"Multitaskers who carry their phone along with a water bottle or bag\",\n      \"One-handed phone users who want better thumb reach\",\n      \"Style-conscious shoppers who like patterned cases and matching loops\"\n    ]\n  },\n  \"voice\": {\n    \"adjectives\": [\"playful\", \"conversational\", \"reassuring\"],\n    \"sample_lines\": [\n      \"Tired of dropping your phone?\",\n      \"Sooo, what's it like to be in-the-Loop? 🤔\",\n      \"Get in the Loop™ and StoptheDrop® today!\"\n    ],\n    \"avoid\": [\n      \"Promises that a phone will never drop or break\",\n      \"Blanket drop-test claims across all cases\",\n      \"“Stop the Drop” in place of the branded “StoptheDrop®”\"\n    ]\n  },\n  \"imagery_style\": \"Show a hand holding a patterned case with a finger through the loop. Use everyday moments: a thumb reaching across the screen at a coffee table, a hand carrying a phone and water bottle, or a mirror selfie. For a product shot, rest a Blonde Tortoise case on a journal or show a patterned case beside contrasting loops.\",\n  \"default_cta\": \"Get in the Loop™\"\n}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 10221,
+        "inputTokenDetails": {
+          "noCacheTokens": 3,
+          "cacheReadTokens": 10218,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 605,
+        "outputTokenDetails": {
+          "textTokens": 605,
+          "reasoningTokens": 0
+        },
+        "totalTokens": 10826,
+        "raw": {
+          "input_tokens": 10221,
+          "input_tokens_details": {
+            "cached_tokens": 10218,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 605,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 10826
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0283112",
+          "marketCost": "0.0283112",
+          "routing": "openai"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Phone cases with a comfy finger loop that helps you avoid drops and reach more of your screen with one hand.",
+        "proof_points": [
+          {
+            "claim": "The comfy finger loop helps prevent drops and gives you better grip and reach.",
+            "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "The loop flattens to fit in your pocket.",
+            "source_quote": "Love how the loop flattens to fit in my pocket SUPER easily!!",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Swap loops to change your case’s look.",
+            "source_quote": "Interchangeable Loops",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "70,000+ five-star reviews",
+            "source_quote": "70,000+ 5-Star Reviews",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Risk-free returns and a lifetime warranty",
+            "source_quote": "risk-free returns, and a lifetime warranty!",
+            "source": "SOURCE 1"
+          }
+        ],
+        "audience": {
+          "summary": "People who want a phone case that feels secure in one hand and comes in a pattern they love.",
+          "segments": [
+            "People tired of dropping their phones",
+            "Multitaskers who carry their phone along with a water bottle or bag",
+            "One-handed phone users who want better thumb reach",
+            "Style-conscious shoppers who like patterned cases and matching loops"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "playful",
+            "conversational",
+            "reassuring"
+          ],
+          "sample_lines": [
+            "Tired of dropping your phone?",
+            "Sooo, what's it like to be in-the-Loop? 🤔",
+            "Get in the Loop™ and StoptheDrop® today!"
+          ],
+          "avoid": [
+            "Promises that a phone will never drop or break",
+            "Blanket drop-test claims across all cases",
+            "“Stop the Drop” in place of the branded “StoptheDrop®”"
+          ]
+        },
+        "imagery_style": "Show a hand holding a patterned case with a finger through the loop. Use everyday moments: a thumb reaching across the screen at a coffee table, a hand carrying a phone and water bottle, or a mirror selfie. For a product shot, rest a Blonde Tortoise case on a journal or show a patterned case beside contrasting loops.",
+        "default_cta": "Get in the Loop™"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0283112,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Phone cases with a comfy finger loop that helps you avoid drops and reach more of your screen with one hand.",
+    "proof_points": [
+      {
+        "claim": "The comfy finger loop helps prevent drops and gives you better grip and reach.",
+        "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "The loop flattens to fit in your pocket.",
+        "source_quote": "Love how the loop flattens to fit in my pocket SUPER easily!!",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Swap loops to change your case’s look.",
+        "source_quote": "Interchangeable Loops",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "70,000+ five-star reviews",
+        "source_quote": "70,000+ 5-Star Reviews",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Risk-free returns and a lifetime warranty",
+        "source_quote": "risk-free returns, and a lifetime warranty!",
+        "source": "SOURCE 1"
+      }
+    ],
+    "audience": {
+      "summary": "People who want a phone case that feels secure in one hand and comes in a pattern they love.",
+      "segments": [
+        "People tired of dropping their phones",
+        "Multitaskers who carry their phone along with a water bottle or bag",
+        "One-handed phone users who want better thumb reach",
+        "Style-conscious shoppers who like patterned cases and matching loops"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "playful",
+        "conversational",
+        "reassuring"
+      ],
+      "sample_lines": [
+        "Tired of dropping your phone?",
+        "Sooo, what's it like to be in-the-Loop? 🤔",
+        "Get in the Loop™ and StoptheDrop® today!"
+      ],
+      "avoid": [
+        "Promises that a phone will never drop or break",
+        "Blanket drop-test claims across all cases",
+        "“Stop the Drop” in place of the branded “StoptheDrop®”"
+      ]
+    },
+    "imagery_style": "Show a hand holding a patterned case with a finger through the loop. Use everyday moments: a thumb reaching across the screen at a coffee table, a hand carrying a phone and water bottle, or a mirror selfie. For a product shot, rest a Blonde Tortoise case on a journal or show a patterned case beside contrasting loops.",
+    "default_cta": "Get in the Loop™"
+  },
+  "outputValid": true,
+  "run": 3,
+  "ranAt": "2026-12-05T06:16:01.960Z",
+  "totalMs": 10460.845957999998,
+  "costUsd": 0.0283112
+}

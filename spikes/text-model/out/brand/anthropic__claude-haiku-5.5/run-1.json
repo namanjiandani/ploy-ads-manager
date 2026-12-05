@@ -1,0 +1,200 @@
+{
+  "task": "brand",
+  "model": "anthropic/claude-haiku-5.5",
+  "calls": [
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "startedAt": "2026-12-05T06:07:03.474Z",
+      "totalMs": 14515.641375,
+      "ttftAnyMs": 11793.832875,
+      "ttftVisibleMs": 11794.1905,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 135,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"name\":\"Loopy®Cases\",\"one_liner\":\"Finger-loop phone case that helps prevent drops and makes it easier to grip, reach, and grab your phone with one hand.\",\"proof_points\":[{\"claim\":\"Over 70,000 five-star reviews\",\"source_quote\":\"Loopy® has 70,000+ five star reviews\",\"source\":\"SOURCE 1\"},{\"claim\":\"Lifetime warranty\",\"source_quote\":\"a lifetime warranty!\",\"source\":\"SOURCE 1\"},{\"claim\":\"Risk-free returns\",\"source_quote\":\"risk-free returns\",\"source\":\"SOURCE 1\"},{\"claim\":\"Finger loop prevents drops and increases grip and reach\",\"source_quote\":\"has a comfy finger loop that prevents drops, increases grip and reach\",\"source\":\"SOURCE 1\"},{\"claim\":\"Over 93% of customers would recommend Loopy to a friend\",\"source_quote\":\"There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.\",\"source\":\"SOURCE 5\"}],\"audience\":{\"summary\":\"Phone owners who are tired of dropping their phones and want a stylish case that also makes their phone easier to hold and use.\",\"segments\":[\"People who often drop their phone or struggle to hold it securely\",\"Multitaskers who carry many things at once and need a free hand\",\"Style-focused shoppers who want cases with cute, seasonal designs\"]},\"voice\":{\"adjectives\":[\"Playful\",\"Friendly\",\"Supportive\"],\"sample_lines\":[\"Shop your favorites and help us spread the holiday magic! ♥️\",\"Get in the Loop™ and StoptheDrop® today!\",\"Sooo, what's it like to be in-the-Loop? 🤔\"],\"avoid\":[\"Promising a phone will never drop\",\"Review counts other than 70,000+, since the product page says 60,000+\",\"Drop-test specs and 30-day trial wording that appear only in LLM-extracted sources\",\"Unverified statistics about how often phones break\"]},\"imagery_style\":\"Bright, light, and playful lifestyle photos of women holding or using the case in everyday settings like cafes, cars, pockets, and selfies. Close-ups of case finishes and shimmer details, with the finger loop visible on the phone. Clean white backgrounds with mint green accents.\",\"default_cta\":\"Get in the Loop\"}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 16335,
+        "inputTokenDetails": {
+          "noCacheTokens": 16335,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 2874,
+        "outputTokenDetails": {
+          "textTokens": 781,
+          "reasoningTokens": 2093
+        },
+        "totalTokens": 19209,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 16335,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2874,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 2093
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0030705",
+          "marketCost": "0.0030705",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Finger-loop phone case that helps prevent drops and makes it easier to grip, reach, and grab your phone with one hand.",
+        "proof_points": [
+          {
+            "claim": "Over 70,000 five-star reviews",
+            "source_quote": "Loopy® has 70,000+ five star reviews",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Lifetime warranty",
+            "source_quote": "a lifetime warranty!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Risk-free returns",
+            "source_quote": "risk-free returns",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Finger loop prevents drops and increases grip and reach",
+            "source_quote": "has a comfy finger loop that prevents drops, increases grip and reach",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Over 93% of customers would recommend Loopy to a friend",
+            "source_quote": "There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.",
+            "source": "SOURCE 5"
+          }
+        ],
+        "audience": {
+          "summary": "Phone owners who are tired of dropping their phones and want a stylish case that also makes their phone easier to hold and use.",
+          "segments": [
+            "People who often drop their phone or struggle to hold it securely",
+            "Multitaskers who carry many things at once and need a free hand",
+            "Style-focused shoppers who want cases with cute, seasonal designs"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "Playful",
+            "Friendly",
+            "Supportive"
+          ],
+          "sample_lines": [
+            "Shop your favorites and help us spread the holiday magic! ♥️",
+            "Get in the Loop™ and StoptheDrop® today!",
+            "Sooo, what's it like to be in-the-Loop? 🤔"
+          ],
+          "avoid": [
+            "Promising a phone will never drop",
+            "Review counts other than 70,000+, since the product page says 60,000+",
+            "Drop-test specs and 30-day trial wording that appear only in LLM-extracted sources",
+            "Unverified statistics about how often phones break"
+          ]
+        },
+        "imagery_style": "Bright, light, and playful lifestyle photos of women holding or using the case in everyday settings like cafes, cars, pockets, and selfies. Close-ups of case finishes and shimmer details, with the finger loop visible on the phone. Clean white backgrounds with mint green accents.",
+        "default_cta": "Get in the Loop"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0030705,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Finger-loop phone case that helps prevent drops and makes it easier to grip, reach, and grab your phone with one hand.",
+    "proof_points": [
+      {
+        "claim": "Over 70,000 five-star reviews",
+        "source_quote": "Loopy® has 70,000+ five star reviews",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Lifetime warranty",
+        "source_quote": "a lifetime warranty!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Risk-free returns",
+        "source_quote": "risk-free returns",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Finger loop prevents drops and increases grip and reach",
+        "source_quote": "has a comfy finger loop that prevents drops, increases grip and reach",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Over 93% of customers would recommend Loopy to a friend",
+        "source_quote": "There's a reason why over 93% of people in-the-Loop would recommend Loopy to a friend.",
+        "source": "SOURCE 5"
+      }
+    ],
+    "audience": {
+      "summary": "Phone owners who are tired of dropping their phones and want a stylish case that also makes their phone easier to hold and use.",
+      "segments": [
+        "People who often drop their phone or struggle to hold it securely",
+        "Multitaskers who carry many things at once and need a free hand",
+        "Style-focused shoppers who want cases with cute, seasonal designs"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "Playful",
+        "Friendly",
+        "Supportive"
+      ],
+      "sample_lines": [
+        "Shop your favorites and help us spread the holiday magic! ♥️",
+        "Get in the Loop™ and StoptheDrop® today!",
+        "Sooo, what's it like to be in-the-Loop? 🤔"
+      ],
+      "avoid": [
+        "Promising a phone will never drop",
+        "Review counts other than 70,000+, since the product page says 60,000+",
+        "Drop-test specs and 30-day trial wording that appear only in LLM-extracted sources",
+        "Unverified statistics about how often phones break"
+      ]
+    },
+    "imagery_style": "Bright, light, and playful lifestyle photos of women holding or using the case in everyday settings like cafes, cars, pockets, and selfies. Close-ups of case finishes and shimmer details, with the finger loop visible on the phone. Clean white backgrounds with mint green accents.",
+    "default_cta": "Get in the Loop"
+  },
+  "outputValid": true,
+  "run": 1,
+  "ranAt": "2026-12-05T06:07:17.991Z",
+  "totalMs": 14515.641375,
+  "costUsd": 0.0030705
+}

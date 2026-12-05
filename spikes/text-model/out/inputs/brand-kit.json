@@ -1,0 +1,49 @@
+{
+  "name": "Loopy Cases",
+  "one_liner": "Phone cases with a comfy built-in finger loop that prevents drops and improves grip and reach.",
+  "proof_points": [
+    "70,000+ five-star reviews",
+    "Risk-free 30 day trial",
+    "Lifetime guarantee",
+    "8 foot drop tested",
+    "Trusted since 2012"
+  ],
+  "trademarks": [
+    "StoptheDrop®",
+    "Multigrasping®",
+    "Get in the Loop™"
+  ],
+  "audience": {
+    "summary": "Phone users who drop their phone or want a secure one-handed grip, and people buying a fun, useful gift.",
+    "segments": [
+      "people who keep dropping their phone",
+      "busy multitaskers (parents, commuters)",
+      "gift buyers"
+    ]
+  },
+  "voice": {
+    "adjectives": [
+      "playful",
+      "friendly",
+      "direct"
+    ],
+    "sample_lines": [
+      "Tired of dropping your phone?",
+      "Get in the Loop™ and StoptheDrop® today!"
+    ],
+    "avoid": [
+      "unbreakable",
+      "indestructible",
+      "guaranteed never to drop",
+      "claims not listed in proof_points"
+    ]
+  },
+  "imagery_style": "Bright, clean lifestyle shots of hands holding the phone by the loop; simple studio backgrounds.",
+  "colors": {
+    "accent": "#8FE8B3",
+    "text": "#191919",
+    "background": "#FFFFFF"
+  },
+  "default_cta": "Shop now",
+  "offer": null
+}

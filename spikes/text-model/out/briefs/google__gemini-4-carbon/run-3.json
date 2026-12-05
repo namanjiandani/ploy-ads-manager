@@ -1,0 +1,391 @@
+{
+  "task": "briefs",
+  "model": "google/gemini-4-carbon",
+  "calls": [
+    {
+      "model": "google/gemini-4-carbon",
+      "startedAt": "2026-12-05T06:17:20.167Z",
+      "totalMs": 40125.7475,
+      "ttftAnyMs": 40117.561083999986,
+      "ttftVisibleMs": 40117.561083999986,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 27,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"problem-solution\",\"angle_idea\":\"Show people who drop their phones how the comfy built-in finger loop gives an effortless, secure grip.\",\"headline\":\"Tired of dropping your phone?\",\"cta\":\"StoptheDrop® today\",\"price_text\":\"$27.99 (was $39.99) [Save $12]\",\"scene_description\":\"Bright, clean studio photo in soft natural daylight. Centered in the middle 35-68% of the vertical frame, a hand comfortably holds a phone in the matte Leopard Loopy Case by one finger slipped through the black loop, showing an easy one-handed grip. Seamless soft mint (#8FE8B3) studio backdrop. The top 35% (including the 15-35% headline band) and the bottom 32% (including the 68-80% CTA band) are completely plain, calm, low-detail solid mint background areas with no objects, hands, faces, logos, UI, or text anywhere in the image.\"},{\"angle\":\"social-proof\",\"angle_idea\":\"Build instant confidence in the Leopard Loopy Case using the brand's 70,000+ five-star reviews.\",\"headline\":\"70,000+ five-star reviews!\",\"cta\":\"Get in the Loop™\",\"price_text\":\"$27.99 (was $39.99) [Save $12]\",\"scene_description\":\"Clean, bright lifestyle photo in warm morning sunlight. Positioned clearly in the 35-68% middle zone, the matte Leopard Loopy Case with its raised black finger loop rests at a slight angle on a smooth white tabletop beside its matching leopard microfiber pouch. Softly blurred warm cream wall above and pale shadow gradient below. The headline band (15-35%) and CTA band (68-80%), plus the top and bottom edges, are calm, low-detail, out-of-focus neutral tones with no objects, faces, letters, logos, or text.\"},{\"angle\":\"offer\",\"angle_idea\":\"Drive immediate action with the markdown price on the Leopard case backed by a risk-free 30-day trial.\",\"headline\":\"Leopard on sale + 30-day trial\",\"cta\":\"Shop now\",\"price_text\":\"$27.99 (was $39.99) [Save $12]\",\"scene_description\":\"Sunny outdoor lifestyle photograph with crisp, friendly lighting. In the central 35-68% band of the frame, a busy multitasker's hand holds an iced coffee cup while securely carrying their phone in the matte Leopard Loopy Case looped around one finger. The background is a smooth, heavily blurred sunlit beige wall and open sky. Both the 15-35% headline band and the 68-80% CTA band, as well as the top 14% and bottom 20%, are calm, low-detail blurred background spaces containing no objects, faces, UI, logos, or text.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1428,
+        "inputTokenDetails": {
+          "noCacheTokens": 1428,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 2145,
+        "outputTokenDetails": {
+          "textTokens": 661,
+          "reasoningTokens": 1484
+        },
+        "totalTokens": 3573,
+        "raw": {
+          "thoughtsTokenCount": 1484,
+          "promptTokenCount": 1428,
+          "candidatesTokenCount": 661,
+          "totalTokenCount": 3573,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1428
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 661
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.048612",
+          "marketCost": "0.048612",
+          "routing": "vertex"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "Show people who drop their phones how the comfy built-in finger loop gives an effortless, secure grip.",
+            "headline": "Tired of dropping your phone?",
+            "cta": "StoptheDrop® today",
+            "price_text": "$27.99 (was $39.99) [Save $12]",
+            "scene_description": "Bright, clean studio photo in soft natural daylight. Centered in the middle 35-68% of the vertical frame, a hand comfortably holds a phone in the matte Leopard Loopy Case by one finger slipped through the black loop, showing an easy one-handed grip. Seamless soft mint (#8FE8B3) studio backdrop. The top 35% (including the 15-35% headline band) and the bottom 32% (including the 68-80% CTA band) are completely plain, calm, low-detail solid mint background areas with no objects, hands, faces, logos, UI, or text anywhere in the image."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Build instant confidence in the Leopard Loopy Case using the brand's 70,000+ five-star reviews.",
+            "headline": "70,000+ five-star reviews!",
+            "cta": "Get in the Loop™",
+            "price_text": "$27.99 (was $39.99) [Save $12]",
+            "scene_description": "Clean, bright lifestyle photo in warm morning sunlight. Positioned clearly in the 35-68% middle zone, the matte Leopard Loopy Case with its raised black finger loop rests at a slight angle on a smooth white tabletop beside its matching leopard microfiber pouch. Softly blurred warm cream wall above and pale shadow gradient below. The headline band (15-35%) and CTA band (68-80%), plus the top and bottom edges, are calm, low-detail, out-of-focus neutral tones with no objects, faces, letters, logos, or text."
+          },
+          {
+            "angle": "offer",
+            "angle_idea": "Drive immediate action with the markdown price on the Leopard case backed by a risk-free 30-day trial.",
+            "headline": "Leopard on sale + 30-day trial",
+            "cta": "Shop now",
+            "price_text": "$27.99 (was $39.99) [Save $12]",
+            "scene_description": "Sunny outdoor lifestyle photograph with crisp, friendly lighting. In the central 35-68% band of the frame, a busy multitasker's hand holds an iced coffee cup while securely carrying their phone in the matte Leopard Loopy Case looped around one finger. The background is a smooth, heavily blurred sunlit beige wall and open sky. Both the 15-35% headline band and the 68-80% CTA band, as well as the top 14% and bottom 20%, are calm, low-detail blurred background spaces containing no objects, faces, UI, logos, or text."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.048612,
+        "source": "gateway"
+      },
+      "product": "leopard"
+    },
+    {
+      "model": "google/gemini-4-carbon",
+      "startedAt": "2026-12-05T06:18:00.294Z",
+      "totalMs": 19656.51570799999,
+      "ttftAnyMs": 11291.648249999998,
+      "ttftVisibleMs": 11291.648249999998,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 25,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"problem-solution\",\"angle_idea\":\"Stop dropping your phone by using the built-in finger loop on the Matcha Green case.\",\"headline\":\"Tired of dropping your phone?\",\"cta\":\"StoptheDrop® today\",\"price_text\":\"$42.99\",\"scene_description\":\"Bright, clean studio shot in a 9:16 vertical frame. In the center (35-68% from top), a hand holds a phone wearing the Matcha Green Loopy Case securely by one finger through the back loop, tilted to show the soft green finish and loop clearly. Crisp, natural daylight against a smooth, solid warm-white seamless studio backdrop. Both the headline band (15-35% from top) and the CTA band (68-80% from top), as well as the top and bottom edges, are completely plain, calm, low-detail wall space with no objects, hands, faces, logos, letters, or text.\"},{\"angle\":\"social-proof\",\"angle_idea\":\"Over 70,000 five-star reviewers trust Loopy Cases for a comfy, secure grip.\",\"headline\":\"70,000+ five-star reviews\",\"cta\":\"Get in the Loop™\",\"price_text\":\"$42.99\",\"scene_description\":\"Bright minimalist photo in a 9:16 vertical frame. Positioned solely in the middle zone (35-68% from top), the Matcha Green Loopy Case rests face-down at a slight angle on a pale beige stone ledge, showcasing its pastel green color and raised built-in finger loop in soft sunlit shadows. Behind and below the ledge, a soft pastel mint-to-cream out-of-focus background fills the frame. The headline band (15-35%) and CTA band (68-80%) are calm, smooth, low-detail blurred background areas containing no objects, faces, logos, UI, or text.\"},{\"angle\":\"lifestyle\",\"angle_idea\":\"Multitask effortlessly one-handed while carrying your daily essentials with Matcha Green.\",\"headline\":\"Hold your coffee and your phone\",\"cta\":\"Shop Matcha Green\",\"price_text\":\"$42.99\",\"scene_description\":\"Sunny, airy lifestyle photo in a 9:16 frame. Strictly within the center band (35-68% from top), one hand holds an iced matcha latte in a clear glass while a single finger effortlessly hooks through the loop of the Matcha Green Loopy Case, showing easy Multigrasping in bright morning light. Set against a softly blurred, sunlit white cafe wall. The headline band (15-35% from top) and the CTA band (68-80% from top) are calm, low-detail blurred wall and counter space with no objects, faces, logos, UI, or text anywhere in the image.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1410,
+        "inputTokenDetails": {
+          "noCacheTokens": 1410,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 1062,
+        "outputTokenDetails": {
+          "textTokens": 621,
+          "reasoningTokens": 441
+        },
+        "totalTokens": 2472,
+        "raw": {
+          "thoughtsTokenCount": 441,
+          "promptTokenCount": 1410,
+          "candidatesTokenCount": 621,
+          "totalTokenCount": 2472,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1410
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 621
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.02688",
+          "marketCost": "0.02688",
+          "routing": "vertex"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "Stop dropping your phone by using the built-in finger loop on the Matcha Green case.",
+            "headline": "Tired of dropping your phone?",
+            "cta": "StoptheDrop® today",
+            "price_text": "$42.99",
+            "scene_description": "Bright, clean studio shot in a 9:16 vertical frame. In the center (35-68% from top), a hand holds a phone wearing the Matcha Green Loopy Case securely by one finger through the back loop, tilted to show the soft green finish and loop clearly. Crisp, natural daylight against a smooth, solid warm-white seamless studio backdrop. Both the headline band (15-35% from top) and the CTA band (68-80% from top), as well as the top and bottom edges, are completely plain, calm, low-detail wall space with no objects, hands, faces, logos, letters, or text."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Over 70,000 five-star reviewers trust Loopy Cases for a comfy, secure grip.",
+            "headline": "70,000+ five-star reviews",
+            "cta": "Get in the Loop™",
+            "price_text": "$42.99",
+            "scene_description": "Bright minimalist photo in a 9:16 vertical frame. Positioned solely in the middle zone (35-68% from top), the Matcha Green Loopy Case rests face-down at a slight angle on a pale beige stone ledge, showcasing its pastel green color and raised built-in finger loop in soft sunlit shadows. Behind and below the ledge, a soft pastel mint-to-cream out-of-focus background fills the frame. The headline band (15-35%) and CTA band (68-80%) are calm, smooth, low-detail blurred background areas containing no objects, faces, logos, UI, or text."
+          },
+          {
+            "angle": "lifestyle",
+            "angle_idea": "Multitask effortlessly one-handed while carrying your daily essentials with Matcha Green.",
+            "headline": "Hold your coffee and your phone",
+            "cta": "Shop Matcha Green",
+            "price_text": "$42.99",
+            "scene_description": "Sunny, airy lifestyle photo in a 9:16 frame. Strictly within the center band (35-68% from top), one hand holds an iced matcha latte in a clear glass while a single finger effortlessly hooks through the loop of the Matcha Green Loopy Case, showing easy Multigrasping in bright morning light. Set against a softly blurred, sunlit white cafe wall. The headline band (15-35% from top) and the CTA band (68-80% from top) are calm, low-detail blurred wall and counter space with no objects, faces, logos, UI, or text anywhere in the image."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.02688,
+        "source": "gateway"
+      },
+      "product": "matcha-green"
+    },
+    {
+      "model": "google/gemini-4-carbon",
+      "startedAt": "2026-12-05T06:18:19.952Z",
+      "totalMs": 19216.670625,
+      "ttftAnyMs": 9841.829416000022,
+      "ttftVisibleMs": 9841.829416000022,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 25,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"briefs\":[{\"angle\":\"problem-solution\",\"angle_idea\":\"Stop fumbling and dropping your phone thanks to the comfy built-in finger loop and 8-foot drop-tested protection.\",\"headline\":\"Tired of dropping your phone?\",\"cta\":\"StoptheDrop® today\",\"price_text\":\"$39.99\",\"scene_description\":\"Bright studio lifestyle photo in crisp daylight. In the center band (35-68% from top), a relaxed hand holds the phone wearing the Sienna Sketches Loopy Case effortlessly by a single finger through the built-in back loop, showing off the warm sienna design. Background is a clean, sunlit warm cream studio wall. The top 35% (including the 15-35% headline band) and bottom 32% (including the 68-80% CTA band) are completely calm, plain, low-detail wall space with soft gradient lighting and zero objects, faces, logos, letters, or text.\"},{\"angle\":\"social-proof\",\"angle_idea\":\"Over 70,000 five-star reviewers trust Loopy Cases since 2012, backed by a risk-free 30-day trial.\",\"headline\":\"70,000+ five-star reviews\",\"cta\":\"Get in the Loop™\",\"price_text\":\"$39.99\",\"scene_description\":\"Clean, bright natural-light photograph. Positioned squarely in the middle 35-68% of the vertical frame, the Sienna Sketches Loopy Case rests at a slight angle on a smooth pale travertine surface, clearly highlighting the comfy built-in finger loop and warm earthy tones. Above and below the product, the background transitions into a soft, out-of-focus warm beige studio backdrop. Both the headline band (15-35%) and CTA band (68-80%) are smooth, uncluttered, low-detail blurred areas containing no objects, faces, UI, logos, or text.\"},{\"angle\":\"lifestyle\",\"angle_idea\":\"Multigrasping® lets busy hands carry coffee and essentials while keeping a secure one-handed grip on your phone.\",\"headline\":\"Full hands? One finger holds it.\",\"cta\":\"Shop now\",\"price_text\":\"$39.99\",\"scene_description\":\"Bright morning lifestyle shot with airy sunlight. Within the central 35-68% zone of the frame, one hand holds an unmarked ceramic coffee mug while effortlessly suspending the Sienna Sketches Loopy Case from one finger hooked through its built-in loop, demonstrating secure one-handed carry. Soft, blurred warm kitchen plaster wall in the background. The headline band (15-35%) and CTA band (68-80%), along with top and bottom edges, remain calm, plain, low-detail out-of-focus background areas with no objects, faces, patterns, logos, or text.\"}]}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1412,
+        "inputTokenDetails": {
+          "noCacheTokens": 1412,
+          "cacheReadTokens": 0
+        },
+        "outputTokens": 1016,
+        "outputTokenDetails": {
+          "textTokens": 618,
+          "reasoningTokens": 398
+        },
+        "totalTokens": 2428,
+        "raw": {
+          "thoughtsTokenCount": 398,
+          "promptTokenCount": 1412,
+          "candidatesTokenCount": 618,
+          "totalTokenCount": 2428,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1412
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 618
+            }
+          ]
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.025968",
+          "marketCost": "0.025968",
+          "routing": "vertex"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "Stop fumbling and dropping your phone thanks to the comfy built-in finger loop and 8-foot drop-tested protection.",
+            "headline": "Tired of dropping your phone?",
+            "cta": "StoptheDrop® today",
+            "price_text": "$39.99",
+            "scene_description": "Bright studio lifestyle photo in crisp daylight. In the center band (35-68% from top), a relaxed hand holds the phone wearing the Sienna Sketches Loopy Case effortlessly by a single finger through the built-in back loop, showing off the warm sienna design. Background is a clean, sunlit warm cream studio wall. The top 35% (including the 15-35% headline band) and bottom 32% (including the 68-80% CTA band) are completely calm, plain, low-detail wall space with soft gradient lighting and zero objects, faces, logos, letters, or text."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Over 70,000 five-star reviewers trust Loopy Cases since 2012, backed by a risk-free 30-day trial.",
+            "headline": "70,000+ five-star reviews",
+            "cta": "Get in the Loop™",
+            "price_text": "$39.99",
+            "scene_description": "Clean, bright natural-light photograph. Positioned squarely in the middle 35-68% of the vertical frame, the Sienna Sketches Loopy Case rests at a slight angle on a smooth pale travertine surface, clearly highlighting the comfy built-in finger loop and warm earthy tones. Above and below the product, the background transitions into a soft, out-of-focus warm beige studio backdrop. Both the headline band (15-35%) and CTA band (68-80%) are smooth, uncluttered, low-detail blurred areas containing no objects, faces, UI, logos, or text."
+          },
+          {
+            "angle": "lifestyle",
+            "angle_idea": "Multigrasping® lets busy hands carry coffee and essentials while keeping a secure one-handed grip on your phone.",
+            "headline": "Full hands? One finger holds it.",
+            "cta": "Shop now",
+            "price_text": "$39.99",
+            "scene_description": "Bright morning lifestyle shot with airy sunlight. Within the central 35-68% zone of the frame, one hand holds an unmarked ceramic coffee mug while effortlessly suspending the Sienna Sketches Loopy Case from one finger hooked through its built-in loop, demonstrating secure one-handed carry. Soft, blurred warm kitchen plaster wall in the background. The headline band (15-35%) and CTA band (68-80%), along with top and bottom edges, remain calm, plain, low-detail out-of-focus background areas with no objects, faces, patterns, logos, or text."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.025968,
+        "source": "gateway"
+      },
+      "product": "sienna-sketches"
+    }
+  ],
+  "output": {
+    "leopard": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "Show people who drop their phones how the comfy built-in finger loop gives an effortless, secure grip.",
+          "headline": "Tired of dropping your phone?",
+          "cta": "StoptheDrop® today",
+          "price_text": "$27.99 (was $39.99) [Save $12]",
+          "scene_description": "Bright, clean studio photo in soft natural daylight. Centered in the middle 35-68% of the vertical frame, a hand comfortably holds a phone in the matte Leopard Loopy Case by one finger slipped through the black loop, showing an easy one-handed grip. Seamless soft mint (#8FE8B3) studio backdrop. The top 35% (including the 15-35% headline band) and the bottom 32% (including the 68-80% CTA band) are completely plain, calm, low-detail solid mint background areas with no objects, hands, faces, logos, UI, or text anywhere in the image."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Build instant confidence in the Leopard Loopy Case using the brand's 70,000+ five-star reviews.",
+          "headline": "70,000+ five-star reviews!",
+          "cta": "Get in the Loop™",
+          "price_text": "$27.99 (was $39.99) [Save $12]",
+          "scene_description": "Clean, bright lifestyle photo in warm morning sunlight. Positioned clearly in the 35-68% middle zone, the matte Leopard Loopy Case with its raised black finger loop rests at a slight angle on a smooth white tabletop beside its matching leopard microfiber pouch. Softly blurred warm cream wall above and pale shadow gradient below. The headline band (15-35%) and CTA band (68-80%), plus the top and bottom edges, are calm, low-detail, out-of-focus neutral tones with no objects, faces, letters, logos, or text."
+        },
+        {
+          "angle": "offer",
+          "angle_idea": "Drive immediate action with the markdown price on the Leopard case backed by a risk-free 30-day trial.",
+          "headline": "Leopard on sale + 30-day trial",
+          "cta": "Shop now",
+          "price_text": "$27.99 (was $39.99) [Save $12]",
+          "scene_description": "Sunny outdoor lifestyle photograph with crisp, friendly lighting. In the central 35-68% band of the frame, a busy multitasker's hand holds an iced coffee cup while securely carrying their phone in the matte Leopard Loopy Case looped around one finger. The background is a smooth, heavily blurred sunlit beige wall and open sky. Both the 15-35% headline band and the 68-80% CTA band, as well as the top 14% and bottom 20%, are calm, low-detail blurred background spaces containing no objects, faces, UI, logos, or text."
+        }
+      ]
+    },
+    "matcha-green": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "Stop dropping your phone by using the built-in finger loop on the Matcha Green case.",
+          "headline": "Tired of dropping your phone?",
+          "cta": "StoptheDrop® today",
+          "price_text": "$42.99",
+          "scene_description": "Bright, clean studio shot in a 9:16 vertical frame. In the center (35-68% from top), a hand holds a phone wearing the Matcha Green Loopy Case securely by one finger through the back loop, tilted to show the soft green finish and loop clearly. Crisp, natural daylight against a smooth, solid warm-white seamless studio backdrop. Both the headline band (15-35% from top) and the CTA band (68-80% from top), as well as the top and bottom edges, are completely plain, calm, low-detail wall space with no objects, hands, faces, logos, letters, or text."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Over 70,000 five-star reviewers trust Loopy Cases for a comfy, secure grip.",
+          "headline": "70,000+ five-star reviews",
+          "cta": "Get in the Loop™",
+          "price_text": "$42.99",
+          "scene_description": "Bright minimalist photo in a 9:16 vertical frame. Positioned solely in the middle zone (35-68% from top), the Matcha Green Loopy Case rests face-down at a slight angle on a pale beige stone ledge, showcasing its pastel green color and raised built-in finger loop in soft sunlit shadows. Behind and below the ledge, a soft pastel mint-to-cream out-of-focus background fills the frame. The headline band (15-35%) and CTA band (68-80%) are calm, smooth, low-detail blurred background areas containing no objects, faces, logos, UI, or text."
+        },
+        {
+          "angle": "lifestyle",
+          "angle_idea": "Multitask effortlessly one-handed while carrying your daily essentials with Matcha Green.",
+          "headline": "Hold your coffee and your phone",
+          "cta": "Shop Matcha Green",
+          "price_text": "$42.99",
+          "scene_description": "Sunny, airy lifestyle photo in a 9:16 frame. Strictly within the center band (35-68% from top), one hand holds an iced matcha latte in a clear glass while a single finger effortlessly hooks through the loop of the Matcha Green Loopy Case, showing easy Multigrasping in bright morning light. Set against a softly blurred, sunlit white cafe wall. The headline band (15-35% from top) and the CTA band (68-80% from top) are calm, low-detail blurred wall and counter space with no objects, faces, logos, UI, or text anywhere in the image."
+        }
+      ]
+    },
+    "sienna-sketches": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "Stop fumbling and dropping your phone thanks to the comfy built-in finger loop and 8-foot drop-tested protection.",
+          "headline": "Tired of dropping your phone?",
+          "cta": "StoptheDrop® today",
+          "price_text": "$39.99",
+          "scene_description": "Bright studio lifestyle photo in crisp daylight. In the center band (35-68% from top), a relaxed hand holds the phone wearing the Sienna Sketches Loopy Case effortlessly by a single finger through the built-in back loop, showing off the warm sienna design. Background is a clean, sunlit warm cream studio wall. The top 35% (including the 15-35% headline band) and bottom 32% (including the 68-80% CTA band) are completely calm, plain, low-detail wall space with soft gradient lighting and zero objects, faces, logos, letters, or text."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Over 70,000 five-star reviewers trust Loopy Cases since 2012, backed by a risk-free 30-day trial.",
+          "headline": "70,000+ five-star reviews",
+          "cta": "Get in the Loop™",
+          "price_text": "$39.99",
+          "scene_description": "Clean, bright natural-light photograph. Positioned squarely in the middle 35-68% of the vertical frame, the Sienna Sketches Loopy Case rests at a slight angle on a smooth pale travertine surface, clearly highlighting the comfy built-in finger loop and warm earthy tones. Above and below the product, the background transitions into a soft, out-of-focus warm beige studio backdrop. Both the headline band (15-35%) and CTA band (68-80%) are smooth, uncluttered, low-detail blurred areas containing no objects, faces, UI, logos, or text."
+        },
+        {
+          "angle": "lifestyle",
+          "angle_idea": "Multigrasping® lets busy hands carry coffee and essentials while keeping a secure one-handed grip on your phone.",
+          "headline": "Full hands? One finger holds it.",
+          "cta": "Shop now",
+          "price_text": "$39.99",
+          "scene_description": "Bright morning lifestyle shot with airy sunlight. Within the central 35-68% zone of the frame, one hand holds an unmarked ceramic coffee mug while effortlessly suspending the Sienna Sketches Loopy Case from one finger hooked through its built-in loop, demonstrating secure one-handed carry. Soft, blurred warm kitchen plaster wall in the background. The headline band (15-35%) and CTA band (68-80%), along with top and bottom edges, remain calm, plain, low-detail out-of-focus background areas with no objects, faces, patterns, logos, or text."
+        }
+      ]
+    }
+  },
+  "outputValid": true,
+  "run": 3,
+  "ranAt": "2026-12-05T06:18:39.170Z",
+  "totalMs": 78998.93383299999,
+  "costUsd": 0.10146000000000001
+}

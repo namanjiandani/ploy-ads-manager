@@ -1,0 +1,198 @@
+{
+  "task": "brand",
+  "model": "anthropic/claude-haiku-5.5",
+  "calls": [
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "startedAt": "2026-12-05T06:12:09.050Z",
+      "totalMs": 12044.384167,
+      "ttftAnyMs": 9312.338875000001,
+      "ttftVisibleMs": 9312.760292,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "custom": 1,
+        "reasoning-start": 1,
+        "reasoning-delta": 2,
+        "reasoning-end": 1,
+        "text-start": 1,
+        "text-delta": 131,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\"name\":\"Loopy®Cases\",\"one_liner\":\"Phone case with a finger loop that prevents drops, improves grip and reach, and helps you grab and go safely.\",\"proof_points\":[{\"claim\":\"Over 70,000 five-star reviews\",\"source_quote\":\"Loopy® has 70,000+ five star reviews\",\"source\":\"SOURCE 1\"},{\"claim\":\"Grab and go safely with MultiGrasp®\",\"source_quote\":\"can help you grab and go safely by Multigrasping®!\",\"source\":\"SOURCE 1\"},{\"claim\":\"30-day guarantee or your money back\",\"source_quote\":\"30-day guarantee or your money back\",\"source\":\"SOURCE 4\"},{\"claim\":\"Lifetime Loopy® Guarantee\",\"source_quote\":\"Lifetime Loopy® Guarantee\",\"source\":\"SOURCE 5\"},{\"claim\":\"Over 93% of in-the-Loop customers would recommend Loopy to a friend\",\"source_quote\":\"There's a reason why _**over 93%**_ of people in-the-Loop would recommend Loopy to a friend.\",\"source\":\"SOURCE 5\"}],\"audience\":{\"summary\":\"Phone owners who are tired of dropping their phones and want a comfortable, stylish case that makes their phone easier to hold and use.\",\"segments\":[\"Phone owners who worry about dropping or fumbling their phone\",\"Style-minded shoppers who want a case that looks good and matches their look\",\"Shoppers who want to give back during holiday promotions\"]},\"voice\":{\"adjectives\":[\"Playful\",\"Friendly\",\"Supportive\"],\"sample_lines\":[\"Tired of dropping your phone?\",\"Get in the Loop™ and StoptheDrop® today!\",\"Shop your favorites and help us spread the holiday magic! ♥️\"],\"avoid\":[\"Do not use '60,000+' reviews, which conflicts with the 70,000+ figure used elsewhere\",\"Do not claim '8 foot drop tested' unless verified, since it appears only in an LLM extraction\",\"Do not make protection claims beyond drop prevention and the stated guarantees\"]},\"imagery_style\":\"Lifestyle photos of women holding phones in hand or taking selfies, plus close-ups of patterned and colorful case designs with matching accessories like journals, backpacks, and bags. Clean, light backgrounds with a playful, cheerful mood, and holiday-themed scenes for seasonal promotions.\",\"default_cta\":\"Get in the Loop\"}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 16335,
+        "inputTokenDetails": {
+          "noCacheTokens": 16335,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 2866,
+        "outputTokenDetails": {
+          "textTokens": 818,
+          "reasoningTokens": 2048
+        },
+        "totalTokens": 19201,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 16335,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2866,
+          "inference_geo": "global",
+          "speed": "standard",
+          "output_tokens_details": {
+            "thinking_tokens": 2048
+          }
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0030665",
+          "marketCost": "0.0030665",
+          "routing": "anthropic"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Phone case with a finger loop that prevents drops, improves grip and reach, and helps you grab and go safely.",
+        "proof_points": [
+          {
+            "claim": "Over 70,000 five-star reviews",
+            "source_quote": "Loopy® has 70,000+ five star reviews",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Grab and go safely with MultiGrasp®",
+            "source_quote": "can help you grab and go safely by Multigrasping®!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "30-day guarantee or your money back",
+            "source_quote": "30-day guarantee or your money back",
+            "source": "SOURCE 4"
+          },
+          {
+            "claim": "Lifetime Loopy® Guarantee",
+            "source_quote": "Lifetime Loopy® Guarantee",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Over 93% of in-the-Loop customers would recommend Loopy to a friend",
+            "source_quote": "There's a reason why _**over 93%**_ of people in-the-Loop would recommend Loopy to a friend.",
+            "source": "SOURCE 5"
+          }
+        ],
+        "audience": {
+          "summary": "Phone owners who are tired of dropping their phones and want a comfortable, stylish case that makes their phone easier to hold and use.",
+          "segments": [
+            "Phone owners who worry about dropping or fumbling their phone",
+            "Style-minded shoppers who want a case that looks good and matches their look",
+            "Shoppers who want to give back during holiday promotions"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "Playful",
+            "Friendly",
+            "Supportive"
+          ],
+          "sample_lines": [
+            "Tired of dropping your phone?",
+            "Get in the Loop™ and StoptheDrop® today!",
+            "Shop your favorites and help us spread the holiday magic! ♥️"
+          ],
+          "avoid": [
+            "Do not use '60,000+' reviews, which conflicts with the 70,000+ figure used elsewhere",
+            "Do not claim '8 foot drop tested' unless verified, since it appears only in an LLM extraction",
+            "Do not make protection claims beyond drop prevention and the stated guarantees"
+          ]
+        },
+        "imagery_style": "Lifestyle photos of women holding phones in hand or taking selfies, plus close-ups of patterned and colorful case designs with matching accessories like journals, backpacks, and bags. Clean, light backgrounds with a playful, cheerful mood, and holiday-themed scenes for seasonal promotions.",
+        "default_cta": "Get in the Loop"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0030665,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Phone case with a finger loop that prevents drops, improves grip and reach, and helps you grab and go safely.",
+    "proof_points": [
+      {
+        "claim": "Over 70,000 five-star reviews",
+        "source_quote": "Loopy® has 70,000+ five star reviews",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Grab and go safely with MultiGrasp®",
+        "source_quote": "can help you grab and go safely by Multigrasping®!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "30-day guarantee or your money back",
+        "source_quote": "30-day guarantee or your money back",
+        "source": "SOURCE 4"
+      },
+      {
+        "claim": "Lifetime Loopy® Guarantee",
+        "source_quote": "Lifetime Loopy® Guarantee",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Over 93% of in-the-Loop customers would recommend Loopy to a friend",
+        "source_quote": "There's a reason why _**over 93%**_ of people in-the-Loop would recommend Loopy to a friend.",
+        "source": "SOURCE 5"
+      }
+    ],
+    "audience": {
+      "summary": "Phone owners who are tired of dropping their phones and want a comfortable, stylish case that makes their phone easier to hold and use.",
+      "segments": [
+        "Phone owners who worry about dropping or fumbling their phone",
+        "Style-minded shoppers who want a case that looks good and matches their look",
+        "Shoppers who want to give back during holiday promotions"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "Playful",
+        "Friendly",
+        "Supportive"
+      ],
+      "sample_lines": [
+        "Tired of dropping your phone?",
+        "Get in the Loop™ and StoptheDrop® today!",
+        "Shop your favorites and help us spread the holiday magic! ♥️"
+      ],
+      "avoid": [
+        "Do not use '60,000+' reviews, which conflicts with the 70,000+ figure used elsewhere",
+        "Do not claim '8 foot drop tested' unless verified, since it appears only in an LLM extraction",
+        "Do not make protection claims beyond drop prevention and the stated guarantees"
+      ]
+    },
+    "imagery_style": "Lifestyle photos of women holding phones in hand or taking selfies, plus close-ups of patterned and colorful case designs with matching accessories like journals, backpacks, and bags. Clean, light backgrounds with a playful, cheerful mood, and holiday-themed scenes for seasonal promotions.",
+    "default_cta": "Get in the Loop"
+  },
+  "outputValid": true,
+  "run": 2,
+  "ranAt": "2026-12-05T06:12:21.096Z",
+  "totalMs": 12044.384167,
+  "costUsd": 0.0030665
+}

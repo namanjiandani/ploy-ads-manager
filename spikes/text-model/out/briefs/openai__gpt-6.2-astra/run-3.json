@@ -1,0 +1,396 @@
+{
+  "task": "briefs",
+  "model": "openai/gpt-6.2-astra",
+  "calls": [
+    {
+      "model": "openai/gpt-6.2-astra",
+      "startedAt": "2026-12-05T06:16:32.607Z",
+      "totalMs": 12384.098499999993,
+      "ttftAnyMs": 1847.4852919999976,
+      "ttftVisibleMs": 1847.4852919999976,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 510,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\n  \"briefs\": [\n    {\n      \"angle\": \"problem-solution\",\n      \"angle_idea\": \"When your phone feels like it might slip, Leopard’s comfy finger loop gives you a secure one-handed grip.\",\n      \"headline\": \"Phone slipping? Loop a finger through.\",\n      \"cta\": \"Get in the Loop™\",\n      \"price_text\": \"$27.99 (was $39.99)\",\n      \"scene_description\": \"Bright 9:16 studio photograph against a soft mint wall. In the 35–68% band, a hand enters from the side holding Leopard one-handed, a finger visibly threaded through the black loop. Show the matte leopard back at a slight angle in soft window light; the finger covers any lettering on the loop. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail mint wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No visible text, letters, logos or UI anywhere.\"\n    },\n    {\n      \"angle\": \"offer\",\n      \"angle_idea\": \"Pick up the matte Leopard case for $12 less than its original price.\",\n      \"headline\": \"Spotted: $12 off Leopard\",\n      \"cta\": \"Shop the sale\",\n      \"price_text\": \"$27.99 (was $39.99)\",\n      \"scene_description\": \"Clean 9:16 studio still life on a seamless white surface. Within 35–68%, place Leopard back-up on a low mint display tile, angled diagonally. Soft side light brings out the matte spots and casts a short shadow under the black loop; turn its lettered face away from camera. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white space with no objects, faces or text. Keep the top 14% and bottom 20% plain white. No visible text, letters, logos or UI anywhere.\"\n    },\n    {\n      \"angle\": \"gift\",\n      \"angle_idea\": \"Give a coordinated pair: the Leopard loop case comes with its own matching microfiber bag.\",\n      \"headline\": \"Gift a Loopy. The matching bag’s in.\",\n      \"cta\": \"Gift Leopard\",\n      \"price_text\": \"$27.99 (was $39.99)\",\n      \"scene_description\": \"Overhead 9:16 gift still life on a pale mint tabletop in bright, diffused daylight. In the 35–68% band, lay Leopard back-up beside its matching microfiber bag. A loose white ribbon curls around the pair, crossing only the lettered part of the black loop so the loop shape and matte case remain clear. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail tabletop with no objects, faces or text. Keep the top 14% and bottom 20% plain. No visible text, letters, logos or UI anywhere.\"\n    }\n  ]\n}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1054,
+        "inputTokenDetails": {
+          "noCacheTokens": 3,
+          "cacheReadTokens": 1051,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 626,
+        "outputTokenDetails": {
+          "textTokens": 626,
+          "reasoningTokens": 0
+        },
+        "totalTokens": 1680,
+        "raw": {
+          "input_tokens": 1054,
+          "input_tokens_details": {
+            "cached_tokens": 1051,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 626,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 1680
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0254844",
+          "marketCost": "0.0254844",
+          "routing": "openai"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "When your phone feels like it might slip, Leopard’s comfy finger loop gives you a secure one-handed grip.",
+            "headline": "Phone slipping? Loop a finger through.",
+            "cta": "Get in the Loop™",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Bright 9:16 studio photograph against a soft mint wall. In the 35–68% band, a hand enters from the side holding Leopard one-handed, a finger visibly threaded through the black loop. Show the matte leopard back at a slight angle in soft window light; the finger covers any lettering on the loop. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail mint wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No visible text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "offer",
+            "angle_idea": "Pick up the matte Leopard case for $12 less than its original price.",
+            "headline": "Spotted: $12 off Leopard",
+            "cta": "Shop the sale",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Clean 9:16 studio still life on a seamless white surface. Within 35–68%, place Leopard back-up on a low mint display tile, angled diagonally. Soft side light brings out the matte spots and casts a short shadow under the black loop; turn its lettered face away from camera. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white space with no objects, faces or text. Keep the top 14% and bottom 20% plain white. No visible text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "gift",
+            "angle_idea": "Give a coordinated pair: the Leopard loop case comes with its own matching microfiber bag.",
+            "headline": "Gift a Loopy. The matching bag’s in.",
+            "cta": "Gift Leopard",
+            "price_text": "$27.99 (was $39.99)",
+            "scene_description": "Overhead 9:16 gift still life on a pale mint tabletop in bright, diffused daylight. In the 35–68% band, lay Leopard back-up beside its matching microfiber bag. A loose white ribbon curls around the pair, crossing only the lettered part of the black loop so the loop shape and matte case remain clear. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail tabletop with no objects, faces or text. Keep the top 14% and bottom 20% plain. No visible text, letters, logos or UI anywhere."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0254844,
+        "source": "gateway"
+      },
+      "product": "leopard"
+    },
+    {
+      "model": "openai/gpt-6.2-astra",
+      "startedAt": "2026-12-05T06:16:44.993Z",
+      "totalMs": 10705.596791999997,
+      "ttftAnyMs": 1930.3842499999882,
+      "ttftVisibleMs": 1930.3842499999882,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 507,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\n  \"briefs\": [\n    {\n      \"angle\": \"problem-solution\",\n      \"angle_idea\": \"For anyone whose phone keeps slipping, the Matcha Green finger loop gives one hand a comfy grip.\",\n      \"headline\": \"Phone slipping? Slip a finger in.\",\n      \"cta\": \"Shop Matcha Green\",\n      \"price_text\": \"$42.99\",\n      \"scene_description\": \"9:16 studio photo in bright window light against a white wall. In the 35–68% product zone, a hand enters from the side holding the Matcha Green case, back toward camera. Show one finger clearly threaded through the built-in loop, the other fingers relaxed. Keep the green true to the product photo. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white wall with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere.\"\n    },\n    {\n      \"angle\": \"social-proof\",\n      \"angle_idea\": \"Loopy’s 70,000+ five-star reviews give shoppers a reason to try the loop in Matcha Green.\",\n      \"headline\": \"Loopy: 70,000+ five-star reviews\",\n      \"cta\": \"Get in the Loop™\",\n      \"price_text\": \"$42.99\",\n      \"scene_description\": \"Bright 9:16 flat lay on seamless white, lit from the side. Place the Matcha Green case back-up at a slight diagonal, entirely within the 35–68% product zone. Shoot at a shallow angle so the loop rises visibly from the case and casts a small curved shadow. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white space with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere.\"\n    },\n    {\n      \"angle\": \"gift\",\n      \"angle_idea\": \"Give a matcha lover a playful gift they can use: a Matcha Green case with a comfy finger loop.\",\n      \"headline\": \"For your favorite matcha lover\",\n      \"cta\": \"Gift Matcha Green\",\n      \"price_text\": \"$42.99\",\n      \"scene_description\": \"9:16 gift-opening photo on a pale mint studio surface in soft daylight. Confine the gift to the 35–68% product zone: the Matcha Green case rests back-up in an open white box, nestled in white tissue with its finger loop fully visible. A loose mint ribbon curls beside the box, not over the case. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail mint surface with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere.\"\n    }\n  ]\n}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1038,
+        "inputTokenDetails": {
+          "noCacheTokens": 3,
+          "cacheReadTokens": 1035,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 627,
+        "outputTokenDetails": {
+          "textTokens": 627,
+          "reasoningTokens": 0
+        },
+        "totalTokens": 1665,
+        "raw": {
+          "input_tokens": 1038,
+          "input_tokens_details": {
+            "cached_tokens": 1035,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 627,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 1665
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.025518",
+          "marketCost": "0.025518",
+          "routing": "openai"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "For anyone whose phone keeps slipping, the Matcha Green finger loop gives one hand a comfy grip.",
+            "headline": "Phone slipping? Slip a finger in.",
+            "cta": "Shop Matcha Green",
+            "price_text": "$42.99",
+            "scene_description": "9:16 studio photo in bright window light against a white wall. In the 35–68% product zone, a hand enters from the side holding the Matcha Green case, back toward camera. Show one finger clearly threaded through the built-in loop, the other fingers relaxed. Keep the green true to the product photo. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white wall with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Loopy’s 70,000+ five-star reviews give shoppers a reason to try the loop in Matcha Green.",
+            "headline": "Loopy: 70,000+ five-star reviews",
+            "cta": "Get in the Loop™",
+            "price_text": "$42.99",
+            "scene_description": "Bright 9:16 flat lay on seamless white, lit from the side. Place the Matcha Green case back-up at a slight diagonal, entirely within the 35–68% product zone. Shoot at a shallow angle so the loop rises visibly from the case and casts a small curved shadow. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white space with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "gift",
+            "angle_idea": "Give a matcha lover a playful gift they can use: a Matcha Green case with a comfy finger loop.",
+            "headline": "For your favorite matcha lover",
+            "cta": "Gift Matcha Green",
+            "price_text": "$42.99",
+            "scene_description": "9:16 gift-opening photo on a pale mint studio surface in soft daylight. Confine the gift to the 35–68% product zone: the Matcha Green case rests back-up in an open white box, nestled in white tissue with its finger loop fully visible. A loose mint ribbon curls beside the box, not over the case. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail mint surface with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.025518,
+        "source": "gateway"
+      },
+      "product": "matcha-green"
+    },
+    {
+      "model": "openai/gpt-6.2-astra",
+      "startedAt": "2026-12-05T06:16:55.700Z",
+      "totalMs": 11673.431791999988,
+      "ttftAnyMs": 2086.5840000000026,
+      "ttftVisibleMs": 2086.5840000000026,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 531,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\n  \"briefs\": [\n    {\n      \"angle\": \"problem-solution\",\n      \"angle_idea\": \"A finger through the comfy Sienna Sketches loop gives a slippery phone a more secure one-handed grip.\",\n      \"headline\": \"Phone slipping? Slip a finger in.\",\n      \"cta\": \"Get in the Loop™\",\n      \"price_text\": \"$39.99\",\n      \"scene_description\": \"Bright 9:16 studio photograph against a soft mint wall. In the 35-68% product zone, a hand enters from the side, one finger tucked through the loop and the others relaxed. Angle the back of the real Sienna Sketches case toward the camera so both the design and the grip are clear. Soft side light casts a small shadow beneath the loop. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail mint wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere.\"\n    },\n    {\n      \"angle\": \"social-proof\",\n      \"angle_idea\": \"Loopy’s 70,000+ five-star reviews give shoppers a reason to try the loop in Sienna Sketches.\",\n      \"headline\": \"Loopy has 70,000+ five-star reviews\",\n      \"cta\": \"Try the loop\",\n      \"price_text\": \"$39.99\",\n      \"scene_description\": \"Clean 9:16 overhead photograph on a seamless white studio surface. Center the real Sienna Sketches case back-up in the 35-68% product zone at a slight diagonal. Grazing daylight lets the raised loop cast a crisp curved shadow beside the sketch detail. Keep the entire shadow within the product zone. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail white surface with no objects, faces or text. Leave the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere.\"\n    },\n    {\n      \"angle\": \"gift\",\n      \"angle_idea\": \"Give Sienna Sketches as a playful, useful gift with a little loop the recipient can put straight to work.\",\n      \"headline\": \"Skip the bow. Give them a loop.\",\n      \"cta\": \"Gift Sienna Sketches\",\n      \"price_text\": \"$39.99\",\n      \"scene_description\": \"Bright 9:16 gift handoff against a pale mint studio wall. Within the 35-68% product zone, one hand offers the real Sienna Sketches case on an open palm, back facing the camera; a second hand reaches from the opposite side to take it by the loop. Keep the design visible between the fingertips. Soft window light, natural skin tones, no wrapping or bow. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere.\"\n    }\n  ]\n}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1042,
+        "inputTokenDetails": {
+          "noCacheTokens": 3,
+          "cacheReadTokens": 1039,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 650,
+        "outputTokenDetails": {
+          "textTokens": 650,
+          "reasoningTokens": 0
+        },
+        "totalTokens": 1692,
+        "raw": {
+          "input_tokens": 1042,
+          "input_tokens_details": {
+            "cached_tokens": 1039,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 650,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 1692
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.0264396",
+          "marketCost": "0.0264396",
+          "routing": "openai"
+        }
+      ],
+      "output": {
+        "briefs": [
+          {
+            "angle": "problem-solution",
+            "angle_idea": "A finger through the comfy Sienna Sketches loop gives a slippery phone a more secure one-handed grip.",
+            "headline": "Phone slipping? Slip a finger in.",
+            "cta": "Get in the Loop™",
+            "price_text": "$39.99",
+            "scene_description": "Bright 9:16 studio photograph against a soft mint wall. In the 35-68% product zone, a hand enters from the side, one finger tucked through the loop and the others relaxed. Angle the back of the real Sienna Sketches case toward the camera so both the design and the grip are clear. Soft side light casts a small shadow beneath the loop. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail mint wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "social-proof",
+            "angle_idea": "Loopy’s 70,000+ five-star reviews give shoppers a reason to try the loop in Sienna Sketches.",
+            "headline": "Loopy has 70,000+ five-star reviews",
+            "cta": "Try the loop",
+            "price_text": "$39.99",
+            "scene_description": "Clean 9:16 overhead photograph on a seamless white studio surface. Center the real Sienna Sketches case back-up in the 35-68% product zone at a slight diagonal. Grazing daylight lets the raised loop cast a crisp curved shadow beside the sketch detail. Keep the entire shadow within the product zone. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail white surface with no objects, faces or text. Leave the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+          },
+          {
+            "angle": "gift",
+            "angle_idea": "Give Sienna Sketches as a playful, useful gift with a little loop the recipient can put straight to work.",
+            "headline": "Skip the bow. Give them a loop.",
+            "cta": "Gift Sienna Sketches",
+            "price_text": "$39.99",
+            "scene_description": "Bright 9:16 gift handoff against a pale mint studio wall. Within the 35-68% product zone, one hand offers the real Sienna Sketches case on an open palm, back facing the camera; a second hand reaches from the opposite side to take it by the loop. Keep the design visible between the fingertips. Soft window light, natural skin tones, no wrapping or bow. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+          }
+        ]
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.0264396,
+        "source": "gateway"
+      },
+      "product": "sienna-sketches"
+    }
+  ],
+  "output": {
+    "leopard": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "When your phone feels like it might slip, Leopard’s comfy finger loop gives you a secure one-handed grip.",
+          "headline": "Phone slipping? Loop a finger through.",
+          "cta": "Get in the Loop™",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Bright 9:16 studio photograph against a soft mint wall. In the 35–68% band, a hand enters from the side holding Leopard one-handed, a finger visibly threaded through the black loop. Show the matte leopard back at a slight angle in soft window light; the finger covers any lettering on the loop. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail mint wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No visible text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "offer",
+          "angle_idea": "Pick up the matte Leopard case for $12 less than its original price.",
+          "headline": "Spotted: $12 off Leopard",
+          "cta": "Shop the sale",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Clean 9:16 studio still life on a seamless white surface. Within 35–68%, place Leopard back-up on a low mint display tile, angled diagonally. Soft side light brings out the matte spots and casts a short shadow under the black loop; turn its lettered face away from camera. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white space with no objects, faces or text. Keep the top 14% and bottom 20% plain white. No visible text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "gift",
+          "angle_idea": "Give a coordinated pair: the Leopard loop case comes with its own matching microfiber bag.",
+          "headline": "Gift a Loopy. The matching bag’s in.",
+          "cta": "Gift Leopard",
+          "price_text": "$27.99 (was $39.99)",
+          "scene_description": "Overhead 9:16 gift still life on a pale mint tabletop in bright, diffused daylight. In the 35–68% band, lay Leopard back-up beside its matching microfiber bag. A loose white ribbon curls around the pair, crossing only the lettered part of the black loop so the loop shape and matte case remain clear. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail tabletop with no objects, faces or text. Keep the top 14% and bottom 20% plain. No visible text, letters, logos or UI anywhere."
+        }
+      ]
+    },
+    "matcha-green": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "For anyone whose phone keeps slipping, the Matcha Green finger loop gives one hand a comfy grip.",
+          "headline": "Phone slipping? Slip a finger in.",
+          "cta": "Shop Matcha Green",
+          "price_text": "$42.99",
+          "scene_description": "9:16 studio photo in bright window light against a white wall. In the 35–68% product zone, a hand enters from the side holding the Matcha Green case, back toward camera. Show one finger clearly threaded through the built-in loop, the other fingers relaxed. Keep the green true to the product photo. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white wall with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Loopy’s 70,000+ five-star reviews give shoppers a reason to try the loop in Matcha Green.",
+          "headline": "Loopy: 70,000+ five-star reviews",
+          "cta": "Get in the Loop™",
+          "price_text": "$42.99",
+          "scene_description": "Bright 9:16 flat lay on seamless white, lit from the side. Place the Matcha Green case back-up at a slight diagonal, entirely within the 35–68% product zone. Shoot at a shallow angle so the loop rises visibly from the case and casts a small curved shadow. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail white space with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "gift",
+          "angle_idea": "Give a matcha lover a playful gift they can use: a Matcha Green case with a comfy finger loop.",
+          "headline": "For your favorite matcha lover",
+          "cta": "Gift Matcha Green",
+          "price_text": "$42.99",
+          "scene_description": "9:16 gift-opening photo on a pale mint studio surface in soft daylight. Confine the gift to the 35–68% product zone: the Matcha Green case rests back-up in an open white box, nestled in white tissue with its finger loop fully visible. A loose mint ribbon curls beside the box, not over the case. The headline band (15–35%) and CTA band (68–80%) are calm, low-detail mint surface with no objects, faces or text in them. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+        }
+      ]
+    },
+    "sienna-sketches": {
+      "briefs": [
+        {
+          "angle": "problem-solution",
+          "angle_idea": "A finger through the comfy Sienna Sketches loop gives a slippery phone a more secure one-handed grip.",
+          "headline": "Phone slipping? Slip a finger in.",
+          "cta": "Get in the Loop™",
+          "price_text": "$39.99",
+          "scene_description": "Bright 9:16 studio photograph against a soft mint wall. In the 35-68% product zone, a hand enters from the side, one finger tucked through the loop and the others relaxed. Angle the back of the real Sienna Sketches case toward the camera so both the design and the grip are clear. Soft side light casts a small shadow beneath the loop. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail mint wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "social-proof",
+          "angle_idea": "Loopy’s 70,000+ five-star reviews give shoppers a reason to try the loop in Sienna Sketches.",
+          "headline": "Loopy has 70,000+ five-star reviews",
+          "cta": "Try the loop",
+          "price_text": "$39.99",
+          "scene_description": "Clean 9:16 overhead photograph on a seamless white studio surface. Center the real Sienna Sketches case back-up in the 35-68% product zone at a slight diagonal. Grazing daylight lets the raised loop cast a crisp curved shadow beside the sketch detail. Keep the entire shadow within the product zone. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail white surface with no objects, faces or text. Leave the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+        },
+        {
+          "angle": "gift",
+          "angle_idea": "Give Sienna Sketches as a playful, useful gift with a little loop the recipient can put straight to work.",
+          "headline": "Skip the bow. Give them a loop.",
+          "cta": "Gift Sienna Sketches",
+          "price_text": "$39.99",
+          "scene_description": "Bright 9:16 gift handoff against a pale mint studio wall. Within the 35-68% product zone, one hand offers the real Sienna Sketches case on an open palm, back facing the camera; a second hand reaches from the opposite side to take it by the loop. Keep the design visible between the fingertips. Soft window light, natural skin tones, no wrapping or bow. The headline band (15-35%) and CTA band (68-80%) are calm, low-detail wall with no objects, faces or text. Keep the top 14% and bottom 20% plain. No text, letters, logos or UI anywhere."
+        }
+      ]
+    }
+  },
+  "outputValid": true,
+  "failedAttempts": [
+    {
+      "at": "2026-12-05T06:16:02.606Z",
+      "rateLimited": true,
+      "errors": [
+        "No access to this model at this time.",
+        "No access to this model at this time.",
+        "No access to this model at this time."
+      ]
+    }
+  ],
+  "run": 3,
+  "ranAt": "2026-12-05T06:17:07.374Z",
+  "totalMs": 34763.12708399998,
+  "costUsd": 0.07744200000000001
+}

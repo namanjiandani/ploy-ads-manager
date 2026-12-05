@@ -1,0 +1,192 @@
+{
+  "task": "brand",
+  "model": "openai/gpt-6.2-astra",
+  "calls": [
+    {
+      "model": "openai/gpt-6.2-astra",
+      "startedAt": "2026-12-05T06:08:27.979Z",
+      "totalMs": 9143.824583,
+      "ttftAnyMs": 2294.931583,
+      "ttftVisibleMs": 2294.931583,
+      "partTypes": {
+        "start": 1,
+        "start-step": 1,
+        "text-start": 1,
+        "text-delta": 385,
+        "text-end": 1,
+        "finish-step": 1,
+        "finish": 1
+      },
+      "text": "{\n  \"name\": \"Loopy®Cases\",\n  \"one_liner\": \"Phone cases with a comfy finger loop that helps you hold on, reach more of your screen and prevent drops.\",\n  \"proof_points\": [\n    {\n      \"claim\": \"A comfy finger loop gives you more grip and reach to help prevent drops.\",\n      \"source_quote\": \"Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!\",\n      \"source\": \"SOURCE 1\"\n    },\n    {\n      \"claim\": \"Swap loops to change the look of your case.\",\n      \"source_quote\": \"Interchangeable Loops\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"70,000+ five-star reviews\",\n      \"source_quote\": \"70,000+ 5-Star Reviews\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Try Loopy risk-free for 30 days.\",\n      \"source_quote\": \"Risk-Free 30 Day Trial\",\n      \"source\": \"SOURCE 5\"\n    },\n    {\n      \"claim\": \"Backed by a lifetime warranty.\",\n      \"source_quote\": \"Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!\",\n      \"source\": \"SOURCE 1\"\n    }\n  ],\n  \"audience\": {\n    \"summary\": \"Phone owners who want a comfortable grip and a case that fits their style.\",\n    \"segments\": [\n      \"People tired of dropping their phone or stretching to reach across the screen\",\n      \"Multitaskers who carry their phone along with a water bottle or other everyday items\",\n      \"Shoppers who like to pair patterned cases with different loop colors\"\n    ]\n  },\n  \"voice\": {\n    \"adjectives\": [\"playful\", \"conversational\", \"upbeat\"],\n    \"sample_lines\": [\n      \"Tired of dropping your phone?\",\n      \"Sooo, what's it like to be in-the-Loop? 🤔\",\n      \"Get in the Loop™ and StoptheDrop® today!\"\n    ],\n    \"avoid\": [\n      \"Promises that a phone can never fall or break\",\n      \"Brand-wide drop-test claims based on a single product\"\n    ]\n  },\n  \"imagery_style\": \"Show a patterned case in hand, with the finger loop visible during a mirror selfie or while carrying a water bottle. For a product-only shot, place the Blonde Tortoise case on a journal or pair the Midnight Leopard case with purple Super Loops.\",\n  \"default_cta\": \"Get in the Loop™\"\n}",
+      "stoppedBy": "model",
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 10221,
+        "inputTokenDetails": {
+          "noCacheTokens": 3,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 10218
+        },
+        "outputTokens": 574,
+        "outputTokenDetails": {
+          "textTokens": 574,
+          "reasoningTokens": 0
+        },
+        "totalTokens": 10795,
+        "raw": {
+          "input_tokens": 10221,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 10218,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 10218,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 574,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 10795
+        }
+      },
+      "steps": 1,
+      "toolCalls": [],
+      "toolResults": [],
+      "approvalRequests": [],
+      "reasoningChars": 0,
+      "warnings": [],
+      "gateway": [
+        {
+          "cost": "0.125164",
+          "marketCost": "0.125164",
+          "routing": "openai"
+        }
+      ],
+      "output": {
+        "name": "Loopy®Cases",
+        "one_liner": "Phone cases with a comfy finger loop that helps you hold on, reach more of your screen and prevent drops.",
+        "proof_points": [
+          {
+            "claim": "A comfy finger loop gives you more grip and reach to help prevent drops.",
+            "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+            "source": "SOURCE 1"
+          },
+          {
+            "claim": "Swap loops to change the look of your case.",
+            "source_quote": "Interchangeable Loops",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "70,000+ five-star reviews",
+            "source_quote": "70,000+ 5-Star Reviews",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Try Loopy risk-free for 30 days.",
+            "source_quote": "Risk-Free 30 Day Trial",
+            "source": "SOURCE 5"
+          },
+          {
+            "claim": "Backed by a lifetime warranty.",
+            "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+            "source": "SOURCE 1"
+          }
+        ],
+        "audience": {
+          "summary": "Phone owners who want a comfortable grip and a case that fits their style.",
+          "segments": [
+            "People tired of dropping their phone or stretching to reach across the screen",
+            "Multitaskers who carry their phone along with a water bottle or other everyday items",
+            "Shoppers who like to pair patterned cases with different loop colors"
+          ]
+        },
+        "voice": {
+          "adjectives": [
+            "playful",
+            "conversational",
+            "upbeat"
+          ],
+          "sample_lines": [
+            "Tired of dropping your phone?",
+            "Sooo, what's it like to be in-the-Loop? 🤔",
+            "Get in the Loop™ and StoptheDrop® today!"
+          ],
+          "avoid": [
+            "Promises that a phone can never fall or break",
+            "Brand-wide drop-test claims based on a single product"
+          ]
+        },
+        "imagery_style": "Show a patterned case in hand, with the finger loop visible during a mirror selfie or while carrying a water bottle. For a product-only shot, place the Blonde Tortoise case on a journal or pair the Midnight Leopard case with purple Super Loops.",
+        "default_cta": "Get in the Loop™"
+      },
+      "outputValid": true,
+      "cost": {
+        "usd": 0.125164,
+        "source": "gateway"
+      }
+    }
+  ],
+  "output": {
+    "name": "Loopy®Cases",
+    "one_liner": "Phone cases with a comfy finger loop that helps you hold on, reach more of your screen and prevent drops.",
+    "proof_points": [
+      {
+        "claim": "A comfy finger loop gives you more grip and reach to help prevent drops.",
+        "source_quote": "Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!",
+        "source": "SOURCE 1"
+      },
+      {
+        "claim": "Swap loops to change the look of your case.",
+        "source_quote": "Interchangeable Loops",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "70,000+ five-star reviews",
+        "source_quote": "70,000+ 5-Star Reviews",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Try Loopy risk-free for 30 days.",
+        "source_quote": "Risk-Free 30 Day Trial",
+        "source": "SOURCE 5"
+      },
+      {
+        "claim": "Backed by a lifetime warranty.",
+        "source_quote": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!",
+        "source": "SOURCE 1"
+      }
+    ],
+    "audience": {
+      "summary": "Phone owners who want a comfortable grip and a case that fits their style.",
+      "segments": [
+        "People tired of dropping their phone or stretching to reach across the screen",
+        "Multitaskers who carry their phone along with a water bottle or other everyday items",
+        "Shoppers who like to pair patterned cases with different loop colors"
+      ]
+    },
+    "voice": {
+      "adjectives": [
+        "playful",
+        "conversational",
+        "upbeat"
+      ],
+      "sample_lines": [
+        "Tired of dropping your phone?",
+        "Sooo, what's it like to be in-the-Loop? 🤔",
+        "Get in the Loop™ and StoptheDrop® today!"
+      ],
+      "avoid": [
+        "Promises that a phone can never fall or break",
+        "Brand-wide drop-test claims based on a single product"
+      ]
+    },
+    "imagery_style": "Show a patterned case in hand, with the finger loop visible during a mirror selfie or while carrying a water bottle. For a product-only shot, place the Blonde Tortoise case on a journal or pair the Midnight Leopard case with purple Super Loops.",
+    "default_cta": "Get in the Loop™"
+  },
+  "outputValid": true,
+  "run": 1,
+  "ranAt": "2026-12-05T06:08:37.128Z",
+  "totalMs": 9143.824583,
+  "costUsd": 0.125164
+}
