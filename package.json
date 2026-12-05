@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:new": "supabase migration new",
     "db:push": "supabase db push --remote",
-    "db:link": "supabase link"
+    "db:link": "supabase link",
+    "db:types": "supabase gen types --lang typescript --remote --schema public > src/lib/supabase/database.types.ts"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.196",

@@ -11,6 +11,9 @@ export default function Home() {
       <Link href="/storage-check" className="text-sm underline">
         Storage round-trip check
       </Link>
+      <Link href="/auth-check" className="text-sm underline">
+        Auth and RLS check
+      </Link>
     </main>
   );
 }

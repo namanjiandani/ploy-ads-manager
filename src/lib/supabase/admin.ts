@@ -3,12 +3,13 @@
 // with input you have not validated, and never import it from client code.
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "./database.types";
 import { supabaseUrl } from "./env";
 
 export function createAdminClient() {
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) throw new Error("Missing env var SUPABASE_SECRET_KEY. See .env.example.");
-  return createClient(supabaseUrl(), key, {
+  return createClient<Database>(supabaseUrl(), key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
