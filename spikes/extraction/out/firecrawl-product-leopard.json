@@ -1,0 +1,138 @@
+{
+  "success": true,
+  "data": {
+    "metadata": {
+      "title": "Loopy Cases - Leopard – Loopy®Cases",
+      "og:url": "https://www.loopycases.com/products/leopard",
+      "og:image": "http://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664",
+      "viewport": "width=device-width,initial-scale=1",
+      "theme-color": "",
+      "description": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "ogSiteName": "Loopy®Cases",
+      "ogTitle": "Loopy Cases - Leopard",
+      "og:title": "Loopy Cases - Leopard",
+      "og:price:amount": "27.99",
+      "og:image:secure_url": "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664",
+      "shopify-digital-wallet": "/1997596/digital_wallets/dialog",
+      "og:price:currency": "USD",
+      "og:site_name": "Loopy®Cases",
+      "request-id": "a53052fd-c846-4b73-9064-b2bef9fd70e1-1796439662",
+      "shopify-y": "fc167fff-5540-4859-88aa-90a90eb0be34",
+      "shopify-s": "3a673e15-6284-4caa-99fe-58780a47acab",
+      "og:description": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "twitter:card": "summary_large_image",
+      "language": "en",
+      "og:type": "product",
+      "ogUrl": "https://www.loopycases.com/products/leopard",
+      "twitter:title": "Loopy Cases - Leopard",
+      "ogDescription": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "og:image:height": "960",
+      "twitter:description": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "og:image:width": "720",
+      "google-site-verification": "Uh6eYvs3rXR1ZYfHkkWtrV5cfAO3BRRr_OKAvZo-SeE",
+      "ogImage": "http://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664",
+      "favicon": "https://www.loopycases.com/cdn/shop/files/favicon_small_green_2024.png?crop=center&height=32&v=1721160913&width=32",
+      "scrapeId": "01a2448f-d2a8-7495-aa87-9dbb68a20a34",
+      "sourceURL": "https://www.loopycases.com/products/leopard",
+      "url": "https://www.loopycases.com/products/leopard",
+      "statusCode": 200,
+      "contentType": "text/html; charset=utf-8",
+      "proxyUsed": "basic",
+      "cacheState": "hit",
+      "cachedAt": "2026-12-05T03:01:06.394Z",
+      "creditsUsed": 5,
+      "concurrencyLimited": false
+    },
+    "images": [
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-2.jpg?v=1770144354&width=300",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/single-loops-hero--neutrals.jpg?v=1763139469&width=720&crop=center",
+      "https://www.loopycases.com/cdn/shop/files/measure_a184f577-a8f6-477b-a4cc-8cf74ae1eeaf.jpg?v=1770141356&width=750",
+      "https://www.loopycases.com/cdn/shop/files/Loopy-Guarantee-Logos-2.png?v=1725652405&width=750",
+      "https://www.loopycases.com/cdn/shop/files/drop-with-logo.gif?v=1694387074&width=750",
+      "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=1800",
+      "https://www.loopycases.com/cdn/shop/files/less-is-more.jpg?v=1770141506&width=750",
+      "https://www.loopycases.com/cdn/shop/files/multigrasp4_4d0ad481-ff7d-4e77-815b-e248d19d9602.gif?v=1708449168&width=750",
+      "https://www.loopycases.com/cdn/shop/files/guarantee_26d3f55f-c578-4de0-bcf3-d191f287ffa5.png?v=1761672177&width=60",
+      "https://www.loopycases.com/cdn/shop/files/main_6c348ff0-433f-4db1-9206-0d5fdcdae219.gif?v=1694459985&width=1500",
+      "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=1110",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=1110",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=300",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=1110",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-1.jpg?v=1738086912&width=720&crop=center",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/orientation-tooltip.png?v=1772643994",
+      "https://www.loopycases.com/cdn/shop/files/fast-ship_f19b7098-495f-409f-bbd6-167401bc094f.png?v=1761672157&width=60",
+      "https://dov7r31oq5dkj.cloudfront.net/c1c13264-edf0-41dc-a9ee-0c19086b303c/71907148-8b7c-4acd-9c76-d9050303e52e",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-2.jpg?v=1770144354&width=1110",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-3.jpg?v=1770144354&width=300",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-screen-glass.jpg?v=1723566621&width=720&crop=center",
+      "https://www.loopycases.com/cdn/shop/files/loopyaly29.jpg?v=1719191275&width=3840",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/15-6.1-Pro-Leopard_x280.jpg?v=1770144354",
+      "https://www.loopycases.com/cdn/shop/files/reach2_232d8b2f-a9ed-4455-831c-ce1da56d21d5.gif?v=1708449259&width=750",
+      "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=300",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-3.jpg?v=1770144354&width=1110",
+      "https://www.loopycases.com/cdn/shop/files/loopyaly29.jpg?v=1719191275&width=1438",
+      "https://www.loopycases.com/cdn/shop/files/lifetime-guarantee_1b6826b0-229e-410b-be77-6633ecafb35c.jpg?v=1694395425&width=750",
+      "https://www.loopycases.com/cdn/shop/files/Pocketable-5_e50ad2b2-bf90-497f-9af4-4147def4b688.gif?v=1708449021&width=750",
+      "https://www.loopycases.com/cdn/shop/files/new-install2.gif?v=1708449807&width=750",
+      "https://www.loopycases.com/cdn/shop/files/worldwide.jpg?v=1694395425&width=750",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/s23-ultra-leopard_63398aed-e5a4-4caf-9ea8-59f229ab4736_x280.jpg?v=1770144354",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=300",
+      "https://www.loopycases.com/cdn/shop/files/l4c.png?v=1761850203&width=60",
+      "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=300",
+      "https://www.loopycases.com/cdn/shop/files/fast-ship_629b39fe-3655-4484-b684-0877bfacdb7c.jpg?v=1694395425&width=750"
+    ],
+    "product": {
+      "title": "Leopard",
+      "brand": "LoopyCases®",
+      "url": "https://www.loopycases.com/products/leopard",
+      "description": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "variants": [
+        {
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=720"
+            }
+          ]
+        }
+      ]
+    },
+    "json": {
+      "title": "Leopard Loopy Case",
+      "price": "$27.99",
+      "compareAtPrice": "$39.99",
+      "description": "Our Leopard case has a matte finish and comes with a Black with Gold Text Super Loop and matching microfiber bag. Designed for easy one-handed use and multi-tasking, it promises to protect your phone while enhancing convenience.",
+      "benefits": [
+        "MultiGrasp®",
+        "One-handed Use",
+        "Pocket Friendly",
+        "Interchangeable Loops",
+        "8 Foot Drop Tested",
+        "Super Fast Shipping",
+        "Lifetime Loopy Guarantee"
+      ],
+      "imageUrls": [
+        "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=1800",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-3.jpg?v=1770144354&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-2.jpg?v=1770144354&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=300",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=300",
+        "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=300",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-3.jpg?v=1770144354&width=300",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-2.jpg?v=1770144354&width=300",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=300"
+      ]
+    }
+  }
+}

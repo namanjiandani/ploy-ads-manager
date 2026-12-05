@@ -1,0 +1,54 @@
+{
+  "_note": "Picked in S1 (#1) for the image-gen bake-off. Product facts are from /products.json and /products/<handle>.js on 2026-12-04. Packshot = clean white-background render (720x960). Lifestyle = model/scene photo. Every image except Sienna's lifestyle shot is 720x960, the catalog norm.",
+  "products": [
+    {
+      "handle": "leopard",
+      "title": "Leopard",
+      "url": "https://www.loopycases.com/products/leopard",
+      "price": "27.99",
+      "compareAtPrice": "39.99",
+      "why": "Busy pattern plus a printed 'loopy' strap, on sale. Tests whether a model keeps a complex print and small text intact.",
+      "copy": "Matte finish, comes with a Black with Gold Text Super Loop and matching microfiber bag.",
+      "packshot": "https://cdn.shopify.com/s/files/1/0199/7596/files/16-6.3-Pro-Leopard.jpg?v=1770144354",
+      "lifestyle": [
+        "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-leopard-1.jpg?v=1770144354",
+        "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-leopard-4.jpg?v=1719190664"
+      ]
+    },
+    {
+      "handle": "matcha-green",
+      "title": "Matcha Green",
+      "url": "https://www.loopycases.com/products/matcha-green",
+      "price": "42.99",
+      "compareAtPrice": null,
+      "why": "Solid glossy colour, newer full-price release. Tests colour fidelity (the exact green) and how a model handles a plain product.",
+      "packshot": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Matcha-Green.jpg?v=1774632676",
+      "lifestyle": [
+        "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-matcha-1.jpg?v=1773805824",
+        "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-matcha-2.jpg?v=1773805858"
+      ]
+    },
+    {
+      "handle": "sienna-sketches",
+      "title": "Sienna Sketches",
+      "url": "https://www.loopycases.com/products/sienna-sketches",
+      "price": "39.99",
+      "compareAtPrice": null,
+      "why": "Fine line-art pattern, and it has the only very high-res product photo in the catalog. Compare 720x960 and 4182x5576 inputs on the same product.",
+      "packshot": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Sienna-Sketches.jpg?v=1761588086",
+      "lifestyle": [
+        "https://cdn.shopify.com/s/files/1/0199/7596/files/1N7A9667.jpg?v=1750100963",
+        "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images12_f377862b-1b1d-4617-a5f2-135fb7274b8e.jpg?v=1750100963"
+      ],
+      "lifestyleNote": "1N7A9667.jpg is 4182x5576 (3:4). Append &width=2048 to get a 2048x2731 copy of about 800 KB."
+    }
+  ],
+  "brand": {
+    "logo": "https://www.loopycases.com/cdn/shop/files/shopify_logo_dark_45b7479c-726f-4557-96ed-6360d61e0744.png?v=1704216422",
+    "logoNote": "Year-round 1000x200 transparent PNG (og:image). The header logo currently has a Santa hat (2026-xmas-Loopy-logo-site.png, 660x160).",
+    "colors": { "accentMint": "#8FE8B3", "logoGreen": "#39D52D (most common opaque pixel in the og logo's 'p')", "logoCharcoal": "#3C4541 (most common opaque pixel in the og logo wordmark)", "text": "#191919", "background": "#FFFFFF" },
+    "fonts": { "heading": "Exo 2", "body": "Roboto" },
+    "proofPoints": ["70,000+ five-star reviews", "Risk-free 30 day trial", "Lifetime guarantee", "8 foot drop tested", "Trusted since 2012"],
+    "trademarks": ["StoptheDrop®", "Multigrasping®", "Get in the Loop™"]
+  }
+}

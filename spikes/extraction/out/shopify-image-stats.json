@@ -1,0 +1,186 @@
+{
+  "products": 238,
+  "productsWithNoImages": 0,
+  "images": 6507,
+  "imagesPerProduct": 27.3,
+  "longSidePx": {
+    "min": 432,
+    "p10": 960,
+    "median": 960,
+    "p90": 960,
+    "max": 5576
+  },
+  "under1024LongSide": 6482,
+  "fileExtensions": {
+    "jpg": 5083,
+    "gif": 1424
+  },
+  "aspect": {
+    "portrait": 6484,
+    "landscape": 23
+  },
+  "imagesWithAltField": 0,
+  "variantFeaturedImagesWithAlt": 5626,
+  "productTypes": [
+    [
+      "cases",
+      213
+    ],
+    [
+      "Loops",
+      12
+    ],
+    [
+      "Camera Tempered Glass",
+      3
+    ],
+    [
+      "Watch Bands",
+      2
+    ],
+    [
+      "Charging Cables",
+      2
+    ],
+    [
+      "label",
+      1
+    ],
+    [
+      "wristlet",
+      1
+    ],
+    [
+      "Apparel",
+      1
+    ],
+    [
+      "Screen Tempered Glass",
+      1
+    ],
+    [
+      "AirPods",
+      1
+    ],
+    [
+      "Gift Card",
+      1
+    ]
+  ],
+  "probe": [
+    {
+      "handle": "last-call-watch-bands",
+      "json": "720x960",
+      "served": "720x960 jpeg 67KB",
+      "servedWithAcceptWebp": "720x960 webp 25KB",
+      "matches": true
+    },
+    {
+      "handle": "chloe-floral",
+      "json": "720x960",
+      "served": "720x960 jpeg 197KB",
+      "servedWithAcceptWebp": "720x960 webp 172KB",
+      "matches": true
+    },
+    {
+      "handle": "matcha-green",
+      "json": "720x960",
+      "served": "720x960 jpeg 27KB",
+      "servedWithAcceptWebp": "720x960 webp 14KB",
+      "matches": true
+    },
+    {
+      "handle": "white-shimmer",
+      "json": "720x960",
+      "served": "720x960 gif 587KB",
+      "servedWithAcceptWebp": "720x960 webp 82KB",
+      "matches": true
+    },
+    {
+      "handle": "seaside-stamps",
+      "json": "720x960",
+      "served": "720x960 jpeg 88KB",
+      "servedWithAcceptWebp": "720x960 webp 44KB",
+      "matches": true
+    },
+    {
+      "handle": "desert-metallic",
+      "json": "720x960",
+      "served": "720x960 jpeg 45KB",
+      "servedWithAcceptWebp": "720x960 webp 27KB",
+      "matches": true
+    },
+    {
+      "handle": "vintage-blooms",
+      "json": "720x960",
+      "served": "720x960 jpeg 156KB",
+      "servedWithAcceptWebp": "720x960 webp 103KB",
+      "matches": true
+    },
+    {
+      "handle": "sparkle-super-loops",
+      "json": "720x960",
+      "served": "720x960 jpeg 22KB",
+      "servedWithAcceptWebp": "720x960 webp 14KB",
+      "matches": true
+    },
+    {
+      "handle": "auburn-daisies",
+      "json": "720x960",
+      "served": "720x960 jpeg 73KB",
+      "servedWithAcceptWebp": "720x960 webp 32KB",
+      "matches": true
+    },
+    {
+      "handle": "tropical-blooms",
+      "json": "720x960",
+      "served": "720x960 jpeg 201KB",
+      "servedWithAcceptWebp": "720x960 webp 129KB",
+      "matches": true
+    },
+    {
+      "handle": "loopy-green",
+      "json": "720x960",
+      "served": "720x960 jpeg 100KB",
+      "servedWithAcceptWebp": "720x960 webp 56KB",
+      "matches": true
+    },
+    {
+      "handle": "leopard",
+      "json": "720x960",
+      "served": "720x960 jpeg 105KB",
+      "servedWithAcceptWebp": "720x960 webp 56KB",
+      "matches": true
+    }
+  ],
+  "resizeCheck": [
+    {
+      "handle": "last-call-watch-bands",
+      "original": "720x960",
+      "asked": 1080,
+      "got": "720x960",
+      "kb": 67
+    },
+    {
+      "handle": "last-call-watch-bands",
+      "original": "720x960",
+      "asked": 2048,
+      "got": "720x960",
+      "kb": 67
+    },
+    {
+      "handle": "sienna-sketches",
+      "original": "4182x5576",
+      "asked": 1080,
+      "got": "1080x1440",
+      "kb": 385
+    },
+    {
+      "handle": "sienna-sketches",
+      "original": "4182x5576",
+      "asked": 2048,
+      "got": "2048x2731",
+      "kb": 815
+    }
+  ]
+}

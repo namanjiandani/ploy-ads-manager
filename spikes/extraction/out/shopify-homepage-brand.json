@@ -1,0 +1,29 @@
+{
+  "title": "LoopyCases® | The Original Finger Grip Case to StoptheDrop® &ndash; Loopy®Cases",
+  "description": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty! Tired of dropping your phone? Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®! Get in the Loop™ and StoptheDrop® today!",
+  "ogTitle": "LoopyCases® | The Original Finger Grip Case to StoptheDrop®",
+  "ogImage": "https://www.loopycases.com/cdn/shop/files/shopify_logo_dark_45b7479c-726f-4557-96ed-6360d61e0744.png?v=1704216422",
+  "headerLogo": "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896",
+  "themeCssVars": {
+    "primary-font": "Roboto,",
+    "heading-font": "Exo2,",
+    "color-base-content": "#1F2A21",
+    "color-base-content-hex": "#1f2a21",
+    "color-primary": "#166534",
+    "color-primary-hex": "#166534",
+    "color-primary-content": "#FFFFFF",
+    "color-primary-content-hex": "#ffffff",
+    "color-secondary": "#374151",
+    "color-secondary-hex": "#374151",
+    "color-secondary-content": "#FFFFFF",
+    "color-secondary-content-hex": "#ffffff",
+    "color-accent": "#15803D",
+    "color-accent-hex": "#15803d",
+    "color-accent-content": "#FFFFFF",
+    "color-accent-content-hex": "#ffffff"
+  },
+  "fontFiles": [
+    "//www.loopycases.com/cdn/shop/t/364/assets/Exo2-Latin.woff2?v=5689899181179231541794924814",
+    "//www.loopycases.com/cdn/shop/t/364/assets/RobotoFlex-Latin.woff2?v=57919860280512780741794924827"
+  ]
+}
