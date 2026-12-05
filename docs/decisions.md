@@ -69,3 +69,99 @@
   - **gpt-image-2 as default**: good results, but 60 s and $0.169 per image.
   - **Gemini 3 Pro**: $0.139; faked empty space 12/18; Sienna wrong 8/13.
   - **Seedream 5.5**: Sienna wrong 13/13; watermark on by default.
+
+## 2026-12-05: Extraction: Shopify endpoints + Firecrawl, Shopify stores only (#10 decision 3)
+- Decision: research uses both sources, each for what it does reliably, and v1 supports Shopify stores only.
+  - **Shopify public endpoints** for catalog facts: `/meta.json` to detect the store, `/products.json` for titles, prices, sale prices, variants, availability and images with sizes, `/products/<handle>.js` for alt text on the products the user picks.
+  - **Firecrawl** for brand and copy: `branding` for colours and fonts, `json` with a schema for voice, value prop, audience and proof points, and a scrape of each chosen product page for product copy (Shopify `body_html` is usually empty). Homepage `images` for high-res banners.
+  - A URL that isn't a Shopify store gets a clear "Shopify stores only for now" message, not a degraded run.
+- Why (evidence: S1, #1, `docs/research/extraction.md`):
+  - Shopify returned all 238 Loopy products in about 1 s, free and exact. Firecrawl's `product` format returned 56 variants with sale prices in one run and 1 variant with no sale price in the next.
+  - Firecrawl saw the colours the site actually uses (mint `#8FE8B3`). Shopify's theme variables pointed at an unused dark green.
+  - Wrong prices or missing sale prices would show up directly in ad copy. Exact catalog data matters more than covering every store.
+  - The brief allows Shopify-only if the note says so.
+- Consequences for eng: keep store detection behind one interface (`detectStore`, `fetchCatalog`), so a Firecrawl-only fallback can be added later without touching the rest of the pipeline.
+- Rejected:
+  - **Both, with a Firecrawl-only fallback for other stores**: wider reach, but it brings back the run-to-run instability on prices and is a second path to polish. Follow-up: #24.
+  - **Firecrawl only**: one path, but unreliable variants and prices and one scrape per product.
+
+## 2026-12-05: Brand kit fields and the confirm step (#10 decision 4)
+- Decision: adopt the R3 minimum schema (`docs/research/brand-kits.md` §3) with S1's corrections:
+  - **Scraped**: `name`, `domain`, `logo` (og:image first, since the header logo can be seasonal; both shown to the user), `colors` (Firecrawl `branding`, plus the logo's own colours; Shopify theme variables are not used), `fonts`, `proof_points` (concrete claims only).
+  - **Inferred, then shown for confirmation**: `one_liner`, `audience`, `voice` (3 adjectives, real sample lines), `imagery_style`, `default_cta`.
+  - **Asked**: `offer` (empty by default), `voice.avoid` (banned words or claims), and a logo upload if none is found or it is under about 200 px wide.
+  - **`provenance`** per field (scraped, inferred, user), so the UI flags what to check and a re-scrape never overwrites a user edit.
+  - **Confirm step is blocking**: one prefilled screen with inferred fields flagged and `offer` empty. Generation starts only after the user confirms. This is the brief's required pause for user input.
+  - **No logo in v1 ad images.** The logo is stored in the kit. The product, brand colours and voice carry the brand, and Meta shows the page name and avatar above every ad.
+- Why:
+  - R3: scrape what is verifiable, infer interpretation (editing a draft is faster than writing from scratch), ask only what the site can't tell us or where a wrong guess costs trust (offers, banned claims).
+  - S1 and S3: the holiday campaign leaked into voice, audience and value prop, so the inferred fields must be shown before anything is generated.
+  - S2 didn't test logos, and decision 1 has the model draw the text, so a composited logo would sit on a layout we don't control.
+- Rejected:
+  - **Trimming imagery style and fonts**: both are free from the research step and cheap to keep. Imagery style steers scenes.
+  - **Skippable confirm step**: faster start, but a wrong kit then spoils every ad in the first batch.
+  - **Composited logo in v1**: cheap, but placing it on model-drawn layouts risks looking pasted on. Follow-up: #23.
+  - **Logo as a model reference**: untested, and the model may redraw it wrong.
+
+## 2026-12-05: Regeneration: agent routes edit vs regenerate; edits use the ad's own model (#10 decision 5)
+- Decision:
+  - The chat agent routes each piece of feedback on an ad:
+    - **Local change** (headline or CTA text, "warmer", "less busy background"): edit the current image.
+    - **Concept change** ("lifestyle instead of studio", "lead with the sale"): update that ad's brief and generate fresh.
+  - Headline and CTA are also direct fields on the ad. Changing one runs the edit path without going through chat.
+  - **Edits use the model that created the ad** (Sunburst for normal ads), so an edit never changes the look.
+  - **Storage**: every ad version is a row with its parent version, the feedback text, the brief, the model, and whether it was an edit or a regeneration. That gives version history and lets the user go back.
+  - **Standing notes**: when feedback is general ("never say 'grip'", "no dark backgrounds"), the agent proposes saving it as a campaign note or a kit `voice.avoid` entry. The user confirms, and every later brief and image prompt includes it. This is how user feedback changes the next generation, not just the current ad.
+- Why (evidence: S2, #2; R2, #7):
+  - S2's edits stayed edits: Sunburst editing its own ads changed 4.2–8.5% of pixels outside the headline, and its "warmer" edit 4–7%. Re-prompts changed 10–28% (a new composition). Headline edits were exact 3/3.
+  - S2 only had each model edit its own output. Nano Banana never edited a Sunburst ad, so a cross-model edit might shift the look. The user's rule: an edit must feel like an edit.
+  - R2: separate editable text fields, version history per ad, and direct controls alongside chat.
+- **Amends decision 2**: Nano Banana's "Edit" role becomes a candidate. It is switched on only if a cross-model test (Nano Banana editing Sunburst ads) shows it keeps the look. That test is added to #22.
+- Rejected:
+  - **Always edit**: can't change the concept, and repeated edits build up artifacts.
+  - **Always regenerate**: a one-word fix gives a different picture.
+  - **Per-ad versions only**: feedback would never reach ads that don't exist yet.
+
+## 2026-12-05: Generation runs in the background, one job per ad (#10 decision 6)
+- Decision:
+  - The agent's generate tool first creates ad rows with status `queued`, then starts one server job per ad, and returns straight away.
+  - Each job moves its ad through `generating`, `checking_text` and `ready` or `failed`, writing each step to Supabase.
+  - The ad grid updates from Supabase Realtime.
+  - A failed ad shows a retry on its own card. The rest of the batch is unaffected.
+  - Edits and regenerations use the same path.
+  - Image bytes go to Storage. Only URLs reach the chat.
+- Why (evidence: S2 latency; R4, #9):
+  - Sunburst takes 26 s median and up to 71 s, plus the OCR check and maybe one retry. One ad can take 2 minutes or more.
+  - In one chat request, every ad shares one function time limit, the slowest ad holds up the turn, and a reload mid-run shows nothing. Resumable streams would need Redis.
+  - Writing the status to the database gives progress, reload safety and per-ad failure handling without new infrastructure, which covers the brief's "tool failures degrade gracefully".
+- Consequences for eng: how each job is started (a per-ad route call, or `after()`) and its `maxDuration` are settled in the eng issue, against the Next.js 16 and Vercel docs.
+- Rejected:
+  - **Synchronous inside the chat stream**: simplest, but a shared time limit, nothing to see on reload, and one slow ad blocks the turn.
+  - **A durable workflow or queue product** (Vercel Workflow, Inngest): the most robust, but new infrastructure for a 3-ad batch.
+
+## 2026-12-05: Three ads per product per run, one per selling angle, briefs approved first (#10 decision 7)
+- Decision:
+  - Each run makes **3 ads per product**, each with a different angle from the brief schema's enum (offer, problem-solution, social-proof, lifestyle, gift, feature).
+  - The agent picks angles that fit the kit: `offer` only if the user entered an offer, `social-proof` only if there are proof points.
+  - **The briefs are an approval step** (AI SDK `toolApproval`). The user sees each brief's angle, headline, CTA and scene, can edit any of them or change the count (1 to 6), then clicks Generate.
+  - "More" makes another set using angles not tried yet.
+  - Ads differ by message and scene, not visual style. Style comes from the kit's `imagery_style`, so a set reads as one campaign.
+- Why (evidence: R2, #7; S2; S3):
+  - R2 lists unlimited volume as an anti-pattern ("triage, not human-in-the-loop"). It recommends varying ads by message, and showing the count before a batch runs.
+  - With decision 6's parallel jobs, 3 ads take about as long as one (about 30 s). At about $0.06 per ad the cost is minor. Review effort is the real limit.
+  - Approving the briefs catches a wrong angle before paying for images. It is also the place where standing notes (decision 5) visibly change the next run.
+- Rejected:
+  - **6 per product, every angle**: twice the review work, and some angles are weak for some products.
+  - **Large batches (up to 20)**: the R2 anti-pattern.
+  - **Generating without approving the briefs**: faster, but fixes then cost an image each.
+
+## 2026-12-05: No model choice in the UI (#10 decision 2, open part)
+- Decision: the user never picks a model in v1. Models live in config. Every new ad uses Sunburst. Flux stays configured with no v1 flow using it.
+- Why:
+  - The marketer judges ads, not models.
+  - Sunburst was right on text, product and safe band 10/10 in S2.
+  - Flux's speed comes with the failures the OCR check exists to catch: text outside the safe band 7/10, and 4 Leopard jobs refused by its filter.
+  - With same-model edits (decision 5), a Flux draft could not be upgraded in place, only regenerated.
+- Rejected:
+  - **A Draft / Final switch**: can be added later as one switch, since each role is a config constant.
+  - **A full model picker**: exposes internals and multiplies testing.
