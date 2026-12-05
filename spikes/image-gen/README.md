@@ -36,6 +36,7 @@ The budget guard stops new calls once the logged cost reaches `--budget`.
 | `build-sheet.mjs` | Builds `contact-sheet.html` |
 | `fidelity.mjs` | Product fidelity judge (packshot vs generated image) |
 | `analyse.mjs` | Prints the rate tables used in the findings doc |
+| `fidelity-sheets.mjs` | High-res per-product fidelity sheets (`out/fidelity-<product>.jpg`) |
 | `montage.mjs` | Review montages with zone boxes, edge density and judge verdicts |
 | `cost-check.mjs` | Isolated per-model billing check |
 

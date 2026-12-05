@@ -173,6 +173,11 @@ of the sheet and the montages:
 
 ## Product fidelity
 
+High-res sheets per product (reference first, verdict colour under each image):
+[Sienna](../../spikes/image-gen/out/fidelity-sienna-sketches.jpg),
+[Leopard](../../spikes/image-gen/out/fidelity-leopard.jpg),
+[Matcha](../../spikes/image-gen/out/fidelity-matcha-green.jpg).
+
 Every generated image (290) was compared with the product packshot by the vision judge:
 faithful (same product), minor (small pattern or logo deviations) or wrong (different-looking
 product, such as an inverted palette, wrong pattern, missing strap, or the case hidden).
