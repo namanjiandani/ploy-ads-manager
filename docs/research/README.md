@@ -16,3 +16,4 @@ truth; if the two disagree, fix the doc and republish the explainer.
 | Doc | Explainer |
 |---|---|
 | [extraction.md](extraction.md) | [How Extraction Works](https://claude.ai/artifact/9tsyNQawaNBx5Pbu65zXSs) |
+| [image-gen.md](image-gen.md) | [How Image Generation Works](https://claude.ai/artifact/7fY62oAj2fcWNQdC8htLqv) |

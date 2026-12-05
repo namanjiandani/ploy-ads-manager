@@ -5,6 +5,11 @@ Issue #2. Run 2026-12-04 to 2026-12-05 through Vercel AI Gateway, AI SDK 7.1.1, 
 - Raw outputs, logs and judge results: `spikes/image-gen/out/` (rate tables: `out/analysis.md`)
 - Scoring sheet: [spikes/image-gen/contact-sheet.html](../../spikes/image-gen/contact-sheet.html).
   Open it in a browser from a clone. Scores are kept in localStorage and can be exported as JSON.
+- Explainer (visual walkthrough with real outputs and the decision):
+  [How Image Generation Works](https://claude.ai/artifact/7fY62oAj2fcWNQdC8htLqv)
+  (Claude artifact, 2026-12-05; needs claude.ai sign-in)
+- Decisions taken from this spike: docs/decisions.md, 2026-12-05, #10 decisions 1 and 2.
+  Taste re-test with real prompts and richer references: #22.
 - Review montages (one row per model): [A](../../spikes/image-gen/out/review-A-x.jpg),
   [B upper](../../spikes/image-gen/out/review-B-upper.jpg), [B mid](../../spikes/image-gen/out/review-B-mid.jpg),
   [C](../../spikes/image-gen/out/review-C-upper.jpg), [3 refs](../../spikes/image-gen/out/review-M-upper.jpg)
