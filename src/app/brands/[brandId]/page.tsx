@@ -1,47 +1,65 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Workspace, type WorkspaceBrand } from "@/components/workspace/workspace";
+import type { StepState } from "@/lib/research/steps";
+import { loadChat } from "@/lib/chat/store";
 import { createClient } from "@/lib/supabase/server";
 
-// Placeholder workspace so a new brand has somewhere to land. E3 (#30)
-// replaces this with the chat + work panel layout and starts research here.
+// The brand workspace (spec §1.1): chat on the left, work panel on the right,
+// tabs on a phone.
 export default function BrandPage({ params }: PageProps<"/brands/[brandId]">) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
-        ← All brands
-      </Link>
-      <Suspense fallback={<div className="h-16 animate-pulse rounded-lg bg-muted" />}>
-        <BrandHeader params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<WorkspaceSkeleton />}>
+      <WorkspaceLoader params={params} />
+    </Suspense>
   );
 }
 
-async function BrandHeader({ params }: Pick<PageProps<"/brands/[brandId]">, "params">) {
+async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, "params">) {
   const { brandId } = await params;
   const supabase = await createClient();
   const { data: brand } = await supabase
     .from("brands")
-    .select("domain, store_url, brand_kits(name)")
+    .select(
+      "id, domain, store_url, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(name, one_liner, sources)",
+    )
     .eq("id", brandId)
     .maybeSingle();
   if (!brand) notFound();
 
+  const [chat, products] = await Promise.all([
+    loadChat(supabase, brandId),
+    supabase.from("products").select("id", { count: "exact", head: true }).eq("brand_id", brandId),
+  ]);
+
+  const sources = (brand.brand_kits?.sources ?? {}) as { research_timings?: StepState[] };
+  const initial: WorkspaceBrand = {
+    id: brand.id,
+    domain: brand.domain,
+    store_url: brand.store_url,
+    research_status: brand.research_status,
+    research_step: brand.research_step,
+    research_error: brand.research_error,
+    research_warnings: brand.research_warnings,
+    updated_at: brand.updated_at,
+    name: brand.brand_kits?.name ?? null,
+    one_liner: brand.brand_kits?.one_liner ?? null,
+    productsCount: products.count ?? 0,
+    timings: Array.isArray(sources.research_timings) ? sources.research_timings : [],
+  };
+
+  return <Workspace brand={initial} initialMessages={chat?.messages ?? []} />;
+}
+
+function WorkspaceSkeleton() {
   return (
-    <div className="space-y-2">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {brand.brand_kits?.name ?? brand.domain}
-      </h1>
-      <p className="text-sm text-muted-foreground">
-        <a href={brand.store_url} target="_blank" rel="noreferrer" className="hover:underline">
-          {brand.domain}
-        </a>
-      </p>
-      <p className="text-sm text-muted-foreground">
-        Brand created. The workspace, where the agent researches the store, is
-        coming next.
-      </p>
+    <div className="flex flex-1 flex-col md:flex-row" aria-busy>
+      <div className="h-full border-r md:w-[400px]">
+        <div className="m-4 h-10 animate-pulse rounded-lg bg-muted" />
+      </div>
+      <div className="flex-1 p-6">
+        <div className="h-40 animate-pulse rounded-lg bg-muted" />
+      </div>
     </div>
   );
 }

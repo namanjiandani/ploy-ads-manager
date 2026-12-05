@@ -1,0 +1,132 @@
+// One text-model call with the text fallback (spec §4.2, D1.8): on a Gateway
+// 429, a 5xx or a timeout, the same call is made once with
+// MODELS.textFallback. Every one-shot text call (research, briefs, OCR) goes
+// through here, so the fallback rule lives in one place.
+import "server-only";
+import { generateText, NoObjectGeneratedError } from "ai";
+import { MODELS } from "@/lib/config";
+
+type TextRole = Exclude<keyof typeof MODELS, `image${string}` | "textFallback">;
+
+type CallOptions = Omit<Parameters<typeof generateText>[0], "model" | "abortSignal" | "maxRetries" | "tools">;
+
+export type TextAttempt = { model: string; ms: number; ok: boolean; error?: string };
+
+export type TextCallResult<OUTPUT> = {
+  /** Structured output when `options.output` is set (validated by its schema), else the text. */
+  output: OUTPUT;
+  text: string;
+  /** The model id that actually answered: the role's model or the fallback. */
+  model: string;
+  attempts: TextAttempt[];
+};
+
+export class TextCallError extends Error {
+  constructor(
+    message: string,
+    readonly attempts: TextAttempt[],
+  ) {
+    super(message);
+    this.name = "TextCallError";
+  }
+}
+
+/**
+ * `generateText` for a model role, with one fallback attempt.
+ *
+ * The primary call runs with `maxRetries: 0`: S3 saw the Gateway answer 429
+ * "No access to this model at this time" for minutes, so the SDK's quick
+ * retries would only delay the fallback (decisions.md, E3).
+ *
+ * Throws `TextCallError` when the fallback fails too, or when the primary
+ * fails with an error a different model wouldn't fix (bad request, auth).
+ */
+export async function generateTextWithFallback<OUTPUT = string>(
+  role: TextRole,
+  options: CallOptions,
+  { timeoutMs, fallbackTimeoutMs = timeoutMs }: { timeoutMs: number; fallbackTimeoutMs?: number },
+): Promise<TextCallResult<OUTPUT>> {
+  const attempts: TextAttempt[] = [];
+  const primary = MODELS[role];
+
+  const attempt = async (model: string, ms: number, maxRetries: number) => {
+    const t0 = Date.now();
+    try {
+      const result = await generateText({
+        ...options,
+        model,
+        maxRetries,
+        abortSignal: AbortSignal.timeout(ms),
+      } as Parameters<typeof generateText>[0]);
+      // Read the output here, so a schema failure counts as this attempt's
+      // failure and triggers the fallback.
+      const output = (options.output ? result.output : result.text) as OUTPUT;
+      attempts.push({ model, ms: Date.now() - t0, ok: true });
+      return { output, text: result.text };
+    } catch (error) {
+      attempts.push({ model, ms: Date.now() - t0, ok: false, error: describe(error) });
+      throw error;
+    }
+  };
+
+  try {
+    const result = await attempt(primary, timeoutMs, 0);
+    return { ...result, model: primary, attempts };
+  } catch (error) {
+    if (!shouldFallBack(error)) {
+      throw new TextCallError(`${primary} failed: ${describe(error)}`, attempts);
+    }
+    console.warn(`[text] ${role}: ${primary} failed (${describe(error)}), trying ${MODELS.textFallback}`);
+  }
+
+  try {
+    const result = await attempt(MODELS.textFallback, fallbackTimeoutMs, 1);
+    return { ...result, model: MODELS.textFallback, attempts };
+  } catch (error) {
+    throw new TextCallError(`${primary} and ${MODELS.textFallback} both failed: ${describe(error)}`, attempts);
+  }
+}
+
+/** 429, 5xx, a timeout, or output that didn't match the schema. */
+export function shouldFallBack(error: unknown): boolean {
+  if (NoObjectGeneratedError.isInstance(error)) return true;
+  if (isTimeout(error)) return true;
+  const status = statusCode(error);
+  if (status === undefined) {
+    // No HTTP status: a dropped connection or a stream error. Another model
+    // may well succeed.
+    return true;
+  }
+  return status === 429 || status >= 500;
+}
+
+function isTimeout(error: unknown): boolean {
+  for (const e of chain(error)) {
+    if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) return true;
+  }
+  return false;
+}
+
+function statusCode(error: unknown): number | undefined {
+  for (const e of chain(error)) {
+    const s = (e as { statusCode?: unknown })?.statusCode;
+    if (typeof s === "number") return s;
+  }
+  return undefined;
+}
+
+/** The error, its `lastError` (RetryError) and its `cause`s. */
+function* chain(error: unknown): Generator<unknown> {
+  let e: unknown = error;
+  for (let i = 0; e && i < 5; i++) {
+    yield e;
+    const next = (e as { lastError?: unknown }).lastError ?? (e as { cause?: unknown }).cause;
+    e = next;
+  }
+}
+
+function describe(error: unknown): string {
+  const status = statusCode(error);
+  const msg = error instanceof Error ? error.message : String(error);
+  return `${status ? `${status} ` : ""}${msg}`.slice(0, 300);
+}

@@ -81,3 +81,85 @@ the UI also needs are in `src/lib/limits.ts`.
 throwaway brands, and lists the brands you can see. A second browser gets a
 different id and sees none of the first one's brands, even when it asks for
 one by id.
+
+## Research
+**The workspace** (`/brands/<id>`, `src/app/brands/[brandId]/page.tsx`) has the
+chat on the left (about 400 px) and the work panel on the right. On a phone
+they become two tabs, Chat and Ads; both stay loaded, so the chat keeps
+streaming while the other tab is open. The page loads the brand, its saved
+chat and a product count on the server, then hands them to the client
+`Workspace` (`src/components/workspace/`).
+
+**How research starts.** A new brand is "research pending": status
+`researching`, step `detect`. When the workspace opens with an empty chat and
+a pending brand, it sends the first message itself ("Research my store,
+loopycases.com."). The chat route saves that message before it answers, so a
+reload doesn't send it twice. While the brand is pending, the route makes the
+model call the `researchStore` tool on its first step, whatever the message
+says.
+
+**The chat route** (`POST /api/chat`, `src/app/api/chat/route.ts`):
+1. The browser sends only its newest message plus the brand id. The route
+   checks the session, loads the brand (RLS: only your own) and the stored
+   chat, and appends the message.
+2. It runs `streamText` with the chat model (`MODELS.chat`), the tools, at most
+   12 steps, and instructions built for this request
+   (`src/lib/chat/instructions.ts`): a fixed block with the agent's role and
+   rules, marked for Anthropic prompt caching, then a short block with the
+   brand's current state.
+3. The reply streams to the browser as AI SDK UI messages. When it ends, the
+   reply is saved to `chat_messages` (`src/lib/chat/store.ts`; `parts` is a
+   `json` column so key order is kept for caching).
+4. If the browser goes away mid-reply, the server carries on:
+   `consumeStream()` keeps the model running, and a second copy of the reply
+   stream is read to the end inside `after()`, so the save still happens.
+
+**The research tool** (`researchStore`, `src/lib/research/run.ts`) is an
+async generator. Each `yield` is a progress snapshot that streams into the
+chat as one line per finished step, and each step is also written to
+`brands.research_step`, which the work panel follows over Supabase Realtime.
+1. **Claim**: it moves the brand from `detect` to `catalog` with a
+   conditional update, so two requests can't run research twice.
+2. **Catalog**: `fetchCatalog` reads every product from Shopify and upserts
+   them into `products`. If Shopify fails here, research stops with "We
+   couldn't read the product catalog from Shopify." and a Retry button.
+3. **Brand look**, two things at once, 30 s each: Firecrawl scrapes the
+   homepage (`src/lib/firecrawl.ts`: colours, fonts, the page text, and its
+   own summary of the brand), and we read the homepage's `og:image`. The
+   og:image and Firecrawl's header logo become the two logo candidates, each
+   measured from its first bytes. If Firecrawl fails (down, rate-limited, bad
+   key, timeout), the step shows "Skipped", colours and fonts are stored
+   empty with provenance `missing`, and research continues from Shopify data.
+4. **Brand voice**: the research model (`MODELS.research`) gets the store
+   description from `/meta.json`, the homepage text and up to 60 candidate
+   products (available, with a packshot; bestseller/new tags first, then on
+   sale, then newest). It returns the one-liner, proof points with quotes,
+   audience, voice, imagery style, default CTA, a `set_aside` list of
+   time-limited promotions it left out (Loopy's holiday campaign), and 3
+   product picks with reasons. The call goes through
+   `generateTextWithFallback` (`src/lib/ai/text.ts`): on a 429, a 5xx, a
+   timeout or a malformed answer it runs once more on `MODELS.textFallback`,
+   and the kit records which model answered. Code then drops any proof point
+   or voice line whose quote isn't in the merchant's own text.
+5. **Picking products**: the model's picks are matched to real product rows;
+   if it named fewer than 3 usable ones, code fills in from the top of the
+   ranked list with a plain reason ("On sale: $27.99 (was $39.99)").
+6. **Save**: the kit goes into `brand_kits` with provenance per field
+   (`scraped`, `inferred` or `missing`; a field the user edited is never
+   overwritten). The picks, the model's raw answer and the step times go into
+   `brand_kits.sources`. The brand becomes `needs_confirmation`.
+
+**When things fail.** If both models fail, the Brand voice row shows "We
+couldn't write your brand profile." with **Retry** and **Fill it in myself**.
+What was scraped is kept and the inferred fields are emptied. Retry puts the
+brand back to pending and the chat sends "Please try the research again.",
+which starts research again. Fill it in myself marks the brand ready for the
+setup screen with those fields empty. If the server dies mid-research, the
+brand stays `researching` without updates; after 5 minutes the panel shows
+"This took too long" with Retry.
+
+**Reloading mid-research.** The panel reads the brand row on load and then
+follows Realtime, so it shows the current step. The chat shows the saved
+first message and "Research is still running". When the brand leaves
+`researching`, the chat fetches the saved conversation a few times until
+the agent's reply is there.
