@@ -1,1 +1,18 @@
 # Research: one file per research question, findings with source links.
+
+## Explainers
+
+Some research and spike docs have a visual explainer published as a Claude
+artifact. Link it near the top of the doc it explains, under the doc's
+header links:
+
+```
+- Explainer: [Title](https://claude.ai/artifact/...) (Claude artifact, YYYY-MM-DD)
+```
+
+Store only the link, not the artifact's HTML. The doc stays the source of
+truth; if the two disagree, fix the doc and republish the explainer.
+
+| Doc | Explainer |
+|---|---|
+| [extraction.md](extraction.md) | [How Extraction Works](https://claude.ai/artifact/9tsyNQawaNBx5Pbu65zXSs) |

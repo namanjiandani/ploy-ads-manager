@@ -3,6 +3,9 @@
 Issue #1. Run on 2026-12-04 against https://www.loopycases.com.
 - Scripts: [spikes/extraction/](../../spikes/extraction/README.md)
 - Raw outputs: `spikes/extraction/out/`
+- Explainer (visual walkthrough with the extracted data):
+  [How Extraction Works](https://claude.ai/artifact/9tsyNQawaNBx5Pbu65zXSs)
+  (Claude artifact, 2026-12-05; needs claude.ai sign-in)
 
 ## TL;DR
 
@@ -17,7 +20,7 @@ Issue #1. Run on 2026-12-04 against https://www.loopycases.com.
   dark-green palette (`#166534`) the site doesn't visibly use. Firecrawl's
   `json` format with a schema also returns voice, value prop, audience and
   proof points. Neither Shopify endpoint returns those.
-- **Images are small.** 6,483 of 6,507 catalog images are 720×960 (3:4). The
+- **Images are small.** 6,064 of 6,507 catalog images are exactly 720×960 and 398 are 750×1000, all 3:4. 6,482 are under 1024px on the long side. The
   CDN won't upscale them (`&width=2048` returns 720×960). A 9:16 ad at
   1080×1920 has to place the product at native size, about two thirds of the
   frame width, or upscale it. A few lifestyle photos are high-res (up to
@@ -58,7 +61,7 @@ kept as `out/firecrawl-*-run1-keyless.json`.
 
 ### Image details that matter for generation
 
-- **3:4 everywhere.** 6,484 of 6,507 images are portrait 720×960. A 9:16 frame
+- **3:4 everywhere.** 6,484 of 6,507 images are portrait, nearly all 720×960 or 750×1000. A 9:16 frame
   (1080×1920) is taller, so a generator has to extend the scene or place the
   product on a designed background. The product itself never fills the frame
   natively.
