@@ -1,0 +1,26 @@
+[
+  {
+    "name": "flux-noref-9x16",
+    "w": 750,
+    "h": 1333,
+    "ms": 5570,
+    "warnings": [],
+    "cost": null
+  },
+  {
+    "name": "flux-size-1088x1920",
+    "w": 1088,
+    "h": 1920,
+    "ms": 6507,
+    "warnings": [],
+    "cost": null
+  },
+  {
+    "name": "seedream-nowatermark",
+    "w": 1080,
+    "h": 1920,
+    "ms": 24919,
+    "warnings": [],
+    "cost": null
+  }
+]

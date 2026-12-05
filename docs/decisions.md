@@ -37,3 +37,35 @@
   - **One model for all three jobs** (Astra was the strongest single option): fewer moving parts, but slower chat than Haiku and weaker at telling brand from promotion than Fable.
   - **Fast tiers for research**: they let the holiday campaign into the kit in 7 of 9 runs.
   - **Gemini Carbon for chat**: about 13 s to first token.
+
+## 2026-12-05: Text in the image is drawn by the model, then checked in code (#10 decision 1)
+- Decision: the image model renders the headline and CTA (S2 arm A). After each generation, a vision-model OCR check confirms the text is exact and inside Meta's safe band (top 14%, bottom 35%, sides 6% kept clear). On a miss, retry once, then show the ad with a warning. A headline change is a model edit ("change only the headline"), not a fresh generation. The code compositor from the spike is not in v1.
+- Why (evidence: S2, #2, `docs/research/image-gen.md`):
+  - Text was exact in 60/60 images across six models, and headline edits were exact in 18/18. The hybrid's main argument, that models misspell, didn't hold.
+  - The hybrid depends on the model leaving a clean, empty zone. That happened in 26 of 105 images (63 usable). 38 of 105 faked it with a pasted band or a seam.
+  - The model-drawn version follows the brief's wording ("rendered inside the image") and, side by side, reads as a designed ad.
+  - Placement is A's real weakness (42/60 inside the safe band), and a cheap check plus a retry covers it.
+- Taken without the blind scores: the user judged that taste will change once the app's real prompts and more reference images exist, and will be re-tested then (#22).
+- Rejected:
+  - **Hybrid (text-free image + code composite)** as the default: instant, free, exact edits and the real brand font, but it needs clean space the models often don't leave, and it looks templated with a v1 compositor. Kept in reserve if model text fails on longer copy, prices or other languages, which S2 didn't test.
+  - **Overlay with no reserved space**: never landed on clean space (0/72) and often covered the product.
+
+## 2026-12-05: Image models by role, set in config (#10 decision 2)
+- Decision: a different Gateway image model per role, each set in one config constant:
+  - **Generate (default)**: `openai/gpt-image-2.6-sunburst`.
+  - **Edit** (headline change, "make it warmer"): `google/gemini-nano-banana-2.1`.
+  - **Fast drafts / variations**: `bfl/flux-3.1-image`, with `size: '1088x1920'`.
+  - **Kept for the re-test only**: `openai/gpt-image-2`, as a quality benchmark. Not used in the app.
+- Why (evidence: S2, #2):
+  - Sunburst: exact text and inside the safe band 10/10, never judged the wrong product, $0.049 and about 26 s per image.
+  - Nano Banana: never judged the wrong product, never faked empty space, and its edits kept the composition while changing what was asked. $0.062, about 28 s.
+  - Flux: 5 s and $0.021. But it put text outside the safe band in 7/10 and the content filter refused 4 Leopard jobs, so it is never the only model.
+- Not decided here: whether the user ever sees a model choice.
+- Consequences for eng:
+  - Per-model size settings from S2 go in the config. Flux's default aspect ratio returns 750x1333 at 7x the price.
+  - Budget about 20% above per-image price; S2's concurrent run billed that much more than it logged.
+  - Products with a dark base and light print (Sienna Sketches) are the fidelity risk: half the models inverted the palette.
+- Rejected:
+  - **gpt-image-2 as default**: good results, but 60 s and $0.169 per image.
+  - **Gemini 3 Pro**: $0.139; faked empty space 12/18; Sienna wrong 8/13.
+  - **Seedream 5.5**: Sienna wrong 13/13; watermark on by default.

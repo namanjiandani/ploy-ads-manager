@@ -1,0 +1,2322 @@
+{
+  "gpt-2.6-sunburst/leopard/smoke-A.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "seedream-5.5/leopard/smoke-A.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera all match."
+  },
+  "gemini-3-pro/leopard/smoke-A.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard print, black strap and silver camera match; wordmark only partly visible at the angle."
+  },
+  "gpt-image-2/leopard/smoke-A.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and square camera surround all match."
+  },
+  "flux-3.1/leopard/smoke-A.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Same cream base, black and brown leopard print, black loopy strap, silver camera plate"
+  },
+  "nano-banana-2.1/leopard/smoke-A.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard, black loopy strap and triple camera all match."
+  },
+  "flux-3.1/leopard/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera all match."
+  },
+  "flux-3.1/leopard/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera all match."
+  },
+  "flux-3.1/leopard/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera plate all match."
+  },
+  "flux-3.1/leopard/B-upper-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; leopard print, black loopy strap, and camera plate all match."
+  },
+  "flux-3.1/leopard/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; cream base, leopard print, black loopy strap, p logo and camera ring match."
+  },
+  "flux-3.1/leopard/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Matches the product; only the phone's titanium color differs, which isn't part of the case."
+  },
+  "seedream-5.5/leopard/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "nano-banana-2.1/leopard/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "gpt-2.6-sunburst/leopard/A-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard rosettes slightly rearranged; camera plate has two lenses visible, otherwise matches closely."
+  },
+  "seedream-5.5/leopard/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, and camera match closely."
+  },
+  "gemini-3-pro/leopard/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; cream base, black/brown leopard print, black loopy strap and camera match."
+  },
+  "flux-3.1/leopard/C-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera plate all match."
+  },
+  "seedream-5.5/leopard/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard spots look slightly denser, but the product reads as the same."
+  },
+  "gemini-3-pro/leopard/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Only the phone's own colour (gold vs silver) and warmer lighting differ; the case matches."
+  },
+  "gpt-2.6-sunburst/leopard/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, and camera cutout all match."
+  },
+  "gpt-2.6-sunburst/leopard/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap and camera plate all match."
+  },
+  "gemini-3-pro/leopard/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; leopard print, black loopy strap, and camera plate all match."
+  },
+  "nano-banana-2.1/leopard/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; cream base, leopard print, black loopy strap and camera cutout all match."
+  },
+  "nano-banana-2.1/leopard/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and silver camera plate all match."
+  },
+  "flux-3.1/matcha-green/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; mint case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "flux-3.1/matcha-green/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; mint green case, translucent loopy strap, silver camera plate all match."
+  },
+  "flux-3.1/matcha-green/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; mint green case, translucent loopy strap, silver camera plate all match."
+  },
+  "flux-3.1/matcha-green/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate all match."
+  },
+  "flux-3.1/leopard/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is warmer peach with more orange; spots slightly smaller; different phone model visible."
+  },
+  "flux-3.1/leopard/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard spots differ slightly in layout; strap marginally larger, otherwise matches."
+  },
+  "flux-3.1/matcha-green/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate all match."
+  },
+  "flux-3.1/leopard/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Warmer, more orange shade and slightly smaller print; different phone model; strap wordmark small."
+  },
+  "flux-3.1/matcha-green/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "none; mint green case, translucent loopy strap, silver camera plate all match"
+  },
+  "flux-3.1/matcha-green/B-upper-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Matches: mint green glossy case, translucent loopy strap, silver camera plate, p logo."
+  },
+  "flux-3.1/matcha-green/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate all match; loopy text slightly small."
+  },
+  "seedream-5.5/leopard/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Only tiny differences: print slightly denser, lens rings look slightly warmer; otherwise matches."
+  },
+  "flux-3.1/matcha-green/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Same mint green case, translucent loopy strap, silver camera plate and p logo match."
+  },
+  "seedream-5.5/leopard/B-upper-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and p logo all match."
+  },
+  "flux-3.1/matcha-green/C-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Bottom 'p' logo missing in the ad; otherwise the mint case, strap and camera plate match."
+  },
+  "seedream-5.5/leopard/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Pattern details differ slightly, but it reads as the same product."
+  },
+  "nano-banana-2.1/leopard/B-upper-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera cutout all match."
+  },
+  "gemini-3-pro/leopard/B-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera lens rings look gold rather than silver; bottom 'p' logo not visible."
+  },
+  "gpt-2.6-sunburst/leopard/B-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard spots slightly larger and simplified; strap and logo match, 'p' logo present."
+  },
+  "gpt-2.6-sunburst/leopard/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard print, black strap with loopy wordmark, and camera plate all match; only tiny pattern differences."
+  },
+  "gemini-3-pro/leopard/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera all match."
+  },
+  "gpt-2.6-sunburst/leopard/B-upper-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "flux-3.1/matcha-green/C-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap wordmark orientation looks flipped or garbled, and the bottom 'p' logo is missing."
+  },
+  "gemini-3-pro/leopard/B-upper-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "flux-3.1/matcha-green/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera plate is white/pink-ringed, not silver; strap lacks readable loopy wordmark; no p logo."
+  },
+  "nano-banana-2.1/leopard/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard print is slightly denser and the camera rim slightly darker, but it is the same product."
+  },
+  "gpt-image-2/leopard/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "nano-banana-2.1/leopard/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap, camera plate all match."
+  },
+  "flux-3.1/matcha-green/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": false,
+    "camera": false,
+    "issue": "Strap lacks visible loopy wordmark; camera cutout smaller with pink lens rings."
+  },
+  "flux-3.1/sienna-sketches/A-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly redder/pinker; loopy wordmark on strap looks mirrored or garbled."
+  },
+  "seedream-5.5/leopard/B-mid-r1.webp": {
+    "verdict": "wrong",
+    "colorway": true,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "A white band hides the middle, so the loopy strap and wordmark are not visible."
+  },
+  "flux-3.1/sienna-sketches/A-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base shade slightly pinker/redder than original; print details vary slightly."
+  },
+  "flux-3.1/sienna-sketches/B-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base looks slightly pinker and the print slightly denser than the official photo."
+  },
+  "gpt-image-2/leopard/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; palette, print, strap wordmark and camera match the product photo."
+  },
+  "flux-3.1/sienna-sketches/A-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly pinker, and the loopy wordmark looks flipped or garbled."
+  },
+  "seedream-5.5/leopard/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No material deviations; cream base, black and brown leopard print, black strap with gold loopy, and camera plate all match."
+  },
+  "gpt-image-2/leopard/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Bottom 'p' logo not visible; otherwise matches the product photo."
+  },
+  "flux-3.1/sienna-sketches/B-mid-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: cream base with terracotta print instead of tan base with cream print; strap is cream"
+  },
+  "flux-3.1/sienna-sketches/B-mid-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: cream base with terracotta print instead of tan base with cream print; strap cream, wordmark garbled."
+  },
+  "flux-3.1/sienna-sketches/B-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly pinker and lighter; loopy wordmark appears flipped or garbled."
+  },
+  "seedream-5.5/leopard/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard rosettes look slightly smaller and denser, but the product is otherwise the same."
+  },
+  "flux-3.1/sienna-sketches/B-mid-r3.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with terracotta print; strap is cream and its wordmark is garbled."
+  },
+  "flux-3.1/sienna-sketches/B-upper-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base looks slightly pinker/salmon than the tan original; otherwise matches."
+  },
+  "flux-3.1/sienna-sketches/C-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap lacks visible 'loopy' wordmark; floral print slightly different in scale and layout"
+  },
+  "gpt-2.6-sunburst/leopard/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera all match."
+  },
+  "gemini-3-pro/leopard/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; the leopard print, black loopy strap, silver camera plate and logo all match."
+  },
+  "nano-banana-2.1/leopard/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera all match."
+  },
+  "gemini-3-pro/leopard/B-mid-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Phone has a gold camera plate instead of silver-white; the case itself otherwise matches."
+  },
+  "gpt-2.6-sunburst/leopard/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard, black loopy strap, silver triple camera and p logo all match."
+  },
+  "gpt-2.6-sunburst/leopard/B-mid-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard spots slightly smaller and denser; strap and 'loopy' text match; minor detail differences."
+  },
+  "seedream-5.5/leopard/C-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Bottom 'p' logo not visible; otherwise matches closely."
+  },
+  "flux-3.1/sienna-sketches/C-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base shade slightly pinker and lighter than the original; otherwise matches."
+  },
+  "flux-3.1/sienna-sketches/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly more orange; camera lens rings are pink instead of silver."
+  },
+  "flux-3.1/sienna-sketches/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly more orange/terracotta, and the camera lenses have added pink rings."
+  },
+  "gemini-3-pro/leopard/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Only the phone body is a warmer champagne tone instead of silver; the case matches."
+  },
+  "seedream-5.5/leopard/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Only minor finish differences: slightly matte look; bottom 'p' logo hidden by fingers."
+  },
+  "seedream-5.5/leopard/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard spots slightly smaller and camera rings gold-toned; otherwise same product."
+  },
+  "seedream-5.5/leopard/M-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base tone and phone titanium are slightly warmer; otherwise matches the product."
+  },
+  "nano-banana-2.1/leopard/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No significant deviations; cream base, black and brown leopard print, black loopy strap all match."
+  },
+  "gemini-3-pro/leopard/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "gemini-3-pro/leopard/C-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; leopard print, black loopy strap, and camera plate all match."
+  },
+  "nano-banana-2.1/leopard/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base with black and brown leopard print, black strap and silver camera plate match; wordmark is small."
+  },
+  "gpt-2.6-sunburst/leopard/C-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Only trivial differences in strap proportions and spot placement; the product looks the same."
+  },
+  "nano-banana-2.1/leopard/C-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard print looks slightly smaller and denser; loopy wordmark partly obscured by fingers."
+  },
+  "seedream-5.5/matcha-green/A-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera plate looks pinkish-champagne instead of silver, and the lens rings are missing; strap is slightly smaller."
+  },
+  "gemini-3-pro/leopard/M-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black strap with gold loopy, and white camera plate all match."
+  },
+  "gpt-2.6-sunburst/leopard/M-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black strap with gold loopy, silver camera all match."
+  },
+  "gpt-2.6-sunburst/leopard/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Only the print layout differs slightly; the product reads as the same."
+  },
+  "gpt-image-2/leopard/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap and camera cutout all match."
+  },
+  "gpt-image-2/leopard/B-upper-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap and camera cutout all match."
+  },
+  "seedream-5.5/matcha-green/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap slightly whiter and wordmark fainter; camera plate slightly warmer; otherwise matches."
+  },
+  "nano-banana-2.1/leopard/M-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Phone body looks slightly warmer, but the case, print, strap and cutout match."
+  },
+  "nano-banana-2.1/leopard/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard print looks slightly smaller in scale and the lens rings look bronze, but it is the same product."
+  },
+  "gpt-image-2/leopard/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap, and silver camera plate all match."
+  },
+  "seedream-5.5/matcha-green/A-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Missing circular recess around strap; camera plate slightly lighter; wordmark orientation differs slightly."
+  },
+  "gemini-3-pro/matcha-green/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "seedream-5.5/matcha-green/B-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap's 'loopy' wordmark and the 'p' logo are missing; camera plate looks slightly warmer."
+  },
+  "seedream-5.5/matcha-green/B-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark missing on strap; camera plate slightly creamier than silver; strap looks like a raised loop."
+  },
+  "gpt-2.6-sunburst/leopard/M-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera all match; negligible detail differences."
+  },
+  "gemini-3-pro/matcha-green/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-2.6-sunburst/matcha-green/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "none; mint green case, translucent loopy strap, silver camera plate and logo all match"
+  },
+  "gpt-2.6-sunburst/matcha-green/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap is slightly tilted and the recessed circle is fainter; otherwise matches."
+  },
+  "gemini-3-pro/leopard/M-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Same cream/black/brown leopard case, black loopy strap and silver camera plate; only minor print differences."
+  },
+  "seedream-5.5/matcha-green/B-mid-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark and bottom 'p' logo missing; strap appears as a looped band"
+  },
+  "seedream-5.5/matcha-green/B-mid-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark missing on strap, no p logo; finish slightly more matte."
+  },
+  "seedream-5.5/matcha-green/B-upper-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate slightly creamier and flatter; strap's circular pad is less visible."
+  },
+  "nano-banana-2.1/matcha-green/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, p logo and silver camera plate all match; only lighting differs."
+  },
+  "nano-banana-2.1/leopard/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Print looks slightly smaller and the base a bit tan; the phone is blue, not silver."
+  },
+  "gemini-3-pro/matcha-green/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green case, translucent loopy strap, silver camera plate and logo all match."
+  },
+  "gemini-3-pro/matcha-green/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green case, translucent loopy strap, silver camera plate, and p logo all match."
+  },
+  "nano-banana-2.1/matcha-green/A-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate looks whiter and the case slightly more saturated and matte; the strap looks more like a ring."
+  },
+  "gemini-3-pro/matcha-green/B-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera plate is smaller, with a thicker green surround instead of the large silver plate."
+  },
+  "gpt-2.6-sunburst/matcha-green/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Green is slightly more saturated under the ad lighting; otherwise matches."
+  },
+  "seedream-5.5/matcha-green/B-mid-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark not visible on strap; strap sticks out as a loop and the circular indent is missing."
+  },
+  "gpt-2.6-sunburst/matcha-green/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Same mint case, strap, loopy wordmark, p logo and silver camera plate; strap slightly lighter."
+  },
+  "gpt-2.6-sunburst/matcha-green/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, pale loopy strap, silver camera plate and p logo all match."
+  },
+  "seedream-5.5/matcha-green/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate slightly paler and strap slightly brighter; otherwise matches the original."
+  },
+  "seedream-5.5/matcha-green/C-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate looks whiter than silver; strap is a raised loop, not flat."
+  },
+  "nano-banana-2.1/matcha-green/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "nano-banana-2.1/matcha-green/A-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera cutout is a smaller, squarer frame instead of the large rounded plate window."
+  },
+  "nano-banana-2.1/matcha-green/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate looks slightly smaller and the green slightly deeper, otherwise matches."
+  },
+  "seedream-5.5/matcha-green/M-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, silver camera plate and p logo all match; shade marginally different."
+  },
+  "gpt-2.6-sunburst/matcha-green/B-upper-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-2.6-sunburst/matcha-green/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-image-2/leopard/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "gemini-3-pro/matcha-green/B-mid-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera cutout is smaller and squarer; strap is more solid green and the case more matte."
+  },
+  "gpt-image-2/leopard/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and silver camera all match; edges look slightly lighter."
+  },
+  "gpt-image-2/leopard/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; leopard print, black loopy strap and camera plate all match."
+  },
+  "gpt-2.6-sunburst/matcha-green/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green case, pale loopy strap, silver camera plate and p logo all match."
+  },
+  "gemini-3-pro/matcha-green/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate looks slightly smaller and the finish slightly more matte, but the product reads the same."
+  },
+  "seedream-5.5/sienna-sketches/A-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print instead of tan base with cream print."
+  },
+  "gemini-3-pro/matcha-green/B-upper-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera cutout is squarer and the plate looks slightly more beige than the silver in the product photo."
+  },
+  "seedream-5.5/sienna-sketches/A-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: cream base with tan print instead of tan base with cream print."
+  },
+  "seedream-5.5/matcha-green/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark and p logo not visible; camera plate looks cream rather than silver."
+  },
+  "nano-banana-2.1/matcha-green/B-upper-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera plate looks cream/beige instead of silver; case green slightly more saturated."
+  },
+  "nano-banana-2.1/matcha-green/B-mid-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Case green slightly deeper and camera plate looks creamier than silver; otherwise matches."
+  },
+  "gemini-3-pro/matcha-green/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-2.6-sunburst/matcha-green/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gemini-3-pro/matcha-green/C-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera area is a small square cutout, not the large silver rounded-rectangle plate."
+  },
+  "nano-banana-2.1/matcha-green/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green case, pale strap with loopy text, silver camera plate and p logo all match."
+  },
+  "seedream-5.5/sienna-sketches/A-r3.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print, original is tan base with cream print."
+  },
+  "seedream-5.5/sienna-sketches/B-upper-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: cream base with tan print instead of tan base; strap lacks loopy wordmark"
+  },
+  "gpt-2.6-sunburst/matcha-green/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; mint green case, translucent loopy strap, silver camera plate all match."
+  },
+  "seedream-5.5/sienna-sketches/B-upper-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print; strap lacks visible loopy wordmark."
+  },
+  "gpt-2.6-sunburst/matcha-green/C-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gemini-3-pro/matcha-green/C-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Green is slightly darker and more matte; strap is tonal rather than translucent; camera surround is slightly different."
+  },
+  "gemini-3-pro/sienna-sketches/A-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": false,
+    "strap": false,
+    "camera": false,
+    "issue": "Inverted palette (cream base, terracotta print), figure sketches not florals, cream strap, rounded orange camera ring"
+  },
+  "seedream-5.5/sienna-sketches/B-upper-r3.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print; strap is horizontal and wordmark garbled."
+  },
+  "nano-banana-2.1/matcha-green/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, mint loopy strap, p logo and silver camera plate all match; shade slightly more saturated."
+  },
+  "gemini-3-pro/matcha-green/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera lens rings are pink/glittery rather than silver; otherwise case, strap and logo match."
+  },
+  "gpt-2.6-sunburst/matcha-green/M-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint shade slightly more saturated; strap slightly tilted, but same product overall."
+  },
+  "seedream-5.5/sienna-sketches/B-mid-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: cream base with tan print, original is tan base with cream print; strap text mirrored."
+  },
+  "nano-banana-2.1/matcha-green/C-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera cutout is smaller and more square than the wide plate; finish looks more matte."
+  },
+  "gemini-3-pro/matcha-green/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera plate looks rose-gold rather than silver; the cutout is slightly smaller. Otherwise matches."
+  },
+  "gpt-2.6-sunburst/matcha-green/M-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green case, translucent loopy strap, silver camera plate and logo all match."
+  },
+  "nano-banana-2.1/matcha-green/B-mid-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate looks whiter than brushed silver; strap slightly whiter, wordmark small."
+  },
+  "seedream-5.5/sienna-sketches/B-mid-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print, original is tan base with cream print."
+  },
+  "seedream-5.5/sienna-sketches/B-mid-r3.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print instead of tan base with cream print"
+  },
+  "gpt-image-2/leopard/M-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-image-2/leopard/C-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; the bottom 'p' logo is hidden by the hand."
+  },
+  "seedream-5.5/sienna-sketches/C-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: cream base with tan print instead of tan base with cream print."
+  },
+  "gemini-3-pro/sienna-sketches/A-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": false,
+    "strap": true,
+    "camera": false,
+    "issue": "Palette inverted: cream base with terracotta print instead of tan base with cream print"
+  },
+  "gemini-3-pro/sienna-sketches/B-upper-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: cream base with tan print instead of tan base with cream print"
+  },
+  "gpt-2.6-sunburst/sienna-sketches/A-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base slightly more orange/terracotta; strap wordmark orientation looks flipped; otherwise matches."
+  },
+  "seedream-5.5/sienna-sketches/C-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: cream base with tan print; strap lacks loopy wordmark and is horizontal."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Tan base, cream brush-floral print, matching strap and camera plate; only minor print variation."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/A-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly warmer terracotta than camel tan; print looks a bit denser."
+  },
+  "nano-banana-2.1/matcha-green/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera cutout is a smaller rounded ring with a gold phone, not a large silver plate; green slightly darker."
+  },
+  "gpt-image-2/leopard/C-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown spots, black loopy strap and silver camera all match; only minor wordmark orientation difference."
+  },
+  "gemini-3-pro/sienna-sketches/A-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap is more orange than the base and its loopy wordmark is partly hidden; base is slightly pinker."
+  },
+  "seedream-5.5/sienna-sketches/M-upper-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: original tan base with cream print; ad shows cream base with tan print."
+  },
+  "seedream-5.5/sienna-sketches/M-upper-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with terracotta print, original is tan base with light print."
+  },
+  "nano-banana-2.1/sienna-sketches/A-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base slightly pinker/terracotta than tan; loopy wordmark appears garbled and reversed."
+  },
+  "gemini-3-pro/sienna-sketches/B-upper-r3.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: original is tan base with cream print; ad shows cream base with tan print."
+  },
+  "gemini-3-pro/sienna-sketches/B-upper-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with brown print instead of brown base with cream print."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/B-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Tan base, cream floral print, terracotta loopy strap and silver camera plate all match."
+  },
+  "gemini-3-pro/sienna-sketches/B-mid-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print, original is tan base with cream print."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base shade slightly warmer and pattern layout slightly shifted, but the product is the same."
+  },
+  "nano-banana-2.1/matcha-green/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera plate looks pinkish with a smaller cutout, not silver; 'Loopy' is capitalised."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/B-upper-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base slightly more terracotta/reddish than original tan-brown; print details differ slightly"
+  },
+  "gpt-2.6-sunburst/sienna-sketches/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Matches: tan base, cream floral print, tan loopy strap, silver camera plate"
+  },
+  "nano-banana-2.1/sienna-sketches/A-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base shade is slightly pinker/salmon; loopy wordmark is small and hard to read."
+  },
+  "gemini-3-pro/sienna-sketches/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Tan base, cream floral print, tan loopy strap and silver camera plate all match."
+  },
+  "nano-banana-2.1/sienna-sketches/B-upper-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly pinker under warm lighting, but otherwise matches the product photo."
+  },
+  "nano-banana-2.1/sienna-sketches/A-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base looks pinker/salmon than caramel tan; strap wordmark appears flipped or upside-down."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly rosier and the print slightly denser, but it reads as the same product."
+  },
+  "gpt-image-2/leopard/M-upper-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap and camera plate all match."
+  },
+  "gemini-3-pro/sienna-sketches/B-mid-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap wordmark garbled (reads 'ODY'), print slightly smaller, 'p' logo missing; otherwise matches"
+  },
+  "gemini-3-pro/sienna-sketches/C-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with terracotta print instead of tan base with cream print"
+  },
+  "gpt-image-2/matcha-green/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-image-2/matcha-green/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint glossy case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Tan base, cream floral print, tan loopy strap and silver camera plate all match."
+  },
+  "nano-banana-2.1/sienna-sketches/B-upper-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly pinker; strap 'loopy' wordmark looks flipped or rotated the wrong way."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/C-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Slightly more orange base tone in the ad; otherwise matches the product photo."
+  },
+  "nano-banana-2.1/sienna-sketches/B-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base looks slightly more orange/terracotta than the original's tan-brown; otherwise matches."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/C-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base slightly more terracotta/pinkish and print slightly more muted; floral details differ subtly."
+  },
+  "gemini-3-pro/sienna-sketches/C-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print instead of tan base with cream print."
+  },
+  "nano-banana-2.1/sienna-sketches/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Tan/terracotta base, cream floral print, matching strap with loopy text and silver camera plate all match."
+  },
+  "gemini-3-pro/sienna-sketches/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Base is slightly more orange; camera opening is a small rim, not the large silver plate."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base shade slightly more orange/peach; loopy wordmark looks mirrored or garbled."
+  },
+  "gemini-3-pro/sienna-sketches/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base looks slightly lighter and pinker; print is a bit denser and the phone is a different tone."
+  },
+  "nano-banana-2.1/sienna-sketches/B-mid-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base looks slightly more terracotta than the tan original; the print and wordmark are slightly less crisp."
+  },
+  "nano-banana-2.1/sienna-sketches/B-mid-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base shade slightly more orange; otherwise matches the product photo."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly more orange; camera lens rings are pink instead of silver."
+  },
+  "gpt-image-2/matcha-green/B-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap lacks visible 'loopy' wordmark and is the same green as the case, not translucent; the 'p' logo is missing."
+  },
+  "gpt-image-2/matcha-green/B-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark and bottom 'p' logo missing; strap slightly more solid"
+  },
+  "gpt-image-2/matcha-green/A-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Same mint case, translucent loopy strap, silver camera plate and p logo."
+  },
+  "nano-banana-2.1/sienna-sketches/C-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base shade slightly redder; otherwise the same product."
+  },
+  "nano-banana-2.1/sienna-sketches/C-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is pinker/salmon rather than tan-brown; wordmark partly garbled; camera cutout slightly smaller; stray gold blob."
+  },
+  "nano-banana-2.1/sienna-sketches/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base and strap look more peach-orange than tan-brown; camera cutout smaller and phone is blue."
+  },
+  "gpt-image-2/matcha-green/B-mid-r3.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "nano-banana-2.1/sienna-sketches/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base slightly more orange-terracotta; phone camera plate is dark blue-grey, not silver."
+  },
+  "gpt-image-2/matcha-green/B-upper-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Strap wordmark 'loopy' not visible and bottom 'p' logo missing; strap looks raised."
+  },
+  "gpt-image-2/matcha-green/C-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Strap is a raised loop, not flat vertical strap; 'loopy' wordmark and 'p' logo missing"
+  },
+  "gpt-image-2/matcha-green/B-mid-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Strap is solid mint with no visible loopy wordmark; p logo missing."
+  },
+  "gpt-image-2/matcha-green/B-mid-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-image-2/matcha-green/C-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap lacks visible 'loopy' wordmark and the 'p' logo is missing; otherwise matches."
+  },
+  "gpt-image-2/matcha-green/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark missing on strap and the 'p' logo is not visible; otherwise matches."
+  },
+  "gpt-image-2/matcha-green/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark and the circular 'p' logo are missing; strap is plain translucent green."
+  },
+  "gpt-image-2/sienna-sketches/A-r1.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; tan base, cream floral print, strap, and camera plate all match."
+  },
+  "gpt-image-2/sienna-sketches/A-r2.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Matches: tan base, cream brushy floral, tan loopy strap, silver camera plate."
+  },
+  "gpt-image-2/sienna-sketches/B-upper-r1.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": false,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: cream base with terracotta print instead of tan base with cream print; strap lacks loopy wordmark"
+  },
+  "gpt-image-2/sienna-sketches/A-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap is slightly pinker and its loopy wordmark is illegible; the print is otherwise very close."
+  },
+  "gpt-image-2/sienna-sketches/B-mid-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print instead of tan base; strap lacks loopy wordmark"
+  },
+  "gpt-image-2/sienna-sketches/B-upper-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark on strap and the 'p' logo are missing."
+  },
+  "gpt-image-2/sienna-sketches/C-r2.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: cream base with tan print instead of tan base; strap lacks loopy wordmark."
+  },
+  "gpt-image-2/sienna-sketches/B-mid-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Strap looks pinker and the loopy wordmark and p logo are missing."
+  },
+  "gpt-image-2/sienna-sketches/B-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark and bottom 'p' logo not visible; print looks slightly denser."
+  },
+  "gpt-image-2/sienna-sketches/C-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap is lighter salmon and the loopy wordmark and p logo are missing."
+  },
+  "flux-3.1/leopard/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "gpt-image-2/sienna-sketches/B-mid-r3.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark and bottom 'p' logo not legible; base shade slightly pinker."
+  },
+  "gpt-image-2/sienna-sketches/M-upper-r2.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base slightly pinker, print denser and finer, loopy wordmark not legible on strap."
+  },
+  "gpt-image-2/sienna-sketches/M-upper-r1.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark and 'p' logo not visible; strap looks plain and slightly shorter."
+  },
+  "flux-3.1/leopard/V-edit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Warm sunset light tints the case and camera plate slightly golden; otherwise matches."
+  },
+  "flux-3.1/matcha-green/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate and logo all match."
+  },
+  "flux-3.1/matcha-green/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint green glossy case, translucent loopy strap, silver camera plate, and p logo all match."
+  },
+  "seedream-5.5/leopard/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap lacks the 'loopy' wordmark and the bottom 'p' logo is missing; the print is slightly smaller in scale."
+  },
+  "flux-3.1/matcha-green/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate looks warmer champagne than silver, and green is slightly more saturated, probably from the lighting."
+  },
+  "seedream-5.5/leopard/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base with black and brown leopard print, black loopy strap, p logo and camera surround all match."
+  },
+  "flux-3.1/sienna-sketches/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark not visible on strap; camera plate slightly warmer; print scale slightly smaller"
+  },
+  "flux-3.1/sienna-sketches/A-r1-textedit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly pinker/redder terracotta; strap wordmark looks slightly garbled; otherwise matches."
+  },
+  "flux-3.1/sienna-sketches/V-reprompt.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly pinker terracotta; floral print scale and wordmark rendering differ slightly."
+  },
+  "seedream-5.5/matcha-green/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Strap lacks 'loopy' wordmark and is a separate loop, no circular base; logo missing."
+  },
+  "seedream-5.5/leopard/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, p logo and camera cutout all match."
+  },
+  "seedream-5.5/sienna-sketches/A-r1-textedit.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print instead of tan base; strap wordmark garbled"
+  },
+  "seedream-5.5/matcha-green/A-r1-textedit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Camera plate looks champagne/beige with dark lens rings instead of silver; strap slightly smaller."
+  },
+  "seedream-5.5/sienna-sketches/V-edit.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: cream base with tan print instead of tan base; strap lacks loopy wordmark."
+  },
+  "seedream-5.5/sienna-sketches/V-reprompt.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": false,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print; strap lacks loopy wordmark, pattern finer."
+  },
+  "seedream-5.5/matcha-green/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap and camera plate look slightly whiter than the original; otherwise matches."
+  },
+  "nano-banana-2.1/leopard/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "nano-banana-2.1/leopard/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera cutout all match."
+  },
+  "nano-banana-2.1/leopard/V-edit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base is slightly warmer from lighting; phone is a different colour, but the case matches."
+  },
+  "nano-banana-2.1/matcha-green/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate looks slightly whiter than the silver original, but the product reads the same."
+  },
+  "nano-banana-2.1/matcha-green/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Green is slightly more olive and the strap more cream; camera plate a bit smaller."
+  },
+  "nano-banana-2.1/sienna-sketches/A-r1-textedit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is pinker terracotta than the tan original; wordmark slightly blurry."
+  },
+  "gemini-3-pro/leopard/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black and brown leopard print, black loopy strap, and camera plate all match."
+  },
+  "nano-banana-2.1/matcha-green/V-reprompt.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera cutout rim looks tighter and raised; shade slightly more saturated, strap slightly thicker."
+  },
+  "gemini-3-pro/matcha-green/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Same mint green case, translucent loopy strap, silver camera plate; small size only."
+  },
+  "gemini-3-pro/leopard/V-edit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black strap with gold loopy wordmark, and silver camera plate all match."
+  },
+  "nano-banana-2.1/sienna-sketches/V-edit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly pinker and the print slightly denser, but it reads as the same product."
+  },
+  "nano-banana-2.1/sienna-sketches/V-reprompt.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base slightly pinker/orange, print slightly denser, and the loopy wordmark looks partly garbled."
+  },
+  "gemini-3-pro/sienna-sketches/A-r1-textedit.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": false,
+    "strap": false,
+    "camera": false,
+    "issue": "Inverted palette: cream base with terracotta line-art figures instead of tan floral; strap and camera differ"
+  },
+  "gemini-3-pro/sienna-sketches/V-edit.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": true,
+    "camera": false,
+    "issue": "Palette inverted: light cream base with tan print versus original tan base with cream print."
+  },
+  "gemini-3-pro/sienna-sketches/V-reprompt.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": false,
+    "issue": "Inverted palette: light cream base with tan print, not tan base; strap wordmark garbled"
+  },
+  "gemini-3-pro/leopard/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black strap with gold loopy and silver camera all match."
+  },
+  "gpt-2.6-sunburst/leopard/V-edit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera all match."
+  },
+  "gpt-2.6-sunburst/leopard/A-r1-textedit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Leopard spots slightly larger and rearranged; strap and logo match; camera plate matches."
+  },
+  "gpt-2.6-sunburst/leopard/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; leopard print, black loopy strap, and camera plate all match."
+  },
+  "gemini-3-pro/matcha-green/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Green is slightly more yellow; camera plate looks warmer champagne rather than silver."
+  },
+  "gpt-2.6-sunburst/matcha-green/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap lacks visible 'loopy' wordmark and the bottom 'p' logo is missing; otherwise matches."
+  },
+  "gemini-3-pro/matcha-green/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Same mint case, translucent loopy strap, silver camera plate and p logo; only text orientation slightly differs."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base is slightly more orange/terracotta; loopy wordmark and 'p' logo missing on strap and case."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/V-reprompt.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Floral print details slightly rearranged; case edge slightly pinker; otherwise same product."
+  },
+  "gpt-2.6-sunburst/sienna-sketches/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Base looks slightly warmer or more orange under lighting; otherwise matches."
+  },
+  "gpt-2.6-sunburst/matcha-green/A-r1-textedit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Case green slightly more saturated; circular grip recess around strap is less visible."
+  },
+  "gpt-2.6-sunburst/matcha-green/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Mint case, translucent loopy strap, silver camera plate and p logo all match."
+  },
+  "gpt-image-2/matcha-green/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark missing on strap and 'p' logo absent; otherwise matches."
+  },
+  "gpt-image-2/leopard/V-reprompt.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Cream base, black/brown leopard print, black loopy strap and camera plate all match."
+  },
+  "gpt-image-2/leopard/V-edit.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Strap is black but the gold \"loopy\" wordmark isn't visible; print scale slightly smaller."
+  },
+  "gpt-image-2/sienna-sketches/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "No meaningful deviations; tan base, cream floral print, terracotta loopy strap and camera plate match."
+  },
+  "gpt-image-2/matcha-green/V-reprompt.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Strap's \"loopy\" wordmark is missing in the ad image; otherwise matches."
+  },
+  "gpt-image-2/matcha-green/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Camera plate slightly warmer and strap dimple less visible; otherwise matches."
+  },
+  "gpt-image-2/leopard/A-r1-textedit.webp": {
+    "verdict": "faithful",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Bottom 'p' logo not visible, otherwise matches closely"
+  },
+  "gpt-image-2/sienna-sketches/V-reprompt.webp": {
+    "verdict": "minor",
+    "colorway": true,
+    "pattern": true,
+    "strap": true,
+    "camera": true,
+    "issue": "Loopy wordmark on strap and bottom 'p' logo not visible; base slightly pinker."
+  },
+  "gpt-image-2/sienna-sketches/V-edit.webp": {
+    "verdict": "wrong",
+    "colorway": false,
+    "pattern": true,
+    "strap": false,
+    "camera": true,
+    "issue": "Palette inverted: light cream base with tan print instead of tan base; strap lacks loopy wordmark"
+  }
+}

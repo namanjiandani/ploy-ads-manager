@@ -1,0 +1,20 @@
+[
+  {
+    "model": "openai/gpt-image-2.6-sunburst",
+    "billedDelta": 0.047319,
+    "generationInfoCost": 0.047319,
+    "latencyMs": 23794
+  },
+  {
+    "model": "google/gemini-3-pro-image",
+    "billedDelta": 0.13922,
+    "generationInfoCost": 0.13922,
+    "latencyMs": 24098
+  },
+  {
+    "model": "google/gemini-nano-banana-2.1",
+    "billedDelta": 0.06272,
+    "generationInfoCost": 0.0627195,
+    "latencyMs": 29058
+  }
+]
