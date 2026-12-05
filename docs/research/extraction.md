@@ -3,6 +3,9 @@
 Issue #1. Run on 2026-12-04 against https://www.loopycases.com.
 - Scripts: [spikes/extraction/](../../spikes/extraction/README.md)
 - Raw outputs: `spikes/extraction/out/`
+- Explainer (visual walkthrough with the extracted data):
+  [How Extraction Works](https://claude.ai/artifact/9tsyNQawaNBx5Pbu65zXSs)
+  (Claude artifact, 2026-12-05; needs claude.ai sign-in)
 
 ## TL;DR
 
