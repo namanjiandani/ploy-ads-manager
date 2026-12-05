@@ -1,0 +1,43 @@
+# Ploy AI Ads Manager (take-home)
+
+URL -> research brand + products -> generate 9:16 image ads -> manage (review,
+iterate, approve). Full brief: docs/brief.md. Ignore the time budget mentioned
+in the brief; there is no time limit on this project. Working software that
+feels good still matters more than breadth.
+
+## Fixed stack (do not substitute)
+Next.js App Router, React, Tailwind. Vercel AI SDK + AI Gateway + AI Elements
+for agent, chat UI and image generation. Supabase for Postgres, Storage and
+optional auth (single demo user). Firecrawl for research. Hosted on Vercel.
+
+## Where shared context lives
+- docs/brief.md: the assignment. Never edit.
+- docs/research/: one file per research question, findings with source links.
+- docs/spec.md: source of truth for what we build. Code follows the spec; if
+  code must diverge, update the spec in the same PR.
+- docs/decisions.md: append-only log. Date, decision, why, alternatives rejected.
+- docs/how-it-works.md: plain-English walkthrough of every pipeline, updated in
+  the same PR as the code it describes.
+- docs/note.md: draft of the submission note (product decisions and reasons).
+
+## Task status
+GitHub Issues are the only task board. Labels: research, spec, eng, blocked.
+- Start of session: `gh issue list`, read your issue and its comments, then
+  `git fetch && git rebase origin/main`.
+- During: comment on the issue when you make a decision or hit a blocker.
+- End: open a PR with "Closes #N", and comment what was done and what is left.
+- Work you discover but won't do now: open a new issue, don't expand scope.
+
+## Working rules
+- One issue per session, one branch per issue, small PRs.
+- Research sessions write only under docs/research/. Spec sessions write only
+  docs/spec.md and docs/decisions.md. Eng sessions do not change the spec
+  without logging a decision.
+- I must be able to explain every part in a review. Do not add a library,
+  pattern or abstraction without a line in docs/decisions.md saying why.
+- Any product decision the brief leaves open: propose options, ask me, then
+  log the answer in docs/decisions.md and docs/note.md.
+- Never commit secrets. Keys live in .env.local.
+
+## Commands
+(fill in after scaffold: dev, build, lint, typecheck, Supabase migrations)
