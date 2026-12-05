@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon, CircleDashedIcon, MinusIcon, XIcon } from "lucide-react";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { fillInMyself, retryResearch } from "@/app/brands/[brandId]/actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { requestResearchRestart } from "./research-events";
 import type { LiveBrand } from "./use-live-brand";
+import { useNow } from "./use-now";
 
 type RowStatus = "pending" | "running" | "done" | "skipped" | "failed";
 
@@ -208,17 +209,6 @@ function StatusIcon({ status }: { status: RowStatus }) {
         </span>
       );
   }
-}
-
-/** The current time, ticking every second while `active`. */
-function useNow(active: boolean): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!active) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [active]);
-  return now;
 }
 
 function seconds(ms: number): string {

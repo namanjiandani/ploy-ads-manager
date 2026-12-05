@@ -19,10 +19,11 @@ import {
   PromptInputTools,
 } from "@/components/ai-elements/prompt-input";
 import type { ChatUIMessage } from "@/lib/chat/tools";
-import { isResearchPending } from "@/lib/research/steps";
+import { isResearchPending, RESEARCH_STALE_MS } from "@/lib/research/steps";
 import { onResearchRestart } from "./research-events";
 import { ResearchToolCard } from "./research-tool-card";
 import type { LiveBrand } from "./use-live-brand";
+import { useNow } from "./use-now";
 
 /**
  * The chat (spec §1.1, §4.1). History comes from the server on load; each
@@ -90,7 +91,10 @@ export function ChatPanel({ brand, initialMessages }: { brand: LiveBrand; initia
   }, [researching]);
 
   const [input, setInput] = useState("");
-  const researchInBackground = researching && !busy && !isResearchPending(brand);
+  const now = useNow(researching);
+  // A stale run is shown as stopped in the panel, so don't call it running here.
+  const researchInBackground =
+    researching && !busy && !isResearchPending(brand) && now - Date.parse(brand.updated_at) <= RESEARCH_STALE_MS;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
