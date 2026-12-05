@@ -45,14 +45,17 @@ export const MODELS = {
   'bfl/flux-3.1-image': { kind: 'image', short: 'flux-3.1' },
   'bytedance/seedream-5.5': { kind: 'image', short: 'seedream-5.5' },
 };
-// Per-model size settings. Filled from the smoke test (see out/smoke/).
+// Per-model size settings, confirmed by the smoke test and out/probes/ (2026-12-05):
+// - flux-3.1 with aspectRatio '9:16' returns 750x1333; size '1088x1920' is honoured.
+// - seedream-5.5 stamps an "AI generated" mark unless bytedance.watermark is false.
+// - gpt-image-2 / 2.6 accept the custom 1088x1920 size; Gemini returns 1536x2752 at 2K.
 export const SIZE_OPTS = {
   'openai/gpt-image-2.6-sunburst': { size: '1088x1920', providerOptions: { openai: { quality: 'high' } } },
   'openai/gpt-image-2': { size: '1088x1920', providerOptions: { openai: { quality: 'high' } } },
   'google/gemini-3-pro-image': { providerOptions: { google: { imageConfig: { aspectRatio: '9:16', imageSize: '2K' } } } },
   'google/gemini-nano-banana-2.1': { providerOptions: { google: { imageConfig: { aspectRatio: '9:16', imageSize: '2K' } } } },
-  'bfl/flux-3.1-image': { aspectRatio: '9:16' },
-  'bytedance/seedream-5.5': { size: '1080x1920' },
+  'bfl/flux-3.1-image': { size: '1088x1920' },
+  'bytedance/seedream-5.5': { size: '1080x1920', providerOptions: { bytedance: { watermark: false } } },
 };
 
 // --- products and brand basics from S1 (spikes/extraction/out/spike2-products.json)

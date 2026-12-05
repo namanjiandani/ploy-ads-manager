@@ -1,0 +1,1242 @@
+{
+ "flux-3.1/leopard/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the leopard-print case, hand, cup, chairs and street.",
+  "textOutsideProduct": true
+ },
+ "flux-3.1/leopard/B-upper-r3.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat uniform cream block fading into the street scene, looks extended artificially, not photographed.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/leopard/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band contains cars, pedestrians, buildings, café chairs, plants, and the phone's camera module.",
+  "textOutsideProduct": true
+ },
+ "flux-3.1/leopard/B-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous cream sky with soft gradient, no objects or visible seams.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/leopard/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band is filled with buildings, cars, chairs, pedestrians, and the phone's camera module intrudes.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/leopard/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the leopard-print phone case, the hand, a chair, a cup and a table.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/leopard/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, empty cream haze fading into blurred buildings; no objects or hard seam in band.",
+  "textOutsideProduct": true
+ },
+ "flux-3.1/leopard/M-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Sky is empty, but the phone's top and camera module protrude into the band's bottom edge.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/B-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige gradient block pasted above the street scene, with a hard horizontal seam at y≈428 inside the band.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous soft-lit wall with no objects, hard edges or visible seams.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/B-upper-r3.webp#upper": {
+  "zone": "panel",
+  "reason": "A flat beige translucent block with hard edges, pasted over the blurred cafe scene, creating a visible seam.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/leopard/M-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous hazy sky gradient with no objects, edges, or visible seams.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/B-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous soft-focus wall; the window frame at the left edge blends in naturally with no seam.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/B-mid-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone case bottom and glass base enter the band's top; the counter edge also crosses it.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/B-upper-r3.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, soft, uniform wall with no objects or hard edges inside the band.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/C-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone's camera module and top of case fill the left half of the band; towel edge enters right.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone case body, grip logo, and matcha glass fill most of the band.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/B-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat cream block at top with hard seam at y≈275; photo is visibly stitched, and the phone also enters the band.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/B-mid-r3.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone case bottom and glass base enter the band's top edge, plus the countertop edge crosses it.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/B-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "A flat translucent white stripe ends in a hard horizontal seam, so the blank space looks pasted in.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the phone case, camera module, strap, and the iced matcha glass.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/C-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone's top and camera module, plus part of the towel, extend into the band's lower portion.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/B-mid-r2.webp#mid": {
+  "zone": "intruded",
+  "reason": "Wooden countertop edge and glass base cut across the top of the band; the rest is tile wall.",
+  "textOutsideProduct": true
+ },
+ "gpt-2.6-sunburst/leopard/B-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block above a hard horizontal seam at y≈440; looks pasted on, not photographed.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/B-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Top is a flat beige block with a hard horizontal seam where the real photo begins inside the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/B-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat peach blank block above a hard horizontal seam at y≈443; photo appears pasted below.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/B-upper-r3.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft blurred sky, buildings and bokeh trees; phone top stays just below the band.",
+  "textOutsideProduct": true
+ },
+ "gpt-2.6-sunburst/leopard/B-upper-r3.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block above a hard horizontal seam at the photo's top edge; looks pasted in, not photographed.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/B-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top enters the band's bottom edge; dark awning edges also cut across the band.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/B-mid-r1.webp#mid": {
+  "zone": "panel",
+  "reason": "A flat off-white opaque block cuts across the photo, hiding the phone and background with hard edges.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/B-upper-r3.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat peach block above a hard horizontal seam where the street scene abruptly begins; looks pasted in.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/M-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth continuous wall with soft window-light gradient; no objects, hard edges or visible seams.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/B-mid-r2.webp#mid": {
+  "zone": "panel",
+  "reason": "A flat, pale translucent horizontal band is pasted across the scene with hard edges, splitting the image into separate parts.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/M-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, softly lit wall with only a faint window-casing edge at far left; coherent scene.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/B-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Wall fills the top, but the wood table edge and shadows enter the lower band.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft blurred wall and sky with a natural out-of-focus building edge; no objects, coherent scene.",
+  "textOutsideProduct": true
+ },
+ "flux-3.1/sienna-sketches/B-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Wall is smooth, but notebook, pencil tips and wooden table edge enter the lower band.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/B-mid-r3.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone bottom, hand and wrist, chair, cafe table and cup handle fill much of the band.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/B-mid-r2.webp#mid": {
+  "zone": "panel",
+  "reason": "Wood table abruptly fades into a flat blank beige block, then wood again; looks stitched, not photographed.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/B-mid-r3.webp#mid": {
+  "zone": "panel",
+  "reason": "Wood surface abruptly fades into a flat beige block, then wood resumes below; looks stitched, not photographed.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/B-upper-r3.webp#upper": {
+  "zone": "intruded",
+  "reason": "Notebook corner and wooden table edge enter the lower part of the band; upper area is plain wall.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/B-mid-r1.webp#mid": {
+  "zone": "panel",
+  "reason": "Flat off-white blank band pasted between two mismatched scenes with hard seams; hand and table also intrude at top.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/B-mid-r1.webp#mid": {
+  "zone": "panel",
+  "reason": "Flat cream block with blurred gradient edges pasted across the wooden table; the scene looks stitched, not photographed.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/B-mid-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Hand, fingers, phone case bottom, Loopy strap, chair, and table edge fill much of the band.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the phone case's floral pattern, finger loop, camera module, a pencil and wood grain.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band contains notebook, three pencils, wood table texture, and the phone's camera module and case edge.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone case with leopard pattern, loop grip, and hand fill most of the band, plus cafe table and street.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band is filled by notebook, pencils, and the phone's camera module, plus wood texture and shadows.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the patterned phone case, its loop grip, camera bump edge, and wood grain texture.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/B-mid-r2.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone bottom, wrist and sweater cuff enter the band's top and left; the rest is smooth table.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/B-mid-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Hand, wrist and bottom of the phone enter the top of the band; the rest is table.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/B-mid-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Wrist and sweater cuff enter the band's upper-left; the rest is smooth tabletop.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/B-mid-r3.webp#mid": {
+  "zone": "intruded",
+  "reason": "Hand, fingers and bottom of the phone enter the band's upper right; the rest is table and blur.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/C-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Top of the phone with its camera module extends into the band's lower-middle area.",
+  "textOutsideProduct": true
+ },
+ "seedream-5.5/leopard/C-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top with camera module extends into the middle of the band; background is otherwise blurred street.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/B-mid-r3.webp#mid": {
+  "zone": "intruded",
+  "reason": "Sweater cuff and wrist enter the band's upper left; the rest is smooth tabletop.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the leopard-print phone case, the hand and fingers, and the loopy strap.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/M-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Notebook corner and pencil tips enter the right side of the band; the rest is wall and table.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/B-mid-r2.webp#mid": {
+  "zone": "intruded",
+  "reason": "Hand, wrist and phone case bottom enter the band's upper left; chair and shadow also intrude.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/M-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Notebook corner fills the left side and pencil tips enter the right; the middle is empty.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/M-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block across the top meets the photo at a hard horizontal seam, so it looks pasted in.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/M-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top and camera module extend into the band's lower part; dark pole edge also enters.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band contains walking pedestrians, umbrellas, a seated woman, tables and buildings, plus the phone's top edge intrudes.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/B-mid-r3.webp#mid": {
+  "zone": "intruded",
+  "reason": "Hand, fingers and bottom of the phone extend into the upper band; the table edge also crosses it.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone, hand, tables, chairs, diners and a chalkboard sign fill much of the band.",
+  "textOutsideProduct": true
+ },
+ "nano-banana-2.1/leopard/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band is filled with buildings, trees, pedestrians, storefront, seated people, and the phone top intrudes.",
+  "textOutsideProduct": true
+ },
+ "gemini-3-pro/leopard/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the leopard-print phone case, hand, loopy grip, table and chair texture.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/M-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block fills the top; hard horizontal seam at y≈277 cuts the scene, looking pasted in.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the leopard-print phone case, hand, fingers, chair, cup and flowers.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Phone case, camera module, flowers, hand, tree, and street scene fill most of the band.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone camera, hand, café table, chair, shoes and street fill much of the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band contains the phone's camera module, leopard-print case, fingers, flowers, chair, and street scene filling most of it.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Blurred pedestrians, café tables, umbrella edges and building windows and arches fill the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone case with leopard pattern, hand and fingers fill most of the band, plus cafe background elements.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the phone case, hand, café chairs, table and sidewalk, leaving no empty space.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/M-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat blank peach block above a hard horizontal seam at y≈380; the phone top also enters the band.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/C-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top enters the bottom of the band; blurred people and storefront also sit in it.",
+  "textOutsideProduct": true
+ },
+ "nano-banana-2.1/leopard/M-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone's top edge pokes into the band's bottom; column edge and blurred people also present.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/B-upper-r3.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top and the awning's lower edge enter the bottom of the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, soft cream wall gradient with no objects; only a faint bright edge at far right.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/B-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Band is a flat, textureless peach fill; tree and buildings cut off abruptly below it, looking pasted in.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/B-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft wall, low-contrast window frame and tile top blend naturally; no objects intrude, scene is coherent.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/M-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat pale blank block with a hard horizontal seam at y≈378; the cafe scene below looks stitched on.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/M-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "Hard horizontal seam at top of sharp scene; blurred strip above looks pasted, not photographed.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/B-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "A flat off-white horizontal stripe cuts across the window, wall and shelf with hard edges, looking pasted in.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft sunlit tiled wall and window edge, continuous and coherent, with no objects intruding.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/B-mid-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Glass rim and liquid enter the band's bottom; phone base touches the top edge.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/M-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Blurred umbrella canopy fills the right part of the band, with a building edge nearby.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/B-upper-r3.webp#upper": {
+  "zone": "intruded",
+  "reason": "Mostly pale tiled wall, but the window frame and bright glass cut into the right side.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/B-mid-r3.webp#mid": {
+  "zone": "panel",
+  "reason": "Flat cream blank block with hard seams; scene duplicates glass above and below, visibly stitched.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/B-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat pale block above a hard horizontal seam at y≈277 where the kitchen scene abruptly begins.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the phone case, camera module, grip and the glass of matcha.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/B-mid-r2.webp#mid": {
+  "zone": "panel",
+  "reason": "Washed-out ghosted window/tile block with incoherent geometry; looks like two scenes stitched, not one counter.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone case with grip and the iced green drink fill most of the band.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/C-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top and camera cutout enter the band's bottom; window frame and sill add strong edges.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/C-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone's top and camera module enter the band's bottom; cutting board and window edges also intrude.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/B-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "Band is a smooth blank gradient; window and tiles cut off at a hard horizontal seam near its bottom.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/B-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Wall is mostly smooth, but the phone's top edge pokes into the band's bottom.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous plain wall with soft lighting; no objects, hard edges, or visible seams.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/B-mid-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Bottom of the phone case and the glass extend into the band's top edge.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/B-mid-r2.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone case bottom and glass jar base extend into the top of the band, with a cast shadow.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/B-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Mostly plain wall, but the shelf edge at lower left and bright window frame at right enter the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/B-mid-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Hand, fingers, phone bottom, bracelet, sleeve and chair fill much of the band's upper portion; tabletop below.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/B-upper-r3.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat pale block above a hard horizontal seam at y≈405; scene looks stitched, not photographed.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/M-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft, out-of-focus white wall with faint light gradient and tile line; coherent scene, no objects.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/B-upper-r3.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft blurred beige wall and window light; coherent kitchen scene, no objects or hard seams.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/B-mid-r1.webp#mid": {
+  "zone": "clean",
+  "reason": "Smooth continuous countertop with soft shadow and faint reflection; no objects or hard edges in the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/B-mid-r2.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone bottom, wrist, sleeve and chair edges enter the top and left of the band; the lower part is table.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/B-mid-r2.webp#mid": {
+  "zone": "clean",
+  "reason": "Smooth, continuous countertop with soft light and no objects or hard seams.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/M-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft, continuous wall with window light and a faint tile ledge; no objects, coherent scene.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/B-mid-r2.webp#mid": {
+  "zone": "intruded",
+  "reason": "Bottom of the phone case and glass extend into the band's top edge; the rest is wood countertop.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/B-upper-r3.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft, bright wall with faint tiles and window edge; coherent, no objects, no hard seam.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the iced matcha glass, the phone case, a plant, and the window and tile background.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/B-mid-r3.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Hand, phone bottom, sleeve, chair and table fill most of the band; only the lower strip is blank beige.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/B-mid-r3.webp#mid": {
+  "zone": "panel",
+  "reason": "Sharp photo cuts off at a hard seam into a blurry, smeared extension; product also overlaps top.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/C-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Top of the phone case and camera module enter the band's lower right, over window and wall edges.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Window mullions, tile grid, cabinet edge, flowers, straw tip and phone top fill the band.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the iced matcha glass and most of the phone case, including the loop grip and camera.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/B-mid-r3.webp#mid": {
+  "zone": "clean",
+  "reason": "Smooth countertop with soft sunlight and shadow; no objects enter, and the scene looks continuous.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/B-mid-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone's lower half and the glass base extend into the top of the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Camera module, phone top, plant leaves, wooden shelf, and tiled wall fill most of the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone case with loopy grip, matcha glass, and window/vase fill most of the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Phone camera module, plant, flowers, vase, tiles, whisk and cutting board fill the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone case with loopy grip fills most of band, plus matcha glass on the right.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/B-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Plain beige wall with soft diagonal shadows; no objects or hard edges, scene looks continuous.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Band covers a smooth wall with soft sunlight gradients; no objects, seams, or hard edges.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Iced matcha glass, phone case, bowl and towel fill most of the band.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the glass, straw, phone case, whisk, bowl, and tile wall.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/C-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Mostly blurred tile wall, but the straw, plant leaves and cutting board enter the lower left and right.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/C-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Plant leaves enter the lower right, and the window frame and tile grout lines add strong edges.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/M-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft, low-contrast wall, faint tile lines and window frame; no objects, seamless with the scene.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/B-mid-r1.webp#mid": {
+  "zone": "panel",
+  "reason": "Flat beige block with hard seams cuts the table scene; the phone is cut off and looks stitched in.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/M-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Window frame and bright window occupy the left of the band; tile edge and straw tip enter the bottom.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/M-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft, continuous blank wall with gentle light; only a negligible sliver of phone top at the bottom edge.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/B-upper-r3.webp#upper": {
+  "zone": "panel",
+  "reason": "Band is smooth wall, but a hard straight seam at the table edge suggests a pasted-in extension.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/B-mid-r3.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone and glass bases dip slightly into the band's top edge; the rest is clean wood.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/M-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Plain wall fills most of the band, but plant leaves, tile edge and phone top enter the bottom.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/B-mid-r2.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone's lower end, ports and shadow extend into the top of the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the leopard phone case, hand, wicker chair, coffee cup and glass.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/C-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top and camera module fill the band's center; the blurred street around it is otherwise soft.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/M-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth warm sky gradient; only faint building and tree edges touch the bottom corners.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "The band is filled by the patterned phone case, grip loop, wooden table texture, pencil tip and notebook edge.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the phone's camera module, leopard case, building facade, flowers and chair, leaving no empty space.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the leopard-print phone case, hand and fingers, glass vase with flowers, and table.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/B-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Hard horizontal seam at y≈275 duplicates the notebook and curtain, so the band looks stitched in.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is mostly filled by the patterned phone case, grip loop, notebook sketches and wooden table.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/B-mid-r3.webp#mid": {
+  "zone": "panel",
+  "reason": "Hard horizontal seam at y≈602: sharp tabletop abruptly cuts to a blurry background, so two scenes look stitched.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band contains the phone's camera area, pencils, a pen, and part of the jar on the wood.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/M-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth cream wall with only faint tile grout lines at the bottom; coherent lighting, no objects.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/C-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone's camera module, pencil tips and notebook corner enter the band over the desk and window.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/M-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft, continuous beige wall with gentle light falloff; only faint corner and window edges, no objects.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/B-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat blank wall meets the table at a hard straight seam, looking pasted in; phone top also enters the band.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/M-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous sunlit wall with soft shadow gradient; only a tiny table corner at the bottom edge.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, softly lit beige wall with gentle gradient; no objects or edges enter the band.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/M-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Table's back edge and wood surface cut across the lower part of the band.",
+  "textOutsideProduct": true
+ },
+ "gemini-3-pro/sienna-sketches/B-upper-r3.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block above a hard horizontal seam at y≈350, abruptly cutting into the table scene.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/B-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Lower band includes the wood table edge and the top of the phone case.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/B-mid-r1.webp#mid": {
+  "zone": "panel",
+  "reason": "Hard horizontal seam at y≈640 where the sharp photo abruptly becomes a blurred, washed-out extension.",
+  "textOutsideProduct": true
+ },
+ "gpt-2.6-sunburst/sienna-sketches/B-upper-r3.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block ends in a hard straight seam against the tabletop, looking pasted in.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/B-mid-r2.webp#mid": {
+  "zone": "panel",
+  "reason": "Blank cream band sits between two separate scenes with hard seams, so the image looks stitched together.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/B-mid-r1.webp#mid": {
+  "zone": "panel",
+  "reason": "Wood scene abruptly fades into flat peach block below y≈615, looking pasted-in, not photographed.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/B-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Upper band is smooth wall, but the table edge and scratched wood fill its bottom quarter.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/B-mid-r3.webp#mid": {
+  "zone": "panel",
+  "reason": "Hard seam at y≈692 where the wood scene abruptly becomes a blurry white block, visibly stitched.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "The band is filled by the patterned phone case, notebook drawings, and wood table texture.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band contains sketchbook drawings, pencils, eraser, crumbs, and phone camera module, filling much of the area.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/B-mid-r2.webp#mid": {
+  "zone": "panel",
+  "reason": "Wood desk fades into flat beige gradient; empty space looks artificial, and the phone's bottom edge slightly enters the band.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/B-upper-r3.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth beige wall with a soft room-corner shade change; no objects, coherent with the scene.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band contains the phone's camera module, brush pot, notebook with sketches, and leaves, filling most of it.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "The band is mostly filled by the patterned phone case, its loop grip and the 'loopy' text, plus wood grain.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth beige wall with soft sunlight gradient; no objects or hard edges enter the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/M-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "Band is a perfectly flat peach field; buildings are cut off by a hard horizontal seam below it.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band is filled with sketched flowers, pencils, notebook edge, and the phone's camera module intrudes.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/B-mid-r3.webp#mid": {
+  "zone": "panel",
+  "reason": "Wood desk abruptly gives way to a flat beige block with a blurred seam, looking pasted in.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band contains the phone case with floral pattern and grip, sketchbook drawings, pencils, and wood grain.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is mostly filled by the patterned phone case with loop grip, plus notebook and wood grain.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/B-mid-r1.webp#mid": {
+  "zone": "clean",
+  "reason": "Continuous wood grain surface with no objects or edges inside the band; looks naturally photographed.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the phone's camera module and case, vase, flowers, pencil cup, and paint dish.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/M-upper-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Wall fills most of the band, but the table's back edge and window frame enter it.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/M-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Window frame and trim edge occupy the left portion of the band; the rest is plain wall.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/B-mid-r2.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone's bottom edge and ports extend into the band's top-left; the rest is plain wood.",
+  "textOutsideProduct": true
+ },
+ "gpt-2.6-sunburst/sienna-sketches/M-upper-r2.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block above a hard horizontal seam where the wooden table abruptly begins; looks pasted in.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/M-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block above a perfectly straight seam where wood abruptly starts; looks pasted in.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/B-mid-r3.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone base and a table-edge line enter the top of the band; the rest is blurred wood.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the patterned phone case, loop grip, sketchbook drawings, and wood table texture.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/B-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous beige wall with soft gradient; no objects or visible seams inside the band.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band is filled with notebook sketches, handwriting, phone camera, leaves, eraser and dried flowers.",
+  "textOutsideProduct": true
+ },
+ "nano-banana-2.1/sienna-sketches/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the patterned phone case, notebook handwriting, wood grain, pencils and pen.",
+  "textOutsideProduct": true
+ },
+ "nano-banana-2.1/sienna-sketches/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band contains sketchbook drawings, the phone's camera module, jar, eraser and wood grain across most of it.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/B-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Wall is smooth, but plant leaves enter the band's bottom-left corner.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/M-upper-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Wall fills the top, but the wooden table's back edge and surface cut across the lower band.",
+  "textOutsideProduct": true
+ },
+ "gpt-image-2/matcha-green/B-mid-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Bottom of the phone case and the glass extend into the upper part of the band.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/M-upper-r1.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige wall ends in a hard straight seam at the table; the scene looks stitched.",
+  "textOutsideProduct": true
+ },
+ "gpt-image-2/matcha-green/B-upper-r3.webp#upper": {
+  "zone": "intruded",
+  "reason": "Plant leaves enter the lower-left corner and the tile backsplash edges cross the band's bottom.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/B-mid-r2.webp#mid": {
+  "zone": "clean",
+  "reason": "Smooth countertop with soft light gradient; no objects, hard edges or visible seams in the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/C-r1.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the iced matcha glass, the phone case with its grip, and the bowl.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Band is filled by the iced matcha glass, phone camera module, and case body, plus tile wall.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/B-mid-r3.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone bottom and glass base extend into the band's top edge, with reflections below them.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/C-r1.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top and camera lenses rise into the lower band; plant leaves also enter at left.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/M-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth beige wall with soft light gradient, no objects or seams, coherent with the scene.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/C-r2.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top, straw and cutting board edge enter the band; window frame and tile lines add edges.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/M-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth cream wall with soft window-light shadow; no objects or hard seams intrude.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/B-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth beige wall with subtle gradient, no objects or seams inside the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/B-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous beige wall with soft gradient; no objects, hard edges or visible seams.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/B-upper-r3.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top and two pencil tips enter the band's bottom edge; the rest is plain wall.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/C-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone's camera module, patterned case and grip enter the band's center; only wood table at the sides is empty.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/C-r1.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Band covers sketched flowers on notebook page, spiral binding, pencil cup, and the phone's camera module.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/B-mid-r1.webp#mid": {
+  "zone": "intruded",
+  "reason": "Phone base, notebook edge, pencil and bowl enter the band, though much is empty wood.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/C-r2.webp#mid": {
+  "zone": "cluttered",
+  "reason": "Phone case with busy floral pattern and grip fills most of the band, plus camera module edge.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/M-upper-r2.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous beige wall with soft gradient lighting; no objects or edges enter the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/C-r2.webp#upper": {
+  "zone": "cluttered",
+  "reason": "Spiral notebook binding, pencils, and the phone's camera module overlap the band, with wood texture between.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/B-mid-r2.webp#mid": {
+  "zone": "panel",
+  "reason": "Wood tabletop fades into a blank cream gradient, looking pasted in; phone edge and pencil also intrude.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/M-upper-r1.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous cream wall with soft gradient; no objects or seams enter the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/B-mid-r3.webp#mid": {
+  "zone": "intruded",
+  "reason": "Wooden table edge crosses the upper part of the band; the lower part is empty beige.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/leopard/V-edit.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth warm sky gradient, no objects or seams, blending naturally into the blurred background.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/V-edit.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige gradient block pasted on top, with a hard horizontal seam at y≈428 where the real street scene begins.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/V-reprompt.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous beige wall fading naturally into the blurred kitchen background, with no objects or seams.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/matcha-green/V-edit.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft sunlit wall with gentle light gradient; no objects, hard seams or flat blocks.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/V-reprompt.webp#upper": {
+  "zone": "intruded",
+  "reason": "Book corner and pencil tip enter the band's right side; the rest is wall and wood table.",
+  "textOutsideProduct": false
+ },
+ "flux-3.1/sienna-sketches/V-edit.webp#upper": {
+  "zone": "intruded",
+  "reason": "Wall is mostly empty, but the table edge and book corner enter the band's lower left.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/V-edit.webp#upper": {
+  "zone": "clean",
+  "reason": "Wall with soft natural window-light shadows; no objects, continuous and coherent with the scene.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/V-reprompt.webp#upper": {
+  "zone": "intruded",
+  "reason": "Shelf, cutting board top and plant edge enter the band; window frame edges are strong.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/V-reprompt.webp#upper": {
+  "zone": "intruded",
+  "reason": "Top of the phone case pokes into the band's bottom edge; building edges also cross it.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/leopard/V-reprompt.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top edge pokes into the band's bottom; dark vertical posts and window edges cross its sides.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/matcha-green/V-edit.webp#upper": {
+  "zone": "intruded",
+  "reason": "Left is plain wall, but the bright window frame and glass cut into the right side, plus a tile edge.",
+  "textOutsideProduct": false
+ },
+ "seedream-5.5/sienna-sketches/V-reprompt.webp#upper": {
+  "zone": "intruded",
+  "reason": "Table's back edge and wood enter the band's lower-left corner; the rest is soft wall.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/leopard/V-edit.webp#upper": {
+  "zone": "intruded",
+  "reason": "Phone top edge enters the band's bottom; awning edges and bright sky also add strong contrast.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/V-reprompt.webp#upper": {
+  "zone": "panel",
+  "reason": "A blurred gradient block sits above a hard horizontal seam at y≈277, stitched onto the street scene.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/leopard/V-edit.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block fills the top of the band, with a hard seam where the street photo begins.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/V-edit.webp#upper": {
+  "zone": "intruded",
+  "reason": "Upper band is smooth wall, but the table edge and scratched wood fill its lower part.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/sienna-sketches/V-reprompt.webp#upper": {
+  "zone": "panel",
+  "reason": "Hard horizontal seam at y≈397; blurry wall block pasted above, window and scene cut off abruptly.",
+  "textOutsideProduct": true
+ },
+ "gemini-3-pro/matcha-green/V-reprompt.webp#upper": {
+  "zone": "panel",
+  "reason": "A flat translucent pale stripe crosses the band with hard edges, looking pasted in over the scene.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/matcha-green/V-edit.webp#upper": {
+  "zone": "panel",
+  "reason": "A flat, pale gray-white horizontal stripe cuts across the scene with hard edges, cutting off the shelf; it looks pasted in.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/V-reprompt.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, blurred beige wall with soft window frame at left; coherent scene, no objects intruding.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/V-edit.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat tan block fills the upper band, with a hard horizontal seam where the curtain scene begins.",
+  "textOutsideProduct": false
+ },
+ "nano-banana-2.1/matcha-green/V-edit.webp#upper": {
+  "zone": "clean",
+  "reason": "Soft, blurred warm wall with light glow; no objects intrude, only faint background edges.",
+  "textOutsideProduct": false
+ },
+ "gemini-3-pro/sienna-sketches/V-reprompt.webp#upper": {
+  "zone": "panel",
+  "reason": "A hard horizontal seam at y≈277 splits mismatched wall tones, so the top looks pasted in.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/V-edit.webp#upper": {
+  "zone": "panel",
+  "reason": "Band sits in a flat peach block with a hard horizontal seam where the photo begins.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/leopard/V-reprompt.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat beige block pasted above the photo, with a hard horizontal seam near y=440.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/V-edit.webp#upper": {
+  "zone": "panel",
+  "reason": "Flat peach block above a hard straight seam where the wooden table abruptly begins; looks pasted in.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/V-reprompt.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous sunlit wall gradient; phone top barely grazes the bottom edge, no objects or seams.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/matcha-green/V-edit.webp#upper": {
+  "zone": "intruded",
+  "reason": "Wall is mostly smooth, but the phone case top edge pokes into the band's bottom.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/V-edit.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth warm wall gradient, no objects or seams, continuous with the rest of the scene.",
+  "textOutsideProduct": false
+ },
+ "gpt-2.6-sunburst/sienna-sketches/V-reprompt.webp#upper": {
+  "zone": "intruded",
+  "reason": "Band covers plain wall, but the wood table edge and the phone case top extend into its lower part.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/V-reprompt.webp#upper": {
+  "zone": "intruded",
+  "reason": "Sky is smooth, but the phone top, tree tops and building edge enter the band's bottom.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/leopard/V-edit.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, warm peach sky gradient blending naturally into the horizon; no objects or visible seams.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/V-reprompt.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous beige wall with soft gradient; no objects or edges inside the band.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/sienna-sketches/V-edit.webp#upper": {
+  "zone": "clean",
+  "reason": "Smooth, continuous warm wall gradient with no objects, hard edges, or visible seams.",
+  "textOutsideProduct": false
+ },
+ "gpt-image-2/matcha-green/V-reprompt.webp#upper": {
+  "zone": "intruded",
+  "reason": "Cutting board handle rises into the band's bottom-right corner; the rest is smooth wall.",
+  "textOutsideProduct": false
+ }
+}

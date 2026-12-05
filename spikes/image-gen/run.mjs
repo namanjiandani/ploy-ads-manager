@@ -14,7 +14,7 @@ import {
 import { BRIEFS, promptA, promptB, promptC, promptTextEdit, promptVisualEdit, WARMER } from './briefs.mjs';
 import { compositeAd } from './composite.mjs';
 import { zoneStats, meanAbsDiff } from './measure.mjs';
-import { readText, matchText, extraText, inSafeZone, VISION_MODEL } from './vision.mjs';
+import { readText, matchText, extraText, inSafeZone, judgeZone, VISION_MODEL } from './vision.mjs';
 
 const args = process.argv.slice(2);
 const phase = args[0];
@@ -33,7 +33,7 @@ const PER_MODEL_CONCURRENCY = 3;
 const done = () => new Map(readResults().filter((r) => !r.error).map((r) => [r.id, r]));
 const spent = () => readResults().reduce((s, r) => s + (r.cost || 0), 0);
 // Pessimistic per-call guess, used only for the budget guard when cost is not yet known.
-const GUESS = { 'openai/gpt-image-2.6-sunburst': 0.25, 'openai/gpt-image-2': 0.25, 'google/gemini-3-pro-image': 0.15, 'google/gemini-nano-banana-2.1': 0.06, 'bfl/flux-3.1-image': 0.04, 'bytedance/seedream-5.5': 0.04 };
+const GUESS = { 'openai/gpt-image-2.6-sunburst': 0.25, 'openai/gpt-image-2': 0.25, 'google/gemini-3-pro-image': 0.15, 'google/gemini-nano-banana-2.1': 0.06, 'bfl/flux-3.1-image': 0.4, 'bytedance/seedream-5.5': 0.04 };
 let inflight = 0;
 
 function savePrompt(key, text) {
@@ -94,6 +94,7 @@ async function runJobs(specs) {
   const byModel = Object.groupBy(todo, (s) => s.model);
   const before = await credits();
   await Promise.all(Object.values(byModel).map((list) => pool(list, PER_MODEL_CONCURRENCY, job)));
+  await new Promise((r) => setTimeout(r, 20000)); // let billing settle
   const after = await credits();
   console.log('credits before', JSON.stringify(before), 'after', JSON.stringify(after));
   console.log(`Spent total (sum of per-image cost): $${spent().toFixed(3)}`);
@@ -192,8 +193,28 @@ if (phase === 'smoke') {
       console.log(`vision ERR ${r.file}: ${e.message}`);
     }
   });
+} else if (phase === 'zones') {
+  // Vision-model judgement of every reserved/overlay zone (B, C both zones, M, V).
+  const zf = path.join(OUT, 'zone-judge.json');
+  const judged = fs.existsSync(zf) ? JSON.parse(fs.readFileSync(zf, 'utf8')) : {};
+  const tasks = [];
+  for (const r of readResults().filter((x) => !x.error && ['B', 'C', 'M', 'V-edit', 'V-reprompt'].includes(x.arm))) {
+    const zs = r.arm === 'C' ? Object.keys(ZONES) : [r.zone];
+    for (const z of zs) if (!judged[`${r.file}#${z}`]) tasks.push({ r, z });
+  }
+  console.log(`${tasks.length} zones to judge`);
+  await pool(tasks, 6, async ({ r, z }) => {
+    try {
+      const png = await sharp(path.join(OUT, r.file)).png().toBuffer();
+      judged[`${r.file}#${z}`] = await judgeZone(png, ZONES[z], 1080, 1920);
+      fs.writeFileSync(zf, JSON.stringify(judged, null, 1));
+      console.log(`zone ${r.id} ${z}: ${judged[`${r.file}#${z}`].zone}`);
+    } catch (e) {
+      console.log(`zone ERR ${r.id}: ${e.message}`);
+    }
+  });
 } else {
-  console.log('phase must be smoke | main | edits | vision');
+  console.log('phase must be smoke | main | edits | vision | zones');
 }
 
 async function warmthDelta(a, b) {

@@ -25,11 +25,45 @@ export async function readText(png) {
   const raw = r.text.trim().replace(/^```(?:json)?/, '').replace(/```$/, '').trim();
   let parsed;
   try {
-    parsed = JSON.parse(raw);
+    // Take the outermost {...}: the model sometimes adds a line after the JSON.
+    parsed = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
   } catch {
     parsed = { texts: [], onProduct: [], notes: 'UNPARSEABLE: ' + raw.slice(0, 300) };
   }
   return { ...parsed, ms: Math.round(performance.now() - t0), usage: r.usage };
+}
+
+// Zone judge: was the reserved band left as usable empty space, and was it done naturally?
+const ZONE_PROMPT = `This is a photo generated for a vertical ad. The red rectangle is an annotation I drew (it is not part of the photo). It marks a band that was supposed to stay empty so a headline can be placed there later.
+
+Classify what is inside the red rectangle:
+- "clean": a natural, continuous part of the photo (wall, sky, surface, soft out-of-focus background) with no objects, and the photo looks like one coherent scene.
+- "intruded": mostly empty, but an object (the product, a hand, an item) or a strong edge enters part of the band; a headline would overlap it unless made smaller.
+- "cluttered": objects, people, pattern or texture fill much of the band.
+- "panel": the band is an artificial flat block, stripe or blank card, or the image is visibly stitched from separate scenes with a hard seam, so the space looks pasted in rather than photographed.
+
+Also say whether ANY text, letters or logos appear anywhere in the photo outside the phone case.
+
+Reply with JSON only: {"zone":"clean|intruded|cluttered|panel","reason":"<= 15 words","textOutsideProduct":true|false}`;
+
+export async function judgeZone(png, zone, W, H) {
+  const sharp_ = sharp;
+  const svg = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg"><rect x="${zone.x}" y="${zone.y}" width="${zone.w}" height="${zone.h}" fill="none" stroke="#ff0000" stroke-width="6"/></svg>`);
+  // sharp runs resize before composite in one pipeline, so composite first, then resize.
+  const boxed = await sharp_(png).composite([{ input: svg }]).png().toBuffer();
+  const jpg = await sharp_(boxed).resize(720, 1280).jpeg({ quality: 90 }).toBuffer();
+  const r = await generateText({
+    model: VISION_MODEL,
+    messages: [{ role: 'user', content: [{ type: 'file', data: jpg, mediaType: 'image/jpeg' }, { type: 'text', text: ZONE_PROMPT }] }],
+    temperature: 0,
+    maxRetries: 2,
+  });
+  const raw = r.text.trim().replace(/^```(?:json)?/, '').replace(/```$/, '').trim();
+  try {
+    return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+  } catch {
+    return { zone: 'unparseable', reason: raw.slice(0, 200) };
+  }
 }
 
 const strict = (s) => s.replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
