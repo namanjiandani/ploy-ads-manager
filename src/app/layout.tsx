@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AnonymousSignIn } from "@/components/auth/anonymous-sign-in";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         {/* AI Elements components use shadcn tooltips, which need this provider. */}
+        <AnonymousSignIn />
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>

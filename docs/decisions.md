@@ -224,3 +224,26 @@
 - **No crop step and no image library in v1.** Images are stored at the size the model returns (Sunburst 1088x1920, Nano Banana 1536x2752: both 9:16 within 0.4%). The safe band is computed in fractions. Rejected: adding `sharp` just to trim 8 px.
 - **Price text is formatted in code** from Shopify data. The brief model only chooses `show_price` (S3: Carbon corrupted price strings).
 - **Each pause uses the AI SDK mechanism it fits** (R4): setup is a no-`execute` tool (the user supplies data), and briefs and standing notes use `toolApproval` (the user approves an action). Brief edits are saved to the database, and `generateAds` reads them after approval.
+
+## 2026-12-05: Session proxy, browser-side anonymous sign-in, typed clients (#28, E1)
+- Decision:
+  - **`src/proxy.ts`** (deferred in #5 until auth existed) runs on every request except static assets and calls `supabase.auth.getClaims()`, which refreshes an expiring session and writes the new cookies to the request and response. It is the `@supabase/ssr` pattern for Next.js; it signs nobody in.
+  - **The browser signs in.** `AnonymousSignIn` (a client component in the root layout) calls `signInAnonymously()` when there is no session, then `router.refresh()`. A module-level promise stops React Strict Mode from creating two users.
+  - **Generated DB types are committed** at `src/lib/supabase/database.types.ts`, regenerated with `pnpm db:types` after each migration. All three Supabase clients take the `Database` generic.
+  - **`LIMITS` lives in `src/lib/limits.ts`** and `src/lib/config.ts` (server-only) re-exports it, because spec §6 says config is server-only "except the limits the UI shows".
+  - **Anonymous sign-ins were switched on with `supabase config push`** from a config file holding only `auth.enable_anonymous_sign_ins` (so no other hosted auth setting changed), and set in `supabase/config.jsonc` for local runs.
+- Why:
+  - Signing in inside the proxy would make every Supabase sign-in come from a Vercel server IP, so the per-IP rate limit on anonymous sign-ins (§3.5) would be shared by all visitors. It would also create a user for every crawler hit. The browser call keeps the real IP and skips non-JS bots.
+  - Committed types make every later slice's queries type-checked with no login or network at build time.
+- Rejected: **sign-in in the proxy** (above); **hand-written row types** (drift from the schema); **putting `LIMITS` in a server-only file** (the UI can't import it).
+
+## 2026-12-05: Schema details the spec leaves open (#28, E1)
+- `brand_kits` (key `brand_id`) and `campaign_products` (key `campaign_id, product_id`) have no separate `id`; their primary keys are the ones §3.2 gives.
+- `ad_versions` and `feedback` are append-only, so they have no `updated_at`. Every other table has one, kept by a `set_updated_at` trigger.
+- A trigger sets `ads.status_changed_at` whenever `status` changes, so no writer can forget it.
+- Text limits (headline 40, CTA 20, scene 700, …) are enforced in code from `LIMITS`, not as database checks, so there is one source of truth.
+- Pointers between rows that may outlive each other (`current_version_id`, `approved_version_id`, `parent_version_id`, `feedback_id`, `result_version_id`) are `on delete set null`; everything under a brand cascades.
+- Tables grant select/insert/update/delete to `authenticated` and nothing to `anon` (explicit, not relying on project defaults).
+- Indexes: `owner_id` on every table (RLS filters on it), each foreign key the app looks rows up by, and `jobs (status, heartbeat_at)` for the stale sweep.
+- Accepted risk: RLS checks a row's own `owner_id`, not that its parent (say `brand_id`) belongs to the same owner. Attaching a row to someone else's brand needs that brand's random UUID, and the row stays invisible to its owner. Rejected: composite `(id, owner_id)` foreign keys on every table (much more schema for a demo).
+- Added a scaffold page, `/auth-check`, like `/storage-check`: it shows the visitor's `auth.uid()` and the brands RLS lets them see, to check isolation by hand in two browsers.

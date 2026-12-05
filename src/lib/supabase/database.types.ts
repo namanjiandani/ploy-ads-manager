@@ -1,0 +1,989 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      ad_versions: {
+        Row: {
+          ad_id: string
+          brief_snapshot: NonNullable<Json>
+          cost_usd: number | null
+          created_at: string
+          feedback_id: string | null
+          height: number | null
+          id: string
+          image_path: string
+          image_url: string
+          instruction: string | null
+          kind: Database["public"]["Enums"]["version_kind"]
+          latency_ms: number | null
+          model: string
+          ocr: Json | null
+          owner_id: string
+          parent_version_id: string | null
+          prompt: string
+          version_no: number
+          width: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          ad_id: string
+          brief_snapshot: NonNullable<Json>
+          cost_usd?: number | null
+          created_at?: string
+          feedback_id?: string | null
+          height?: number | null
+          id?: string
+          image_path: string
+          image_url: string
+          instruction?: string | null
+          kind: Database["public"]["Enums"]["version_kind"]
+          latency_ms?: number | null
+          model: string
+          ocr?: Json | null
+          owner_id?: string
+          parent_version_id?: string | null
+          prompt: string
+          version_no: number
+          width?: number | null
+        }
+        Update: {
+          ad_id?: string
+          brief_snapshot?: NonNullable<Json>
+          cost_usd?: number | null
+          created_at?: string
+          feedback_id?: string | null
+          height?: number | null
+          id?: string
+          image_path?: string
+          image_url?: string
+          instruction?: string | null
+          kind?: Database["public"]["Enums"]["version_kind"]
+          latency_ms?: number | null
+          model?: string
+          ocr?: Json | null
+          owner_id?: string
+          parent_version_id?: string | null
+          prompt?: string
+          version_no?: number
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_versions_ad_id_fkey"
+            columns: ["ad_id"]
+            isOneToOne: false
+            referencedRelation: "ads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_versions_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: false
+            referencedRelation: "feedback"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_versions_parent_version_id_fkey"
+            columns: ["parent_version_id"]
+            isOneToOne: false
+            referencedRelation: "ad_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ads: {
+        Row: {
+          approved_at: string | null
+          approved_version_id: string | null
+          brief_id: string
+          campaign_id: string
+          created_at: string
+          current_version_id: string | null
+          error: string | null
+          id: string
+          owner_id: string
+          product_id: string
+          status: Database["public"]["Enums"]["ad_status"]
+          status_changed_at: string
+          updated_at: string
+          warning: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_version_id?: string | null
+          brief_id: string
+          campaign_id: string
+          created_at?: string
+          current_version_id?: string | null
+          error?: string | null
+          id?: string
+          owner_id?: string
+          product_id: string
+          status?: Database["public"]["Enums"]["ad_status"]
+          status_changed_at?: string
+          updated_at?: string
+          warning?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_version_id?: string | null
+          brief_id?: string
+          campaign_id?: string
+          created_at?: string
+          current_version_id?: string | null
+          error?: string | null
+          id?: string
+          owner_id?: string
+          product_id?: string
+          status?: Database["public"]["Enums"]["ad_status"]
+          status_changed_at?: string
+          updated_at?: string
+          warning?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ads_approved_version_id_fkey"
+            columns: ["approved_version_id"]
+            isOneToOne: false
+            referencedRelation: "ad_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ads_brief_id_fkey"
+            columns: ["brief_id"]
+            isOneToOne: false
+            referencedRelation: "briefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ads_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ads_current_version_id_fkey"
+            columns: ["current_version_id"]
+            isOneToOne: false
+            referencedRelation: "ad_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ads_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_kits: {
+        Row: {
+          audience: Json | null
+          brand_id: string
+          colors: Json | null
+          confirmed_at: string | null
+          created_at: string
+          default_cta: string | null
+          fonts: Json | null
+          imagery_style: string | null
+          logo: Json | null
+          name: string | null
+          one_liner: string | null
+          owner_id: string
+          proof_points: NonNullable<Json>
+          provenance: NonNullable<Json>
+          research_model: string | null
+          set_aside: NonNullable<Json>
+          sources: NonNullable<Json>
+          updated_at: string
+          voice: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: Json | null
+          brand_id: string
+          colors?: Json | null
+          confirmed_at?: string | null
+          created_at?: string
+          default_cta?: string | null
+          fonts?: Json | null
+          imagery_style?: string | null
+          logo?: Json | null
+          name?: string | null
+          one_liner?: string | null
+          owner_id?: string
+          proof_points?: NonNullable<Json>
+          provenance?: NonNullable<Json>
+          research_model?: string | null
+          set_aside?: NonNullable<Json>
+          sources?: NonNullable<Json>
+          updated_at?: string
+          voice?: Json | null
+        }
+        Update: {
+          audience?: Json | null
+          brand_id?: string
+          colors?: Json | null
+          confirmed_at?: string | null
+          created_at?: string
+          default_cta?: string | null
+          fonts?: Json | null
+          imagery_style?: string | null
+          logo?: Json | null
+          name?: string | null
+          one_liner?: string | null
+          owner_id?: string
+          proof_points?: NonNullable<Json>
+          provenance?: NonNullable<Json>
+          research_model?: string | null
+          set_aside?: NonNullable<Json>
+          sources?: NonNullable<Json>
+          updated_at?: string
+          voice?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_kits_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brands: {
+        Row: {
+          created_at: string
+          currency: string | null
+          domain: string
+          id: string
+          owner_id: string
+          platform: string
+          research_error: string | null
+          research_status: Database["public"]["Enums"]["brand_status"]
+          research_step: Database["public"]["Enums"]["research_step"]
+          research_warnings: string[]
+          store_url: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency?: string | null
+          domain: string
+          id?: string
+          owner_id?: string
+          platform?: string
+          research_error?: string | null
+          research_status?: Database["public"]["Enums"]["brand_status"]
+          research_step?: Database["public"]["Enums"]["research_step"]
+          research_warnings?: string[]
+          store_url: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string | null
+          domain?: string
+          id?: string
+          owner_id?: string
+          platform?: string
+          research_error?: string | null
+          research_status?: Database["public"]["Enums"]["brand_status"]
+          research_step?: Database["public"]["Enums"]["research_step"]
+          research_warnings?: string[]
+          store_url?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      briefs: {
+        Row: {
+          angle: Database["public"]["Enums"]["ad_angle"]
+          campaign_id: string
+          created_at: string
+          cta: string
+          headline: string
+          id: string
+          model: string | null
+          owner_id: string
+          product_id: string
+          reference_image_url: string | null
+          scene: string
+          set_no: number
+          show_price: boolean
+          status: Database["public"]["Enums"]["brief_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          angle: Database["public"]["Enums"]["ad_angle"]
+          campaign_id: string
+          created_at?: string
+          cta: string
+          headline: string
+          id?: string
+          model?: string | null
+          owner_id?: string
+          product_id: string
+          reference_image_url?: string | null
+          scene: string
+          set_no?: number
+          show_price?: boolean
+          status?: Database["public"]["Enums"]["brief_status"]
+          updated_at?: string
+        }
+        Update: {
+          angle?: Database["public"]["Enums"]["ad_angle"]
+          campaign_id?: string
+          created_at?: string
+          cta?: string
+          headline?: string
+          id?: string
+          model?: string | null
+          owner_id?: string
+          product_id?: string
+          reference_image_url?: string | null
+          scene?: string
+          set_no?: number
+          show_price?: boolean
+          status?: Database["public"]["Enums"]["brief_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "briefs_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "briefs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_products: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          owner_id: string
+          position: number
+          product_id: string
+          reason: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          owner_id?: string
+          position?: number
+          product_id: string
+          reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          owner_id?: string
+          position?: number
+          product_id?: string
+          reason?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_products_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaigns: {
+        Row: {
+          brand_id: string
+          created_at: string
+          goal: string | null
+          id: string
+          name: string
+          offer: Json | null
+          owner_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          created_at?: string
+          goal?: string | null
+          id?: string
+          name: string
+          offer?: Json | null
+          owner_id?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          goal?: string | null
+          id?: string
+          name?: string
+          offer?: Json | null
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_messages: {
+        Row: {
+          chat_id: string
+          created_at: string
+          id: string
+          message_id: string
+          metadata: Json | null
+          owner_id: string
+          parts: NonNullable<Json>
+          role: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: string
+          created_at?: string
+          id?: string
+          message_id: string
+          metadata?: Json | null
+          owner_id?: string
+          parts: NonNullable<Json>
+          role: string
+          updated_at?: string
+        }
+        Update: {
+          chat_id?: string
+          created_at?: string
+          id?: string
+          message_id?: string
+          metadata?: Json | null
+          owner_id?: string
+          parts?: NonNullable<Json>
+          role?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chats: {
+        Row: {
+          brand_id: string
+          created_at: string
+          id: string
+          owner_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chats_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedback: {
+        Row: {
+          ad_id: string | null
+          campaign_id: string
+          created_at: string
+          id: string
+          owner_id: string
+          route: Database["public"]["Enums"]["feedback_route"]
+          source: string
+          text: string
+        }
+        ComputedFields: never
+        Insert: {
+          ad_id?: string | null
+          campaign_id: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          route: Database["public"]["Enums"]["feedback_route"]
+          source: string
+          text: string
+        }
+        Update: {
+          ad_id?: string | null
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          route?: Database["public"]["Enums"]["feedback_route"]
+          source?: string
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_ad_id_fkey"
+            columns: ["ad_id"]
+            isOneToOne: false
+            referencedRelation: "ads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feedback_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jobs: {
+        Row: {
+          ad_id: string
+          attempts: NonNullable<Json>
+          created_at: string
+          error: string | null
+          finished_at: string | null
+          heartbeat_at: string | null
+          id: string
+          input: NonNullable<Json>
+          kind: Database["public"]["Enums"]["job_kind"]
+          owner_id: string
+          result_version_id: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["job_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ad_id: string
+          attempts?: NonNullable<Json>
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          heartbeat_at?: string | null
+          id?: string
+          input?: NonNullable<Json>
+          kind: Database["public"]["Enums"]["job_kind"]
+          owner_id?: string
+          result_version_id?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["job_status"]
+          updated_at?: string
+        }
+        Update: {
+          ad_id?: string
+          attempts?: NonNullable<Json>
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          heartbeat_at?: string | null
+          id?: string
+          input?: NonNullable<Json>
+          kind?: Database["public"]["Enums"]["job_kind"]
+          owner_id?: string
+          result_version_id?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["job_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_ad_id_fkey"
+            columns: ["ad_id"]
+            isOneToOne: false
+            referencedRelation: "ads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_result_version_id_fkey"
+            columns: ["result_version_id"]
+            isOneToOne: false
+            referencedRelation: "ad_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          available: boolean
+          brand_id: string
+          compare_at_price: number | null
+          created_at: string
+          handle: string
+          id: string
+          images: NonNullable<Json>
+          owner_id: string
+          page_copy: Json | null
+          price: number | null
+          product_type: string | null
+          published_at: string | null
+          shopify_id: number
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          available?: boolean
+          brand_id: string
+          compare_at_price?: number | null
+          created_at?: string
+          handle: string
+          id?: string
+          images?: NonNullable<Json>
+          owner_id?: string
+          page_copy?: Json | null
+          price?: number | null
+          product_type?: string | null
+          published_at?: string | null
+          shopify_id: number
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          available?: boolean
+          brand_id?: string
+          compare_at_price?: number | null
+          created_at?: string
+          handle?: string
+          id?: string
+          images?: NonNullable<Json>
+          owner_id?: string
+          page_copy?: Json | null
+          price?: number | null
+          product_type?: string | null
+          published_at?: string | null
+          shopify_id?: number
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      standing_notes: {
+        Row: {
+          brand_id: string
+          campaign_id: string | null
+          created_at: string
+          feedback_id: string | null
+          id: string
+          kind: Database["public"]["Enums"]["note_kind"]
+          owner_id: string
+          status: Database["public"]["Enums"]["note_status"]
+          text: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          campaign_id?: string | null
+          created_at?: string
+          feedback_id?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["note_kind"]
+          owner_id?: string
+          status?: Database["public"]["Enums"]["note_status"]
+          text: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          campaign_id?: string | null
+          created_at?: string
+          feedback_id?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["note_kind"]
+          owner_id?: string
+          status?: Database["public"]["Enums"]["note_status"]
+          text?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "standing_notes_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "standing_notes_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "standing_notes_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: false
+            referencedRelation: "feedback"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      ad_angle:
+        | "offer"
+        | "problem-solution"
+        | "social-proof"
+        | "lifestyle"
+        | "gift"
+        | "feature"
+      ad_status: "queued" | "generating" | "checking_text" | "ready" | "failed"
+      brand_status:
+        | "researching"
+        | "needs_confirmation"
+        | "ready"
+        | "research_failed"
+      brief_status: "proposed" | "approved" | "discarded"
+      feedback_route: "edit" | "regenerate" | "standing_note" | "clarify"
+      job_kind: "generate" | "edit" | "regenerate"
+      job_status: "queued" | "running" | "succeeded" | "failed"
+      note_kind: "avoid" | "rule"
+      note_status: "active" | "archived"
+      research_step:
+        | "detect"
+        | "catalog"
+        | "branding"
+        | "inferring"
+        | "suggesting"
+        | "done"
+      version_kind: "generate" | "edit" | "regenerate"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      ad_angle: [
+        "offer",
+        "problem-solution",
+        "social-proof",
+        "lifestyle",
+        "gift",
+        "feature",
+      ],
+      ad_status: ["queued", "generating", "checking_text", "ready", "failed"],
+      brand_status: [
+        "researching",
+        "needs_confirmation",
+        "ready",
+        "research_failed",
+      ],
+      brief_status: ["proposed", "approved", "discarded"],
+      feedback_route: ["edit", "regenerate", "standing_note", "clarify"],
+      job_kind: ["generate", "edit", "regenerate"],
+      job_status: ["queued", "running", "succeeded", "failed"],
+      note_kind: ["avoid", "rule"],
+      note_status: ["active", "archived"],
+      research_step: [
+        "detect",
+        "catalog",
+        "branding",
+        "inferring",
+        "suggesting",
+        "done",
+      ],
+      version_kind: ["generate", "edit", "regenerate"],
+    },
+  },
+} as const
