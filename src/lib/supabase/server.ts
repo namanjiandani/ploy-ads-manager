@@ -1,15 +1,15 @@
 // Supabase client for Server Components, Server Actions and Route Handlers.
-// Uses the anon key plus the request's cookies, so it acts as the signed-in
+// Uses the publishable key plus the request's cookies, so it acts as the signed-in
 // user once auth exists. Create one per request; never share across requests.
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { supabaseAnonKey, supabaseUrl } from "./env";
+import { supabasePublishableKey, supabaseUrl } from "./env";
 
 export async function createClient() {
   const cookieStore = await cookies();
 
-  return createServerClient(supabaseUrl(), supabaseAnonKey(), {
+  return createServerClient(supabaseUrl(), supabasePublishableKey(), {
     cookies: {
       getAll() {
         return cookieStore.getAll();

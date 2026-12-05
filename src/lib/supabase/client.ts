@@ -1,7 +1,7 @@
-// Supabase client for Client Components (runs in the browser, anon key only).
+// Supabase client for Client Components (runs in the browser, publishable key only).
 import { createBrowserClient } from "@supabase/ssr";
-import { supabaseAnonKey, supabaseUrl } from "./env";
+import { supabasePublishableKey, supabaseUrl } from "./env";
 
 export function createClient() {
-  return createBrowserClient(supabaseUrl(), supabaseAnonKey());
+  return createBrowserClient(supabaseUrl(), supabasePublishableKey());
 }

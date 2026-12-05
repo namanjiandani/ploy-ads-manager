@@ -1,6 +1,6 @@
 -- Public bucket for generated ad images and uploaded assets.
 -- Public read means objects are served from a stable URL with no signing.
--- Writes go through the server with the service-role key, so no insert/update
+-- Writes go through the server with the secret key, so no insert/update
 -- policies are needed for anon users.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

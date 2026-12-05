@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "db:new": "supabase migration new",
-    "db:push": "supabase db push",
+    "db:push": "supabase db push --remote",
     "db:link": "supabase link"
   },
   "dependencies": {

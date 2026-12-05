@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { uploadSample } from "./actions";
 import { BUCKET, SAMPLE_FOLDER, SAMPLE_NAME, SAMPLE_PATH } from "./constants";
 
@@ -31,7 +31,10 @@ export default function StorageCheckPage() {
 
 async function StoredImage() {
   await connection(); // read the bucket at request time, never at build
-  const supabase = await createClient();
+  // Listing objects needs a select policy on storage.objects, which we do not
+  // grant to the publishable key. Reading the public URL does not. So list
+  // with the server-only secret client; the browser only ever sees the URL.
+  const supabase = createAdminClient();
 
   const { data: files, error } = await supabase.storage
     .from(BUCKET)
