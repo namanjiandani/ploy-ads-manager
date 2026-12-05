@@ -1,0 +1,1910 @@
+{
+  "success": true,
+  "data": {
+    "metadata": {
+      "og:type": "product",
+      "ogImage": "http://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664",
+      "ogUrl": "https://www.loopycases.com/products/leopard",
+      "og:description": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "ogDescription": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "og:image:height": "960",
+      "shopify-digital-wallet": "/1997596/digital_wallets/dialog",
+      "language": "en",
+      "twitter:description": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "og:url": "https://www.loopycases.com/products/leopard",
+      "twitter:card": "summary_large_image",
+      "og:image:secure_url": "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664",
+      "request-id": "a53052fd-c846-4b73-9064-b2bef9fd70e1-1796439662",
+      "og:title": "Loopy Cases - Leopard",
+      "ogTitle": "Loopy Cases - Leopard",
+      "google-site-verification": "Uh6eYvs3rXR1ZYfHkkWtrV5cfAO3BRRr_OKAvZo-SeE",
+      "viewport": "width=device-width,initial-scale=1",
+      "ogSiteName": "Loopy®Cases",
+      "theme-color": "",
+      "title": "Loopy Cases - Leopard – Loopy®Cases",
+      "description": "Shop Leopard and StoptheDrop® with Loopy Cases! Rated the best case for Apple iPhone, Samsung Galaxy, Samsung Note, and Google Pixel model phones with over 60,000+ 5-star reviews!",
+      "og:image:width": "720",
+      "og:image": "http://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664",
+      "og:price:currency": "USD",
+      "og:price:amount": "27.99",
+      "og:site_name": "Loopy®Cases",
+      "twitter:title": "Loopy Cases - Leopard",
+      "shopify-y": "fc167fff-5540-4859-88aa-90a90eb0be34",
+      "shopify-s": "3a673e15-6284-4caa-99fe-58780a47acab",
+      "favicon": "https://www.loopycases.com/cdn/shop/files/favicon_small_green_2024.png?crop=center&height=32&v=1721160913&width=32",
+      "scrapeId": "01a24426-5fc6-742c-8fa8-d525e8cde644",
+      "sourceURL": "https://www.loopycases.com/products/leopard",
+      "url": "https://www.loopycases.com/products/leopard",
+      "statusCode": 200,
+      "contentType": "text/html; charset=utf-8",
+      "proxyUsed": "basic",
+      "cacheState": "hit",
+      "cachedAt": "2026-12-05T03:01:06.394Z",
+      "creditsUsed": 5,
+      "concurrencyLimited": false
+    },
+    "images": [
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=300",
+      "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=1800",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-screen-glass.jpg?v=1723566621&width=720&crop=center",
+      "https://www.loopycases.com/cdn/shop/files/reach2_232d8b2f-a9ed-4455-831c-ce1da56d21d5.gif?v=1708449259&width=750",
+      "https://www.loopycases.com/cdn/shop/files/new-install2.gif?v=1708449807&width=750",
+      "https://www.loopycases.com/cdn/shop/files/lifetime-guarantee_1b6826b0-229e-410b-be77-6633ecafb35c.jpg?v=1694395425&width=750",
+      "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=1110",
+      "https://www.loopycases.com/cdn/shop/files/less-is-more.jpg?v=1770141506&width=750",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=1110",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/15-6.1-Pro-Leopard_x280.jpg?v=1770144354",
+      "https://www.loopycases.com/cdn/shop/files/guarantee_26d3f55f-c578-4de0-bcf3-d191f287ffa5.png?v=1761672177&width=60",
+      "https://www.loopycases.com/cdn/shop/files/measure_a184f577-a8f6-477b-a4cc-8cf74ae1eeaf.jpg?v=1770141356&width=750",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-2.jpg?v=1770144354&width=1110",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-3.jpg?v=1770144354&width=300",
+      "https://www.loopycases.com/cdn/shop/files/loopyaly29.jpg?v=1719191275&width=1438",
+      "https://www.loopycases.com/cdn/shop/files/main_6c348ff0-433f-4db1-9206-0d5fdcdae219.gif?v=1694459985&width=1500",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/orientation-tooltip.png?v=1772643994",
+      "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=300",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-2.jpg?v=1770144354&width=300",
+      "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=300",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/single-loops-hero--neutrals.jpg?v=1763139469&width=720&crop=center",
+      "https://www.loopycases.com/cdn/shop/files/loopyaly29.jpg?v=1719191275&width=3840",
+      "https://dov7r31oq5dkj.cloudfront.net/c1c13264-edf0-41dc-a9ee-0c19086b303c/71907148-8b7c-4acd-9c76-d9050303e52e",
+      "https://www.loopycases.com/cdn/shop/files/worldwide.jpg?v=1694395425&width=750",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-1.jpg?v=1738086912&width=720&crop=center",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=300",
+      "https://cdn.shopify.com/s/files/1/0199/7596/files/s23-ultra-leopard_63398aed-e5a4-4caf-9ea8-59f229ab4736_x280.jpg?v=1770144354",
+      "https://www.loopycases.com/cdn/shop/files/fast-ship_f19b7098-495f-409f-bbd6-167401bc094f.png?v=1761672157&width=60",
+      "https://www.loopycases.com/cdn/shop/files/l4c.png?v=1761850203&width=60",
+      "https://www.loopycases.com/cdn/shop/files/drop-with-logo.gif?v=1694387074&width=750",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=1110",
+      "https://www.loopycases.com/cdn/shop/files/fast-ship_629b39fe-3655-4484-b684-0877bfacdb7c.jpg?v=1694395425&width=750",
+      "https://www.loopycases.com/cdn/shop/files/multigrasp4_4d0ad481-ff7d-4e77-815b-e248d19d9602.gif?v=1708449168&width=750",
+      "https://www.loopycases.com/cdn/shop/files/Pocketable-5_e50ad2b2-bf90-497f-9af4-4147def4b688.gif?v=1708449021&width=750",
+      "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-3.jpg?v=1770144354&width=1110",
+      "https://www.loopycases.com/cdn/shop/files/Loopy-Guarantee-Logos-2.png?v=1725652405&width=750"
+    ],
+    "product": {
+      "title": "Leopard",
+      "brand": "LoopyCases®",
+      "category": "cases",
+      "url": "https://www.loopycases.com/products/leopard",
+      "variants": [
+        {
+          "id": "43049271754935",
+          "sku": "i14/i13-og-6.1-R-Leopard",
+          "title": "Apple / iPhone 17e, 16e, 14, & 13 (6.1\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/14-6.1-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 14 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600778461367",
+          "sku": "i16-og-6.9PROMAX-R-Leopard",
+          "title": "Apple / iPhone 16 Pro Max (6.9\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 16 Pro Max (6.9\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/16-6.9-Pro-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 16 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43652963598519",
+          "sku": "i16-og-6.9PROMAX-LEFTY-Leopard",
+          "title": "Apple / iPhone 16 Pro Max (6.9\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 16 Pro Max (6.9\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/16-6.9-Pro-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 16 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600779083959",
+          "sku": "i16-og-6.7PLUS-R-Leopard",
+          "title": "Apple / iPhone 16 Plus (6.7\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 16 Plus (6.7\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/16-6.7-Plus-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 16 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600780427447",
+          "sku": "i16-og-6.3PRO-R-Leopard",
+          "title": "Apple / iPhone 16 Pro (6.3\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 16 Pro (6.3\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/16-6.3-Pro-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 16 Pro Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600782983351",
+          "sku": "i16-og-6.3PRO-LEFTY-Leopard",
+          "title": "Apple / iPhone 16 Pro (6.3\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 16 Pro (6.3\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/16-6.3-Pro-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 16 Pro Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600784261303",
+          "sku": "i16-og-6.1-R-Leopard",
+          "title": "Apple / iPhone 16 (6.1\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 16 (6.1\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/16-6.1-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 16 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600801431735",
+          "sku": "i15-og-6.7PROMAX-R-Leopard",
+          "title": "Apple / iPhone 15 Pro Max (6.7\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 15 Pro Max (6.7\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/15-6.7-Pro-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 15 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600808149175",
+          "sku": "i15-og-6.7PROMAX-LEFTY-Leopard",
+          "title": "Apple / iPhone 15 Pro Max (6.7\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 15 Pro Max (6.7\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/15-6.7-Pro-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 15 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600802283703",
+          "sku": "i15-og-6.7PLUS-R-Leopard",
+          "title": "Apple / iPhone 15 Plus (6.7\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 15 Plus (6.7\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/15-6.7-Plus-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 15 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600811851959",
+          "sku": "i15-og-6.1PRO-R-Leopard",
+          "title": "Apple / iPhone 15 Pro (6.1\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 15 Pro (6.1\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/15-6.1-Pro-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 15 Pro Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600812245175",
+          "sku": "i15-og-6.1PRO-LEFTY-Leopard",
+          "title": "Apple / iPhone 15 Pro (6.1\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 15 Pro (6.1\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/15-6.1-Pro-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 15 Pro Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43600813621431",
+          "sku": "i15-og-6.1-R-Leopard",
+          "title": "Apple / iPhone 15 (6.1\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 15 (6.1\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/15-6.1-Leopard.jpg?v=1770144354",
+              "alt": "The iPhone 15 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271558327",
+          "sku": "i14-og-6.7PROMAX-R-Leopard",
+          "title": "Apple / iPhone 14 Pro Max (6.7\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 14 Pro Max (6.7\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/14-6.7-pro-max-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 14 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271591095",
+          "sku": "i14-og-6.7PROMAX-LEFTY-Leopard",
+          "title": "Apple / iPhone 14 Pro Max (6.7\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 14 Pro Max (6.7\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/14-6.7-pro-max-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 14 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271623863",
+          "sku": "i14-og-6.7PLUS-R-Leopard",
+          "title": "Apple / iPhone 14 Plus (6.7\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 14 Plus (6.7\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/14-6.7-plus-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 14 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271656631",
+          "sku": "i14-og-6.7PLUS-LEFTY-Leopard",
+          "title": "Apple / iPhone 14 Plus (6.7\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 14 Plus (6.7\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/14-6.7-plus-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 14 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271689399",
+          "sku": "i14-og-6.1PRO-R-Leopard",
+          "title": "Apple / iPhone 14 Pro (6.1\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 14 Pro (6.1\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/14-pro-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 14 Pro Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271722167",
+          "sku": "i14-og-6.1PRO-LEFTY-Leopard",
+          "title": "Apple / iPhone 14 Pro (6.1\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 14 Pro (6.1\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/14-pro-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 14 Pro Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271853239",
+          "sku": "i13-og-6.7-LEFTY-Leopard",
+          "title": "Apple / iPhone 13 Pro Max (6.7\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 13 Pro Max (6.7\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/13-6.7-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 13 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271951543",
+          "sku": "i13-og-6.1-LEFTY-Leopard",
+          "title": "Apple / iPhone 13 (6.1\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 13 (6.1\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": false,
+            "text": "Out of stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/13-6.1-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 13 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049271820471",
+          "sku": "i12-og-6.7-R-Leopard",
+          "title": "Apple / iPhone 12 Pro Max (6.7\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 12 Pro Max (6.7\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/12-6.7-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 12 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049276047543",
+          "sku": "i12-og-6.7-LEFTY-Leopard",
+          "title": "Apple / iPhone 12 Pro Max (6.7\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 12 Pro Max (6.7\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/12-6.7-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 12 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272017079",
+          "sku": "i12-og-6.1-R-Leopard",
+          "title": "Apple / iPhone 12 Pro & 12 (6.1\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 12 Pro & 12 (6.1\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/12-6.1-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 12 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272082615",
+          "sku": "i12-og-5.4-R-Leopard",
+          "title": "Apple / iPhone 12 Mini (5.4\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 12 Mini (5.4\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/12-5.4-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 12 Mini Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049276506295",
+          "sku": "i12-og-5.4-LEFTY-Leopard",
+          "title": "Apple / iPhone 12 Mini (5.4\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 12 Mini (5.4\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/12-5.4-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 12 Mini Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272115383",
+          "sku": "i11-og-6.5-R-Leopard",
+          "title": "Apple / iPhone 11 Pro Max (6.5\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 11 Pro Max (6.5\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/11-6.5-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 11 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272148151",
+          "sku": "i11-og-6.5-LEFTY-Leopard",
+          "title": "Apple / iPhone 11 Pro Max (6.5\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 11 Pro Max (6.5\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/11-6.5-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 11 Pro Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272180919",
+          "sku": "i11-og-6.1-R-Leopard",
+          "title": "Apple / iPhone 11 (6.1\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 11 (6.1\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/11-6.1-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 11 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272246455",
+          "sku": "i11-og-5.8-R-Leopard",
+          "title": "Apple / iPhone 11 Pro (5.8\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 11 Pro (5.8\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/11-5.8-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 11 Pro Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272279223",
+          "sku": "i11-og-5.8-LEFTY-Leopard",
+          "title": "Apple / iPhone 11 Pro (5.8\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 11 Pro (5.8\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/11-5.8-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 11 Pro Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272311991",
+          "sku": "i10-og-6.5-R-Leopard",
+          "title": "Apple / iPhone Xs Max (6.5\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone Xs Max (6.5\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/6.5-leopard.jpg?v=1770144354",
+              "alt": "The iPhone Xs Max Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272344759",
+          "sku": "i10-og-6.1-R-Leopard",
+          "title": "Apple / iPhone Xr (6.1\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone Xr (6.1\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/6.1-leopard.jpg?v=1770144354",
+              "alt": "The iPhone Xr Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272377527",
+          "sku": "i10-og-5.8-R-Leopard",
+          "title": "Apple / iPhone X/Xs (5.8\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone X/Xs (5.8\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/5.8-leopard.jpg?v=1770144354",
+              "alt": "The iPhone X/Xs Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049276997815",
+          "sku": "i10-og-5.8-LEFTY-Leopard",
+          "title": "Apple / iPhone X/Xs (5.8\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone X/Xs (5.8\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/5.8-leopard.jpg?v=1770144354",
+              "alt": "The iPhone X/Xs Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049277882551",
+          "sku": "i00-og-5.5-R-Leopard",
+          "title": "Apple / iPhone 6/7/8 Plus (5.5\" Screen) / Righty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 6/7/8 Plus (5.5\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/5.5-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 6/7/8 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049277915319",
+          "sku": "i00-og-5.5-LEFTY-Leopard",
+          "title": "Apple / iPhone 6/7/8 Plus (5.5\" Screen) / Lefty",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 6/7/8 Plus (5.5\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/5.5-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 6/7/8 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272410295",
+          "sku": "i00-og-5.5-AMB-Leopard",
+          "title": "Apple / iPhone 6/7/8 Plus (5.5\" Screen) / Ambidextrous",
+          "values": {
+            "brand": "Apple",
+            "phoneType": "iPhone 6/7/8 Plus (5.5\" Screen)",
+            "orientation": "Ambidextrous"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/5.5-leopard.jpg?v=1770144354",
+              "alt": "The iPhone 6/7/8 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272541367",
+          "sku": "SAM-og-S23ULTRA-AMB-Leopard",
+          "title": "Samsung / Galaxy S23 Ultra (6.8\" Screen) / Ambidextrous",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy S23 Ultra (6.8\" Screen)",
+            "orientation": "Ambidextrous"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/s23-ultra-leopard_63398aed-e5a4-4caf-9ea8-59f229ab4736.jpg?v=1770144354",
+              "alt": "The Samsung Galaxy S23 Ultra Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272574135",
+          "sku": "SAM-og-S23PLUS-AMB-Leopard",
+          "title": "Samsung / Galaxy S23 Plus (6.6\" Screen) / Ambidextrous",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy S23 Plus (6.6\" Screen)",
+            "orientation": "Ambidextrous"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/s23-plus-leopard.jpg?v=1770144354",
+              "alt": "The Samsung Galaxy S23 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272606903",
+          "sku": "SAM-og-S23-AMB-Leopard",
+          "title": "Samsung / Galaxy S23 (6.1\" Screen) / Ambidextrous",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy S23 (6.1\" Screen)",
+            "orientation": "Ambidextrous"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/s23-leopard.jpg?v=1770144354",
+              "alt": "The Samsung Galaxy S23 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272737975",
+          "sku": "SAM-og-S21ULTRA-AMB-Leopard",
+          "title": "Samsung / Galaxy S21 Ultra (6.8\" Screen) / Ambidextrous",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy S21 Ultra (6.8\" Screen)",
+            "orientation": "Ambidextrous"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/s21-ultra-leopard.jpg?v=1770144354",
+              "alt": "The Samsung Galaxy S21 Ultra Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049272770743",
+          "sku": "SAM-og-S21PLUS-AMB-Leopard",
+          "title": "Samsung / Galaxy S21 Plus (6.7\" Screen) / Ambidextrous",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy S21 Plus (6.7\" Screen)",
+            "orientation": "Ambidextrous"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/s21-plus-leopard.jpg?v=1770144354",
+              "alt": "The Samsung Galaxy S21 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286107319",
+          "sku": "SAM-og-N10PLUS-LEFTY-Leopard",
+          "title": "Samsung / Galaxy Note 10 Plus (6.8\" Screen) / Lefty",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy Note 10 Plus (6.8\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/note-10-plus-leopard.jpg?v=1770144354",
+              "alt": "The Samsung Note 10 Plus Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286172855",
+          "sku": "SAM-og-N9-R-Leopard",
+          "title": "Samsung / Galaxy Note 9 (6.4\" Screen) / Righty",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy Note 9 (6.4\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/note-9-leopard.jpg?v=1770144354",
+              "alt": "The Samsung Galaxy Note 9 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286238391",
+          "sku": "SAM-og-N8-R-Leopard",
+          "title": "Samsung / Galaxy Note 8 (6.3\" Screen) / Righty",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy Note 8 (6.3\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/note-8-leopard.jpg?v=1770144354",
+              "alt": "The Samsung Galaxy Note 8 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286271159",
+          "sku": "SAM-og-N8-LEFTY-Leopard",
+          "title": "Samsung / Galaxy Note 8 (6.3\" Screen) / Lefty",
+          "values": {
+            "brand": "Samsung",
+            "phoneType": "Galaxy Note 8 (6.3\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/note-8-leopard.jpg?v=1770144354",
+              "alt": "The Samsung Galaxy Note 8 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049273065655",
+          "sku": "GGL-og-PIXEL5-R-Leopard",
+          "title": "Google / Pixel 5 (6\" Screen) / Righty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 5 (6\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-5-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 5 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286631607",
+          "sku": "GGL-og-PIXEL5-LEFTY-Leopard",
+          "title": "Google / Pixel 5 (6\" Screen) / Lefty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 5 (6\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-5-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 5 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286697143",
+          "sku": "GGL-og-PIXEL4XL-R-Leopard",
+          "title": "Google / Pixel 4 XL (6.3\" Screen) / Righty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 4 XL (6.3\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-4xl-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 4XL Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286762679",
+          "sku": "GGL-og-PIXEL4-R-Leopard",
+          "title": "Google / Pixel 4 (5.7\" Screen) / Righty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 4 (5.7\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-4-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 4 Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286828215",
+          "sku": "GGL-og-PIXEL4Aw5g-R-Leopard",
+          "title": "Google / Pixel 4a w/ 5G (6.2\" Screen) / Righty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 4a w/ 5G (6.2\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-4a-w-5g-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 4a Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286926519",
+          "sku": "GGL-og-PIXEL4Aw5g-LEFTY-Leopard",
+          "title": "Google / Pixel 4a w/ 5G (6.2\" Screen) / Lefty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 4a w/ 5G (6.2\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-4a-w-5g-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 4a Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286959287",
+          "sku": "GGL-og-PIXEL3XL-R-Leopard",
+          "title": "Google / Pixel 3 XL (6.3\" Screen) / Righty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 3 XL (6.3\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-3xl-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 3XL Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049286992055",
+          "sku": "GGL-og-PIXEL3XL-LEFTY-Leopard",
+          "title": "Google / Pixel 3 XL (6.3\" Screen) / Lefty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 3 XL (6.3\" Screen)",
+            "orientation": "Lefty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-3xl-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 3XL Leopard Loopy Case."
+            }
+          ]
+        },
+        {
+          "id": "43049287188663",
+          "sku": "GGL-og-PIXEL3-R-Leopard",
+          "title": "Google / Pixel 3 (5.5\" Screen) / Righty",
+          "values": {
+            "brand": "Google",
+            "phoneType": "Pixel 3 (5.5\" Screen)",
+            "orientation": "Righty"
+          },
+          "price": {
+            "amount": 27.99,
+            "currency": "USD",
+            "formatted": "$27.99"
+          },
+          "sale": {
+            "originalPrice": {
+              "amount": 39.99,
+              "currency": "USD",
+              "formatted": "$39.99"
+            }
+          },
+          "availability": {
+            "inStock": true,
+            "text": "In stock"
+          },
+          "images": [
+            {
+              "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/pixel-3-leopard.jpg?v=1770144354",
+              "alt": "The Pixel 3 Leopard Loopy Case."
+            }
+          ]
+        }
+      ]
+    },
+    "json": {
+      "title": "Leopard Loopy Case",
+      "price": "$27.99",
+      "compareAtPrice": "$39.99",
+      "description": "Our Leopard case has a matte finish and comes with a Black with Gold Text Super Loop and matching microfiber bag.",
+      "benefits": [
+        "MultiGrasp®",
+        "One-handed Use",
+        "Pocket Friendly",
+        "Interchangeable Loops",
+        "8 Foot Drop Tested",
+        "Super Fast Shipping",
+        "Worldwide Shipping",
+        "Risk-Free 30 Day Trial",
+        "Lifetime Loopy® Guarantee"
+      ],
+      "imageUrls": [
+        "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=1800",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-3.jpg?v=1770144354&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-2.jpg?v=1770144354&width=1110",
+        "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=1110"
+      ]
+    }
+  }
+}

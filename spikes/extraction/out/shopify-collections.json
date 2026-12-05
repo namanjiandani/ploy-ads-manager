@@ -1,0 +1,827 @@
+[
+  {
+    "id": 303819161783,
+    "title": "**New Releases & Restocks!**",
+    "handle": "newest-releases-restocks",
+    "description": "",
+    "published_at": "2025-01-24T10:32:48-06:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1730690482359,
+      "created_at": "2025-10-09T12:28:54-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_e3aa5be6-13bf-4d3f-9904-028a2e222ba2.jpg?v=1795605955",
+      "alt": ""
+    },
+    "products_count": 73
+  },
+  {
+    "id": 298047275191,
+    "title": "All Accessories",
+    "handle": "accessories",
+    "description": "",
+    "published_at": "2024-07-14T14:27:39-05:00",
+    "updated_at": "2026-12-04T20:55:00-06:00",
+    "image": {
+      "id": 1713616584887,
+      "created_at": "2024-07-15T15:39:27-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/shop-accessories.jpg?v=1721361309",
+      "alt": null
+    },
+    "products_count": 32
+  },
+  {
+    "id": 297674244279,
+    "title": "All Cases",
+    "handle": "all-cases",
+    "description": "",
+    "published_at": "2024-06-30T12:33:27-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1713305059511,
+      "created_at": "2024-07-11T14:26:53-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/shop-all.jpg?v=1763065547",
+      "alt": null
+    },
+    "products_count": 222
+  },
+  {
+    "id": 298048946359,
+    "title": "All Loops",
+    "handle": "loops",
+    "description": "",
+    "published_at": "2024-07-14T16:08:30-05:00",
+    "updated_at": "2026-12-04T20:55:00-06:00",
+    "image": {
+      "id": 1713619435703,
+      "created_at": "2024-07-15T16:28:16-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loops2.jpg?v=1787856146",
+      "alt": null
+    },
+    "products_count": 13
+  },
+  {
+    "id": 298101080247,
+    "title": "All Tempered Glass",
+    "handle": "all-tempered-glass",
+    "description": "",
+    "published_at": "2024-07-16T12:46:34-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1713881219255,
+      "created_at": "2024-07-18T22:59:12-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/cam-glass.jpg?v=1721361553",
+      "alt": null
+    },
+    "products_count": 4
+  },
+  {
+    "id": 308563968183,
+    "title": "Americana Collection",
+    "handle": "americana",
+    "description": "<p class=\"p1\" style=\"text-align: center;\">Celebrate America’s birthday in style with our <span style=\"color: rgb(46, 98, 209);\"><strong>Americana Collection</strong></span>, featuring <strong><span style=\"color: rgb(255, 42, 0);\">red</span></strong>, <span style=\"color: rgb(204, 204, 204);\"><strong>white</strong></span>, and <span style=\"color: rgb(46, 98, 209);\"><strong>blue</strong></span> designs that capture the nation’s spirit.</p>\n<p class=\"p1\" style=\"text-align: center;\">Show off your patriotic pride while keeping your device protected, whether at the backyard BBQ or at the fireworks show.</p>",
+    "published_at": "2026-05-06T09:32:37-05:00",
+    "updated_at": "2026-12-04T20:55:00-06:00",
+    "image": {
+      "id": 1727391727799,
+      "created_at": "2025-06-23T14:49:40-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/americana-collection.jpg?v=1778078041",
+      "alt": "Photo of Red, Denim, and Blue Stripes Loopy Cases"
+    },
+    "products_count": 30
+  },
+  {
+    "id": 298112909495,
+    "title": "Animal Print",
+    "handle": "animal-print",
+    "description": "",
+    "published_at": "2024-07-16T22:01:36-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1715469189303,
+      "created_at": "2024-08-07T11:22:07-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_24cbfe43-d4e0-46fd-9c01-e1e74e782bd0.jpg?v=1723047728",
+      "alt": null
+    },
+    "products_count": 19
+  },
+  {
+    "id": 297674047671,
+    "title": "Best Sellers",
+    "handle": "best-seller-collection",
+    "description": "",
+    "published_at": "2024-06-30T12:26:17-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1715466600631,
+      "created_at": "2024-08-07T11:10:03-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_16b190fd-d109-44e0-ac45-03ed7ce0da19.jpg?v=1795100707",
+      "alt": ""
+    },
+    "products_count": 222
+  },
+  {
+    "id": 298152591543,
+    "title": "Black/White/Tan/Neutral",
+    "handle": "neutral",
+    "description": "",
+    "published_at": "2024-07-17T19:10:03-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1715466633399,
+      "created_at": "2024-08-07T11:10:41-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_d172bc35-3b7b-4d8a-9101-cee9dfbfbd4a.jpg?v=1723047041",
+      "alt": null
+    },
+    "products_count": 86
+  },
+  {
+    "id": 298152657079,
+    "title": "Blue/Purple",
+    "handle": "blue-purple",
+    "description": "",
+    "published_at": "2024-07-17T19:18:19-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715466666167,
+      "created_at": "2024-08-07T11:10:54-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_20c5b331-4559-4864-9d18-2f1e55add856.jpg?v=1723047055",
+      "alt": null
+    },
+    "products_count": 54
+  },
+  {
+    "id": 298113204407,
+    "title": "Bright/Colorful/Fun",
+    "handle": "bright-colorful-fun",
+    "description": "",
+    "published_at": "2024-07-16T22:12:39-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715469090999,
+      "created_at": "2024-08-07T11:20:06-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_2050fed6-3545-4e05-82c8-7e97222bc861.jpg?v=1723047607",
+      "alt": null
+    },
+    "products_count": 111
+  },
+  {
+    "id": 298068377783,
+    "title": "Camera Tempered Glass",
+    "handle": "camera-tempered-glass",
+    "description": "",
+    "published_at": "2024-07-15T12:15:01-05:00",
+    "updated_at": "2026-12-04T06:00:21-06:00",
+    "image": {
+      "id": 1715545178295,
+      "created_at": "2024-08-08T09:43:41-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/diamond-tg.jpg?v=1723128221",
+      "alt": null
+    },
+    "products_count": 3
+  },
+  {
+    "id": 298101538999,
+    "title": "Charging Cables",
+    "handle": "charging-cables",
+    "description": "",
+    "published_at": "2024-07-16T13:13:31-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1713843372215,
+      "created_at": "2024-07-18T11:20:53-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/shop-charging-cables.jpg?v=1721361536",
+      "alt": null
+    },
+    "products_count": 3
+  },
+  {
+    "id": 298113073335,
+    "title": "Checkered",
+    "handle": "checkered",
+    "description": "",
+    "published_at": "2024-07-16T22:09:20-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715466764471,
+      "created_at": "2024-08-07T11:12:16-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_8ebcdeda-b86a-4abc-8779-3f55e8e244e1.jpg?v=1723047136",
+      "alt": null
+    },
+    "products_count": 15
+  },
+  {
+    "id": 298113499319,
+    "title": "Clear",
+    "handle": "clear",
+    "description": "",
+    "published_at": "2024-07-16T22:19:28-05:00",
+    "updated_at": "2026-12-04T10:13:25-06:00",
+    "image": {
+      "id": 1715469123767,
+      "created_at": "2024-08-07T11:20:59-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_0c929476-8863-4e8b-a43c-41624d5a38c9.jpg?v=1723047660",
+      "alt": null
+    },
+    "products_count": 16
+  },
+  {
+    "id": 310352773303,
+    "title": "Fall Favorites",
+    "handle": "fall-collection",
+    "description": "",
+    "published_at": "2025-08-13T10:35:43-05:00",
+    "updated_at": "2026-12-04T20:55:00-06:00",
+    "image": {
+      "id": 1728913899703,
+      "created_at": "2025-08-13T10:35:42-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_133d6f65-6363-4eaf-8a8c-46911956b1ec.jpg?v=1787069712",
+      "alt": null
+    },
+    "products_count": 82
+  },
+  {
+    "id": 298113532087,
+    "title": "Floral/Fruit/Nature",
+    "handle": "floral-and-fruit",
+    "description": "",
+    "published_at": "2024-07-16T22:24:05-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1715466535095,
+      "created_at": "2024-08-07T11:09:38-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_44081a59-88dd-4c56-89bc-d1f5b0981696.jpg?v=1775789343",
+      "alt": null
+    },
+    "products_count": 62
+  },
+  {
+    "id": 306338726071,
+    "title": "Galaxy S25, S25 Plus, & S25 Ultra",
+    "handle": "galaxy-s25-s25-plus-s25-ultra",
+    "description": "",
+    "published_at": "2025-04-16T14:43:44-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1731385032887,
+      "created_at": "2025-10-30T11:53:58-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_658f75f8-191f-40b2-a54d-2a1130ba2f56.jpg?v=1762527512",
+      "alt": null
+    },
+    "products_count": 126
+  },
+  {
+    "id": 298152788151,
+    "title": "Gloss Finish",
+    "handle": "gloss-finish",
+    "description": "",
+    "published_at": "2024-07-17T19:34:05-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1715469353143,
+      "created_at": "2024-08-07T11:27:18-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_95ef14ae-24e0-43be-831f-04a764d06dd7.jpg?v=1723048039",
+      "alt": null
+    },
+    "products_count": 72
+  },
+  {
+    "id": 310359130295,
+    "title": "Google Pixel 9 Series",
+    "handle": "google-pixel-9",
+    "description": "",
+    "published_at": "2025-08-13T14:10:56-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1731385098423,
+      "created_at": "2025-10-30T11:54:36-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_3acc5738-35d1-465b-ac29-92a0a2856e82.jpg?v=1762527484",
+      "alt": null
+    },
+    "products_count": 17
+  },
+  {
+    "id": 298152722615,
+    "title": "Green/Teal",
+    "handle": "green-teal",
+    "description": "",
+    "published_at": "2024-07-17T19:23:33-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715466469559,
+      "created_at": "2024-08-07T11:09:11-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_ef086f89-9a71-44e2-a1f8-547ce95a5dd4.jpg?v=1723046951",
+      "alt": null
+    },
+    "products_count": 40
+  },
+  {
+    "id": 694422601911,
+    "title": "Holiday Collection | Bold & Colorful",
+    "handle": "holiday-colorful",
+    "description": "",
+    "published_at": "2026-11-10T16:47:08-06:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1733915836599,
+      "created_at": "2026-11-04T09:34:59-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/slider-desktop-st-pats-deals_ae48d3d6-5a8e-4fa8-895e-afe84f2836ab.jpg?v=1795541064",
+      "alt": ""
+    },
+    "products_count": 63
+  },
+  {
+    "id": 694393798839,
+    "title": "Holiday Collection | For him",
+    "handle": "holiday-for-him",
+    "description": "",
+    "published_at": "2026-11-10T16:46:55-06:00",
+    "updated_at": "2026-12-04T20:55:00-06:00",
+    "image": {
+      "id": 1733913280695,
+      "created_at": "2026-11-03T18:05:49-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/slider-desktop-st-pats-deals_7246b8f6-6a4a-489d-a714-e34701da1f03.jpg?v=1794346933",
+      "alt": ""
+    },
+    "products_count": 34
+  },
+  {
+    "id": 331740905655,
+    "title": "Holiday Collection | Neutral Tones",
+    "handle": "holiday-neutral",
+    "description": "",
+    "published_at": "2026-10-21T12:48:32-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1733911576759,
+      "created_at": "2026-11-03T12:15:23-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/slider-desktop-st-pats-deals.jpg?v=1795538517",
+      "alt": ""
+    },
+    "products_count": 53
+  },
+  {
+    "id": 694377775287,
+    "title": "Holiday Collection | Pattern Play",
+    "handle": "holiday-pattern-play",
+    "description": "",
+    "published_at": "2026-11-10T16:46:24-06:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1733911609527,
+      "created_at": "2026-11-03T12:34:05-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/slider-desktop-st-pats-deals_693b737a-1017-4e4f-b8e7-335a46653828.jpg?v=1796395708",
+      "alt": ""
+    },
+    "products_count": 88
+  },
+  {
+    "id": 694730260663,
+    "title": "Holiday Collection | Solid & Simple",
+    "handle": "holiday-simple",
+    "description": "",
+    "published_at": "2026-11-10T17:05:46-06:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1733956796599,
+      "created_at": "2026-11-10T16:52:05-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/slider-desktop-st-pats-deals_13acafe4-f468-4c4f-88e0-e74cd342e559.jpg?v=1794415148",
+      "alt": ""
+    },
+    "products_count": 53
+  },
+  {
+    "id": 694393766071,
+    "title": "Holiday Collection | Stocking Stuffers",
+    "handle": "holiday-stocking-stuffers",
+    "description": "",
+    "published_at": "2026-11-10T16:46:37-06:00",
+    "updated_at": "2026-12-04T20:55:00-06:00",
+    "image": {
+      "id": 1733913247927,
+      "created_at": "2026-11-03T18:05:05-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/slider-desktop-st-pats-deals_8a55921b-b43e-4eda-b632-e055ec05ade9.jpg?v=1795541078",
+      "alt": ""
+    },
+    "products_count": 25
+  },
+  {
+    "id": 694378135735,
+    "title": "Holiday Collection | Top Gifts",
+    "handle": "holiday-top-gifts",
+    "description": "",
+    "published_at": "2026-11-10T16:46:47-06:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1733911806135,
+      "created_at": "2026-11-03T12:41:57-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/slider-desktop-st-pats-deals_a740841e-9efd-4df9-9f57-a55cdfd222d0.jpg?v=1794417697",
+      "alt": ""
+    },
+    "products_count": 51
+  },
+  {
+    "id": 319641354423,
+    "title": "Hybrid (Matte & Gloss)",
+    "handle": "hybrid-matte-gloss",
+    "description": "",
+    "published_at": "2025-11-25T05:35:13-06:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1731806527671,
+      "created_at": "2025-11-25T05:36:09-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_d3f249ca-12d2-4fa8-ac3c-4ad2351f909e.jpg?v=1764070569",
+      "alt": null
+    },
+    "products_count": 17
+  },
+  {
+    "id": 303864447159,
+    "title": "iPhone 15 Products",
+    "handle": "iphone-15-products",
+    "description": "",
+    "published_at": "2025-01-26T10:11:42-06:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1731385000119,
+      "created_at": "2025-10-30T11:53:42-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_10cb03a4-3462-40e8-87f9-503ecc097649.jpg?v=1762527635",
+      "alt": null
+    },
+    "products_count": 179
+  },
+  {
+    "id": 303864414391,
+    "title": "iPhone 16 Products",
+    "handle": "iphone-16-products",
+    "description": "",
+    "published_at": "2025-01-26T10:11:03-06:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1731385065655,
+      "created_at": "2025-10-30T11:54:14-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_276bcd1b-a53d-4f25-a149-b37c33051de6.jpg?v=1762527548",
+      "alt": null
+    },
+    "products_count": 145
+  },
+  {
+    "id": 310996140215,
+    "title": "iPhone 17 Products",
+    "handle": "iphone-17-products",
+    "description": "",
+    "published_at": "2025-09-09T10:33:09-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1729787855031,
+      "created_at": "2025-09-09T09:13:36-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_71ff2e74-e648-452a-b271-4ea2c0bb416d.jpg?v=1757427216",
+      "alt": null
+    },
+    "products_count": 160
+  },
+  {
+    "id": 329789440183,
+    "title": "iPhone 18 Products",
+    "handle": "iphone-18-products",
+    "description": "",
+    "published_at": "2026-09-09T14:34:37-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1733547917495,
+      "created_at": "2026-09-04T10:34:35-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_1c18aee9-65c8-4324-98cd-b4c7df7ffac1.jpg?v=1789095499",
+      "alt": null
+    },
+    "products_count": 69
+  },
+  {
+    "id": 298151280823,
+    "title": "Iridescent",
+    "handle": "iridescent",
+    "description": "",
+    "published_at": "2024-07-17T18:10:07-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715468468407,
+      "created_at": "2024-08-07T11:18:54-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_391dcffa-6b87-473d-a6d4-3dd3f949cab2.jpg?v=1723047534",
+      "alt": null
+    },
+    "products_count": 29
+  },
+  {
+    "id": 301414351031,
+    "title": "Loopy For a Cause™ Line-Up",
+    "handle": "loopy-for-a-cause-line-up",
+    "description": "<p><meta charset=\"utf-8\"><meta charset=\"utf-8\">Under our Loopy For a Cause 1% Pledge, we partner with numerous charities and organizations to <strong>donate 1% of our TOTAL revenue<span> </span></strong>each and every year. Support is provided via our wide (and ever-growing) network of Loopy for a Cause™ charitable partners, including but not limited to environmental advocacy, adult and pediatric health care, wildlife protection, and more. Learn more about our partners <a href=\"https://www.loopycases.com/pages/giving-back-1\" target=\"_blank\" title=\"Loopy For a Cause - Give Back\" rel=\"noopener\">here</a>.<br></p>",
+    "published_at": "2024-10-29T09:02:23-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1720030134455,
+      "created_at": "2024-10-29T09:08:36-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/Loopy-1-Percent-Pledge-Logo-Fnl_1.png?v=1730210917",
+      "alt": null
+    },
+    "products_count": 46
+  },
+  {
+    "id": 299508269239,
+    "title": "Markdowns",
+    "handle": "markdowns",
+    "description": "<p style=\"text-align: center;\">Snag a deal on some past designs, while supplies last. </p>\n<p style=\"text-align: center;\"><meta charset=\"utf-8\"><meta charset=\"utf-8\"><strong>*</strong>Filter by <strong>'Availability' (in stock)</strong>, then <strong>'Phone Type'</strong> to find available styles for your phone model.</p>",
+    "published_at": "2024-08-28T16:43:35-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1717836742839,
+      "created_at": "2024-09-05T12:32:45-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/icons-for-banner-sale_d5d48a10-b690-49c6-a8ae-c08e9ec9a95e.jpg?v=1762527654",
+      "alt": null
+    },
+    "products_count": 100
+  },
+  {
+    "id": 298113761463,
+    "title": "Matte Finish",
+    "handle": "matte",
+    "description": "",
+    "published_at": "2024-07-16T22:31:31-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715466502327,
+      "created_at": "2024-08-07T11:09:24-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_9b3672a1-3a6f-4d4e-bbc0-c83eabbcb1a0.jpg?v=1723046965",
+      "alt": null
+    },
+    "products_count": 144
+  },
+  {
+    "id": 298151215287,
+    "title": "Metallic",
+    "handle": "metallic",
+    "description": "",
+    "published_at": "2024-07-17T18:08:16-05:00",
+    "updated_at": "2026-12-04T10:13:25-06:00",
+    "image": {
+      "id": 1715469287607,
+      "created_at": "2024-08-07T11:22:56-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_d161f303-9e1b-4aaa-923c-b8d30f88ee51.jpg?v=1723047777",
+      "alt": null
+    },
+    "products_count": 16
+  },
+  {
+    "id": 301032767671,
+    "title": "NBCF Line-up",
+    "handle": "nbcf",
+    "description": "<p style=\"text-align: center;\">Join the fight against breast cancer with our Loopy For A Cause™ line-up, supporting our long-standing partner, National Breast Cancer Foundation, Inc® 💝</p>",
+    "published_at": "2024-10-14T13:53:06-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1719593992375,
+      "created_at": "2024-10-14T13:59:44-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/NBCF-Logo-Loopy_0054e32f-fbbd-4727-aa45-83483e05b6cc.png?v=1728932385",
+      "alt": null
+    },
+    "products_count": 7
+  },
+  {
+    "id": 311827857591,
+    "title": "NBCF October 2026",
+    "handle": "nbcf-october-2026",
+    "description": "<h5 style=\"text-align: center;\">For the entire month of October, every pink case purchased will donate a portion of its sale to <meta charset=\"utf-8\">our long-standing partner,<strong> National Breast Cancer Foundation, Inc®</strong>, providing help and hope to those affected by breast cancer. 💝</h5>\n<h5 style=\"text-align: center;\">*details below</h5>",
+    "published_at": "2026-09-21T12:14:57-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1730386821303,
+      "created_at": "2025-09-29T10:22:34-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-PINK-FB.jpg?v=1790823938",
+      "alt": "4 Pink Loopy Cases"
+    },
+    "products_count": 38
+  },
+  {
+    "id": 297674113207,
+    "title": "Newest Releases",
+    "handle": "newest-releases",
+    "description": "",
+    "published_at": "2024-06-30T12:29:01-05:00",
+    "updated_at": "2026-12-04T20:55:00-06:00",
+    "image": {
+      "id": 1715466567863,
+      "created_at": "2024-08-07T11:09:53-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_439c877a-bd57-490c-a6ff-7d9ffac07899.jpg?v=1795605975",
+      "alt": ""
+    },
+    "products_count": 235
+  },
+  {
+    "id": 304313893047,
+    "title": "Pantone® 2025 Color of the Year- Mocha Mousse",
+    "handle": "mocha-mousse",
+    "description": "",
+    "published_at": "2025-02-11T09:23:19-06:00",
+    "updated_at": "2026-12-04T20:55:00-06:00",
+    "image": {
+      "id": 1723222360247,
+      "created_at": "2025-02-11T11:08:26-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/hero-images-espresso2.jpg?v=1739293706",
+      "alt": null
+    },
+    "products_count": 17
+  },
+  {
+    "id": 319990366391,
+    "title": "Pantone® 2026 Color of the Year - Cloud Dancer",
+    "handle": "cloud-dancer",
+    "description": "<p style=\"text-align: center;\">Check out some of our favorites, curated for Pantone®'s 2026 Color of the Year, <span style=\"color: rgb(0, 0, 0);\"><strong>Cloud Dancer</strong>.</span></p>\n<p style=\"text-align: center;\">We've also included cases with Cloud Dancer's suggested complimentary color palettes: <span style=\"color: rgb(208, 208, 129);\"><strong>Lemon Icing</strong></span>, <strong><span style=\"color: rgb(179, 179, 179);\">Nimbus Cloud</span></strong>, <strong><span style=\"color: rgb(243, 167, 203);\">Raindrops on Roses</span></strong>, <strong><span style=\"color: rgb(167, 197, 243);\">Ice Melt</span></strong>, <strong><span style=\"color: rgb(248, 189, 99);\">Peach Dust</span></strong>, <strong><span style=\"color: rgb(166, 195, 168);\">Almost Aqua</span></strong>, and <strong><span style=\"color: rgb(195, 166, 208);\">Orchid Tint</span></strong>.</p>",
+    "published_at": "2025-12-05T10:38:48-06:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1731855745207,
+      "created_at": "2025-12-05T11:09:10-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/cloud-dancer.jpg?v=1764954550",
+      "alt": null
+    },
+    "products_count": 58
+  },
+  {
+    "id": 318725947575,
+    "title": "Pebbles Collection",
+    "handle": "pebbles-collection",
+    "description": "",
+    "published_at": "2025-10-29T11:00:08-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1731353837751,
+      "created_at": "2025-10-29T10:47:25-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/ads35_eeddd267-eb44-42b9-a660-16e32c7ffc45.jpg?v=1761752845",
+      "alt": null
+    },
+    "products_count": 8
+  },
+  {
+    "id": 298152820919,
+    "title": "Pink/Red",
+    "handle": "pink-red",
+    "description": "",
+    "published_at": "2024-07-17T19:36:46-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715466436791,
+      "created_at": "2024-08-07T11:08:48-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections.jpg?v=1723046928",
+      "alt": null
+    },
+    "products_count": 71
+  },
+  {
+    "id": 331431018679,
+    "title": "Polka Dots & Stripes",
+    "handle": "polka-dots-stripes",
+    "description": null,
+    "published_at": "2026-10-14T11:35:54-05:00",
+    "updated_at": "2026-12-04T10:13:25-06:00",
+    "image": {
+      "id": 1733795643575,
+      "created_at": "2026-10-15T09:57:11-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_e2f3a623-39aa-4b6f-9e5d-f944434c2798.jpg?v=1795021976",
+      "alt": ""
+    },
+    "products_count": 21
+  },
+  {
+    "id": 298047045815,
+    "title": "Recent Restocks",
+    "handle": "recent-restocks",
+    "description": "",
+    "published_at": "2024-07-14T14:13:23-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1715468796087,
+      "created_at": "2024-08-07T11:19:25-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_3e092604-7bd4-4140-840f-abd7633a81d6.jpg?v=1723047565",
+      "alt": null
+    },
+    "products_count": 25
+  },
+  {
+    "id": 323239608503,
+    "title": "Samsung Galaxy S26 Series",
+    "handle": "samsung-s26-series",
+    "description": "",
+    "published_at": "2026-02-25T09:31:13-06:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1732381671607,
+      "created_at": "2026-02-25T09:31:12-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_844c20ae-ebbc-4f3b-b8d1-26b884e9c844.jpg?v=1772033535",
+      "alt": null
+    },
+    "products_count": 87
+  },
+  {
+    "id": 298113892535,
+    "title": "Shimmer/Sparkle/Shine",
+    "handle": "shimmer-sparkle-shine",
+    "description": "",
+    "published_at": "2024-07-16T22:36:27-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715466698935,
+      "created_at": "2024-08-07T11:11:22-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_5e42683e-3b40-40f1-834e-c1bfda72a526.jpg?v=1723047082",
+      "alt": null
+    },
+    "products_count": 47
+  },
+  {
+    "id": 298114089143,
+    "title": "Solid",
+    "handle": "solid",
+    "description": "",
+    "published_at": "2024-07-16T22:40:16-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715469156535,
+      "created_at": "2024-08-07T11:21:37-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_a0fc2fc3-d09f-43f9-944a-977afde248fb.jpg?v=1723047697",
+      "alt": null
+    },
+    "products_count": 47
+  },
+  {
+    "id": 306506301623,
+    "title": "Summer Favorites",
+    "handle": "summer-favorites",
+    "description": "",
+    "published_at": "2026-04-09T08:51:10-05:00",
+    "updated_at": "2026-12-04T17:10:00-06:00",
+    "image": {
+      "id": 1727391695031,
+      "created_at": "2025-06-23T14:49:22-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/summer-favs.jpg?v=1775742633",
+      "alt": "A photo of a woman holding a Berry Stripes Loopy Case"
+    },
+    "products_count": 90
+  },
+  {
+    "id": 694393667767,
+    "title": "TEST Unlisted BFCM",
+    "handle": "test-unlisted",
+    "description": "",
+    "published_at": "2026-11-10T15:50:55-06:00",
+    "updated_at": "2026-12-04T06:00:21-06:00",
+    "image": {
+      "id": 1733913215159,
+      "created_at": "2026-11-03T18:02:50-06:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/slider-desktop-st-pats-deals_55b4e540-f0f0-43f4-8840-6a51ae013af9.jpg?v=1793750570",
+      "alt": ""
+    },
+    "products_count": 1
+  },
+  {
+    "id": 312378491063,
+    "title": "Textured",
+    "handle": "textured",
+    "description": "",
+    "published_at": "2025-10-06T11:33:54-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1730598600887,
+      "created_at": "2025-10-06T11:35:36-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_7e170366-5a33-4a0d-a172-260676f35695.jpg?v=1762526791",
+      "alt": "Loopy Cases logo"
+    },
+    "products_count": 8
+  },
+  {
+    "id": 298113138871,
+    "title": "Western",
+    "handle": "western",
+    "description": "",
+    "published_at": "2024-07-16T22:10:35-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715466797239,
+      "created_at": "2024-08-07T11:13:04-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_6f56c25b-d430-4f89-8f38-c10b832d1d54.jpg?v=1792076120",
+      "alt": "A Loopy Cases logo"
+    },
+    "products_count": 9
+  },
+  {
+    "id": 298152886455,
+    "title": "Yellow/Orange",
+    "handle": "yellow-orange",
+    "description": "",
+    "published_at": "2024-07-17T19:42:38-05:00",
+    "updated_at": "2026-12-04T06:00:23-06:00",
+    "image": {
+      "id": 1715469222071,
+      "created_at": "2024-08-07T11:22:27-05:00",
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/collections/loopy-logo-for-collections_dd4a5833-c155-4975-9a5f-af890cfe5939.jpg?v=1723047747",
+      "alt": null
+    },
+    "products_count": 28
+  }
+]

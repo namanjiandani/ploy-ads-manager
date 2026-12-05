@@ -1,0 +1,152 @@
+[
+  {
+    "source": "branding.logo",
+    "url": "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 65433,
+    "format": "png",
+    "width": 660,
+    "height": 160
+  },
+  {
+    "source": "branding.images.logo",
+    "url": "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 65433,
+    "format": "png",
+    "width": 660,
+    "height": 160
+  },
+  {
+    "source": "branding.images.ogImage",
+    "url": "http://www.loopycases.com/cdn/shop/files/shopify_logo_dark_45b7479c-726f-4557-96ed-6360d61e0744.png?v=1704216422",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 47664,
+    "format": "png",
+    "width": 1000,
+    "height": 200
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-1.jpg?v=1770144354&width=300",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 42135,
+    "format": "jpeg",
+    "width": 300,
+    "height": 400
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=1800",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 86452,
+    "format": "jpeg",
+    "width": 720,
+    "height": 960
+  },
+  {
+    "source": "product.images",
+    "url": "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-screen-glass.jpg?v=1723566621&width=720&crop=center",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 115270,
+    "format": "jpeg",
+    "width": 720,
+    "height": 960
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/reach2_232d8b2f-a9ed-4455-831c-ce1da56d21d5.gif?v=1708449259&width=750",
+    "status": 200,
+    "contentType": "image/gif",
+    "bytes": 7967030,
+    "format": "gif",
+    "width": 360,
+    "height": 360
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/new-install2.gif?v=1708449807&width=750",
+    "status": 200,
+    "contentType": "image/gif",
+    "bytes": 20037573,
+    "format": "gif",
+    "width": 360,
+    "height": 360
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/lifetime-guarantee_1b6826b0-229e-410b-be77-6633ecafb35c.jpg?v=1694395425&width=750",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 15819,
+    "format": "jpeg",
+    "width": 648,
+    "height": 385
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=1110",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 139086,
+    "format": "jpeg",
+    "width": 720,
+    "height": 960
+  },
+  {
+    "source": "product.images",
+    "url": "https://www.loopycases.com/cdn/shop/files/less-is-more.jpg?v=1770141506&width=750",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 9772,
+    "format": "jpeg",
+    "width": 640,
+    "height": 360
+  },
+  {
+    "source": "product.json.imageUrls",
+    "url": "https://www.loopycases.com/cdn/shop/files/15-6.1-Pro-Leopard.jpg?v=1770144354&width=1800",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 86452,
+    "format": "jpeg",
+    "width": 720,
+    "height": 960
+  },
+  {
+    "source": "product.json.imageUrls",
+    "url": "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-4.jpg?v=1719190664&width=1110",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 206259,
+    "format": "jpeg",
+    "width": 720,
+    "height": 960
+  },
+  {
+    "source": "product.json.imageUrls",
+    "url": "https://www.loopycases.com/cdn/shop/files/Loopy-for-a-Cause-leopard_0b0f0639-b74f-41ea-b4d3-6cae849f709d.jpg?v=1770144354&width=1110",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 139086,
+    "format": "jpeg",
+    "width": 720,
+    "height": 960
+  },
+  {
+    "source": "product.json.imageUrls",
+    "url": "https://www.loopycases.com/cdn/shop/files/hero-images-leopard-3.jpg?v=1770144354&width=1110",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "bytes": 211482,
+    "format": "jpeg",
+    "width": 720,
+    "height": 960
+  }
+]

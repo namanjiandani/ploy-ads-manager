@@ -1,0 +1,4 @@
+{
+  "error": "Error: 401 https://api.firecrawl.dev/v2/map: {\"success\":false,\"error\":\"This endpoint is not supported by the keyless free tier. Sign up for a free API key at https://firecrawl.dev/k/kbc6x70d0xf7 for more endpoints, more usage, and higher rate limits.\\n\\nThen authenticate with:\\nAuthorization: Bearer YOUR_API_KEY\",\"signup_url\":\"https://firecrawl.dev/k/kbc6x70d0xf7\"}",
+  "productLinks": 0
+}
