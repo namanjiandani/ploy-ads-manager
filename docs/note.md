@@ -1,5 +1,7 @@
 # Submission note: draft of the product decisions and the reasons behind them.
 
+- Wireframes and system diagrams for the whole v1 flow: [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) (Claude artifact, 2026-12-05; needs claude.ai sign-in)
+
 ## Text models: one per job
 Brand research, brief writing and chat are different jobs, so each uses a different model:
 - **Brand research**: a flagship (Claude Fable). It runs once per brand, and it was best at telling the brand apart from whatever promotion was on the site that day. That matters because every later ad builds on the brand kit.
@@ -32,7 +34,7 @@ v1 supports Shopify stores, as the brief allows. Every Shopify store exposes its
 ## Brand kit: scrape, infer, ask
 - **Scraped**: name, logo, colours, fonts, concrete proof points (review count, warranty).
 - **Inferred**: the one-liner, audience, voice, imagery style and default call to action. A marketer would rather edit a good draft than write these from scratch.
-- **Asked**: the current offer (it's a promise to customers and changes often), words or claims to avoid, and a logo if we can't find a good one.
+- **Asked**: the current offer (it's a promise to customers and changes often, so it belongs to the campaign, not the brand), words or claims to avoid, and a logo if we can't find a good one.
 
 The agent stops once, on one prefilled screen, until the user confirms the kit. Inferred fields are flagged. This matters: on Loopy the holiday campaign leaked into the inferred voice and audience, and a wrong kit would spoil every ad after it. Each field remembers where it came from, so a re-scrape never overwrites the user's edits.
 
@@ -51,3 +53,17 @@ The agent reads each piece of feedback and decides what it needs:
 - **A new idea** ("show it in use", "lead with the sale") rewrites that ad's brief and generates fresh.
 
 Every version is kept, so the user can always go back. When feedback is a rule rather than a fix ("never say 'grip'"), the agent offers to save it to the brand kit. Once the user agrees, every later brief and image follows it.
+
+## Products and campaigns: the agent suggests, the user steers
+Loopy sells 238 products, so an empty product picker is a chore. Research suggests three, each with a one-line reason (on sale, a bestseller, new this month). They appear on the same screen as the brand kit, where the user can swap, add or remove them before anything is generated.
+
+A campaign is a named run with an optional goal and offer: "Loopy · December, holiday gifting, 20% off bundles". Offers and goals end, like campaigns do, so they live on the campaign rather than the brand. A brand can have many campaigns, and a rule can apply brand-wide or to one campaign only.
+
+## Approve means "ready to run"
+No tool we studied had an approval state; they stop at download. Here, approving an ad locks the version that was approved, so nothing changes it by accident, and approved ads can be downloaded as full-size PNGs, one at a time or as a zip of the campaign. The agent can't approve anything. That is the marketer's call.
+
+## Every visitor gets their own workspace
+There is no login screen. The first visit quietly creates an anonymous account, so two people trying the demo never see or change each other's brands. Because anyone can generate images, each visitor is capped at 60 images a day.
+
+## Failures end in a button, not a dead end
+Each ad renders on its own, so one failure never blocks the batch. When the main image model refuses a brief or is overloaded, the ad is tried once on a second model, and is checked the same way. If that also fails, the card says why in plain words and offers Retry or Rewrite brief. Edits never switch models, because an edit must still look like the same ad; a failed edit keeps the current image. If research can't read the site's styling, it carries on from Shopify data and asks the user to pick colours. If a job is lost (a crash or a deploy mid-run), the card turns into a failed card with Retry within about five minutes instead of spinning forever.

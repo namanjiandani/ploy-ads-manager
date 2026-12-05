@@ -1,1 +1,869 @@
-# Spec: source of truth for what we build (user flow, HITL points, scrape/infer/ask decisions, data model).
+# Spec: source of truth for what we build
+
+Issue #4 (D2). Written 2026-12-05 from the D1 decisions (#10), R1-R4 and S1-S3.
+- Explainer: [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) (Claude artifact, 2026-12-05; needs claude.ai sign-in). Low-fidelity wireframes of every screen and state below, plus the system, job-state, routing and data-model diagrams. This file stays the source of truth; if the two disagree, fix this file and republish the wireframes.
+Code follows this file. If code has to diverge, update this file and log a
+decision in `docs/decisions.md` in the same PR.
+
+Where a number or choice comes from, the source is given in brackets:
+`[D1.3]` is decision 3 of #10 in `docs/decisions.md`, `[D2.x]` is a decision
+logged with this spec, `[S2]` is `docs/research/image-gen.md`, and so on.
+
+## 0. The product in one paragraph
+
+A marketer pastes their Shopify store URL. The agent researches the store and
+shows one prefilled screen: the brand kit, three suggested products and an
+optional offer. The user fixes what's wrong and confirms (pause 1). The agent
+writes three briefs per product, each with a different selling angle. The user
+edits them and clicks Generate (pause 2). Each ad then renders in the
+background on its own card: a 9:16 image with the headline and CTA drawn in,
+checked by OCR. The user reviews the ads. They can change the headline
+directly, or tell the agent what to change. The agent decides whether that
+needs an edit of the same image or a new brief, and it offers to save general
+feedback as a rule for every later ad. Every version is kept. Approved ads are
+locked and can be downloaded.
+
+## 1. Screens and UX
+
+### 1.1 Layout
+
+- **`/`**: home. Shows the URL input and the user's brands.
+- **`/brands/[brandId]`**: brand workspace, in two panes.
+  - Chat on the left, about 400 px wide.
+  - The work panel on the right. It shows whatever the current step needs:
+    research progress, the setup screen, the brief editor or the ads library.
+  - A campaign switcher sits at the top of the work panel.
+- **Phones**: the two panes become tabs (Chat, Ads). A pause switches to the
+  tab that holds it.
+- **Ad detail**: a drawer over the work panel. On a phone it is a full-screen
+  sheet.
+
+Why chat plus a work panel: R1 (Ploy's chat + artifacts model) and R2 (users
+lose track of outputs that sit in a separate workspace). The agent does the
+work in chat. The panel holds anything that needs precise, direct controls.
+
+There is no login screen. On the first visit the app signs the visitor in
+anonymously, so every visitor gets their own workspace [D2.4].
+
+### 1.2 Home (`/`)
+
+**Empty state (no brands yet)**
+- Headline: "Turn your store into ads you'd actually run."
+- One input: "Your Shopify store URL", with a "Try loopycases.com" chip that
+  fills it in.
+- Three short steps below it: "We read your store → you check the brand →
+  you approve ads."
+- One honest line: "Shopify stores only for now."
+
+**With brands**: the same input, and below it one card per brand (logo, name,
+domain, count of ads ready and approved, last activity). Clicking a card
+opens the workspace.
+
+**Submitting a URL** runs the server action `startBrand(url)`. It runs store
+detection before any brand or chat exists, which takes about 1 s [S1]:
+
+| Case | What the user sees |
+|---|---|
+| Not a URL | Inline: "That doesn't look like a web address." |
+| Site unreachable or times out (5 s) | Inline: "We couldn't reach that site. Check the address and try again." Retry button |
+| Not a Shopify store (no `/meta.json` or `/products.json`) | Inline: "Shopify stores only for now. We read the product catalog straight from Shopify, which keeps prices exact." No brand is created [D1.3] |
+| Shopify, but the catalog is empty | Inline: "This store has no public products to make ads from." |
+| Domain already in this workspace | Opens the existing brand |
+| Shopify | Creates the brand and its chat, opens the workspace, and the agent starts research automatically |
+
+### 1.3 Research progress (work panel)
+
+A checklist that updates live (the `brands.research_step` column through
+Realtime):
+
+1. **Store found**: "Shopify · 238 products" (instant).
+2. **Catalog**: product titles, prices, sale prices and images (about 1 s).
+3. **Brand look**: colours and fonts from Firecrawl `branding` (about 6-19 s).
+4. **Brand voice**: the research model writes the kit (about 50 s).
+5. **Picking products**: 3 suggestions with reasons.
+
+Each step shows done, running or skipped, plus its time. The chat shows one
+line per step from the tool's progress messages (§4.2). Total time is about
+60-90 s, so the panel says so at the top: "This takes about a minute."
+
+| Failure | Behaviour |
+|---|---|
+| Firecrawl down, rate-limited or times out (30 s) | Step 3 shows "Skipped: we couldn't read the site's styling. You'll pick colours on the next screen." Research continues from Shopify data only (meta description, product titles, tags). Colours and fonts are stored empty with provenance `missing` |
+| Research model returns 429 or errors | Switch to the text fallback model for that call, with no UI change [D1.8] |
+| Fallback fails too | Step 4 shows "We couldn't write your brand profile." with **Retry** and **Fill it in myself**. The second opens the setup screen with the inferred fields empty |
+| Tab closed mid-research | The server finishes anyway (`consumeStream`, §5.4). On return the panel shows the saved state |
+
+### 1.4 Setup screen: brand kit and first campaign (pause 1, blocking)
+
+One prefilled screen in two sections. Nothing is generated until the user
+clicks **Confirm** [D1.4].
+
+**Brand** (stored in `brand_kits`, shared by every campaign of this brand)
+
+| Field | Control | Source badge |
+|---|---|---|
+| Logo | Two candidates side by side (og:image first, header logo second) plus **Upload**. The user picks one | Scraped |
+| Name | Text | Scraped |
+| Colours | Up to 4 swatches (primary, accent, background, text), each with a hex input | Scraped |
+| Fonts | Read-only names (heading, body) | Scraped |
+| One-liner | Text, max 120 characters | Inferred: check this |
+| Audience | Summary plus segment chips | Inferred: check this |
+| Voice | 3 adjective chips, sample lines quoted from the site | Inferred: check this |
+| Imagery style | Text | Inferred: check this |
+| Default CTA | Text, max 20 characters | Inferred: check this |
+| Proof points | List, max 5, each with a source link | Scraped |
+| Words and claims to avoid | Chips, empty by default | Asked |
+
+Each field shows a badge from its provenance: **Scraped**, **Inferred: check
+this** (highlighted), **You** (after an edit) or **Missing** (empty, highlighted).
+Editing a field sets its provenance to `user`.
+
+**Left out of your brand** (only shown if research flagged anything): a list of
+what the research model set aside as time-limited, for example "Toys for Tots
+holiday donation campaign (Dec 1-16)". Each item has "Use as this campaign's
+offer". This makes the Loopy holiday-leak fix [S1, S3] visible.
+
+**This campaign** (stored in `campaigns` and `campaign_products`) [D2.1, D2.2]
+
+| Field | Control |
+|---|---|
+| Campaign name | Text, prefilled, e.g. "Loopy · December" |
+| Goal | Optional text, e.g. "Holiday gifting" |
+| Offer | Optional and **empty by default**: text, code, end date [D1.4] |
+| Products | 3 suggested product cards (packshot, title, price with sale price, one-line reason such as "On sale: $27.99, was $39.99"). Each has **Swap**, which opens a searchable catalog picker. **Add product** goes up to 5, and **Remove** goes down to 1 |
+
+The **Confirm** button reads "Looks right: write briefs".
+
+| Case | Behaviour |
+|---|---|
+| No logo found, or narrower than 200 px | Non-blocking notice: "We didn't find a sharp logo. Upload one (not used in v1 ads, kept for later)" [D1.4] |
+| A required field is empty (name, one-liner, at least 1 product) | Confirm is disabled and the field is marked |
+| A colour is missing (Firecrawl skipped) | Highlighted, with a "Pick colours" prompt. Not required |
+| A suggested product sold out since research | Its card shows "Sold out" and a swap suggestion |
+| Saving fails | Inline error with Retry. The form keeps the user's edits |
+
+### 1.5 Brief editor (pause 2, blocking)
+
+Shown in the work panel when `generateAds` is waiting for approval (§3.2). The
+chat shows a short card: "9 briefs ready for 3 products. Review them on the
+right", with **Generate** and **Cancel**.
+
+- Briefs are grouped by product. Each brief card has:
+  - an angle chip (offer, problem-solution, social-proof, lifestyle, gift,
+    feature) [D1.7]
+  - the headline, with a counter (max 40 characters)
+  - the CTA, with a counter (max 20 characters and max 4 words)
+  - a price line, read-only and formatted in code from Shopify, with a
+    "Show price" toggle
+  - the scene, max 700 characters
+  - **Remove**
+- Per product: **Add angle**, a menu of the angles allowed and not yet used,
+  up to 6 [D1.7]. Remove works down to 1.
+- Totals bar: "9 ads · about 30 s · about $0.53". The cost is per-image price
+  × 1.2 [D1.2, S2].
+- **Generate** approves the tool call. **Cancel** denies it, and the agent asks
+  what to change.
+- Edits save as the user types (debounced server action on `briefs`). Approval
+  reads the saved rows, not the tool's original input.
+
+| Case | Behaviour |
+|---|---|
+| Headline or CTA over its limit, or contains a word from the avoid list | Field turns red with the reason. Generate is disabled |
+| Brief writing failed for one product | That group shows "Couldn't write briefs for Leopard" with Retry. The other products can still go ahead |
+| Over the daily image limit (§6.4) | Generate is disabled: "You've hit today's demo limit of 60 images." |
+
+### 1.6 Ads library (work panel)
+
+A grid of 9:16 cards for the current campaign, grouped by product. Filters:
+**All · In progress · Ready · Approved · Failed**. Cards update live through
+Realtime on `ads` (§3.4).
+
+| Card state (`ads.status`) | What it shows |
+|---|---|
+| `queued` | Skeleton, "Waiting…" |
+| `generating` | Shimmer, "Drawing the ad · 0:14" (elapsed time from `status_changed_at`) |
+| `checking_text` | The image dimmed, "Checking the text" |
+| `ready` | The image, angle chip, headline. A warning badge if `warning` is set (§4.4) |
+| `failed`, no version yet | The reason in plain words, plus **Retry** and **Rewrite brief** |
+| `failed`, with a previous version (an edit failed) | The previous image, an "Edit didn't work: …" strip, **Retry** and **Dismiss** |
+| Approved | A check badge. Edit controls locked |
+| Edit or regenerate running on a ready ad | The current image with an "Updating…" overlay |
+
+Under the grid, per product: **More for Leopard** asks the agent for another
+set of briefs using angles not tried yet [D1.7]. That set goes through pause 2
+again.
+
+**Empty states**
+- No campaign yet: "Confirm your brand to start your first campaign" (links
+  to the setup screen).
+- Campaign with briefs but no ads: shows the brief editor.
+- Filter with no matches, e.g. Approved: "Nothing approved yet. Open an ad and
+  click Approve when it's ready to run."
+
+**Header actions**: **New campaign** (§2.4) and **Download approved (.zip)**,
+which is disabled when nothing is approved.
+
+### 1.7 Ad detail (drawer)
+
+- The image, large, with a toggle that outlines Meta's safe band (§6.3).
+- **Headline** and **CTA** fields. Changing one and clicking **Apply** runs
+  the edit path with no chat involved [D1.5]. Limits as in §1.5.
+- **Feedback** box: "Tell the agent what to change". It sends a chat message
+  with this ad attached (§2.2).
+- **Versions** strip: thumbnails v1…vN, each labelled with its kind and
+  feedback ("Edit: warmer light", "Regenerated: lifestyle scene"), plus
+  **Restore**. Restore makes that version current and generates nothing.
+- **Approve**: sets `approved_version_id` to the current version and locks
+  the edit controls. **Unapprove** unlocks them [D2.3].
+- **Download PNG**: the current version, at full resolution.
+- Model and cost are not shown. The marketer judges ads, not models [D1.2].
+
+| Case | Behaviour |
+|---|---|
+| A job is running on this ad | Edit, Restore and Approve are disabled, with "Updating…" |
+| OCR warning | Banner explaining it, e.g. "The headline may sit under Instagram's top bar", with **Fix text placement**. That runs an edit asking to move the text into the band |
+| Edit failed | The current image stays. Error strip with Retry |
+
+## 2. Pause points and the feedback loop
+
+### 2.1 The two pauses
+
+| # | Where | Mechanism (AI SDK v7) [R4 §5] | Resumes when |
+|---|---|---|---|
+| 1 | After research | `confirmSetup` is a tool with **no `execute`**. The client renders the setup screen and calls `addToolOutput` after the server action saves the kit and campaign | The user clicks Confirm |
+| 2 | After brief writing | `generateAds` has `toolApproval: 'user-approval'`. The client renders the brief editor and calls `addToolApprovalResponse` | The user clicks Generate (approve) or Cancel (deny) |
+
+`useChat` resumes with `sendAutomaticallyWhen` covering both completed tool
+calls and approval responses. Approvals are signed with
+`experimental_toolApprovalSecret`, so a client can't forge one [R4 §5].
+
+A third, smaller pause: `proposeStandingNote` also uses `toolApproval` (§2.3).
+`askUser` (no `execute`) is how the agent asks a clarifying question with
+quick-reply options.
+
+### 2.2 Feedback routing (agent decides) [D1.5]
+
+Selecting an ad (a click on a card, or the feedback box in its drawer) attaches
+it to the next chat message. It shows as a chip in the input ("Leopard ·
+problem-solution"), and the message carries `metadata.adId`. The server adds
+that ad's current brief and version to the agent's instructions for that turn.
+
+The chat model routes each piece of feedback by these rules, which are in its
+instructions with examples:
+
+| Feedback | Route | Tool | Image model |
+|---|---|---|---|
+| Local change: headline or CTA text, colour, light, "warmer", "less busy background", remove an object | **Edit** the current image | `editAd` | The model that made the current version [D1.5] |
+| Concept change: a different scene, angle, pose or lead message ("show it in use", "lead with the sale") | **Rewrite the brief and regenerate** | `regenerateAd` | Generate model (Sunburst) |
+| A rule: "never…", "always…", "for all ads…" | **Propose a standing note** (and also fix this ad if the user asked) | `proposeStandingNote` | n/a |
+| Unclear ("make it pop") | **Ask** with 2-3 concrete options | `askUser` | n/a |
+| About several ads ("make all of them warmer") | One `editAd` per ad, after an `askUser` confirming the count | `editAd` × n | Per ad |
+
+Every piece of feedback on an ad is stored in `feedback` with the route taken.
+The version it produced points back to it (§3.2).
+
+Direct field edits (headline or CTA in the drawer) skip the agent and always
+take the edit route [D1.5].
+
+### 2.3 Standing notes [D1.5]
+
+When feedback is general, the agent calls `proposeStandingNote` with the note
+text, a kind and a scope:
+
+- **Kind**:
+  - `avoid`: a word or claim. Confirming it adds it to the kit's `voice.avoid`.
+  - `rule`: a style or content rule, for example "no dark backgrounds".
+- **Scope**: `brand` (every campaign) or `campaign` (this one only). The agent
+  proposes one; the user can deny and say the other.
+
+The approval card reads: "Save this for all future ads? 'Never say grip' ·
+Brand-wide". Approving saves it as an active note.
+
+**How notes reach later generations**
+- The brief-writing prompt lists every active brand and campaign note and the
+  kit's `voice.avoid` as hard rules.
+- Code rejects any brief whose headline or CTA contains an avoid term
+  (case-insensitive, whole word). It asks the brief model to rewrite that
+  brief once, and if it still fails, the card is flagged in the brief editor.
+- The image prompt includes every active `rule` note under "Rules".
+- Notes never change existing ads. The confirmation says: "Applies to new
+  briefs and images. Existing ads stay as they are; regenerate one to apply
+  it."
+- Notes are listed under **Brand → Notes** in the setup screen (reachable
+  later from the workspace header). Each can be archived there.
+
+### 2.4 Later campaigns and "More"
+
+- **New campaign** (workspace header): the agent calls `confirmSetup` again in
+  campaign-only mode. The setup screen then shows only the campaign section,
+  with the brand kit read-only and an "Edit brand" link. Then pause 2 as
+  usual.
+- **More for a product**: `writeBriefs` with `excludeAngles` set to the angles
+  that product already has in this campaign, then pause 2. If every allowed
+  angle has been used, the agent says so and offers to repeat angles with new
+  scenes.
+
+## 3. Data model (Supabase)
+
+### 3.1 Conventions
+
+- Every table has `id uuid primary key default gen_random_uuid()`,
+  `owner_id uuid not null default auth.uid() references auth.users on delete
+  cascade`, and `created_at timestamptz not null default now()`. Mutable
+  tables also have `updated_at`, kept current by a trigger.
+- Enums are Postgres enums, listed in §3.3.
+- Foreign keys cascade on delete from the brand downwards.
+- Money is `numeric(10,2)` plus a `currency` text, both from Shopify
+  `/meta.json`. Prices are never parsed from model output.
+
+### 3.2 Tables
+
+```
+brands ─1:1─ brand_kits
+  │
+  ├─< products
+  ├─< standing_notes (scope brand or campaign)
+  ├─1:1─ chats ─< chat_messages
+  └─< campaigns ─< campaign_products >─ products
+          │
+          ├─< briefs ─< ads ─< ad_versions (parent_version_id → ad_versions)
+          │              ├─< jobs
+          │              └─< feedback
+          └─< standing_notes
+```
+
+**`brands`**: the store and its research status.
+
+| Column | Type | Notes |
+|---|---|---|
+| `domain` | text | Normalized host, unique per owner |
+| `store_url` | text | As entered, normalized to https |
+| `platform` | text | `'shopify'` (only value in v1) |
+| `currency` | text | From `/meta.json` |
+| `research_status` | `brand_status` | |
+| `research_step` | `research_step` | Drives the checklist in §1.3 |
+| `research_error` | text null | Plain-language reason |
+| `research_warnings` | text[] | E.g. "firecrawl_skipped" |
+
+**`brand_kits`** (primary key `brand_id`): the kit, with provenance per field
+[D1.4, R3 §3].
+
+| Column | Type | Notes |
+|---|---|---|
+| `name` | text | |
+| `logo` | jsonb | `{ url, width, height, source: 'og'\|'header'\|'upload', candidates: [{url,width,height,source}] }` |
+| `colors` | jsonb | `{ primary, accent, background, text }`, hex. Firecrawl `branding` plus the logo's own colours. Shopify theme variables are not used [D1.4] |
+| `fonts` | jsonb | `{ heading, body }` |
+| `one_liner` | text | ≤ 120 chars |
+| `proof_points` | jsonb | `[{ text, source_quote, source_url }]`, ≤ 5, concrete claims only |
+| `audience` | jsonb | `{ summary, segments: text[] }` |
+| `voice` | jsonb | `{ adjectives: text[3], sample_lines: text[], avoid: text[] }` |
+| `imagery_style` | text | |
+| `default_cta` | text | ≤ 20 chars |
+| `set_aside` | jsonb | `[{ text, reason }]`: time-limited promotions the research model left out |
+| `provenance` | jsonb | `{ <field>: { source: 'scraped'\|'inferred'\|'user'\|'missing', url?, at } }` |
+| `sources` | jsonb | Raw research inputs (meta description, Firecrawl `branding` and `json`), kept for debugging and re-inference |
+| `research_model` | text | The model id that actually wrote the kit (primary or fallback) |
+| `confirmed_at` | timestamptz null | Set by pause 1 |
+
+Rule for any later re-scrape: a field whose provenance is `user` is never
+overwritten [D1.4].
+
+**`products`**: the Shopify catalog, all products, upserted on research.
+
+| Column | Type | Notes |
+|---|---|---|
+| `brand_id` | uuid | |
+| `shopify_id` | bigint | Unique per brand |
+| `handle`, `title`, `product_type` | text | |
+| `tags` | text[] | |
+| `price`, `compare_at_price` | numeric(10,2) | Of the first available variant. `compare_at_price` is null unless it is above `price` |
+| `available` | boolean | Any variant available |
+| `images` | jsonb | `[{ url, width, height, alt, kind: 'packshot'\|'lifestyle', variant_ids }]`. GIFs dropped. `kind` is packshot if it is linked to a variant, else lifestyle [S1] |
+| `page_copy` | jsonb null | `{ description, benefits: text[] }` from a Firecrawl scrape of the product page, fetched once when the product is first used in a campaign |
+| `published_at` | timestamptz | From Shopify, used for "new" |
+
+**`campaigns`**: a named run with an optional goal and offer [D2.2].
+
+| Column | Type | Notes |
+|---|---|---|
+| `brand_id` | uuid | |
+| `name` | text | |
+| `goal` | text null | |
+| `offer` | jsonb null | `{ text, code?, ends_at? }`. The `offer` angle is allowed only when this is set [D1.7] |
+
+**`campaign_products`**: primary key (`campaign_id`, `product_id`); also
+`position` int, and `reason` text (the agent's one-line reason; null if the
+user picked the product).
+
+**`briefs`**: one per ad concept. Mutable; ad versions keep a snapshot.
+
+| Column | Type | Notes |
+|---|---|---|
+| `campaign_id`, `product_id` | uuid | |
+| `angle` | `ad_angle` | |
+| `headline` | text | ≤ 40 chars |
+| `cta` | text | ≤ 20 chars, ≤ 4 words |
+| `show_price` | boolean | The price text itself is formatted in code |
+| `scene` | text | ≤ 700 chars |
+| `reference_image_url` | text | The packshot chosen in code (§4.4) |
+| `status` | `brief_status` | |
+| `set_no` | int | 1 for the first set, +1 for each "More" |
+| `model` | text | The model id that wrote it |
+
+**`ads`**: one card in the library. Holds the live state that the UI subscribes
+to.
+
+| Column | Type | Notes |
+|---|---|---|
+| `campaign_id`, `brief_id`, `product_id` | uuid | |
+| `status` | `ad_status` | The state of the latest job |
+| `status_changed_at` | timestamptz | For the elapsed-time label |
+| `current_version_id` | uuid null | FK → `ad_versions` |
+| `approved_version_id` | uuid null | Set means approved and locked [D2.3] |
+| `approved_at` | timestamptz null | |
+| `warning` | text null | OCR miss after two tries (§4.4) |
+| `error` | text null | Plain-language reason of the last failure |
+
+**`ad_versions`**: one row per image that ever became visible. Append-only
+[D1.5].
+
+| Column | Type | Notes |
+|---|---|---|
+| `ad_id` | uuid | |
+| `version_no` | int | 1, 2, 3… per ad |
+| `parent_version_id` | uuid null | The version edited or replaced |
+| `kind` | `version_kind` | `generate` \| `edit` \| `regenerate` |
+| `model` | text | The image model that made it. Edits read this [D1.5] |
+| `prompt` | text | Exactly what was sent |
+| `brief_snapshot` | jsonb | The brief at the time |
+| `feedback_id` | uuid null | FK → `feedback` |
+| `instruction` | text null | The edit instruction (also covers direct field edits) |
+| `image_path` | text | `{owner_id}/{ad_id}/{version_id}.png` in `ad-images` |
+| `image_url` | text | Public URL |
+| `width`, `height` | int | As returned by the model |
+| `ocr` | jsonb | `{ headline: {text, exact, box}, cta: {…}, in_safe_band, attempts }` |
+| `cost_usd` | numeric(10,4) | From Gateway generation info |
+| `latency_ms` | int | |
+
+**`feedback`**: everything the user said about an ad, and how it was routed.
+
+| Column | Type | Notes |
+|---|---|---|
+| `ad_id` | uuid null | Null for campaign-level feedback |
+| `campaign_id` | uuid | |
+| `text` | text | |
+| `route` | `feedback_route` | |
+| `source` | text | `'chat'` \| `'field'` (direct headline or CTA edit) |
+
+**`standing_notes`**
+
+| Column | Type | Notes |
+|---|---|---|
+| `brand_id` | uuid | |
+| `campaign_id` | uuid null | Null means brand-wide |
+| `kind` | `note_kind` | `avoid` \| `rule` |
+| `text` | text | |
+| `status` | `note_status` | `active` \| `archived` |
+| `feedback_id` | uuid null | Where it came from |
+
+`avoid` notes are also copied into `brand_kits.voice.avoid` (or applied as a
+campaign-level avoid if the scope is campaign). The note row is the record of
+where the rule came from.
+
+**`jobs`**: one row per background run on an ad (§5).
+
+| Column | Type | Notes |
+|---|---|---|
+| `ad_id` | uuid | |
+| `kind` | `job_kind` | `generate` \| `edit` \| `regenerate` |
+| `status` | `job_status` | |
+| `input` | jsonb | `{ instruction?, brief_snapshot, source_version_id? }` |
+| `attempts` | jsonb | Log: `[{ phase, model, ms, ok, error? }]` |
+| `started_at`, `heartbeat_at`, `finished_at` | timestamptz | |
+| `error` | text null | |
+| `result_version_id` | uuid null | |
+
+**`chats`** (one per brand) and **`chat_messages`**: `chat_messages` has
+`chat_id`, `message_id` (text, from `createIdGenerator`), `role`, `parts`
+(**`json`, not `jsonb`**, to keep key order for prompt caching [R4 §5]) and
+`metadata` (json).
+
+### 3.3 Enums
+
+| Enum | Values |
+|---|---|
+| `brand_status` | `researching`, `needs_confirmation`, `ready`, `research_failed` |
+| `research_step` | `detect`, `catalog`, `branding`, `inferring`, `suggesting`, `done` |
+| `brief_status` | `proposed`, `approved`, `discarded` |
+| `ad_angle` | `offer`, `problem-solution`, `social-proof`, `lifestyle`, `gift`, `feature` |
+| `ad_status` | `queued`, `generating`, `checking_text`, `ready`, `failed` |
+| `version_kind` | `generate`, `edit`, `regenerate` |
+| `job_kind` | `generate`, `edit`, `regenerate` |
+| `job_status` | `queued`, `running`, `succeeded`, `failed` |
+| `feedback_route` | `edit`, `regenerate`, `standing_note`, `clarify` |
+| `note_kind` | `avoid`, `rule` |
+| `note_status` | `active`, `archived` |
+
+**Ad status transitions**
+- `queued → generating → checking_text → ready`
+- Any running state → `failed`
+- `ready` or `failed` → `generating` (when an edit, regenerate or retry starts)
+
+Approval is not a status. It is `approved_version_id`, so an approved ad still
+has a normal job status.
+
+### 3.4 Realtime
+
+These tables are in the `supabase_realtime` publication. The browser
+subscribes to `postgres_changes` with a row filter. Realtime respects RLS, so
+each visitor only receives their own rows.
+
+| Table | Filter | Events | Columns the UI reacts to |
+|---|---|---|---|
+| `ads` | `campaign_id=eq.{id}` | INSERT, UPDATE | `status`, `status_changed_at`, `current_version_id`, `approved_version_id`, `warning`, `error` |
+| `ad_versions` | `ad_id=in.(…)` for the open campaign | INSERT | `image_url`, `kind`, `version_no` (version strip, new image) |
+| `brands` | `id=eq.{id}` | UPDATE | `research_status`, `research_step`, `research_warnings` |
+
+Everything else (briefs, kit, notes) is read on navigation and after the
+user's own server actions. It doesn't change behind the user's back.
+
+### 3.5 Auth and RLS [D2.4]
+
+- **Anonymous sign-in.** On the first visit with no session, the app calls
+  `supabase.auth.signInAnonymously()`. Anonymous users get the
+  `authenticated` role.
+  - Needs: anonymous sign-ins switched on in the Supabase project, and a
+    `proxy.ts` that refreshes the session cookie. That proxy was deferred in
+    #5 until auth existed.
+  - Supabase's built-in rate limit on anonymous sign-ins (per IP) stays on.
+- **RLS on every table.** For the `authenticated` role, one policy for each of
+  select, insert, update and delete: `owner_id = auth.uid()`. `anon` gets no
+  policies.
+- **Server writes**:
+  - Server actions and the chat route use `server.ts` (the user's session), so
+    RLS applies.
+  - Background jobs have no user session. They use `admin.ts` (secret key),
+    load the job row first, and act only on rows with that job's `owner_id`.
+- **Storage**: `ad-images` stays public-read with server-only writes [#5].
+  Paths start with `owner_id`. Uploaded logos go to
+  `{owner_id}/brands/{brand_id}/logo.{ext}`.
+- **Accepted risk**: clearing cookies loses the workspace. Fine for a demo.
+  "Save your work" (linking an email to the anonymous user) is a possible
+  later issue.
+
+## 4. Agent and tools
+
+### 4.1 The chat route
+
+`POST /api/chat` (route handler, `maxDuration = 300`):
+- Runs `streamText` with the **chat model** and the tools below, stopping
+  after 12 steps.
+- `instructions` is built per request:
+  - the role and routing rules (§2.2)
+  - the brand kit summary and active notes
+  - the open campaign's ads (id, product, angle, headline, status)
+  - the attached ad (if any)
+- Saves `UIMessage[]` to `chat_messages` in `onEnd`, and calls
+  `result.consumeStream()` so the save happens even if the tab closes
+  [R4 §5].
+- Anthropic prompt caching is set explicitly on the instructions block
+  [D1.8].
+- Resumable streams (Redis) are out of scope. Anything long-running is
+  persisted to the database instead.
+
+### 4.2 Tools
+
+Model roles are named as in §6.1. **Text fallback** means: on a Gateway 429,
+a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
+
+| Tool | Input | Output | Model | Pause | Failure behaviour |
+|---|---|---|---|---|---|
+| `researchStore` | `{ brandId }` | `{ ok, productsCount, kitFieldsMissing[], suggestedProductIds[], warnings[] }`, streamed as preliminary results, one per step (`async *` execute) | `research` (+ text fallback) | none | See §1.3. Shopify failure after detection: `ok: false` with a reason, and the agent offers Retry. Firecrawl failure: skip and warn. Model failure: fallback, then `ok: false` with a "fill it in myself" option. Never throws to the chat |
+| `confirmSetup` | `{ brandId, mode: 'brand_and_campaign' \| 'campaign_only' }` | Client output: `{ campaignId }` | none | **Pause 1** (no `execute`) | If the user leaves, the call stays open. Reopening the workspace shows the setup screen again from the saved state |
+| `writeBriefs` | `{ campaignId, productIds?, perProduct = 3, excludeAngles? }` | `{ briefIds[], perProduct: [{ productId, angles[], error? }] }` | `briefs` (+ text fallback) | none | Runs per product in parallel. A product whose call fails twice (primary, then fallback) returns an `error` and the others continue. Code checks (§4.3) reject a bad brief, and the model rewrites it once |
+| `generateAds` | `{ campaignId, briefIds[] }` | `{ adIds[] }`, returned straight away | none (starts jobs) | **Pause 2** (`toolApproval: 'user-approval'`) | Reads the briefs from the database after approval. Checks the daily limit (§6.4) before creating anything. If starting a job fails, that ad is marked `failed` with Retry and the rest go ahead |
+| `editAd` | `{ adId, instruction, feedbackText? }` | `{ jobId }` | The image model that made the current version | none | Refused if the ad is approved ("Unapprove it first") or a job is running. Job failures as in §4.4 |
+| `regenerateAd` | `{ adId, feedbackText }` | `{ jobId, brief }` | `briefs` rewrites the brief with the feedback (+ text fallback), then the generate model | none | If the brief rewrite fails, the agent says so and the ad is unchanged. Image failures as in §4.4 |
+| `proposeStandingNote` | `{ text, kind, scope, feedbackId? }` | `{ noteId }` | none | `toolApproval: 'user-approval'` | Denied: the agent asks how to change it |
+| `askUser` | `{ question, options[] }` | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
+
+Not agent tools, only direct server actions: approve, unapprove, restore a
+version, edit the headline or CTA field (starts the same edit job as
+`editAd`), retry a failed ad, the brief editor edits, the setup screen saves,
+and downloads. Approving is a human act, so the agent can't approve [D2.3].
+
+### 4.3 Research and brief details
+
+**`researchStore` steps**
+1. `detectStore(url)`: `/meta.json`, then `/products.json?limit=1` [D1.3].
+2. `fetchCatalog`: `/products.json` paginated, 250 per page. Upsert into
+   `products`.
+3. In parallel, each with a 30 s timeout:
+   - Firecrawl `scrape` of the homepage with `branding`, `json` (schema: voice,
+     value prop, audience, proof points) and `images`
+   - The logo candidates: og:image and the header image
+4. The research model writes the inferred kit fields as structured output.
+   - Inputs: Firecrawl's output, the `/meta.json` description, and a compact
+     list of up to 60 candidate products (available, with a packshot).
+     Candidates are ranked in code: bestseller or new tags, then on sale, then
+     newest.
+   - The prompt tells it to set time-limited promotions, discounts and
+     seasonal campaigns aside, into `set_aside` [D1.8].
+   - Every proof point and voice sample line must quote its source (S3
+     method). Code drops any that don't match the source text.
+   - The same call picks 3 products with a one-line reason each.
+5. Save the kit with provenance, set `research_status = needs_confirmation`,
+   and return.
+
+`detectStore` and `fetchCatalog` live behind one interface, so a
+Firecrawl-only path can be added later (#24) [D1.3].
+
+**Brief writing**
+- Before writing, the product page is scraped once with Firecrawl into
+  `products.page_copy`, and `/products/<handle>.js` adds image alt text
+  [D1.3]. If Firecrawl fails, the model gets the Shopify title, tags and
+  `body_html` instead, and is told the copy is thin.
+- Schema: an array of exactly `perProduct` briefs (`min`/`max` in the schema,
+  not only in the prompt [S3]). Each brief has `angle`, `headline`, `cta`,
+  `show_price` and `scene`.
+- Checks in code:
+  - all angles distinct
+  - `offer` allowed only if the campaign has an offer
+  - `social-proof` allowed only if the kit has proof points
+  - length limits
+  - no avoid terms
+- `price_text` is formatted by code, never by the model: "$27.99 (was
+  $39.99)" when on sale, otherwise "$42.99" [S3].
+
+### 4.4 Image generation, check and failure policy
+
+**Generation**
+- The reference image is the product's first available-variant packshot
+  (`kind = 'packshot'`), fetched from the Shopify CDN with `&width=2048`. GIFs
+  are excluded [S1]. Lifestyle photos aren't sent in v1 (S2: one reference
+  was as good as three).
+- The prompt holds:
+  - the brief scene
+  - the exact headline and CTA in quotes
+  - the price text if shown
+  - the kit's colours, `imagery_style` and voice adjectives
+  - the active `rule` notes
+  - placement in pixel terms: "all text between y=270 and y=1245 of 1920,
+    and at least 65 px from each side". S2 found placement misses partly came
+    from vague wording.
+- Call settings come from `IMAGE_MODELS` in §6.2. Each image call has a 120 s
+  abort timeout and SDK `maxRetries: 2`. Any `warnings` are logged into
+  `jobs.attempts`.
+
+**Edit**
+- The current version's image plus the instruction: "Change only X. Keep the
+  product, layout, text and everything else the same."
+- A headline or CTA change is the instruction "Change only the headline to
+  '<new>'" [D1.1].
+
+**OCR check** (after every generate, edit and regenerate) [D1.1]
+- The `ocr` model returns the text it reads with bounding boxes, as
+  structured output.
+- Code compares the result:
+  - Headline and CTA must match exactly (case and punctuation; curly and
+    straight apostrophes count as equal).
+  - All text boxes must sit inside the safe band (§6.3).
+- On a miss, generate or edit **once more**. The prompt names the problem
+  ("the headline was above the top margin" or "the CTA read 'Shop Nw'").
+- If the second try also misses, keep the better result: exact text first,
+  then in the band. Mark the ad `ready` with a `warning`. The drawer then
+  offers **Fix text placement**.
+- If the OCR model itself fails: try the text fallback. If that fails too,
+  mark the ad `ready` with the warning "Text not checked".
+
+**Failure matrix (per ad, never blocks other ads)**
+
+| Failure | Generate / regenerate | Edit |
+|---|---|---|
+| Gateway 429 or 5xx after the SDK's 2 retries | Run once on `imageFallback` (Nano Banana) [D2.6]. The version records that model, so later edits use it | Fail. Don't switch models, so an edit never changes the look [D1.5]. "The image model is busy. Try again in a minute." Retry |
+| Refusal (content filter, `NoImageGeneratedError` with no retryable cause) | Run once on `imageFallback`. If that also refuses, fail: "The image model declined this brief." **Rewrite brief** opens the drawer feedback with a suggestion | Fail: "The image model declined this edit." The current image stays |
+| Timeout (120 s per call) | Counts as a 5xx | Same as a 5xx |
+| OCR miss twice | `ready` with a warning (above) | Same |
+| Storage upload fails | Retry the upload once. Then fail: "Couldn't save the image." The image is lost; Retry regenerates | Same |
+| Job never finishes (process killed, deploy) | Stale sweep marks it failed: "This took too long." Retry (§5.3) | Same, and the current image stays |
+| Time budget almost spent (§5.2) | Finish with the best result so far, or fail with Retry | Same |
+
+## 5. Background jobs [D1.6, D2.5]
+
+### 5.1 How a job starts
+
+1. The caller (`generateAds`, `editAd`, `regenerateAd`, or a server action such
+   as a field edit or Retry) inserts a `jobs` row (`queued`). It sets the ad's
+   `status = 'queued'` (new ads) or leaves the image in place and sets
+   `status = 'generating'` on the first claim (existing ads).
+2. The caller sends `POST /api/jobs/run` with `{ jobId }` and the header
+   `x-job-secret: $JOB_SECRET`. It awaits only the response, which arrives in
+   well under a second. Batch callers send all of these in parallel.
+3. The route handler (`export const maxDuration = 300`):
+   - checks the secret
+   - **claims** the job with a conditional update: `queued → running` where
+     `status = 'queued'`. A duplicate request claims nothing and returns 200.
+   - schedules `runAdJob(jobId)` with **`after()`**
+   - returns `202`
+4. `runAdJob` runs in that route's own invocation, so each ad has its own
+   300 s budget. Phases:
+   - `prepare`: load the brief, kit, notes and reference image
+   - `image`
+   - `upload` to Storage
+   - `ocr`
+   - `finalize`: insert into `ad_versions`, then update the ad
+   Each phase writes `ads.status` and `jobs.heartbeat_at`.
+
+The origin for the internal request comes from the incoming request URL.
+Preview deployments behind Vercel Deployment Protection also need the
+`x-vercel-protection-bypass` header with `VERCEL_AUTOMATION_BYPASS_SECRET`.
+
+### 5.2 Time budget
+
+- `maxDuration = 300` s: the Vercel default with Fluid compute, which works on
+  any plan.
+- The job keeps a deadline at 280 s. Before starting any image call it checks
+  that at least 125 s remain, otherwise it stops.
+- The worst normal path: generate (≤ 120 s), OCR (about 10 s), one retry
+  generate (≤ 120 s), OCR. That's about 260 s.
+- A fallback that doesn't fit the budget is skipped, and the ad fails with
+  Retry. Retry is a fresh job with a fresh budget.
+- Typical time is about 40 s (Sunburst p50 26 s plus OCR) [S2].
+
+### 5.3 Durability and the stale sweep
+
+`after()` is best-effort: the work is lost if the instance crashes or a new
+deploy replaces it. The Next.js docs say so, and recommend Workflow SDK for
+work that must finish (`node_modules/next/dist/docs/app/guides/background-jobs.md`).
+We accept the loss and make it visible:
+
+- `sweepStaleJobs(ownerId)` marks any `running` or `queued` job whose
+  `heartbeat_at` (or `created_at`) is older than 330 s as `failed`. It sets the
+  ad to `failed` with "This took too long."
+- It runs when a campaign page loads, and at the start of every new job for
+  that owner.
+- A lost job becomes a failed card with Retry. Nothing gets stuck in
+  "Drawing…" forever.
+- `runAdJob` is written as idempotent phases that pass data along, so moving
+  to Workflow SDK later (each phase a `'use step'`) doesn't change its logic
+  [D2.5].
+
+### 5.4 Research is not a background job
+
+- Research runs inside the `researchStore` tool call in the chat route, so its
+  progress streams into the chat. It takes about 60-90 s, within the route's
+  300 s.
+- It also writes each step to `brands.research_step`, so a reload shows
+  progress.
+- `consumeStream()` lets it finish if the tab closes.
+- If the instance dies, the brand stays `researching` with an old
+  `updated_at`. The workspace treats that as failed after 5 minutes and
+  offers Retry.
+
+## 6. Config
+
+All in `src/lib/config.ts`, server-only except the limits the UI shows.
+
+### 6.1 Model roles (one constant each) [D1.2, D1.8, D2.6, D2.7]
+
+```ts
+export const MODELS = {
+  research:      'anthropic/claude-fable-5.2',
+  briefs:        'openai/gpt-6.2-astra',
+  chat:          'anthropic/claude-haiku-5.5',
+  ocr:           'anthropic/claude-sonnet-5.5',
+  textFallback:  'openai/gpt-6-luna',
+  imageGenerate: 'openai/gpt-image-2.6-sunburst',
+  imageFallback: 'google/gemini-nano-banana-2.1',
+  // Off in v1. Switches on only if #22's cross-model edit test passes [D1.5]:
+  imageEditCrossModel: null as string | null, // candidate: 'google/gemini-nano-banana-2.1'
+  // Configured, no v1 flow uses it [D1.2, open part]:
+  imageDraft:    'bfl/flux-3.1-image',
+} as const;
+```
+
+The edit model is not a constant. It is `ad_versions.model` of the version
+being edited, unless `imageEditCrossModel` is set.
+
+### 6.2 Per-model image settings [S2]
+
+```ts
+export const IMAGE_MODELS = {
+  'openai/gpt-image-2.6-sunburst': {
+    call: 'generateImage', size: '1088x1920',
+    providerOptions: { openai: { quality: 'high' } },
+    output: { width: 1088, height: 1920 }, pricePerImage: 0.049,
+  },
+  'google/gemini-nano-banana-2.1': {
+    call: 'generateText', // Gemini image models return result.files
+    providerOptions: { google: { imageConfig: { aspectRatio: '9:16', imageSize: '2K' } } },
+    output: { width: 1536, height: 2752 }, pricePerImage: 0.062,
+  },
+  'bfl/flux-3.1-image': {
+    call: 'generateImage', size: '1088x1920', // never aspectRatio: 750x1333 at 7x the price
+    output: { width: 1088, height: 1920 }, pricePerImage: 0.021,
+  },
+} as const;
+export const COST_BUFFER = 1.2; // concurrent runs billed ~20% above per-image price [S2]
+```
+
+- Images are stored at the size the model returns. A model's output is 9:16 to
+  within 0.4%, so v1 has no crop step and no image library.
+- The 1088 px width is 8 px wider than 1080; the safe band is computed in
+  fractions, so it applies at any size.
+
+### 6.3 Safe band (Meta Stories and Reels) [D1.1, S2]
+
+```ts
+export const SAFE_BAND = { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01 };
+// On 1080x1920: text allowed in y 269..1248, x 65..1015.
+```
+
+### 6.4 Limits
+
+```ts
+export const LIMITS = {
+  briefsPerProduct: { default: 3, min: 1, max: 6 },        // [D1.7]
+  productsPerCampaign: { suggested: 3, min: 1, max: 5 },   // [D2.1]
+  headlineMaxChars: 40, ctaMaxChars: 20, ctaMaxWords: 4, sceneMaxChars: 700, // [S3]
+  oneLinerMaxChars: 120, proofPointsMax: 5,                // [R3]
+  ocrAttempts: 2,                                          // [D1.1]
+  job: { maxDurationS: 300, deadlineMs: 280_000, minMsForImageCall: 125_000,
+         imageCallTimeoutMs: 120_000, staleAfterMs: 330_000 },  // [D2.5]
+  firecrawlTimeoutMs: 30_000, storeDetectTimeoutMs: 5_000,
+  imagesPerOwnerPerDay: 60, // spend guard for anonymous visitors [D2.4]
+} as const;
+```
+
+### 6.5 Environment variables
+
+The existing ones (CLAUDE.md), plus:
+- `JOB_SECRET`: for the internal job route.
+- `AI_APPROVAL_SECRET`: for `experimental_toolApprovalSecret`.
+- `VERCEL_AUTOMATION_BYPASS_SECRET`: preview deployments only, if Deployment
+  Protection is on.
+
+## 7. Out of scope for v1
+
+| Item | Status |
+|---|---|
+| Non-Shopify stores | #24 |
+| Logo composited onto ads | #23 |
+| Cross-model edits and the taste re-test | #22 |
+| A model picker, or a draft/final switch | [D1.2] |
+| Pushing to Meta | Not planned |
+| Teams, real accounts, linking an email to the anonymous user | Not planned |
+| Resumable chat streams (Redis) | Not planned |
+| Re-running research on an existing brand | The provenance rule in §3.2 is ready for it |
+
+## 8. Open risks to watch in eng
+
+- **Anonymous visitors and spend.** The daily image cap limits the damage. If
+  abuse appears, add Turnstile to anonymous sign-in.
+- **`after()` durability** (§5.3). If the stale sweep fires often in
+  production, move to Workflow SDK.
+- **Deployment Protection** blocking the internal job request on previews
+  (§5.1).
+- **OCR model and fallback costs.** Not measured in the app yet. Log the cost
+  per check.

@@ -18,3 +18,4 @@ truth; if the two disagree, fix the doc and republish the explainer.
 | [extraction.md](extraction.md) | [How Extraction Works](https://claude.ai/artifact/9tsyNQawaNBx5Pbu65zXSs) |
 | [image-gen.md](image-gen.md) | [How Image Generation Works](https://claude.ai/artifact/7fY62oAj2fcWNQdC8htLqv) |
 | [../decisions.md](../decisions.md) (D1, #10) | [Ads Manager Decisions](https://claude.ai/artifact/D7a835jPr8Uj8BWzvjuPhj) |
+| [../spec.md](../spec.md) (D2, #4) | [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) |

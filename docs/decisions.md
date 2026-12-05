@@ -167,3 +167,60 @@
 - Rejected:
   - **A Draft / Final switch**: can be added later as one switch, since each role is a config constant.
   - **A full model picker**: exposes internals and multiplies testing.
+
+## 2026-12-05: Products for a run: the agent suggests 3, the user edits them at pause 1 (#4, D2.1)
+- Decision: research picks 3 products, each with a one-line reason (on sale, bestseller or new tag, newest). They appear in the "This campaign" section of the setup screen, where the user can swap, add (up to 5) or remove (down to 1) products from a searchable catalog picker. Confirming the screen confirms the products.
+- Why: the agent does the work and the user steers (brief). Loopy has 238 products, so an empty picker is a chore. A wrong product would waste a whole batch, so the pick is confirmed at the pause that already exists.
+- Rejected: **user picks from the full catalog** (starts with an empty choice); **agent picks with no confirm** (a wrong product costs a batch).
+
+## 2026-12-05: A campaign is a named run with an optional goal and offer (#4, D2.2)
+- Decision: a campaign = name + optional goal + optional offer + its chosen products, plus the briefs and ads made for them. A brand can have many campaigns. The offer lives on the campaign, empty by default, and the `offer` angle is allowed only when it is set. Standing notes are scoped to the brand or to one campaign.
+- Why: offers and goals are time-bound like campaigns, and the brief asks us to persist campaigns, so they should mean something. This also gives campaign-scoped notes a home.
+- Amends D1.4: the `offer` field is asked on the same setup screen, but it is stored on the campaign instead of the brand kit.
+- Rejected: **one implicit campaign per brand**: simpler, but campaign notes and offers lose their meaning.
+
+## 2026-12-05: Approve = lock the version + download (#4, D2.3)
+- Decision: Approve sets `ads.approved_version_id` to the current version and locks the edit controls until Unapprove. Approved ads appear under an Approved filter and can be downloaded as a PNG, alone or as a zip of the campaign's approved ads. No push to Meta. Approval is a direct UI action, not an agent tool.
+- Why: R2 found no tool with an approval state. A status plus a file the marketer can take to Ads Manager is what makes it a manager, not just a generator. Approval is a human decision, so the agent can't do it.
+- Rejected: **status only** (the user can't take the ads anywhere); **pushing to Meta** (out of scope, needs OAuth and an ad account).
+- Consequence for eng: the zip needs a small library, chosen and logged in the eng issue.
+
+## 2026-12-05: Anonymous Supabase sign-in, one workspace per visitor (#4, D2.4)
+- Decision: on the first visit the app calls `signInAnonymously()`. Every table has `owner_id = auth.uid()` and RLS policies for select, insert, update and delete on that. `proxy.ts` refreshes the session. Background jobs use the secret key and act only on their job's `owner_id`. There is a spend guard of 60 images per visitor per day.
+- Why: reviewers open the same deployed URL, and with one shared user they would see and change each other's brands. Anonymous auth gives each visitor a private workspace with no login screen. Realtime respects RLS, so the browser can subscribe directly.
+- Rejected: **one shared demo user with anon read policies**: simplest, but reviewers collide and every brand is public.
+- Accepted risk: clearing cookies loses the workspace; anyone can spend Gateway credit up to the cap.
+
+## 2026-12-05: Background jobs: one internal route call per ad, work in `after()`, plus a stale sweep (#4, D2.5)
+- Decision (settles the open part of D1.6):
+  - The caller inserts a `jobs` row and `POST`s `/api/jobs/run` with `{ jobId }` and a `JOB_SECRET` header.
+  - The route claims the job with a conditional update (`queued → running`), schedules the work with `after()` and returns 202.
+  - The route sets `maxDuration = 300`, so each ad gets its own invocation and its own 300 s budget.
+  - The job keeps a 280 s deadline and needs 125 s left to start any image call.
+  - `sweepStaleJobs` marks jobs with no heartbeat for 330 s as failed, so lost work becomes a failed card with Retry.
+- Why:
+  - The Next.js 16 docs (`node_modules/next/dist/docs/app/guides/background-jobs.md`, `functions/after.md`, `route-segment-config/maxDuration.md`): `after()` runs for up to the route's `maxDuration` and is best-effort.
+  - One route call per ad keeps D1.6's point that ads must not share one time limit or wait on each other.
+  - 300 s is the Fluid compute default on every Vercel plan and covers generate + OCR + one retry (about 260 s worst case). The S2 typical case is about 40 s.
+  - The stale sweep turns `after()`'s failure mode (work lost on crash or deploy) into a visible, retryable state.
+- Rejected:
+  - **`after()` inside the chat route for the whole batch**: every ad would share the chat request's single time limit, which is what D1.6 set out to avoid.
+  - **Workflow SDK / Vercel Workflow**: the Next docs recommend it for work that must finish, and on Vercel it needs no setup. But D1.6 rejected a durable workflow product for a 3-ad batch. `runAdJob` is written as idempotent phases so it can move to `'use step'` later if the sweep fires often.
+  - **Fire-and-forget `fetch` without awaiting the 202**: on serverless the request may never be sent.
+
+## 2026-12-05: Image fallback: Nano Banana, once, for new images only (#4, D2.6)
+- Decision: if Sunburst refuses a generate/regenerate job or still returns 429/5xx/timeout after the SDK's 2 retries, the job runs the same prompt once on `google/gemini-nano-banana-2.1`. The version records that model, so later edits of that ad use Nano Banana too (D1.5). Edits never fall back. If both fail, the ad fails with a plain reason, plus Retry and Rewrite brief.
+- Why: in S2, Nano Banana was never judged the wrong product and never faked empty space. Its weaker safe-band rate (7/10) is what the OCR check catches. A fallback means fewer dead-end cards.
+- Rejected: **no fallback** (more failed cards); **Flux as fallback** (text outside the safe band 7/10 and refused 4 Leopard jobs in S2).
+
+## 2026-12-05: OCR check model: Claude Sonnet 5.5 (#4, D2.7)
+- Decision: the OCR / safe-band check (D1.1) uses `anthropic/claude-sonnet-5.5`, with `openai/gpt-6-luna` as the text fallback. If both fail, the ad is shown with the warning "Text not checked".
+- Why: S2 ran this exact check with Sonnet 5.5 (60/60 strict matches and usable bounding boxes), so it is proven in our pipeline.
+- Rejected: **Haiku 5.5** (one fewer model and cheaper, but its OCR and box accuracy weren't tested).
+
+## 2026-12-05: Smaller spec choices (#4, D2.8)
+- **Research runs inside the chat tool, not as a background job.** It takes about 60-90 s, within the chat route's 300 s. It streams progress into the chat (preliminary tool results) and writes each step to `brands.research_step`, so a reload still shows progress. `consumeStream()` finishes it if the tab closes. Rejected: a research job (less "streaming done right", and one more moving part).
+- **One chat per brand**, stored as `UIMessage` parts in a `json` column (key order kept for prompt caching, R4). Rejected: one chat per campaign (research happens before any campaign exists).
+- **No crop step and no image library in v1.** Images are stored at the size the model returns (Sunburst 1088x1920, Nano Banana 1536x2752: both 9:16 within 0.4%). The safe band is computed in fractions. Rejected: adding `sharp` just to trim 8 px.
+- **Price text is formatted in code** from Shopify data. The brief model only chooses `show_price` (S3: Carbon corrupted price strings).
+- **Each pause uses the AI SDK mechanism it fits** (R4): setup is a no-`execute` tool (the user supplies data), and briefs and standing notes use `toolApproval` (the user approves an action). Brief edits are saved to the database, and `generateAds` reads them after approval.
