@@ -19,9 +19,35 @@ The models spelled the copy exactly in every one of 60 images. They often failed
 
 So the model draws the text. After every image we read the text back with a vision model, and check it is exact and clear of the areas Instagram covers with its own buttons. If not, we retry.
 
-Models by role:
+Models:
 - **New ads**: GPT Image 2.6 Sunburst. It always got the text and the product right.
-- **Edits**: Nano Banana. It changes what you ask for and leaves the rest alone.
-- **Fast drafts**: Flux, at 5 seconds and 2 cents.
+- **Edits**: the same model that made the ad. Sunburst's own edits changed only what was asked. We didn't test whether another model editing a Sunburst ad would change its look, so edits don't switch models. Nano Banana, the tightest editor in our tests, is a candidate once that test passes.
+- **No model picker.** The marketer judges ads, not models. A faster draft model (Flux, 5 seconds and 2 cents) is set up but not used, because it often put text where Instagram's buttons cover it.
 
 Each model is a config change. Taste gets re-tested once the real prompts exist.
+
+## Research: Shopify for facts, Firecrawl for the brand
+v1 supports Shopify stores, as the brief allows. Every Shopify store exposes its whole catalog at public URLs: exact prices, sale prices, variants, stock and every product photo, free and in about a second. Firecrawl renders the site, so it sees the colours and fonts the brand actually uses, and it reads the voice, value proposition and product copy. Its product extraction gave different prices and variants on two runs of the same page, so we don't use it for facts an ad states. A store that isn't on Shopify gets a clear message. Supporting other stores is a fallback we can add behind the same interface.
+
+## Brand kit: scrape, infer, ask
+- **Scraped**: name, logo, colours, fonts, concrete proof points (review count, warranty).
+- **Inferred**: the one-liner, audience, voice, imagery style and default call to action. A marketer would rather edit a good draft than write these from scratch.
+- **Asked**: the current offer (it's a promise to customers and changes often), words or claims to avoid, and a logo if we can't find a good one.
+
+The agent stops once, on one prefilled screen, until the user confirms the kit. Inferred fields are flagged. This matters: on Loopy the holiday campaign leaked into the inferred voice and audience, and a wrong kit would spoil every ad after it. Each field remembers where it came from, so a re-scrape never overwrites the user's edits.
+
+v1 ads carry no logo. Meta already shows the brand's name and avatar above every ad. The model draws the layout, so a logo added by code risks looking pasted on.
+
+## Generating: three ads, three angles, briefs first
+Each run makes three ads per product, each built on a different selling angle (the offer, a problem it solves, social proof, lifestyle, a gift, a feature). The agent only picks angles the brand can back: no offer ad unless the user gave an offer. Before any image is made, the user sees the three briefs (angle, headline, call to action, scene) and can edit them or ask for more or fewer. That is the second pause, and it catches a wrong angle before it costs an image.
+
+Why not 20? Reviewing 20 ads is triage, not steering. Three ads that each make a different argument are more useful to a marketer than many that only look different.
+
+Images take about 30 seconds each, so they run in the background, one job per ad. Each card shows its own progress, the page survives a reload, and if one ad fails it gets its own retry button while the others finish.
+
+## Feedback changes the next ad, not just this one
+The agent reads each piece of feedback and decides what it needs:
+- **A small fix** (new headline, warmer light) is an edit of the current image by the model that made it, so it still looks like the same ad.
+- **A new idea** ("show it in use", "lead with the sale") rewrites that ad's brief and generates fresh.
+
+Every version is kept, so the user can always go back. When feedback is a rule rather than a fix ("never say 'grip'"), the agent offers to save it to the brand kit. Once the user agrees, every later brief and image follows it.
