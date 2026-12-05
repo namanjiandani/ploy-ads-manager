@@ -46,4 +46,22 @@ GitHub Issues are the only task board. Labels: research, spec, eng, spike, block
 - Never commit secrets. Keys live in .env.local.
 
 ## Commands
-(fill in after scaffold: dev, build, lint, typecheck, Supabase migrations)
+Package manager is pnpm. Next.js 16: read `node_modules/next/dist/docs/` before
+using an API you are unsure of (see AGENTS.md).
+- `pnpm dev`: dev server on http://localhost:3000.
+- `pnpm build`: production build (also type-checks).
+- `pnpm lint`: ESLint.
+- `pnpm typecheck`: generate route types, then `tsc --noEmit`.
+- `pnpm db:new <name>`: new SQL migration in `supabase/migrations/`.
+- `pnpm db:push`: apply pending migrations to the hosted project. Needs a
+  one-time `npx supabase login` and `npx supabase link --project-ref <ref>`.
+- Deploy: `npx vercel deploy --prod` (project `ploy-ads-manager`). Env vars
+  live in Vercel for all three environments; add new ones with
+  `npx vercel env add NAME --environment production` (and preview, development).
+
+Env vars (`.env.local`, names in `.env.example`): `AI_GATEWAY_API_KEY`,
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+`SUPABASE_SECRET_KEY` (server only), `FIRECRAWL_API_KEY`.
+
+Supabase clients: `src/lib/supabase/client.ts` (browser), `server.ts` (server,
+publishable key + cookies), `admin.ts` (server only, secret key, bypasses RLS).
