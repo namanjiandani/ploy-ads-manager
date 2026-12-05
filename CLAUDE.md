@@ -21,7 +21,7 @@ optional auth (single demo user). Firecrawl for research. Hosted on Vercel.
 - docs/note.md: draft of the submission note (product decisions and reasons).
 
 ## Task status
-GitHub Issues are the only task board. Labels: research, spec, eng, blocked.
+GitHub Issues are the only task board. Labels: research, spec, eng, spike, blocked.
 - Start of session: `gh issue list`, read your issue and its comments, then
   `git fetch && git rebase origin/main`.
 - During: comment on the issue when you make a decision or hit a blocker.
@@ -33,6 +33,12 @@ GitHub Issues are the only task board. Labels: research, spec, eng, blocked.
 - Research sessions write only under docs/research/. Spec sessions write only
   docs/spec.md and docs/decisions.md. Eng sessions do not change the spec
   without logging a decision.
+- Spike sessions write under spikes/<slug>/ and put their written findings in
+  docs/research/<slug>.md. Spike code is throwaway: standalone scripts, no
+  imports from or into the app, never deployed. Anything worth keeping gets
+  reimplemented properly under an eng issue.
+- Spike outputs (images, raw JSON) are committed under spikes/<slug>/out/ so
+  other sessions and I can see them. Keep individual files under 5 MB.
 - I must be able to explain every part in a review. Do not add a library,
   pattern or abstraction without a line in docs/decisions.md saying why.
 - Any product decision the brief leaves open: propose options, ask me, then
