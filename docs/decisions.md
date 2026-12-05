@@ -15,3 +15,25 @@
 - **Storage: one public bucket `ad-images`** (10 MB limit, png/jpeg/webp), created by migration. Images are rendered from public URLs. Why: ad images are not sensitive, there is one demo user, and stable URLs work directly in `<img>`, can be cached, and can be passed to image-editing models as inputs without re-signing. Rejected: private bucket + signed URLs (expiry breaks caching and stored URLs; extra round trip per image, no benefit for a single-user demo). Writes go through the server with the secret key; anon has no insert/select policies on `storage.objects`, so listing objects is server-only too.
 - **Storage check page `/storage-check`**: uploads a fixed, inlined 9:16 PNG to a fixed path (upsert) and renders it from its public URL. Fixed payload so the publicly reachable Server Action cannot store arbitrary files. Remove or replace once real uploads exist.
 - **Vercel**: project `ploy-ads-manager`, env vars set for Production, Preview and Development via `vercel env add`.
+
+## 2026-12-05: Text models, split by job (#10 decision 8)
+- Decision: a different Gateway model per text job, each set in one config constant so it can be swapped with a one-line change:
+  - **Brand research**: `anthropic/claude-fable-5.2`.
+  - **Brief writing**: `openai/gpt-6.2-astra`.
+  - **Chat / agent loop**: `anthropic/claude-haiku-5.5`.
+  - **Fallback** when a primary returns a Gateway 429 or errors: `openai/gpt-6-luna`.
+- Why (evidence: S3, #17, `docs/research/text-model.md`):
+  - All six models tested passed the checks that are hard to fix later: 54/54 valid structured outputs, both chat pause mechanisms (askUser and approval) in every run, and no invented claims in 18 brand kits. So the choice comes down to judgment, copy variety, latency and cost.
+  - Research runs once per brand and becomes the input to everything else. Fable was the only model that marked the Loopy holiday campaign as time-limited in every run. Its cost (about $0.27 per brand) doesn't matter for a one-off job.
+  - Briefs run per product and get regenerated often. Astra wrote the most varied copy: it never reused the kit's sample line as a headline and never used "Shop now". It costs about $0.03 per product.
+  - Chat needs a fast first token. Haiku took about 0.9 s and passed every tool-use check.
+  - In S3 the pricier models hit Gateway 429s on this account. A fallback from a different provider keeps the demo running.
+- Taken without the blind scores: the user judged that copy quality will be re-tested once the app's real prompts exist. We will re-test then, and may split further, for example by ad angle.
+- Consequences for eng:
+  - The research prompt says to set aside time-limited promotions, discounts and seasonal campaigns. This is cheap insurance, and it matters if the research model is ever swapped to a faster tier.
+  - Brief counts and the price format get checked in code; S3 found slips that the schema didn't catch.
+  - Anthropic prompt caching needs to be set explicitly; S3 didn't set it.
+- Rejected:
+  - **One model for all three jobs** (Astra was the strongest single option): fewer moving parts, but slower chat than Haiku and weaker at telling brand from promotion than Fable.
+  - **Fast tiers for research**: they let the holiday campaign into the kit in 7 of 9 runs.
+  - **Gemini Carbon for chat**: about 13 s to first token.
