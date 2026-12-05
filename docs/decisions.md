@@ -1,5 +1,7 @@
 # Decisions: append-only log of decisions (date, decision, why, alternatives rejected).
 
+- Explainer for the D1 decision review (#10): [Ads Manager Decisions](https://claude.ai/artifact/D7a835jPr8Uj8BWzvjuPhj) (Claude artifact, 2026-12-05; needs claude.ai sign-in)
+
 ## 2026-12-04: Supabase env var names follow current Supabase conventions (#5)
 - Decision: `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (was `NEXT_PUBLIC_SUPABASE_ANON_KEY`) and `SUPABASE_SECRET_KEY` (was `SUPABASE_SERVICE_ROLE_KEY`). Updated in `.env.example`, code, Vercel and CLAUDE.md.
 - Why: Supabase now issues publishable and secret API keys in place of the legacy anon and service_role JWTs; naming the vars after what we actually hold avoids confusion.
