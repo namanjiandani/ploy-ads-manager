@@ -416,7 +416,7 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - The ads grid is `repeat(auto-fill, minmax(168px, 1fr))`, so a card never gets too narrow for its state pill.
   - Product headers are sticky, with counts ("2 ready · 1 approved") and More.
   - Under each card go the angle pill and one status pill. The headline is already on the image, so it moves to the card's accessible name only.
-  - Drawing cards get a CSS `shimmer` utility (a diagonal sweep, still under reduced motion) and a centred no-wrap pill ("Drawing · 0:14", "usually about 30 s"). Queued cards use `Skeleton`.
+  - Drawing cards get a CSS `sweep` utility (named so it doesn't merge with shadcn's own text `shimmer`, which clips text) (a diagonal sweep, still under reduced motion) and a centred no-wrap pill ("Drawing · 0:14", "usually about 30 s"). Queued cards use `Skeleton`.
   - The filters are a `ToggleGroup` that scrolls sideways on phones.
   - The drawer's versions are a horizontal `ScrollArea` of 56×100 thumbnails, each with a kind icon and a tooltip with the change. Clicking one shows it in the big image first ("Viewing v1 · Restore · Back to current"). Restore is no longer a button on every thumbnail.
 - **Why:** R6 §3.4 and §3.5. The old pills wrapped on narrow cards, the headline was printed twice, and Restore was one click with no look first.

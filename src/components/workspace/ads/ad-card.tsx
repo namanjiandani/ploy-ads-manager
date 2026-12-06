@@ -81,7 +81,7 @@ export function AdCard({
           </Skeleton>
         )}
         {!hasImage && (ad.status === "generating" || ad.status === "checking_text") && (
-          <div className="shimmer absolute inset-0">
+          <div className="sweep absolute inset-0">
             <Overlay className="gap-1.5">
               <StatePill>
                 {ad.status === "generating" ? "Drawing" : "Checking text"} · {elapsed}
@@ -112,7 +112,7 @@ export function AdCard({
           </Overlay>
         )}
         {hasImage && (ad.status === "generating" || ad.status === "queued") && (
-          <Overlay className="shimmer bg-background/50">
+          <Overlay className="sweep bg-background/50">
             <StatePill>Updating · {elapsed}</StatePill>
           </Overlay>
         )}
