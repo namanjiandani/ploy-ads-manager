@@ -81,7 +81,7 @@ export function ChatPanel({
                     case "text":
                       return <MessageResponse key={key}>{part.text}</MessageResponse>;
                     case "tool-researchStore":
-                      return <ResearchToolCard key={key} part={part} domain={brand.domain} />;
+                      return <ResearchToolCard key={key} part={part} brand={brand} />;
                     case "tool-confirmSetup":
                       return <SetupToolCard key={key} part={part} onShowPanel={onShowPanel} />;
                     case "tool-writeBriefs":
