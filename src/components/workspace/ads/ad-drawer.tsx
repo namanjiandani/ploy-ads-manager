@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, Download, Lock } from "lucide-react";
+import { AlertTriangle, Check, Download, HelpCircle, Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyFieldEdit,
@@ -167,6 +167,7 @@ function DrawerBody({
           <Button size="sm" variant="outline" aria-pressed={showBand} onClick={() => setShowBand((s) => !s)} disabled={!imageUrl}>
             {showBand ? "Hide safe area" : "Show safe area"}
           </Button>
+          {!(ad.status === "ready" && ad.warning) && <SafeAreaHelp />}
           {current && (
             <Button size="sm" variant="outline" asChild>
               <a href={downloadUrl(current.image_url, pngName(detail!, current))} download>
@@ -233,6 +234,7 @@ function DrawerBody({
                   {showBand ? "Hide safe area" : "Show safe area"}
                 </button>
               )}
+              <SafeAreaHelp />
             </div>
           </div>
         )}
@@ -457,4 +459,18 @@ function pngName(d: AdDetail, v: AdVersionItem): string {
 function formatElapsed(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Opens the safe-area explainer (/safe-area) in a new tab, so the drawer keeps its state. */
+function SafeAreaHelp() {
+  return (
+    <a
+      href="/safe-area"
+      target="_blank"
+      rel="noopener"
+      className="inline-flex items-center gap-1 text-sm text-muted-foreground underline underline-offset-3 hover:text-foreground"
+    >
+      <HelpCircle className="size-3.5" aria-hidden /> What&apos;s the safe area?
+    </a>
+  );
 }
