@@ -26,6 +26,8 @@ export type AdDetail = {
   versions: AdVersionItem[];
   /** "Fix text placement" can run: the current version's check found something specific. */
   canFixText: boolean;
+  /** The brand as the Story preview's top bar shows it. */
+  brand: { name: string; logoUrl: string | null; defaultCta: string | null };
   /** Meta's safe band as fractions (spec §6.3), for the outline toggle. */
-  safeBand: { top: number; bottom: number; side: number };
+  safeBand: { top: number; bottom: number; side: number; rail: { x: number; y: number } };
 };

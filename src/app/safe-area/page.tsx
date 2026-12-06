@@ -17,7 +17,7 @@ const px = (f: number, total: number) => Math.round(f * total);
  * Numbers come from SAFE_BAND, the same band the OCR check uses.
  */
 export default function SafeAreaPage() {
-  const { top, bottom, side } = SAFE_BAND;
+  const { top, bottom, side, rail } = SAFE_BAND;
   const zones = [
     {
       name: "Top",
@@ -35,7 +35,14 @@ export default function SafeAreaPage() {
       name: "Each side",
       share: side,
       size: `${px(side, W)} px`,
-      covers: "Screen edges and rounded corners. On Reels the like, comment and share buttons sit on the right, low down.",
+      covers: "Screen edges and rounded corners.",
+    },
+    {
+      name: "Side buttons",
+      share: 1 - rail.x,
+      shareNote: `of the width, from ${Math.round(rail.y * 100)}% down`,
+      size: `${px(1 - rail.x, W)} px, from y ${px(rail.y, H)}`,
+      covers: "On Reels the like, comment and share buttons sit on the right, low down. The safe area steps in around them.",
     },
   ];
 
@@ -85,7 +92,9 @@ export default function SafeAreaPage() {
               {zones.map((z) => (
                 <tr key={z.name} className="border-t align-top">
                   <td className="p-3 font-medium">{z.name}</td>
-                  <td className="p-3 tabular-nums">{Math.round(z.share * 100)}%</td>
+                  <td className="p-3 tabular-nums">
+                    {Math.round(z.share * 100)}%{"shareNote" in z && <span className="block text-xs text-muted-foreground">{z.shareNote}</span>}
+                  </td>
                   <td className="p-3 tabular-nums">{z.size}</td>
                   <td className="p-3 text-muted-foreground">{z.covers}</td>
                 </tr>

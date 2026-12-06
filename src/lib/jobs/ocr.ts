@@ -48,7 +48,7 @@ export type OcrResult = {
   /** Plain descriptions of what missed, for the retry prompt and the warning. */
   problems: string[];
   /** Which band edge a box crossed, for the warning text. */
-  out_of_band: ("top" | "bottom" | "side")[];
+  out_of_band: ("top" | "bottom" | "side" | "rail")[];
   texts: TextBox[];
   model: string;
   cost_usd: number | null;
@@ -115,7 +115,9 @@ function compare(read: OcrRead, expected: { headline: string; cta: string }, mod
   const bottom = (1 - SAFE_BAND.bottom) * 100 + tol;
   const left = SAFE_BAND.side * 100 - tol;
   const right = (1 - SAFE_BAND.side) * 100 + tol;
-  const out = new Set<"top" | "bottom" | "side">();
+  const railX = SAFE_BAND.rail.x * 100 + tol;
+  const railY = SAFE_BAND.rail.y * 100 + tol;
+  const out = new Set<"top" | "bottom" | "side" | "rail">();
   // Named per block, with where it was, so the retry prompt is concrete.
   const placement: string[] = [];
   const name = (t: TextBox) => (t.role === "button" ? "the button" : t.role === "headline" ? "the headline" : t.role === "price" ? "the price line" : `the text "${t.text}"`);
@@ -133,6 +135,13 @@ function compare(read: OcrRead, expected: { headline: string; cta: string }, mod
     if (t.xLeftPct < left || t.xRightPct > right) {
       out.add("side");
       placement.push(`${name(t)} came within ${Math.round(Math.min(t.xLeftPct, 100 - t.xRightPct))}% of a side edge; keep ${Math.round(SAFE_BAND.side * 100)}% clear`);
+    }
+    // The Reels side buttons (spec §6.3): low and far right is covered too.
+    if (t.yBottomPct > railY && t.xRightPct > railX) {
+      out.add("rail");
+      placement.push(
+        `${name(t)} reached ${Math.round(t.xRightPct)}% of the width below ${Math.round(SAFE_BAND.rail.y * 100)}% of the height, under the app's side buttons; keep it left of ${Math.round(SAFE_BAND.rail.x * 100)}%`,
+      );
     }
   }
 
@@ -182,6 +191,7 @@ export function warningFor(r: OcrResult): string {
   if (!r.cta.exact) return "The button text may not read exactly as written.";
   if (r.out_of_band.includes("top")) return "The headline may sit under Instagram's top bar.";
   if (r.out_of_band.includes("bottom")) return "Some text may sit under Instagram's bottom buttons.";
+  if (r.out_of_band.includes("rail")) return "Some text may sit under Instagram's side buttons.";
   return "Some text may sit too close to the edge.";
 }
 

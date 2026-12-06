@@ -205,8 +205,13 @@ which is disabled when nothing is approved.
 
 ### 1.7 Ad detail (drawer)
 
-- The image, large, with a toggle that outlines Meta's safe band (§6.3), and a
-  "What's the safe area?" link to `/safe-area`, a page for marketers that
+- The image, large, with three quiet options under it: **Off · Safe area ·
+  Story preview** (R6 §3.5). Safe area outlines Meta's band (§6.3) and is on
+  by itself when the ad has a placement warning. Story preview draws a
+  schematic of a Stories ad's chrome over the image (progress bars, the
+  brand's logo and name with "Sponsored", the side buttons, a CTA pill with
+  the brand's default CTA) in plain shapes, with no platform marks. Next to
+  them, a "What's the safe area?" link to `/safe-area`, a page for marketers that
   explains the band with examples and sources. A text-placement warning holds
   its own Fix text placement button, Show safe area link and that link.
 - **Headline** and **CTA** fields. Changing one and clicking **Apply** runs
@@ -827,9 +832,15 @@ export const COST_BUFFER = 1.2; // concurrent runs billed ~20% above per-image p
 ### 6.3 Safe band (Meta Stories and Reels) [D1.1, S2]
 
 ```ts
-export const SAFE_BAND = { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01 };
-// On 1080x1920: text allowed in y 269..1248, x 65..1015.
+export const SAFE_BAND = { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01, rail: { x: 0.79, y: 0.6 } };
+// On 1080x1920: text allowed in y 269..1248, x 65..1015, and below y 1152
+// only left of x 853 (Reels' like/comment/share rail) [R6, #69].
 ```
+
+The rail applies everywhere the band does: the generate and edit prompts, the
+OCR placement check (a box ending below 60% that reaches past 79% of the width
+is out, warning "Some text may sit under Instagram's side buttons"), the
+drawer's overlay and `/safe-area`.
 
 ### 6.4 Limits
 

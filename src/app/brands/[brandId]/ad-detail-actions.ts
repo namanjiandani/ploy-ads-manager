@@ -25,14 +25,18 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
     .maybeSingle();
   if (!ad || !ad.briefs || !ad.products) return null;
 
-  const [{ data: versions }, ctx] = await Promise.all([
+  const [{ data: versions }, ctx, { data: camp }] = await Promise.all([
     supabase
       .from("ad_versions")
       .select("id, version_no, kind, image_url, instruction, ocr, brief_snapshot, created_at, feedback(text)")
       .eq("ad_id", adId)
       .order("version_no", { ascending: false }),
     loadBriefContext(supabase, ad.campaign_id),
+    // For the Story preview's top bar: the brand's name and logo.
+    supabase.from("campaigns").select("brands(domain, brand_kits(name, logo, default_cta))").eq("id", ad.campaign_id).maybeSingle(),
   ]);
+  const kit = camp?.brands?.brand_kits;
+  const logo = kit?.logo as { url?: string } | null | undefined;
 
   const current = (versions ?? []).find((v) => v.id === ad.current_version_id);
   const snapshot = current?.brief_snapshot as unknown as BriefSnapshot | undefined;
@@ -54,7 +58,12 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
         created_at: v.created_at,
       }),
     ),
-    safeBand: { top: SAFE_BAND.top, bottom: SAFE_BAND.bottom, side: SAFE_BAND.side },
+    safeBand: { top: SAFE_BAND.top, bottom: SAFE_BAND.bottom, side: SAFE_BAND.side, rail: SAFE_BAND.rail },
+    brand: {
+      name: kit?.name || camp?.brands?.domain || "Your brand",
+      logoUrl: logo?.url ?? null,
+      defaultCta: kit?.default_cta ?? null,
+    },
     canFixText: !!current && !!snapshot && !!fixInstruction(current.ocr as unknown as StoredOcr, snapshot),
   };
 }

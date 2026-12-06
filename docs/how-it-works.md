@@ -363,8 +363,9 @@ the card's status:
    fallback), which lists every text block it sees with a box, as
    structured output. Code then compares: headline and button must match
    exactly (curly and straight apostrophes count as equal), and every box
-   must sit inside Meta's safe band (top 14%, bottom 35%, 6% each side, one
-   point of tolerance). On a miss, the job draws once more with the problem
+   must sit inside Meta's safe band (top 14%, bottom 35%, 6% each side, and
+   below 60% of the height nothing past 79% of the width, where the Reels
+   side buttons sit; one point of tolerance). On a miss, the job draws once more with the problem
    named in the prompt ("the headline read … instead of …", "some text was
    above the top margin") and keeps whichever of the two scores better:
    exact text first, then placement. If both miss, the ad is still shown,
@@ -442,9 +443,11 @@ agent for another set of briefs.
 
 ## Editing and versions
 Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`):
-a side sheet on a computer, full screen on a phone. It shows the image large,
-with a **Show safe area** toggle that shades what Instagram's top bar, bottom
-buttons and side margins cover. Its server actions are in
+a panel over the work panel on a computer (the chat stays live beside it), full screen on a phone. It shows the image large,
+with three options under it: **Off**, **Safe area** (shades what Instagram's
+top bar, bottom buttons, side margins and side-button rail cover; on by itself
+when the ad has a placement warning) and **Story preview** (a rough sketch of
+a Stories ad's top bar, side buttons and CTA over the image). Its server actions are in
 `src/app/brands/[brandId]/ad-detail-actions.ts`. None of them goes through the
 agent.
 

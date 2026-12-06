@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, Download, Eye, EyeOff, HelpCircle, Lock, PencilLine, RefreshCw, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyFieldEdit,
@@ -127,7 +127,8 @@ function DrawerBody({
   onFeedback: (text: string) => void;
 }) {
   const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
-  const [showBand, setShowBand] = useState(false);
+  // What's drawn over the image (R6 §3.5). A placement warning opens on the band.
+  const [overlay, setOverlay] = useState<Overlay>(ad.status === "ready" && ad.warning ? "band" : "off");
   const [acting, setActing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(feedbackDraft);
@@ -179,7 +180,8 @@ function DrawerBody({
                 {running ? `Drawing the ad · ${elapsed}` : (ad.error ?? "No image yet.")}
               </div>
             )}
-            {showBand && detail && <SafeBand band={detail.safeBand} />}
+            {overlay === "band" && detail && <SafeBand band={detail.safeBand} />}
+            {overlay === "story" && detail && <StoryPreview brand={detail.brand} />}
             {imageUrl && running && (
               <div className="absolute inset-0 flex items-center justify-center">
                 <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-medium">
@@ -189,38 +191,29 @@ function DrawerBody({
             )}
           </div>
           {preview && (
-          <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm shadow-card">
-            <span className="font-medium">Viewing v{preview.version_no}</span>
-            <Button
-              size="xs"
-              disabled={locked}
-              onClick={() =>
-                void act(`restore:${preview.id}`, async () => {
-                  const res = await restoreVersion(ad.id, preview.id);
-                  if (res.ok) setPreviewId(null);
-                  return res;
-                })
-              }
-            >
-              {acting === `restore:${preview.id}` ? "Restoring…" : "Restore"}
-            </Button>
-            <Button size="xs" variant="ghost" onClick={() => setPreviewId(null)}>
-              Back to current
-            </Button>
-          </div>
-        )}
-        {/* A review aid, kept quiet; Download sits with Approve. */}
+            <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm shadow-card">
+              <span className="font-medium">Viewing v{preview.version_no}</span>
+              <Button
+                size="xs"
+                disabled={locked}
+                onClick={() =>
+                  void act(`restore:${preview.id}`, async () => {
+                    const res = await restoreVersion(ad.id, preview.id);
+                    if (res.ok) setPreviewId(null);
+                    return res;
+                  })
+                }
+              >
+                {acting === `restore:${preview.id}` ? "Restoring…" : "Restore"}
+              </Button>
+              <Button size="xs" variant="ghost" onClick={() => setPreviewId(null)}>
+                Back to current
+              </Button>
+            </div>
+          )}
+          {/* A review aid, kept quiet; Download sits with Approve. */}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-            <button
-              type="button"
-              aria-pressed={showBand}
-              onClick={() => setShowBand((s) => !s)}
-              disabled={!imageUrl}
-              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
-            >
-              {showBand ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
-              {showBand ? "Hide safe area" : "Show safe area"}
-            </button>
+            <OverlayPicker value={overlay} onChange={setOverlay} disabled={!imageUrl} />
             {!(ad.status === "ready" && ad.warning) && <SafeAreaHelp />}
           </div>
         </div>
@@ -281,11 +274,11 @@ function DrawerBody({
                 {imageUrl && (
                   <button
                     type="button"
-                    aria-pressed={showBand}
-                    onClick={() => setShowBand((s) => !s)}
+                    aria-pressed={overlay === "band"}
+                    onClick={() => setOverlay((o) => (o === "band" ? "off" : "band"))}
                     className="text-sm font-medium underline underline-offset-3 hover:no-underline"
                   >
-                    {showBand ? "Hide safe area" : "Show safe area"}
+                    {overlay === "band" ? "Hide safe area" : "Show safe area"}
                   </button>
                 )}
                 <SafeAreaHelp />
@@ -530,13 +523,102 @@ function SafeBand({ band }: { band: AdDetail["safeBand"] }) {
       <div className="absolute inset-x-0 bottom-0 bg-black/45" style={{ height: pct(band.bottom) }} />
       <div className="absolute left-0 bg-black/45" style={{ top: pct(band.top), bottom: pct(band.bottom), width: pct(band.side) }} />
       <div className="absolute right-0 bg-black/45" style={{ top: pct(band.top), bottom: pct(band.bottom), width: pct(band.side) }} />
+      {/* The Reels side buttons cover the low right corner of the band too (spec §6.3). */}
+      <div
+        className="absolute bg-black/45"
+        style={{ top: pct(band.rail.y), bottom: pct(band.bottom), left: pct(band.rail.x), right: pct(band.side) }}
+      />
       <div
         className="absolute border-2 border-dashed border-white"
-        style={{ top: pct(band.top), bottom: pct(band.bottom), left: pct(band.side), right: pct(band.side) }}
+        style={{ top: pct(band.top), height: pct(band.rail.y - band.top), left: pct(band.side), right: pct(band.side), borderBottom: 0 }}
+      />
+      <div
+        className="absolute border-2 border-t-0 border-dashed border-white"
+        style={{ top: pct(band.rail.y), bottom: pct(band.bottom), left: pct(band.side), right: pct(1 - band.rail.x) }}
       />
     </div>
   );
 }
+
+type Overlay = "off" | "band" | "story";
+
+/** Off · Safe area · Story preview: quiet text options under the image. */
+function OverlayPicker({ value, onChange, disabled }: { value: Overlay; onChange: (v: Overlay) => void; disabled: boolean }) {
+  const options: { key: Overlay; label: string }[] = [
+    { key: "off", label: "Off" },
+    { key: "band", label: "Safe area" },
+    { key: "story", label: "Story preview" },
+  ];
+  return (
+    <span role="group" aria-label="Show over the ad" className="inline-flex items-center gap-1 text-muted-foreground">
+      {options.map((o, i) => (
+        <span key={o.key} className="inline-flex items-center gap-1">
+          {i > 0 && <span aria-hidden>·</span>}
+          <button
+            type="button"
+            aria-pressed={value === o.key}
+            disabled={disabled}
+            onClick={() => onChange(o.key)}
+            className="rounded px-1 hover:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-pressed:font-semibold aria-pressed:text-foreground"
+          >
+            {o.label}
+          </button>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * A schematic of a Stories ad's chrome (R6 §3.5): progress bars, the brand
+ * with "Sponsored", the side buttons and a CTA pill. Divs and lucide icons,
+ * no platform marks: it shows roughly what covers the ad, not a copy of
+ * Instagram.
+ */
+function StoryPreview({ brand }: { brand: AdDetail["brand"] }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 text-white" aria-hidden>
+      <div className="absolute inset-x-0 top-0 h-[16%] bg-gradient-to-b from-black/55 to-transparent" />
+      <div className="absolute inset-x-[3%] top-[1.2%] flex gap-1">
+        {[1, 0.4, 0].map((fill, i) => (
+          <span key={i} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/40">
+            <span className="block h-full rounded-full bg-white" style={{ width: `${fill * 100}%` }} />
+          </span>
+        ))}
+      </div>
+      <div className="absolute inset-x-[3%] top-[3%] flex items-center gap-2 text-[11px] leading-tight">
+        <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/70 bg-white text-[11px] font-bold text-neutral-900">
+          {brand.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- remote store image
+            <img src={brand.logoUrl} alt="" className="size-full object-contain" />
+          ) : (
+            brand.name.slice(0, 1).toUpperCase()
+          )}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-semibold">{brand.name}</span>
+          <span className="block text-[10px] opacity-80">Sponsored</span>
+        </span>
+        <MoreHorizontal className="ml-auto size-4 shrink-0" />
+        <X className="size-4 shrink-0" />
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-black/60 to-transparent" />
+      {/* The side buttons, where the safe area's rail keeps text clear (spec §6.3). */}
+      <div className="absolute right-[5%] bottom-[16%] flex flex-col items-center gap-4 [&_svg]:size-5">
+        <Heart />
+        <MessageCircle />
+        <Send />
+      </div>
+      <div className="absolute inset-x-[6%] bottom-[5%] flex justify-center">
+        <span className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-neutral-900 shadow">
+          {brand.defaultCta || "Learn more"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 
 /** Supabase Storage sends `Content-Disposition: attachment` with `?download=`. */
 function downloadUrl(url: string, name: string): string {
