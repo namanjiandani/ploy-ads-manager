@@ -17,7 +17,7 @@ import type {
 } from "@/lib/brand-kit";
 import { loadChat, saveMessages } from "@/lib/chat/store";
 import type { ChatUIMessage } from "@/lib/chat/tools";
-import { rankCandidates } from "@/lib/research/candidates";
+import { fallbackReason, rankCandidates } from "@/lib/research/candidates";
 import { imageSize } from "@/lib/research/logo";
 import { FIRECRAWL_SKIPPED } from "@/lib/research/steps";
 import {
@@ -26,6 +26,7 @@ import {
   LOGO_TYPES,
   type CampaignDraft,
   type SetupData,
+  type SetupMode,
   type SetupProduct,
 } from "@/lib/setup/types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -42,19 +43,25 @@ type ProductRow = Pick<
 >;
 
 /**
- * Everything the setup screen shows, read fresh from the database. The
- * campaign starts from research's 3 picks in both modes; E10 (#37) gives
- * campaign-only mode fresh picks.
+ * Everything the setup screen shows, read fresh from the database. The first
+ * campaign starts from research's 3 picks; a later one (campaign-only mode,
+ * spec §2.4) gets fresh picks that leave out the last campaign's products
+ * where the catalog allows.
  */
-export async function loadSetup(brandId: string): Promise<{ ok: true; data: SetupData } | Fail> {
+export async function loadSetup(brandId: string, mode: SetupMode = "brand_and_campaign"): Promise<{ ok: true; data: SetupData } | Fail> {
   const supabase = await createClient();
-  const [{ data: brand }, products] = await Promise.all([
+  const [{ data: brand }, products, { data: campaigns }] = await Promise.all([
     supabase
       .from("brands")
       .select("id, domain, currency, research_warnings, brand_kits(*)")
       .eq("id", brandId)
       .maybeSingle(),
     loadAllProducts(supabase, brandId),
+    supabase
+      .from("campaigns")
+      .select("name, campaign_products(product_id)")
+      .eq("brand_id", brandId)
+      .order("created_at", { ascending: false }),
   ]);
   if (!brand) return { ok: false, error: "Brand not found." };
   if (!products) return { ok: false, error: "We couldn't load the product catalog. Try again." };
@@ -65,15 +72,25 @@ export async function loadSetup(brandId: string): Promise<{ ok: true; data: Setu
   const suggested = (Array.isArray(sources.suggested_products) ? sources.suggested_products : []).filter((s) =>
     byId.has(s.product_id),
   );
-  const ranked = rankCandidates(products).map((p) => p.id);
+  const rankedRows = rankCandidates(products);
+  const ranked = rankedRows.map((p) => p.id);
+  const lastCampaign = campaigns?.[0];
   // Research always leaves 3 picks; "Fill it in myself" leaves none, so start
   // from the top of the ranked list then.
-  const picks: CampaignDraft["products"] = suggested.length
-    ? suggested.map((s) => ({ product_id: s.product_id, reason: s.reason }))
-    : ranked.slice(0, 3).map((id) => ({ product_id: id, reason: null }));
+  const picks: CampaignDraft["products"] =
+    mode === "campaign_only" && lastCampaign
+      ? freshPicks(suggested, rankedRows, new Set(lastCampaign.campaign_products.map((cp) => cp.product_id)), brand.currency)
+      : suggested.length
+        ? suggested.map((s) => ({ product_id: s.product_id, reason: s.reason }))
+        : ranked.slice(0, 3).map((id) => ({ product_id: id, reason: null }));
 
   const name = kit?.name?.trim() || brand.domain;
   const month = new Date().toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+  // "Loopy · December", then "Loopy · December 2" for a second campaign that
+  // month, so the switcher never shows two campaigns with one name.
+  const taken = new Set((campaigns ?? []).map((c) => c.name));
+  let campaignName = `${name} · ${month}`;
+  for (let n = 2; taken.has(campaignName); n++) campaignName = `${name} · ${month} ${n}`;
   const voice = (kit?.voice ?? null) as KitVoice | null;
   const audience = (kit?.audience ?? null) as KitAudience | null;
 
@@ -105,7 +122,7 @@ export async function loadSetup(brandId: string): Promise<{ ok: true; data: Setu
       rankedIds: ranked,
       campaign: {
         id: crypto.randomUUID(),
-        name: `${name} · ${month}`,
+        name: campaignName,
         goal: "",
         offer: { text: "", code: "", ends_at: "" },
         products: picks,
@@ -334,37 +351,30 @@ async function closeSetupCalls(supabase: Supabase, brandId: string, campaignId: 
   await saveMessages(supabase, chat.chatId, changed);
 }
 
-/** The latest campaign of a brand, with ads and waiting briefs per product, for the panel after Confirm. */
-export async function loadLatestCampaign(brandId: string) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("campaigns")
-    .select(
-      "id, name, goal, offer, campaign_products(position, reason, product_id, products(title, images)), ads(product_id), briefs(product_id, status)",
-    )
-    .eq("brand_id", brandId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (!data) return null;
-  return {
-    id: data.id,
-    name: data.name,
-    goal: data.goal,
-    offer: (data.offer as { text?: string } | null)?.text ?? null,
-    products: [...data.campaign_products]
-      .sort((a, b) => a.position - b.position)
-      .map((cp) => ({
-        id: cp.product_id,
-        title: cp.products?.title ?? "",
-        image: cp.products ? packshotUrl(cp.products.images) : null,
-        ads: data.ads.filter((a) => a.product_id === cp.product_id).length,
-        proposedBriefs: data.briefs.filter((b) => b.product_id === cp.product_id && b.status === "proposed").length,
-      })),
-  };
-}
-
 // --- helpers ----------------------------------------------------------------
+
+/**
+ * Picks for a later campaign (spec §2.4): research's picks that weren't in
+ * the last campaign (they keep the research model's reason), then the best
+ * of research's ranking that wasn't either (reason written in code). Only if
+ * the catalog runs out does a product from the last campaign come back.
+ */
+function freshPicks(
+  suggested: SuggestedProduct[],
+  ranked: ProductRow[],
+  last: Set<string>,
+  currency: string | null,
+): CampaignDraft["products"] {
+  const out: CampaignDraft["products"] = [];
+  const add = (product_id: string, reason: string | null) => {
+    if (out.length < 3 && !out.some((p) => p.product_id === product_id)) out.push({ product_id, reason });
+  };
+  const available = new Set(ranked.map((p) => p.id));
+  for (const s of suggested) if (!last.has(s.product_id) && available.has(s.product_id)) add(s.product_id, s.reason);
+  for (const p of ranked) if (!last.has(p.id)) add(p.id, fallbackReason(p, currency));
+  for (const p of ranked) add(p.id, fallbackReason(p, currency));
+  return out;
+}
 
 async function loadAllProducts(supabase: Supabase, brandId: string): Promise<ProductRow[] | null> {
   const out: ProductRow[] = [];

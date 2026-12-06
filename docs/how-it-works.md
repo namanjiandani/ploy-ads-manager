@@ -243,9 +243,12 @@ up where it was.
 
 **Campaign-only mode** (for later campaigns, spec §2.4): the brand shows as a
 read-only summary with "Edit brand", which opens the full brand form; only
-then is the kit saved too. "Left out of your brand" isn't shown. The New
-campaign button and fresh product picks come with E10 (#37); for now the
-agent opens it when asked for a new campaign, starting from research's picks.
+then is the kit saved too. "Left out of your brand" isn't shown. The
+products start fresh: research's picks that weren't in the last campaign
+(with research's reasons), then the best of research's ranking that wasn't
+either (reason written in code, such as "New arrival"). A product from the
+last campaign only comes back if the catalog runs out. The name gets a
+number when the month's name is taken ("Loopy · December 2").
 
 ## Briefs
 **Writing them.** When Confirm resumes the agent, it calls `writeBriefs`
@@ -381,6 +384,39 @@ every job of that visitor.
 
 **The daily cap.** A visitor can start 60 image jobs a day (counted from
 `jobs`). Generate and Retry check it before starting anything.
+
+## Later campaigns and the campaign switcher
+Once the brand is set up, the workspace header has **New campaign**. It
+sends "Start a new campaign." to the chat, and the agent opens the setup
+screen in campaign-only mode (above). Confirm, briefs and Generate then run
+exactly as for the first campaign. The button is disabled while the agent is
+answering or a pause is open.
+
+The open campaign lives in the URL (`/brands/<id>?campaign=<id>`), so a
+reload or a shared link opens the same campaign; with no `campaign` in the
+URL the newest one opens. Switching uses the browser's `history.pushState`,
+which Next.js turns into a router update without a server round trip, so
+Back returns to the previous campaign. Confirming a new campaign opens it,
+and a brief editor that opens for another campaign (say the user asked for
+"More" in chat while looking elsewhere) switches to that campaign.
+
+The switcher sits at the top of the work panel: the open campaign's name
+and counts ("9 ads · 2 approved · 3 rendering"), and a menu of all the
+brand's campaigns with theirs. It reloads its list whenever the chat moves,
+when the menu opens, and on any `ads` change in the open campaign (its own
+small Realtime channel, debounced), so the counts keep up with the cards.
+It is disabled while the brief editor is open or briefs are being written.
+
+The ads library loads the campaign in the URL and re-subscribes its
+Realtime channels to it on each switch (showing the loading state, not the
+last campaign's cards, in between). Each chat message also carries the open
+campaign's id, and the agent's per-turn state names it and lists its ads
+(id, product, angle, headline, status), so "these ads" and "More for X"
+mean the campaign the user is looking at.
+
+Standing notes (E9) are read per campaign: brief writing and image jobs
+take brand-wide notes plus only the notes whose `campaign_id` is the
+campaign being worked on.
 
 ## The ads library
 After Generate, the work panel shows the campaign's ads grouped by product
