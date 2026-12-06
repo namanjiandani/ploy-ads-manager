@@ -218,7 +218,9 @@ which is disabled when nothing is approved.
   **Restore**. Restore makes that version current and generates nothing.
 - **Approve**: sets `approved_version_id` to the current version and locks
   the edit controls. **Unapprove** unlocks them [D2.3].
-- **Download PNG**: the current version, at full resolution.
+- **Download PNG**: the current version, at full resolution. It sits beside
+  Approve / Unapprove, approved or not; the safe-area toggle under the image
+  is a quiet text control.
 - Model and cost are not shown. The marketer judges ads, not models [D1.2].
 
 | Case | Behaviour |

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, Download, HelpCircle, Lock } from "lucide-react";
+import { AlertTriangle, Check, Download, Eye, EyeOff, HelpCircle, Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyFieldEdit,
@@ -163,18 +163,19 @@ function DrawerBody({
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button size="sm" variant="outline" aria-pressed={showBand} onClick={() => setShowBand((s) => !s)} disabled={!imageUrl}>
+        {/* A review aid, kept quiet; Download sits with Approve. */}
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
+          <button
+            type="button"
+            aria-pressed={showBand}
+            onClick={() => setShowBand((s) => !s)}
+            disabled={!imageUrl}
+            className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+          >
+            {showBand ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
             {showBand ? "Hide safe area" : "Show safe area"}
-          </Button>
+          </button>
           {!(ad.status === "ready" && ad.warning) && <SafeAreaHelp />}
-          {current && (
-            <Button size="sm" variant="outline" asChild>
-              <a href={downloadUrl(current.image_url, pngName(detail!, current))} download>
-                <Download aria-hidden /> Download PNG
-              </a>
-            </Button>
-          )}
         </div>
       </div>
 
@@ -279,15 +280,23 @@ function DrawerBody({
         {/* Approve */}
         {current && (
           <div>
-            {approved ? (
-              <Button variant="outline" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
-                Unapprove
+            <div className="flex flex-wrap gap-2">
+              {approved ? (
+                <Button variant="outline" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
+                  Unapprove
+                </Button>
+              ) : (
+                <Button disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
+                  <Check aria-hidden /> Approve
+                </Button>
+              )}
+              {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
+              <Button variant="outline" asChild>
+                <a href={downloadUrl(current.image_url, pngName(detail!, current))} download>
+                  <Download aria-hidden /> Download PNG
+                </a>
               </Button>
-            ) : (
-              <Button disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
-                <Check aria-hidden /> Approve
-              </Button>
-            )}
+            </div>
             {running && <p className="mt-1 text-xs text-muted-foreground">Updating… Edits, Restore and Approve wait until it&apos;s done.</p>}
           </div>
         )}
