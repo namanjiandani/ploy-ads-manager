@@ -383,3 +383,7 @@
 - **Edits don't get the rule notes**: E7's edit prompt changes only what the instruction names, and a rule like "no dark backgrounds" would invite the model to repaint the scene. Generate and regenerate draws get them under "Rules (always follow)" (E6).
 - **No new libraries.**
 
+
+## 2026-12-06: Bug bash v1 (drawer and safe area)
+- **The text-placement warning holds its own fix and check.** "Fix text placement" and a "Show / Hide safe area" link sit inside the warning, replacing the sentence that pointed at the toggle. The toggle under the image stays, so any ad can be checked (spec §1.7). Rejected: showing the check only with the warning (OCR can miss text, and a reviewer may want to check a clean ad).
+- **A `/safe-area` explainer page for marketers**, linked from the drawer ("What's the safe area?", opens in a new tab so the drawer keeps its state). It explains the band with two drawn examples (inside vs covered, Instagram Reels controls on top, toggleable), the numbers read from `SAFE_BAND`, copy and CTA placement tips, other platforms (YouTube Shorts, TikTok) and source links. Evidence: `docs/research/safe-zones.md`. A page in the app rather than an external doc so it ships with the product and can't drift from the band the OCR check uses. The phone mock is drawn with divs and lucide icons, no screenshots of Instagram. No new libraries.

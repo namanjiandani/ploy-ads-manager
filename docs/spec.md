@@ -205,7 +205,10 @@ which is disabled when nothing is approved.
 
 ### 1.7 Ad detail (drawer)
 
-- The image, large, with a toggle that outlines Meta's safe band (§6.3).
+- The image, large, with a toggle that outlines Meta's safe band (§6.3), and a
+  "What's the safe area?" link to `/safe-area`, a page for marketers that
+  explains the band with examples and sources. A text-placement warning holds
+  its own Fix text placement button, Show safe area link and that link.
 - **Headline** and **CTA** fields. Changing one and clicking **Apply** runs
   the edit path with no chat involved [D1.5]. Limits as in §1.5.
 - **Feedback** box: "Tell the agent what to change". It sends a chat message
