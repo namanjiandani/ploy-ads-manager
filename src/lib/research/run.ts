@@ -8,6 +8,7 @@
 import "server-only";
 import type { KitField, Provenance, SetAsideItem, SuggestedProduct } from "@/lib/brand-kit";
 import { fetchCatalog } from "@/lib/store";
+import { upsertCatalog } from "@/lib/store/sync";
 import type { Json } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
 import { inferBrandVoice, readBrandLook, type KitPatch } from "./brand-read";
@@ -29,8 +30,6 @@ export type ResearchProgress = {
   suggestedProductIds?: string[];
   warnings?: string[];
 };
-
-const UPSERT_CHUNK = 200;
 
 export async function* runResearch(supabase: Supabase, brandId: string): AsyncGenerator<ResearchProgress> {
   const lines: string[] = [];
@@ -94,11 +93,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     const catalog = await fetchCatalog(brand.domain);
     productsCount = catalog.length;
     onSale = catalog.filter((p) => p.compare_at_price != null).length;
-    for (let i = 0; i < catalog.length; i += UPSERT_CHUNK) {
-      const rows = catalog.slice(i, i + UPSERT_CHUNK).map((p) => ({ ...p, brand_id: brandId }));
-      const { error } = await supabase.from("products").upsert(rows, { onConflict: "brand_id,shopify_id" });
-      if (error) throw new Error(`products upsert: ${error.message}`);
-    }
+    await upsertCatalog(supabase, brandId, catalog);
   } catch (error) {
     console.error("[research] catalog failed", error);
     const reason = "We couldn't read the product catalog from Shopify.";

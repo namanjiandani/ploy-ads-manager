@@ -271,6 +271,22 @@ either (reason written in code, such as "New arrival"). A product from the
 last campaign only comes back if the catalog runs out. The name gets a
 number when the month's name is taken ("Loopy · December 2").
 
+**Catalog re-read** (R7 D6): once the campaign-only screen is up, it calls
+`syncCatalogIfStale`, so the screen never waits on the store.
+- If `brands.catalog_synced_at` is under 24 h old, nothing is fetched. The
+  Products hint says "Catalog checked 3 hours ago".
+- Otherwise `syncCatalog` (`lib/store/sync.ts`) re-reads Shopify's
+  `products.json` with the same `fetchCatalog` and upsert as research. It
+  uses no Firecrawl and no model.
+  - A product the store no longer lists is marked unavailable, not deleted.
+  - Then it stamps `catalog_synced_at`.
+- The screen swaps in the fresh catalog, so new products join the picker.
+- Picked products whose price changed get "Price changed since the last
+  check: was …", and sold-out ones get the usual Sold out badge with a Swap
+  suggestion. Nothing is swapped by itself.
+- While it runs, the hint says "Checking the catalog…". If the read fails,
+  the old rows stay and it says "Couldn't check the catalog; last checked …".
+
 ## Brand-level tabs and the Brand kit tab
 Once the kit is approved, the work panel has three tabs above it: Campaigns,
 Approved and Brand kit (R7 D1, `brand-tabs.tsx`). The tab is in the URL as

@@ -64,7 +64,21 @@ export type SetupData = {
   rankedIds: string[];
   campaign: CampaignDraft;
   firecrawlSkipped: boolean;
+  /** When the catalog was last read from the store (R7 D6). */
+  catalogSyncedAt: string | null;
 };
+
+/** The new-campaign screen's catalog re-read (spec §1.4a, R7 D6). */
+export type CatalogCheck =
+  | { status: "fresh"; syncedAt: string }
+  | {
+      status: "synced";
+      syncedAt: string;
+      products: SetupProduct[];
+      /** Picked products whose price or stock changed: flagged, never swapped. */
+      changed: { id: string; oldPrice: number | null; wasAvailable: boolean }[];
+    }
+  | { status: "failed"; syncedAt: string | null };
 
 // --- Confirm --------------------------------------------------------------
 

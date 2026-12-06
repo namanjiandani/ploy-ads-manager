@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { confirmSetup, loadSetup, refreshAvailability } from "@/app/brands/[brandId]/setup-actions";
+import { confirmSetup, loadSetup, refreshAvailability, syncCatalogIfStale } from "@/app/brands/[brandId]/setup-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { kitDate, type KitSummary } from "@/lib/kit-summary";
+import { relativeTime } from "@/lib/relative-time";
+import { useNow } from "../use-now";
 import type { CampaignDraft, SetupData, SetupMode, SetupProduct } from "@/lib/setup/types";
 import { NotesList } from "../notes-list";
 import { BrandSection } from "./brand-section";
@@ -111,6 +113,43 @@ function SetupForm({
   const editingBrand = mode === "brand_and_campaign";
   const [saving, startSaving] = useTransition();
   const [saveError, setSaveError] = useState<string | null>(null);
+  // R7 D6: a new campaign re-reads a catalog older than 24 h, after the
+  // screen is up. New products join the picker; changed picks get a flag.
+  const [catalog, setCatalog] = useState<{ status: "checking" | "done" | "failed"; syncedAt: string | null }>({
+    status: editingBrand ? "done" : "checking",
+    syncedAt: data.catalogSyncedAt,
+  });
+  const [changed, setChanged] = useState<Map<string, { oldPrice: number | null; wasAvailable: boolean }>>(new Map());
+  const now = useNow(false);
+  useEffect(() => {
+    if (editingBrand) return;
+    let cancelled = false;
+    void syncCatalogIfStale(
+      data.brandId,
+      data.campaign.products.map((p) => p.product_id),
+    )
+      .catch(() => ({ status: "failed" as const, syncedAt: data.catalogSyncedAt }))
+      .then((res) => {
+        if (cancelled) return;
+        if (res.status === "synced") {
+          setProducts(new Map(res.products.map((p) => [p.id, p])));
+          setChanged(new Map(res.changed.map((c) => [c.id, c])));
+        }
+        setCatalog({ status: res.status === "failed" ? "failed" : "done", syncedAt: res.syncedAt });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [editingBrand, data.brandId, data.campaign.products, data.catalogSyncedAt]);
+  const catalogNote = editingBrand
+    ? undefined
+    : catalog.status === "checking"
+      ? "Checking the catalog…"
+      : catalog.status === "failed"
+        ? `Couldn't check the catalog${catalog.syncedAt ? `; last checked ${relativeTime(catalog.syncedAt, now)}` : ""}`
+        : catalog.syncedAt
+          ? `Catalog checked ${relativeTime(catalog.syncedAt, now)}`
+          : undefined;
 
   // A suggested product may have sold out since research (spec §1.4).
   useEffect(() => {
@@ -217,6 +256,8 @@ function SetupForm({
             rankedIds={data.rankedIds}
             currency={data.currency}
             errors={campaignErrors}
+            catalogNote={catalogNote}
+            changed={changed}
           />
         </section>
       </div>
