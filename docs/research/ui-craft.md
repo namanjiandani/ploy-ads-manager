@@ -111,7 +111,7 @@ The aim is "feels like it lives inside Ploy" without Ploy's marks (no FK Screame
 | Body | Geist 400, `text-sm`, `tracking-[-0.01em]` | Everything else |
 | Numbers | `tabular-nums` | Timers, counters, cost |
 
-**The display face** (open question for Naman, see §6).
+**The display face** (decided 2026-12-06: Archivo, see §6).
 - We checked what `next/font/google` offers against our installed `font-data.json`.
 - **Archivo** has a `wdth` axis from 62 to 125 and weights 100-900. At width 62 and weight 800-900 it is heavy and condensed like Screamer, but it is clearly a different typeface, and it is one variable file.
 - Runners-up: **Anton** (the closest outline, but it comes in only one weight) and **Barlow Condensed 800**.
@@ -402,11 +402,13 @@ Already installed: `button`, `button-group`, `command`, `dialog`, `dropdown-menu
 | Shimmer text on running steps | AI Elements [`Shimmer`](https://elements.ai-sdk.dev/components/shimmer) | **check**: if it imports `motion`, use a CSS `@keyframes` in `globals.css` instead | possibly (`motion`) |
 | Toasts | shadcn `sonner` | **avoid**. It adds the `sonner` package, and chat status lines plus inline errors cover our cases | yes |
 | Resizable chat width | shadcn `resizable` | **avoid**. It adds `react-resizable-panels`, and a fixed 400 px is in the spec | yes |
-| Display font | `next/font/google` Archivo (`axes: ["wdth"]`) | needs Naman's call and a decisions line | no |
+| Display font | `next/font/google` Archivo (`axes: ["wdth"]`) | decided (§6), logged in decisions.md | no |
 
 ---
 
 ## 5. Suggested eng follow-ups (small, ordered by impact for the effort)
+
+Opened 2026-12-06 as #62 (theme), #63 (chat), #64 (drawer), #65 (grid and versions), #66 (setup), #67 (brief editor), #68 (research wait), #69 (Story preview and Reels rail) and #70 (pause focus and phone).
 
 1. **Theme tokens and type roles** (§1.3-1.5): grey canvas, ink, status pastels, eyebrow, pill primaries. It touches `globals.css` and a handful of class names, and every screen picks it up.
 2. **Chat diet** (§2.2): a collapsed research card, no hex codes in tool lines, shorter agent prose, and a "batch finished" status line. This is the biggest win for the feeling of a cohesive studio.
@@ -418,9 +420,13 @@ Already installed: `button`, `button-group`, `command`, `dialog`, `dropdown-menu
 8. **Story preview mode and a Reels-rail check** (§3.5). The rail finding needs a spec look first.
 9. **Phone header and tab badge** (A11).
 
-## 6. Open questions for Naman (product decisions the brief leaves open)
+## 6. Decisions (answered by Naman, 2026-12-06)
 
-1. **Display face.** Add a condensed heavy display face (Archivo at width 62, weight 800) for the home hero and empty states, or stay Geist-only? Geist-only is safer, and the display face is what makes it feel like Ploy.
-2. **Grey canvas.** Move the app background to Ploy's `#f4f4f4` with white cards and a white chat pane, or keep all-white?
-3. **Story preview.** Add a realistic but schematic Stories/Reels mock-up beside the dashed safe band, or keep the dashed band only? We found no evidence either way. The mock-up is cheap and marketer-friendly.
-4. **Reels right rail.** Should `SAFE_BAND` gain a Reels-rail exclusion (x ≥ 853 for y ≥ 1152)? That is a spec and decisions change, not part of this research.
+These are logged in `docs/decisions.md` ("Ploy-native look and the safe-area preview") and summarised in `docs/note.md`.
+
+1. **Display face: yes.** Archivo at width 62, weight 800, uppercase, for the home hero and empty states only. Pause titles stay Geist.
+2. **Grey canvas: yes.** `#f4f4f4` page, white cards, white chat pane, plus the ink, focus ring and status pastels from §1.3.
+3. **Story preview: yes.** Three quiet text options under the drawer's image: Off · Safe area · Story preview.
+4. **Reels side buttons: enforce.** `SAFE_BAND` gains a rail exclusion: no text in x ≥ 0.79 for y ≥ 0.60. Spec §6.3 changes in the eng PR that builds it.
+
+**Note on main since this research.** PR #61 already moved Download PNG next to Approve and made the safe-area toggle quiet text under the image. That covers part of A10 and sets the style for the Story preview control. What is left of A10 is making Approve a sticky pill footer.
