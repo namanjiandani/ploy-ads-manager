@@ -4,7 +4,9 @@
 // R7 D3, D4). They run as the visitor (server.ts), so RLS limits them to
 // their own brand.
 import type { Provenance } from "@/lib/brand-kit";
+import { z } from "zod";
 import { startRegenerate } from "@/lib/jobs/regenerate";
+import { proposeKitRefresh, type RefreshResult } from "@/lib/research/refresh";
 import { KIT_SUMMARY_COLUMNS, kitSummaryFrom, type KitSummary } from "@/lib/kit-summary";
 import { kitDraftFrom, kitUpdate } from "@/lib/setup/kit-draft";
 import { SaveKitInput, type KitDraft } from "@/lib/setup/types";
@@ -56,10 +58,17 @@ export async function saveKit(raw: SaveKitInput): Promise<{ ok: true; summary: K
   if (!current) return { ok: false, error: "Brand not found." };
   if (current.kit_status !== "approved") return { ok: false, error: "Confirm your brand on the setup screen first." };
 
+  // R7 D6: the site never overwrites a field the user edited, whatever the
+  // client sends.
+  const provenance = (current.provenance ?? {}) as Provenance;
+  if (input.refreshed.some((f) => provenance[f]?.source === "user" || input.edited.includes(f))) {
+    return { ok: false, error: "A field you edited can't be replaced from the site." };
+  }
+
   const now = new Date().toISOString();
   const { data, error } = await supabase
     .from("brand_kits")
-    .update({ ...kitUpdate(input.kit, (current.provenance ?? {}) as Provenance, input.edited, now), kit_updated_at: now })
+    .update({ ...kitUpdate(input.kit, provenance, input.edited, now, input.refreshed), kit_updated_at: now })
     .eq("brand_id", input.brandId)
     .select(KIT_SUMMARY_COLUMNS)
     .single();
@@ -68,6 +77,22 @@ export async function saveKit(raw: SaveKitInput): Promise<{ ok: true; summary: K
     return { ok: false, error: "We couldn't save the brand kit. Your edits are still here; try again." };
   }
   return { ok: true, summary: kitSummaryFrom(data) };
+}
+
+/**
+ * Brand kit → Refresh from site (spec §1.8, R7 D6): what the site says now,
+ * per changed field. Saves nothing; Apply goes through `saveKit`. Firecrawl
+ * and the research model run here, so it takes up to a couple of minutes.
+ */
+export async function refreshKitFromSite(brandId: string): Promise<RefreshResult> {
+  if (!z.uuid().safeParse(brandId).success) return { ok: false, error: "Brand not found." };
+  const supabase = await createClient();
+  try {
+    return await proposeKitRefresh(supabase, brandId);
+  } catch (error) {
+    console.error("[kit] refresh failed", error);
+    return { ok: false, error: "We couldn't read the site. Try again in a minute." };
+  }
 }
 
 /**

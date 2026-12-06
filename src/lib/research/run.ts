@@ -6,34 +6,12 @@
 // Never throws: every failure ends in a final snapshot with `ok: false` and
 // a plain-language reason, and the brand row says what happened.
 import "server-only";
-import { Output } from "ai";
-import { generateTextWithFallback, TextCallError } from "@/lib/ai/text";
-import type {
-  KitAudience,
-  KitColors,
-  KitField,
-  KitFonts,
-  KitLogo,
-  KitVoice,
-  ProofPoint,
-  Provenance,
-  SetAsideItem,
-  SuggestedProduct,
-} from "@/lib/brand-kit";
-import { scrapeHomepage, type FirecrawlBranding, type HomepageScrape } from "@/lib/firecrawl";
-import { LIMITS } from "@/lib/limits";
+import type { KitField, Provenance, SetAsideItem, SuggestedProduct } from "@/lib/brand-kit";
 import { fetchCatalog } from "@/lib/store";
 import type { Json } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
-import {
-  candidateLine,
-  fallbackReason,
-  rankCandidates,
-  type CandidateProduct,
-} from "./candidates";
-import { absoluteHttps, findOgImage, measureCandidates } from "./logo";
-import { quotableText, RESEARCH_INSTRUCTIONS, researchPrompt, ResearchOutput, type ResearchSources } from "./prompt";
-import { normalizeForQuote, quoteIsIn } from "./quotes";
+import { inferBrandVoice, readBrandLook, type KitPatch } from "./brand-read";
+import { fallbackReason } from "./candidates";
 import { FIRECRAWL_SKIPPED, isResearchPending, isResearchStale, type ResearchStep, type StepState } from "./steps";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -52,8 +30,6 @@ export type ResearchProgress = {
   warnings?: string[];
 };
 
-const RESEARCH_TIMEOUT_MS = 140_000; // S3: Fable took ~50 s; leaves room for the fallback
-const FALLBACK_TIMEOUT_MS = 60_000; // S3: Luna took ~6 s
 const UPSERT_CHUNK = 200;
 
 export async function* runResearch(supabase: Supabase, brandId: string): AsyncGenerator<ResearchProgress> {
@@ -136,31 +112,21 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
   yield snapshot({ productsCount });
 
   // --- brand look: Firecrawl + logo candidates, in parallel ---------------
-  const [scrape, ogFromHtml] = await Promise.all([scrapeHomepage(brand.store_url), findOgImage(brand.store_url)]);
-  const page: HomepageScrape | null = scrape.ok ? scrape.page : null;
-  const branding = page?.branding ?? null;
-  if (!scrape.ok) {
-    console.warn(`[research] firecrawl skipped for ${brand.domain}: ${scrape.reason}`);
+  const look = await readBrandLook(brand.store_url);
+  const { page, branding } = look;
+  if (look.skipped) {
+    console.warn(`[research] firecrawl skipped for ${brand.domain}: ${look.skipped}`);
     warnings.push(FIRECRAWL_SKIPPED);
   }
-  const headerLogo = branding?.logo ?? branding?.images?.logo ?? null;
-  const ogLogo = ogFromHtml ?? branding?.images?.ogImage ?? null;
-  const logoCandidates = await measureCandidates(
-    [
-      ogLogo && { url: absoluteHttps(ogLogo, brand.store_url), source: "og" as const },
-      headerLogo && { url: absoluteHttps(headerLogo, brand.store_url), source: "header" as const },
-    ].filter((c): c is { url: string; source: "og" | "header" } => !!c && !!c.url),
-  );
-  const colors = page ? colorsFrom(branding) : null;
-  const fonts = page ? fontsFrom(branding) : null;
+  const { colors, fonts } = look.scraped;
   if (page) {
-    const look = [
+    const lookLine = [
       colors && Object.values(colors).filter(Boolean).join(" "),
       fonts && [fonts.heading, fonts.body].filter(Boolean).join(" / "),
     ]
       .filter(Boolean)
       .join(" · ");
-    finish("branding", "done", `Brand look: ${look || "read the site, found no clear colours or fonts"}`);
+    finish("branding", "done", `Brand look: ${lookLine || "read the site, found no clear colours or fonts"}`);
   } else {
     finish("branding", "skipped", "Brand look: skipped. We couldn't read the site's styling. You'll pick colours on the next screen.");
   }
@@ -168,51 +134,20 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
   yield snapshot({ productsCount, warnings: [...warnings] });
 
   // --- brand voice: the research model ------------------------------------
-  const { data: productRows } = await supabase
-    .from("products")
-    .select("id, title, price, compare_at_price, tags, product_type, available, images, published_at")
-    .eq("brand_id", brandId);
-  const candidates = rankCandidates((productRows ?? []) as CandidateProduct[]);
-  const byShortId = new Map(candidates.map((p, i) => [`P${i + 1}`, p]));
-
-  const sources: ResearchSources = {
-    storeName: kit?.name ?? branding?.brandName ?? null,
-    metaDescription: str(meta?.description),
-    homepageTitle: str(page?.metadata.title) ?? str(page?.metadata.ogTitle),
-    homepageDescription: str(page?.metadata.description) ?? str(page?.metadata.ogDescription),
-    homepageMarkdown: page?.markdown ? page.markdown.slice(0, 20_000) : null,
-    scraperExtraction: page?.json ?? null,
-    firecrawlSkipped: !page,
-  };
-
   const now = new Date().toISOString();
-  const scraped: KitPatch = {
-    logo: logoCandidates.length ? { ...logoCandidates[0], candidates: logoCandidates } : null,
-    colors,
-    fonts,
-  };
+  const scraped: KitPatch = { ...look.scraped };
   if (!kit?.name && branding?.brandName) scraped.name = branding.brandName;
 
-  let output: ResearchOutput;
-  let researchModel: string;
-  try {
-    const call = await generateTextWithFallback<ResearchOutput>(
-      "research",
-      {
-        instructions: RESEARCH_INSTRUCTIONS,
-        prompt: researchPrompt(
-          sources,
-          [...byShortId].map(([id, p]) => ({ id, line: candidateLine(p, brand.currency) })),
-        ),
-        output: Output.object({ schema: ResearchOutput, name: "brand_kit" }),
-      },
-      { timeoutMs: RESEARCH_TIMEOUT_MS, fallbackTimeoutMs: FALLBACK_TIMEOUT_MS },
-    );
-    output = call.output;
-    researchModel = call.model;
-    console.info("[research] model attempts", JSON.stringify(call.attempts));
-  } catch (error) {
-    console.error("[research] brand voice failed", error instanceof TextCallError ? error.attempts : error);
+  const voice = await inferBrandVoice(supabase, {
+    brandId,
+    storeUrl: brand.store_url,
+    currency: brand.currency,
+    storeName: kit?.name ?? null,
+    meta,
+    look,
+    avoid: (isObject(kit?.voice) && Array.isArray(kit.voice.avoid) ? kit.voice.avoid : []) as string[],
+  });
+  if (!voice.ok) {
     const reason = "We couldn't write your brand profile.";
     finish("inferring", "failed", `Brand voice: ${reason}`);
     // Keep what was scraped and empty the inferred fields, so "Fill it in
@@ -237,37 +172,8 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     yield snapshot({ status: "failed", ok: false, reason, productsCount, warnings: [...warnings] });
     return;
   }
-
-  // Code drops every proof point and sample line whose quote isn't in the
-  // merchant's own text (S3 method).
-  const quotable = quotableText(sources).map((q) => ({ ...q, norm: normalizeForQuote(q.text) }));
-  const sourceUrl = (quote: string) => {
-    const hit = quotable.find((q) => quoteIsIn(quote, q.norm));
-    if (!hit) return null;
-    return hit.url === "meta" ? `${brand.store_url}/meta.json` : brand.store_url;
-  };
-  const proofPoints: ProofPoint[] = output.proof_points
-    .map((p) => ({ ...p, source_url: sourceUrl(p.source_quote) }))
-    .filter((p): p is ProofPoint => p.source_url !== null)
-    .slice(0, LIMITS.proofPointsMax);
-  const sampleLines = output.voice.sample_lines.filter((l) => sourceUrl(l) !== null);
-  const dropped = output.proof_points.length - proofPoints.length + (output.voice.sample_lines.length - sampleLines.length);
-  if (dropped) console.info(`[research] dropped ${dropped} unquoted proof points / sample lines`);
-
-  const cta = output.default_cta.trim();
-  const inferred: KitPatch = {
-    one_liner: clip(output.one_liner.trim(), LIMITS.oneLinerMaxChars) || null,
-    proof_points: proofPoints,
-    audience: output.audience.summary ? (output.audience satisfies KitAudience) : null,
-    voice: {
-      adjectives: output.voice.adjectives,
-      sample_lines: sampleLines,
-      avoid: (isObject(kit?.voice) && Array.isArray(kit.voice.avoid) ? kit.voice.avoid : []) as string[],
-    } satisfies KitVoice,
-    imagery_style: output.imagery_style.trim() || null,
-    default_cta:
-      cta && cta.length <= LIMITS.ctaMaxChars && cta.split(/\s+/).length <= LIMITS.ctaMaxWords ? cta : null,
-  };
+  const { output, inferred, byShortId, candidates } = voice;
+  const researchModel = voice.model;
   finish("inferring", "done", `Brand voice: ${inferred.one_liner ?? "written"}`);
   await setStep(supabase, brandId, { research_step: "suggesting" });
   yield snapshot({ productsCount, warnings: [...warnings] });
@@ -294,7 +200,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
   );
 
   // --- save ---------------------------------------------------------------
-  const setAside: SetAsideItem[] = output.set_aside.filter((s) => s.text.trim());
+  const setAside: SetAsideItem[] = voice.setAside;
   const saved = await saveKit(
     supabase,
     brandId,
@@ -335,20 +241,6 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
 }
 
 // --- saving ----------------------------------------------------------------
-
-type KitPatch = {
-  name?: string | null;
-  logo?: KitLogo | null;
-  colors?: KitColors | null;
-  fonts?: KitFonts | null;
-  one_liner?: string | null;
-  proof_points?: ProofPoint[];
-  audience?: KitAudience | null;
-  voice?: KitVoice | null;
-  imagery_style?: string | null;
-  default_cta?: string | null;
-  set_aside?: SetAsideItem[];
-};
 
 const SCRAPED: KitField[] = ["name", "logo", "colors", "fonts", "proof_points"];
 const INFERRED: KitField[] = ["one_liner", "audience", "voice", "imagery_style", "default_cta"];
@@ -422,39 +314,6 @@ async function fail(supabase: Supabase, brandId: string, reason: string, warning
 }
 
 // --- mapping ---------------------------------------------------------------
-
-function colorsFrom(b: FirecrawlBranding | null): KitColors | null {
-  const c = b?.colors ?? {};
-  const hex = (x: unknown) => (typeof x === "string" && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(x) ? x.toUpperCase() : null);
-  const out: KitColors = {
-    primary: hex(c.primary),
-    accent: hex(c.accent) ?? hex(c.secondary),
-    background: hex(c.background),
-    text: hex(c.textPrimary) ?? hex(c.text),
-  };
-  return Object.values(out).some(Boolean) ? out : null;
-}
-
-function fontsFrom(b: FirecrawlBranding | null): KitFonts | null {
-  const byRole = (role: string) => b?.fonts?.find((f) => f.role === role)?.family ?? null;
-  const fam = b?.typography?.fontFamilies ?? {};
-  const out: KitFonts = {
-    heading: byRole("heading") ?? fam.heading ?? null,
-    body: byRole("body") ?? fam.primary ?? fam.body ?? null,
-  };
-  return out.heading || out.body ? out : null;
-}
-
-function clip(s: string, max: number): string {
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max + 1);
-  const space = cut.lastIndexOf(" ");
-  return (space > max * 0.6 ? cut.slice(0, space) : s.slice(0, max)).replace(/[\s,;:-]+$/, "");
-}
-
-function str(x: unknown): string | null {
-  return typeof x === "string" && x.trim() ? x.trim() : null;
-}
 
 function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x);

@@ -6,6 +6,10 @@ import { loadChat } from "@/lib/chat/store";
 import { KIT_SUMMARY_COLUMNS, kitSummaryFrom } from "@/lib/kit-summary";
 import { createClient } from "@/lib/supabase/server";
 
+// Server actions post to this route. Brand kit → Refresh from site runs
+// Firecrawl and the research model (up to ~4 min with the fallback, spec §4.3).
+export const maxDuration = 300;
+
 // The brand workspace (spec §1.1): chat on the left, work panel on the right,
 // tabs on a phone.
 export default function BrandPage({ params }: PageProps<"/brands/[brandId]">) {

@@ -14,6 +14,8 @@ import type {
 import type { Json, Tables, TablesUpdate } from "@/lib/supabase/database.types";
 import type { KitDraft } from "./types";
 
+const SCRAPED: KitField[] = ["name", "logo", "colors", "fonts"];
+
 type KitRow = Partial<
   Pick<
     Tables<"brand_kits">,
@@ -46,17 +48,22 @@ export function kitDraftFrom(kit: KitRow | null | undefined): KitDraft {
 /**
  * The columns a kit save writes. Edited fields get provenance `user`, which a
  * later Refresh from site never overwrites [D1.4]. Fonts are read-only in the
- * form (spec §1.4), so research's stay.
+ * form (spec §1.4), so research's stay, unless a Refresh from site brings new
+ * ones. Fields taken from a refresh (R7 D6) get the site's provenance back:
+ * scraped for the look, inferred for the rest.
  */
 export function kitUpdate(
   kit: KitDraft,
   provenance: Provenance,
   edited: KitField[],
   now: string,
+  refreshed: KitField[] = [],
 ): TablesUpdate<"brand_kits"> {
   const next = { ...provenance };
+  for (const field of refreshed) next[field] = { source: SCRAPED.includes(field) ? "scraped" : "inferred", at: now };
   for (const field of edited) next[field] = { source: "user", at: now };
   return {
+    ...(refreshed.includes("fonts") ? { fonts: kit.fonts as unknown as Json } : {}),
     name: kit.name,
     logo: kit.logo as unknown as Json,
     colors: kit.colors as unknown as Json,

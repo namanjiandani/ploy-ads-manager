@@ -2,12 +2,14 @@
 
 import { ArrowLeftIcon } from "lucide-react";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { listOlderKitAds, loadKit, regenerateOlderKitAds, saveKit } from "@/app/brands/[brandId]/kit-actions";
+import { listOlderKitAds, loadKit, refreshKitFromSite, regenerateOlderKitAds, saveKit } from "@/app/brands/[brandId]/kit-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { Provenance } from "@/lib/brand-kit";
 import { kitStatusLine, type KitSummary } from "@/lib/kit-summary";
 import type { KitDraft } from "@/lib/setup/types";
+import type { RefreshResult } from "@/lib/research/refresh";
+import { KitRefreshDiff } from "./kit-refresh";
 import { NotesList } from "./notes-list";
 import { BrandSection } from "./setup/brand-section";
 import { cleanKit, useKitForm } from "./setup/use-kit-form";
@@ -106,6 +108,15 @@ function KitForm({
   const [saving, startSaving] = useTransition();
   const [saveError, setSaveError] = useState<string | null>(null);
   const problems = Object.values(form.errors);
+  // R7 D6: Refresh from site reads the site again and shows a diff here.
+  const [refresh, setRefresh] = useState<RefreshResult | "loading" | null>(null);
+
+  const startRefresh = () => {
+    setRefresh("loading");
+    void refreshKitFromSite(brandId)
+      .catch((): RefreshResult => ({ ok: false, error: "We couldn't reach the server. Try again." }))
+      .then(setRefresh);
+  };
 
   const save = () =>
     startSaving(async () => {
@@ -135,13 +146,47 @@ function KitForm({
               approved ads never change.
             </p>
           </div>
-          {!editing && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
-              Edit
-            </Button>
+          {!editing && refresh === null && (
+            <div className="flex gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={startRefresh}>
+                Refresh from site
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
+                Edit
+              </Button>
+            </div>
           )}
         </div>
         {after}
+        {refresh === "loading" && (
+          <div role="status" className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+            <Spinner /> Reading your site again. This takes a minute or two; nothing changes until you apply.
+          </div>
+        )}
+        {refresh && refresh !== "loading" && !refresh.ok && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 text-sm">
+            <p className="min-w-0 flex-1 text-destructive">{refresh.error}</p>
+            <Button size="sm" variant="ghost" onClick={() => setRefresh(null)}>
+              Close
+            </Button>
+            <Button size="sm" onClick={startRefresh}>
+              Retry
+            </Button>
+          </div>
+        )}
+        {refresh && refresh !== "loading" && refresh.ok && (
+          <KitRefreshDiff
+            brandId={brandId}
+            kit={initial.kit}
+            changes={refresh.changes}
+            warnings={refresh.warnings}
+            onApplied={(summary, kit) => {
+              setRefresh(null);
+              onSaved(summary, kit);
+            }}
+            onClose={() => setRefresh(null)}
+          />
+        )}
 
         {/* Read-only until Edit: the same fields, disabled (R7 D3). */}
         <fieldset disabled={!editing} className={editing ? undefined : "opacity-90"}>

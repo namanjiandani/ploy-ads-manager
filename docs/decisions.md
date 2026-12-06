@@ -664,3 +664,17 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - Showing the offer every time the tab opens. It nags; the card label already marks the ads.
   - An `edit` job per ad. Kit changes such as voice or the CTA need the brief rewritten, not a pixel edit.
+
+## 2026-12-06: R7-5 Refresh from site, as built (#100)
+- **Decision:**
+  - **Shared reading.** The look and voice steps of research moved from `run.ts` into `lib/research/brand-read.ts` (`readBrandLook`, `inferBrandVoice`), so first research and Refresh read the site the same way. `runResearch` behaves as before.
+  - **Proposal.** `refreshKitFromSite` returns per-field changes and saves nothing. Only an approved kit can be refreshed. Fields the site gave nothing for are left out. The avoid list is never proposed. Logos compare by URL only.
+  - **Apply.** The accepted fields go through `saveKit` as a new `refreshed` list. They get provenance `scraped` or `inferred` again, not `user`, so a later refresh can still offer changes to them. `kitUpdate` writes fonts only when they were refreshed, since the form can't edit them.
+  - **Guard.** `saveKit` rejects a `refreshed` field whose saved provenance is `user`, so the rule holds even if the client is wrong.
+  - **Duration.** `/brands/[brandId]` exports `maxDuration = 300`: server actions run on the page's route, and research's worst case (Firecrawl 30 s, model 140 s, fallback 60 s) is past the default.
+  - **Short hex fix.** `colorsFrom` now expands `#abc` to `#AABBCC`. The kit form and `KitInput` accept six-digit hex only, so a short code from Firecrawl couldn't be saved. This also changes first research.
+- **Why:** R7 D6. Checked in the browser on loopycases.com: the diff showed 4 changed fields (audience, voice, imagery style, proof points). Accepting only imagery style and applying saved that field alone, with the "Inferred" badge.
+- **Known gap:** the "Kept (you edited this)" row wasn't seen in testing, because the test kit had no user-edited field that the site changed. The server guard covers it.
+- **Rejected:**
+  - Marking accepted fields `user`. The user only chose the site's text; calling it their edit would block every later refresh of that field.
+  - Proposing an empty value when the site returns nothing. A Firecrawl or model failure would look like "delete this field".
