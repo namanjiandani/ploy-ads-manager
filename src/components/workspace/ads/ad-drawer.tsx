@@ -214,16 +214,26 @@ function DrawerBody({
           <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
             <p className="flex gap-2">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>
-                {ad.warning}
-                {detail?.canFixText ? " Fix it with a quick edit, or check it with the safe-area outline." : ""}
-              </span>
+              <span>{ad.warning}</span>
             </p>
-            {detail?.canFixText && (
-              <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("fix", () => fixTextPlacement(ad.id))}>
-                Fix text placement
-              </Button>
-            )}
+            {/* The problem, the fix and the check sit together (the image's own toggle stays for any ad). */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-6">
+              {detail?.canFixText && (
+                <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("fix", () => fixTextPlacement(ad.id))}>
+                  Fix text placement
+                </Button>
+              )}
+              {imageUrl && (
+                <button
+                  type="button"
+                  aria-pressed={showBand}
+                  onClick={() => setShowBand((s) => !s)}
+                  className="text-sm font-medium underline underline-offset-3 hover:no-underline"
+                >
+                  {showBand ? "Hide safe area" : "Show safe area"}
+                </button>
+              )}
+            </div>
           </div>
         )}
         {approved && (
