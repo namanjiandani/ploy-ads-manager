@@ -678,3 +678,16 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - Marking accepted fields `user`. The user only chose the site's text; calling it their edit would block every later refresh of that field.
   - Proposing an empty value when the site returns nothing. A Firecrawl or model failure would look like "delete this field".
+
+## 2026-12-06: R7-6 Approved tab, as built (#101)
+- **Decision:**
+  - **List.** `loadApprovedAds` reads the brand's approved ads in one query, newest `approved_at` first. That uses the `ads_approved_idx` index from #96. Filters run in the browser, because a brand's approved ads are few.
+  - **Cards.** The existing `AdCard` with the approved version's image, and a line under it: the campaign and `v<n>`. An archived campaign is in italics and "(archived)" in the filter.
+  - **Download.** A new `/api/brands/[brandId]/approved` route takes optional `ids`. The client sends the selection, or what the filters show, or nothing for the whole brand. The zip has one folder per campaign. The zip code moved to `lib/approved-zip.ts` and the per-campaign route now uses it. Ids are capped at 300 per request to stay under URL limits; past that, the button asks to select fewer.
+  - **Drawer.** `AdDrawer` gains an optional `onIterate`. When it is set, the Feedback box gives way to **Iterate in chat**, which opens the ad's campaign and attaches the ad. Sending feedback from the Approved tab isn't offered, because the chat would answer outside the ad's campaign.
+  - **Live state.** Realtime on `ads` UPDATE for the shown ids, so Unapprove in the drawer shows at once. The list reloads when the drawer closes.
+- **Why:** R7 D7.
+- **Known gap:** not checked with real approved ads. The test brand has none, and image generation was blocked in this session. Checked: the empty state, the loader query running against the database, the zip route's 404 with nothing approved and its 400 on bad ids, plus typecheck and lint.
+- **Rejected:**
+  - Filtering on the server. It costs a round trip per change for lists this small.
+  - POSTing the ids for the zip. A plain link keeps the browser's own download, which a POST from a script would lose.

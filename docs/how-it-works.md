@@ -324,6 +324,30 @@ From the new-campaign screen, the kit line's **Edit** shows the Brand kit tab
 over the screen. The screen stays mounted (hidden), so campaign edits
 survive **Back to the new campaign**.
 
+## The Approved tab
+The brand's Approved tab (R7 D7, `ads/approved-panel.tsx`) lists every
+approved ad of the brand, across campaigns, archived ones included.
+- `loadApprovedAds` (`approved-actions.ts`) reads ads with an
+  `approved_version_id`, joined to their campaign, product, brief and both
+  versions, newest `approved_at` first. The card shows the approved version's
+  image, the ✓ badge, the campaign name and `v<n>`.
+- Filters (campaign, product, angle) run in the browser over that list.
+- **Select** turns clicks into selection. **Download** gets a .zip from
+  `/api/brands/:brandId/approved`:
+  - with a selection, the selected ids
+  - otherwise, with a filter on, the ids shown
+  - otherwise no ids, which means every approved ad of the brand
+  The route puts each campaign in its own folder and caps a request at 300
+  ids, about 11 KB of URL. The per-campaign route still exists; both use
+  `lib/approved-zip.ts`.
+- Clicking a card opens the usual ad drawer. Instead of the Feedback box it
+  shows **Iterate in chat**: the workspace opens the ad's campaign
+  (`?campaign=`, which clears `view`) and attaches the ad to the chat box. The
+  ad stays approved, so the user asks for a variation or unapproves first.
+- The tab listens to Realtime updates for the ads it shows, so an Unapprove
+  in the drawer shows at once. The ad leaves the list when the drawer closes
+  and the list reloads.
+
 ## Briefs
 **Writing them.** When Confirm resumes the agent, it calls `writeBriefs`
 (`src/lib/briefs/write.ts`) with the new campaign. For each of the

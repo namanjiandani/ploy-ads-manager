@@ -42,6 +42,7 @@ export function AdDrawer({
   onRetry,
   onDismiss,
   onFeedback,
+  onIterate,
 }: {
   ad: LibraryAd | null;
   open: boolean;
@@ -57,6 +58,11 @@ export function AdDrawer({
   onDismiss: () => void;
   /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
   onFeedback: (text: string) => void;
+  /**
+   * The Approved tab (spec §1.9): instead of the Feedback box, "Iterate in
+   * chat" opens the ad's campaign with the ad attached.
+   */
+  onIterate?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const shown = open && !!ad;
@@ -100,6 +106,7 @@ export function AdDrawer({
           onRetry={onRetry}
           onDismiss={onDismiss}
           onFeedback={onFeedback}
+          onIterate={onIterate}
         />
       )}
     </div>
@@ -115,6 +122,7 @@ function DrawerBody({
   onRetry,
   onDismiss,
   onFeedback,
+  onIterate,
 }: {
   ad: LibraryAd;
   now: number;
@@ -125,6 +133,7 @@ function DrawerBody({
   onDismiss: () => void;
   /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
   onFeedback: (text: string) => void;
+  onIterate?: () => void;
 }) {
   const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
   // What's drawn over the image (R6 §3.5). A placement warning opens on the band.
@@ -320,7 +329,18 @@ function DrawerBody({
             </p>
           )}
 
-          {/* Feedback to the agent */}
+          {onIterate ? (
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">
+                Opens this ad&apos;s campaign with the ad attached to the chat. Ask for a variation, or unapprove it first to
+                change this one.
+              </p>
+              <Button size="sm" variant="outline" disabled={busy} onClick={onIterate}>
+                <MessageCircle aria-hidden /> Iterate in chat
+              </Button>
+            </div>
+          ) : (
+          /* Feedback to the agent */
           <form
             className="space-y-2"
             onSubmit={(e) => {
@@ -345,6 +365,7 @@ function DrawerBody({
               Send to the agent
             </Button>
           </form>
+          )}
 
           {/* Versions: click one to look at it in the big image, then Restore (R6 §3.5). */}
         {detail && detail.versions.length > 0 && (
