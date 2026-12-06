@@ -31,6 +31,9 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
+        // R6: the primary action of each pause (Confirm, Generate, Approve)
+        // and the home "Make ads" is a pill, so the shape says "moves you on".
+        pill: "h-9 gap-1.5 rounded-full px-4 font-semibold tracking-[-0.01em] active:scale-[0.98]",
       },
     },
     defaultVariants: {

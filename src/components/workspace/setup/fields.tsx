@@ -2,23 +2,28 @@
 
 import { XIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { Badge as UiBadge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 /** What the badge next to a field says (spec §1.4). */
 export type Badge = "scraped" | "inferred" | "user" | "missing" | "asked";
 
-const BADGE: Record<Badge, { label: string; className: string }> = {
-  scraped: { label: "Scraped", className: "bg-muted text-muted-foreground" },
-  inferred: { label: "Inferred: check this", className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" },
-  user: { label: "You", className: "bg-foreground text-background" },
-  missing: { label: "Missing", className: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200" },
-  asked: { label: "Asked", className: "border text-muted-foreground" },
+const BADGE: Record<Badge, { label: string; variant: "quiet" | "check" | "info" | "missing" | "outline" }> = {
+  scraped: { label: "Scraped", variant: "quiet" },
+  inferred: { label: "Inferred: check this", variant: "check" },
+  user: { label: "You", variant: "info" },
+  missing: { label: "Missing", variant: "missing" },
+  asked: { label: "Asked", variant: "quiet" },
 };
 
 export function ProvenanceBadge({ badge }: { badge: Badge }) {
   const b = BADGE[badge];
-  return <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap", b.className)}>{b.label}</span>;
+  return (
+    <UiBadge variant={b.variant} className="text-[11px]">
+      {b.label}
+    </UiBadge>
+  );
 }
 
 /**

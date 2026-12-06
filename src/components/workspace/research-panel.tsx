@@ -52,7 +52,7 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4 sm:p-8">
       <div className="space-y-1">
-        <h1 className="text-lg font-semibold">
+        <h1 className="text-xl font-semibold tracking-tight">
           {filledInByUser
             ? "Over to you"
             : finished
@@ -72,7 +72,7 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
         </p>
       </div>
 
-      <ol className="divide-y rounded-lg border">
+      <ol className="divide-y rounded-xl border bg-card shadow-card">
         {rows.map((row) => (
           <li key={row.step} className="flex gap-3 p-4">
             <StatusIcon status={row.status} />

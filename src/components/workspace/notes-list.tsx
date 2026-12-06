@@ -68,7 +68,7 @@ export function NotesList({
           offers to save it here.
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-xl border bg-card shadow-card">
           {active.map((n) => (
             <li key={n.id} className="flex items-start gap-3 p-3 text-sm">
               <div className="min-w-0 flex-1 space-y-1">

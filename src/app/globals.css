@@ -10,6 +10,15 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+  --shadow-card: 0 2px 8px 0 rgb(33 33 33 / 0.08);
+  --color-status-check: var(--status-check);
+  --color-status-check-foreground: var(--status-check-foreground);
+  --color-status-missing: var(--status-missing);
+  --color-status-missing-foreground: var(--status-missing-foreground);
+  --color-status-ok: var(--status-ok);
+  --color-status-ok-foreground: var(--status-ok-foreground);
+  --color-status-info: var(--status-info);
+  --color-status-info-foreground: var(--status-info-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,25 +57,36 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Ploy-native look (R6, decisions.md 2026-12-06): grey canvas, white
+   surfaces, #212121 ink, pastel status pills. The chrome stays monochrome so
+   the ads carry the colour. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.968 0 0);
+  --foreground: oklch(0.247 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.247 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.247 0 0);
+  --primary: oklch(0.247 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: oklch(0.247 0 0);
+  --muted: oklch(0.94 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0.247 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.917 0 0);
+  --input: oklch(0.88 0 0);
+  --ring: oklch(0.247 0 0);
+  --status-check: oklch(0.95 0.15 105);
+  --status-check-foreground: oklch(0.33 0.07 105);
+  --status-missing: oklch(0.88 0.1 335);
+  --status-missing-foreground: oklch(0.32 0.11 340);
+  --status-ok: oklch(0.92 0.13 125);
+  --status-ok-foreground: oklch(0.3 0.06 130);
+  --status-info: oklch(0.89 0.05 255);
+  --status-info-foreground: oklch(0.3 0.09 260);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -102,6 +122,14 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  --status-check: oklch(0.42 0.08 105);
+  --status-check-foreground: oklch(0.95 0.1 105);
+  --status-missing: oklch(0.4 0.1 340);
+  --status-missing-foreground: oklch(0.93 0.06 335);
+  --status-ok: oklch(0.42 0.08 130);
+  --status-ok-foreground: oklch(0.94 0.1 125);
+  --status-info: oklch(0.4 0.08 260);
+  --status-info-foreground: oklch(0.93 0.04 255);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -127,4 +155,25 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Type roles (R6 §1.4). Eyebrow: the small label over a title ("STEP 2 OF 3 ·
+   YOUR INPUT"). Display: the condensed heavy face, home hero and empty states
+   only. */
+@utility eyebrow {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: color-mix(in oklch, var(--foreground) 64%, transparent);
+}
+
+@utility font-display {
+  font-family: var(--font-archivo), "Arial Narrow", sans-serif;
+  font-stretch: 62%;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
 }

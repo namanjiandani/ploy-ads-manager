@@ -10,6 +10,7 @@ import {
   restoreVersion,
   unapproveAd,
 } from "@/app/brands/[brandId]/ad-detail-actions";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -158,9 +159,9 @@ function DrawerBody({
             </div>
           )}
           {approved && (
-            <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">
-              <Check className="size-3" aria-hidden /> Approved
-            </span>
+            <Badge variant="ok" className="absolute top-2 right-2">
+              <Check aria-hidden /> Approved
+            </Badge>
           )}
         </div>
         {/* A review aid, kept quiet; Download sits with Approve. */}
@@ -213,7 +214,7 @@ function DrawerBody({
           </div>
         )}
         {ad.status === "ready" && ad.warning && (
-          <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+          <div className="space-y-2 rounded-lg bg-status-check/60 p-3 text-sm text-status-check-foreground">
             <p className="flex gap-2">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>{ad.warning}</span>
@@ -286,7 +287,7 @@ function DrawerBody({
                   Unapprove
                 </Button>
               ) : (
-                <Button disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
+                <Button size="pill" disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
                   <Check aria-hidden /> Approve
                 </Button>
               )}
@@ -419,7 +420,7 @@ function VersionThumb({
         {/* eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL */}
         <img src={v.image_url} alt={`Version ${v.version_no}`} className="size-full object-cover" loading="lazy" />
         {approved && (
-          <span className="absolute top-1 right-1 rounded-full bg-emerald-600 p-0.5 text-white">
+          <span className="absolute top-1 right-1 rounded-full bg-status-ok p-0.5 text-status-ok-foreground">
             <Check className="size-3" aria-label="Approved" />
           </span>
         )}

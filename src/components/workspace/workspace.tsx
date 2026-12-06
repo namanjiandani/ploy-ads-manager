@@ -178,7 +178,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b px-4">
+      <header className="flex h-12 shrink-0 items-center gap-3 border-b bg-card px-4">
         <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
           ← Brands
         </Link>
@@ -224,7 +224,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
         )}
       </header>
 
-      <nav className="flex shrink-0 border-b md:hidden" aria-label="Workspace">
+      <nav className="flex shrink-0 border-b bg-card md:hidden" aria-label="Workspace">
         {(["chat", "ads"] as const).map((t) => (
           <button
             key={t}
@@ -244,7 +244,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
       <div className="flex min-h-0 flex-1">
         <section
           aria-label="Chat"
-          className={cn("min-h-0 w-full flex-col border-r md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
+          className={cn("min-h-0 w-full flex-col border-r bg-card md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
         >
           <ChatPanel
             brand={brand}
@@ -315,7 +315,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               <div className="flex items-baseline justify-between gap-2">
                 <div>
                   <p className="text-xs text-muted-foreground">Brand</p>
-                  <h1 className="text-lg font-semibold">Notes</h1>
+                  <h1 className="text-xl font-semibold tracking-tight">Notes</h1>
                 </div>
                 <Button size="sm" variant="link" onClick={() => setNotesOpen(false)}>
                   Back to ads
