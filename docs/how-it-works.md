@@ -299,17 +299,105 @@ batch would go over the 60-images-a-day demo limit.
 tool runs on the server (`startGeneration`, `generate.ts`): it reads the
 campaign's `proposed` briefs as they are now (not what the agent first
 proposed), checks them and the daily limit again, marks them `approved` and
-creates one `ads` row per brief with status `queued`. Drawing the images is
-the next step (E6); until then the ads stay queued. The agent then says how
-many ads were queued for which products. **Cancel** denies the approval, and
+creates one `ads` row per brief with status `queued`, then starts one image
+job per ad (next section). The agent then says how many ads started for
+which products. **Cancel** denies the approval, and
 the agent asks what to change. If the user chatted while the editor was
 open, the approval is no longer in the newest message, which the AI SDK
 can't resume; then Generate and Cancel run as server actions that do the
 same work and mark the call answered in the saved chat, and a short chat
 message tells the agent.
 
-**More for a product.** After ads exist, the campaign panel has "More for
+**More for a product.** After ads exist, the ads library has "More for
 <product>" under each product. It asks the agent, which calls `writeBriefs`
 for that product with the angles it already has excluded, then pause 2
 again. If every allowed angle is used, the agent says so and offers to
 repeat angles with new scenes.
+
+## Generating an ad
+**Starting the jobs** (`src/lib/jobs/start.ts`). Generate inserts one `jobs`
+row per ad (kind `generate`, with a snapshot of the brief as it is now),
+then calls our own `POST /api/jobs/run` once per ad, all at the same time,
+with a shared secret in the `x-job-secret` header. It waits only for each
+call's quick "202 Accepted", not for the image. Each call is a separate
+serverless invocation, so every ad has its own 300 s budget and nothing
+waits on anything else. The call goes to the same address the user is on
+(so a preview deployment calls itself), and on a protected preview it also
+sends Vercel's bypass header. If a call doesn't answer, that ad is marked
+failed with Retry and the others carry on.
+
+**The job route** (`src/app/api/jobs/run/route.ts`) checks the secret, then
+*claims* the job: it flips `queued` to `running` only if it is still
+`queued`, so a duplicate call does nothing. It sets the card to
+"Drawing the ad", hands the work to `after()` (which keeps running after
+the response is sent) and answers 202.
+
+**The work** (`runAdJob`, `src/lib/jobs/run.ts`) runs with the secret-key
+client, because there is no user session in the background; every query is
+filtered by the job's owner. Each phase writes a heartbeat to the job and
+the card's status:
+1. **Prepare**: first a stale sweep for this visitor (below). Then it loads
+   the product, the brand kit (colours, fonts, imagery style, voice), the
+   active "rule" notes and the price line (formatted in code). The
+   reference photo is the brief's packshot, fetched from Shopify's CDN at
+   2048 px wide and turned into a JPEG (GIFs are skipped).
+2. **Image** (`image.ts`, prompt in `prompt.ts`): the prompt holds the scene,
+   the exact headline and button text in quotes, the price line if shown,
+   the brand's colours and style, and the rules. Placement is in pixels of
+   that model's own canvas, e.g. "all text between y=270 and y=1245 of 1920,
+   and at least 65 px from each side" for Sunburst. Sunburst is called with
+   `generateImage` (1088x1920, high quality); Nano Banana with
+   `generateText`, which returns the picture as a file. Each call has a 120 s
+   timeout and the SDK's 2 retries; any warnings go into `jobs.attempts`.
+   If Sunburst fails for any reason (busy, error, timeout or refusal), the
+   same prompt runs once on Nano Banana, if at least 125 s of the job's
+   280 s are left. If both fail, the card says "The image model is busy.
+   Try again in a minute." or "The image model declined this brief."
+3. **Upload** the PNG to `ad-images` at `{owner}/{ad}/{version}.png`, tried
+   twice before "Couldn't save the image."
+4. **Check the text** (`ocr.ts`): the card says "Checking the text". A 720 px
+   JPEG copy goes to the OCR model (Claude Sonnet 5.5, with the text
+   fallback), which lists every text block it sees with a box, as
+   structured output. Code then compares: headline and button must match
+   exactly (curly and straight apostrophes count as equal), and every box
+   must sit inside Meta's safe band (top 14%, bottom 35%, 6% each side, one
+   point of tolerance). On a miss, the job draws once more with the problem
+   named in the prompt ("the headline read … instead of …", "some text was
+   above the top margin") and keeps whichever of the two scores better:
+   exact text first, then placement. If both miss, the ad is still shown,
+   with a warning such as "The headline may sit under Instagram's top bar."
+   If the OCR models fail, the ad is shown with "Text not checked".
+5. **Finalize**: an `ad_versions` row (model, exact prompt, brief snapshot,
+   OCR result, cost from the Gateway, time taken), then the ad points at it
+   and becomes `ready`. The image that lost the comparison is deleted.
+
+A failure anywhere ends the job as `failed` with a plain reason on the card.
+
+**When a job is lost.** `after()` is best effort: a crash or a new deploy
+kills the work silently. So `sweepStaleJobs` (`sweep.ts`) marks any job with
+no heartbeat for 330 s as failed and its card as "This took too long."
+(with Retry). It runs whenever the ads library loads and at the start of
+every job of that visitor.
+
+**The daily cap.** A visitor can start 60 image jobs a day (counted from
+`jobs`). Generate and Retry check it before starting anything.
+
+## The ads library
+After Generate, the work panel shows the campaign's ads grouped by product
+(`src/components/workspace/ads/`). The library is loaded by a server action
+(which runs the stale sweep first) and then kept live with Supabase Realtime:
+it listens to `ads` changes for the campaign and to new `ad_versions` rows
+for its ads, and reloads in full each time the connection (re)opens, so a
+reload or a dropped connection never leaves a card behind. Filters: All,
+In progress, Ready, Approved, Failed.
+
+Each card follows its ad's status: "Waiting…" (queued), a shimmer with
+"Drawing the ad · 0:14" (the timer counts from when the status last
+changed), "Checking the text", then the image with its angle and headline,
+plus a warning badge when the text check had a concern. A failed first
+draw shows the reason with **Retry** (a fresh job with a fresh time budget)
+and **Rewrite brief**, which puts a suggested message for the agent in the
+chat box. A failed later job (an edit, from E7 on) keeps the old image with
+an "Edit didn't work" strip, Retry and Dismiss. "More for <product>" asks the
+agent for another set of briefs.
+

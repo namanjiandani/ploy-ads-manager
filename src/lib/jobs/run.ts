@@ -1,0 +1,342 @@
+// `runAdJob` (spec §5.1-5.2, §4.4): one ad, in phases (prepare, image,
+// upload, ocr, finalize). Each phase writes `ads.status` and
+// `jobs.heartbeat_at`, so the card and the stale sweep can follow it. Runs
+// in the job route's `after()`, with the admin client: there is no user
+// session, so every query is scoped to the job's `owner_id` (spec §3.5).
+//
+// Phases pass their data along rather than reading back what an earlier
+// phase wrote, so each could become a Workflow `'use step'` later (D2.5).
+import "server-only";
+import { randomUUID } from "node:crypto";
+import type { TextAttempt } from "@/lib/ai/text";
+import type { KitColors, KitFonts, KitVoice } from "@/lib/brand-kit";
+import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
+import { priceText } from "@/lib/price";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { Database, Json } from "@/lib/supabase/database.types";
+
+type JsonValue = NonNullable<Json>;
+import { callImageModel, fetchReference, ImageCallError, type ImageModelId, type ImageResult } from "./image";
+import { checkText, ocrScore, passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "./ocr";
+import { imagePrompt, retryNote, type ImagePromptInput } from "./prompt";
+import type { JobInput } from "./start";
+import { sweepStaleJobs } from "./sweep";
+
+type Admin = ReturnType<typeof createAdminClient>;
+type AdStatus = Database["public"]["Enums"]["ad_status"];
+
+const BUCKET = "ad-images";
+
+/** One line of `jobs.attempts` (spec §3.2: `[{ phase, model, ms, ok, error? }]`). */
+type Attempt = {
+  phase: "prepare" | "image" | "upload" | "ocr" | "finalize";
+  model?: string;
+  ms: number;
+  ok: boolean;
+  error?: string;
+  warnings?: string[];
+  cost_usd?: number | null;
+  /** OCR: what missed, empty when the text passed. */
+  problems?: string[];
+};
+
+/** A failure with the plain reason the card shows (spec §4.4 failure matrix). */
+class JobFailure extends Error {}
+
+export const MESSAGES = {
+  busy: "The image model is busy. Try again in a minute.",
+  refused: "The image model declined this brief.",
+  upload: "Couldn't save the image.",
+  noReference: "This product has no photo we can use.",
+  tooLong: "This took too long.",
+  internal: "Something went wrong on our side. Try again.",
+} as const;
+
+type Drawn = { image: ImageResult; prompt: string; path: string; versionId: string; ocr: OcrResult | null };
+
+/**
+ * Runs a claimed job to the end. Never throws: any failure ends as a failed
+ * job and a failed card with a plain reason.
+ */
+export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<void> {
+  const deadline = claimedAt + LIMITS.job.deadlineMs;
+  const remaining = () => deadline - Date.now();
+  const admin = createAdminClient();
+  const attempts: Attempt[] = [];
+  const started = Date.now();
+
+  const { data: job } = await admin.from("jobs").select("id, owner_id, ad_id, kind, input, status").eq("id", jobId).maybeSingle();
+  if (!job || job.status !== "running") return;
+  const owner = job.owner_id;
+
+  /** Heartbeat, the attempts log, and the card's status. False if the job was swept meanwhile. */
+  const beat = async (adStatus?: AdStatus): Promise<boolean> => {
+    const { data } = await admin
+      .from("jobs")
+      .update({ heartbeat_at: new Date().toISOString(), attempts: attempts as unknown as JsonValue })
+      .eq("id", jobId)
+      .eq("status", "running")
+      .select("id");
+    if (!data?.length) return false;
+    if (adStatus) {
+      await admin.from("ads").update({ status: adStatus, error: null }).eq("id", job.ad_id).eq("owner_id", owner);
+    }
+    return true;
+  };
+
+  const uploaded: string[] = [];
+  try {
+    // --- prepare ---------------------------------------------------------
+    const t0 = Date.now();
+    // Spec §5.3: the sweep also runs at the start of every job for this owner.
+    await sweepStaleJobs(admin, owner);
+    const ctx = await loadJobContext(admin, owner, job.ad_id, job.input as unknown as JobInput);
+    const reference = ctx.referenceUrl ? await fetchReference(ctx.referenceUrl).catch(() => null) : null;
+    attempts.push({ phase: "prepare", ms: Date.now() - t0, ok: true });
+    if (!reference) throw new JobFailure(MESSAGES.noReference);
+    if (!(await beat("generating"))) return;
+
+    // --- image, upload, ocr (first try) -----------------------------------
+    const expected = { headline: ctx.promptInput.brief.headline, cta: ctx.promptInput.brief.cta };
+    const draw = async (note: string | null, models?: ImageModelId[]): Promise<Drawn> => {
+      const image = await drawWithFallback(ctx.promptInput, note, [reference], remaining, attempts, models);
+      if (!(await beat())) throw new SweptError();
+      const versionId = randomUUID();
+      const path = `${owner}/${job.ad_id}/${versionId}.png`;
+      await upload(admin, path, image.png, attempts);
+      uploaded.push(path);
+      return { image, prompt: promptFor(ctx.promptInput, image.model, note), path, versionId, ocr: null };
+    };
+    const check = async (d: Drawn) => {
+      if (!(await beat("checking_text"))) throw new SweptError();
+      const t = Date.now();
+      const r = await checkText(d.image.png, expected);
+      logText(attempts, r.attempts, Date.now() - t, r.ok ? r.result.cost_usd : null, r.ok ? undefined : r.error);
+      if (r.ok) attempts.at(-1)!.problems = r.result.problems;
+      d.ocr = r.ok ? r.result : null;
+      return r.ok;
+    };
+
+    const first = await draw(null);
+    let best = first;
+    const checked = await check(first);
+
+    // --- one retry on a miss (spec §4.4) ------------------------------------
+    if (checked && first.ocr && !passed(first.ocr)) {
+      if (remaining() >= LIMITS.job.minMsForImageCall) {
+        if (!(await beat("generating"))) return;
+        try {
+          // The retry stays on the model that drew the first image: if that was
+          // the fallback, the generate model just failed.
+          const second = await draw(retryNote(first.ocr.problems), [first.image.model]);
+          const ok = await check(second);
+          if (ok && second.ocr && ocrScore(second.ocr) > ocrScore(first.ocr)) best = second;
+        } catch (error) {
+          if (error instanceof SweptError) throw error;
+          // The first image is still good to show, with its warning.
+          console.warn(`[job ${jobId}] retry failed, keeping the first image`, error);
+        }
+      }
+    }
+
+    // --- finalize ------------------------------------------------------------
+    const tf = Date.now();
+    const ocr = best.ocr;
+    const warning = !ocr ? TEXT_NOT_CHECKED : passed(ocr) ? null : warningFor(ocr);
+    const tries = uploaded.length;
+    const cost = attempts.reduce((sum, a) => sum + (a.ok && a.cost_usd ? a.cost_usd : 0), 0);
+    const { data: last } = await admin
+      .from("ad_versions")
+      .select("version_no")
+      .eq("ad_id", job.ad_id)
+      .order("version_no", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const { error: versionError } = await admin.from("ad_versions").insert({
+      id: best.versionId,
+      owner_id: owner,
+      ad_id: job.ad_id,
+      version_no: (last?.version_no ?? 0) + 1,
+      parent_version_id: ctx.currentVersionId,
+      kind: job.kind,
+      model: best.image.model,
+      prompt: best.prompt,
+      brief_snapshot: ctx.snapshot as unknown as JsonValue,
+      instruction: (job.input as unknown as JobInput).instruction ?? null,
+      image_path: best.path,
+      image_url: admin.storage.from(BUCKET).getPublicUrl(best.path).data.publicUrl,
+      width: best.image.width,
+      height: best.image.height,
+      ocr: ocr ? ({ ...ocr, attempts: tries } as unknown as JsonValue) : ({ checked: false, attempts: tries } as JsonValue),
+      cost_usd: cost > 0 ? Number(cost.toFixed(4)) : null,
+      latency_ms: Date.now() - started,
+    });
+    if (versionError) throw new Error(`ad_versions insert: ${versionError.message}`);
+
+    // The image that lost the comparison is never shown; drop its file.
+    const losers = uploaded.filter((p) => p !== best.path);
+    if (losers.length) await admin.storage.from(BUCKET).remove(losers);
+
+    attempts.push({ phase: "finalize", ms: Date.now() - tf, ok: true });
+    await admin
+      .from("ads")
+      .update({ status: "ready", current_version_id: best.versionId, warning, error: null })
+      .eq("id", job.ad_id)
+      .eq("owner_id", owner);
+    await admin
+      .from("jobs")
+      .update({
+        status: "succeeded",
+        result_version_id: best.versionId,
+        finished_at: new Date().toISOString(),
+        heartbeat_at: new Date().toISOString(),
+        attempts: attempts as unknown as JsonValue,
+      })
+      .eq("id", jobId)
+      .eq("status", "running");
+  } catch (error) {
+    if (error instanceof SweptError) {
+      // The sweep already failed the card; drop files no version will point at.
+      if (uploaded.length) await admin.storage.from(BUCKET).remove(uploaded);
+      return;
+    }
+    const message = error instanceof JobFailure ? error.message : MESSAGES.internal;
+    if (!(error instanceof JobFailure)) console.error(`[job ${jobId}] failed`, error);
+    if (uploaded.length) await admin.storage.from(BUCKET).remove(uploaded);
+    const { data } = await admin
+      .from("jobs")
+      .update({ status: "failed", error: message, finished_at: new Date().toISOString(), attempts: attempts as unknown as JsonValue })
+      .eq("id", jobId)
+      .eq("status", "running")
+      .select("id");
+    // Failed, with any previous image kept as current (spec §1.6).
+    if (data?.length) await admin.from("ads").update({ status: "failed", error: message }).eq("id", job.ad_id).eq("owner_id", owner);
+  }
+}
+
+class SweptError extends Error {}
+
+/**
+ * Generate model first; on any failure, the fallback model once (spec §4.4,
+ * D2.6), if at least 125 s are left for it. Edits never fall back (D1.5).
+ */
+async function drawWithFallback(
+  input: PromptBase,
+  note: string | null,
+  images: Buffer[],
+  remaining: () => number,
+  attempts: Attempt[],
+  models = [MODELS.imageGenerate, MODELS.imageFallback] as ImageModelId[],
+): Promise<ImageResult> {
+  let lastError: ImageCallError | null = null;
+  for (const model of models) {
+    if (remaining() < LIMITS.job.minMsForImageCall) {
+      throw new JobFailure(lastError ? messageFor(lastError) : MESSAGES.tooLong);
+    }
+    try {
+      const image = await callImageModel(model, promptFor(input, model, note), images);
+      attempts.push({ phase: "image", model, ms: image.ms, ok: true, warnings: image.warnings.length ? image.warnings : undefined, cost_usd: image.costUsd });
+      if (image.warnings.length) console.warn(`[job] ${model} warnings`, image.warnings);
+      return image;
+    } catch (error) {
+      const e = error instanceof ImageCallError ? error : new ImageCallError(String(error), "busy", model, 0);
+      attempts.push({ phase: "image", model, ms: e.ms, ok: false, error: `${e.kind}: ${e.message}`.slice(0, 300) });
+      console.warn(`[job] ${model} failed (${e.kind}): ${e.message}`);
+      lastError = e;
+    }
+  }
+  throw new JobFailure(messageFor(lastError!));
+}
+
+function messageFor(e: ImageCallError): string {
+  return e.kind === "refused" ? MESSAGES.refused : MESSAGES.busy;
+}
+
+function promptFor(input: PromptBase, model: ImageModelId, note: string | null): string {
+  const base = imagePrompt({ ...input, size: IMAGE_MODELS[model].output });
+  return note ? `${base}\n\n${note}` : base;
+}
+
+/** Upload, retried once (spec §4.4). */
+async function upload(admin: Admin, path: string, png: Buffer, attempts: Attempt[]) {
+  for (let i = 0; i < 2; i++) {
+    const t = Date.now();
+    const { error } = await admin.storage.from(BUCKET).upload(path, png, { contentType: "image/png", upsert: true });
+    attempts.push({ phase: "upload", ms: Date.now() - t, ok: !error, error: error?.message });
+    if (!error) return;
+    console.warn(`[job] upload failed (${i + 1}/2): ${error.message}`);
+  }
+  throw new JobFailure(MESSAGES.upload);
+}
+
+function logText(attempts: Attempt[], text: TextAttempt[], ms: number, cost: number | null, error?: string) {
+  if (!text.length) {
+    attempts.push({ phase: "ocr", ms, ok: false, error });
+    return;
+  }
+  text.forEach((a, i) =>
+    attempts.push({ phase: "ocr", model: a.model, ms: a.ms, ok: a.ok, error: a.error, cost_usd: i === text.length - 1 && a.ok ? cost : undefined }),
+  );
+}
+
+type PromptBase = Omit<ImagePromptInput, "size">;
+
+type JobContext = {
+  snapshot: JobInput["brief_snapshot"];
+  referenceUrl: string | null;
+  currentVersionId: string | null;
+  promptInput: PromptBase;
+};
+
+/** Everything the prompt needs, read for this owner only. */
+async function loadJobContext(admin: Admin, owner: string, adId: string, input: JobInput): Promise<JobContext> {
+  const { data: ad } = await admin
+    .from("ads")
+    .select(
+      "id, current_version_id, campaign_id, products(title, product_type, price, compare_at_price, images), campaigns(id, brand_id, brands(currency, brand_kits(name, colors, fonts, imagery_style, voice)))",
+    )
+    .eq("id", adId)
+    .eq("owner_id", owner)
+    .maybeSingle();
+  const brand = ad?.campaigns?.brands;
+  if (!ad || !ad.products || !brand) throw new Error(`ad ${adId} not found for its owner`);
+
+  const { data: notes } = await admin
+    .from("standing_notes")
+    .select("text, campaign_id")
+    .eq("owner_id", owner)
+    .eq("brand_id", ad.campaigns!.brand_id)
+    .eq("kind", "rule")
+    .eq("status", "active");
+  const rules = (notes ?? []).filter((n) => n.campaign_id === null || n.campaign_id === ad.campaign_id).map((n) => n.text);
+
+  const brief = input.brief_snapshot;
+  const kit = brand.brand_kits;
+  const voice = (kit?.voice ?? null) as KitVoice | null;
+  const p = ad.products;
+  return {
+    snapshot: brief,
+    referenceUrl: brief.reference_image_url ?? packshotUrl(p.images),
+    currentVersionId: ad.current_version_id,
+    promptInput: {
+      product: { title: p.title, productType: p.product_type },
+      brief: { headline: brief.headline, cta: brief.cta, scene: brief.scene },
+      priceText: brief.show_price ? priceText(p.price, p.compare_at_price, brand.currency) : null,
+      kit: {
+        name: kit?.name ?? "",
+        colors: (kit?.colors ?? null) as Partial<KitColors> | null,
+        fonts: (kit?.fonts ?? null) as Partial<KitFonts> | null,
+        imageryStyle: kit?.imagery_style ?? null,
+        voiceAdjectives: voice?.adjectives ?? [],
+      },
+      rules,
+    },
+  };
+}
+
+/** The first packshot that isn't a GIF (spec §4.4, S1). */
+function packshotUrl(images: Json): string | null {
+  if (!Array.isArray(images)) return null;
+  const list = (images as { url?: string; kind?: string }[]).filter((i) => i?.url && !/\.gif(\?|$)/i.test(i.url));
+  return (list.find((i) => i.kind === "packshot") ?? list[0])?.url ?? null;
+}

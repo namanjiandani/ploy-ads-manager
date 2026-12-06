@@ -10,7 +10,7 @@ import { markProductRetried } from "@/lib/briefs/chat-patch";
 import { failedBriefs, writingBriefs } from "./briefs/brief-calls";
 import { BriefEditor } from "./briefs/brief-editor";
 import { usePauseTwo } from "./briefs/pause-two";
-import { CampaignPanel } from "./campaign-panel";
+import { AdsLibrary } from "./ads/ads-library";
 import { ChatPanel } from "./chat-panel";
 import { ResearchPanel } from "./research-panel";
 import { SetupPanel } from "./setup/setup-panel";
@@ -47,6 +47,8 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   // Set by Confirm, before the brand row and the chat catch up.
   const [confirmed, setConfirmed] = useState<{ campaignId: string; callId: string | null } | null>(null);
   const pauseTwo = usePauseTwo(chat, brand.id);
+  // A suggested message for the chat box (Rewrite brief on a failed card).
+  const [draft, setDraft] = useState<{ text: string; n: number } | null>(null);
 
   // What the work panel shows (spec §1.1). The setup screen is open while the
   // brand waits for confirmation (also after "Fill it in myself", where the
@@ -175,7 +177,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
           aria-label="Chat"
           className={cn("min-h-0 w-full flex-col border-r md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
         >
-          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} pauseTwo={pauseTwo} />
+          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} pauseTwo={pauseTwo} draft={draft} />
         </section>
         <section
           aria-label="Work panel"
@@ -220,11 +222,15 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
             </div>
           )}
           {view.kind === "campaign" && (
-            <CampaignPanel
+            <AdsLibrary
               brandId={brand.id}
               refreshKey={`${confirmed?.campaignId ?? ""}:${chat.messages.length}:${chat.status}`}
               busy={chat.busy}
               onAsk={(text) => void chat.sendMessage({ text })}
+              onDraft={(text) => {
+                setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }));
+                setTab("chat");
+              }}
             />
           )}
         </section>

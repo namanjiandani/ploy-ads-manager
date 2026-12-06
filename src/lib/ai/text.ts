@@ -18,6 +18,8 @@ export type TextCallResult<OUTPUT> = {
   text: string;
   /** The model id that actually answered: the role's model or the fallback. */
   model: string;
+  /** Gateway cost of the call that answered, in USD, when the Gateway reports it. */
+  costUsd: number | null;
   attempts: TextAttempt[];
 };
 
@@ -62,7 +64,7 @@ export async function generateTextWithFallback<OUTPUT = string>(
       // failure and triggers the fallback.
       const output = (options.output ? result.output : result.text) as OUTPUT;
       attempts.push({ model, ms: Date.now() - t0, ok: true });
-      return { output, text: result.text };
+      return { output, text: result.text, costUsd: gatewayCost(result.providerMetadata) };
     } catch (error) {
       attempts.push({ model, ms: Date.now() - t0, ok: false, error: describe(error) });
       throw error;
@@ -100,14 +102,14 @@ export function shouldFallBack(error: unknown): boolean {
   return status === 429 || status >= 500;
 }
 
-function isTimeout(error: unknown): boolean {
+export function isTimeout(error: unknown): boolean {
   for (const e of chain(error)) {
     if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) return true;
   }
   return false;
 }
 
-function statusCode(error: unknown): number | undefined {
+export function statusCode(error: unknown): number | undefined {
   for (const e of chain(error)) {
     const s = (e as { statusCode?: unknown })?.statusCode;
     if (typeof s === "number") return s;
@@ -116,7 +118,15 @@ function statusCode(error: unknown): number | undefined {
 }
 
 /** The error, its `lastError` (RetryError) and its `cause`s. */
-function* chain(error: unknown): Generator<unknown> {
+/** `providerMetadata.gateway.cost` (USD, as a string or number), when present. */
+export function gatewayCost(meta: unknown): number | null {
+  const gw = (meta as { gateway?: { cost?: unknown; marketCost?: unknown } } | undefined)?.gateway;
+  const v = gw?.cost ?? gw?.marketCost;
+  const n = v === undefined || v === null || v === "" ? NaN : Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function* chain(error: unknown): Generator<unknown> {
   let e: unknown = error;
   for (let i = 0; e && i < 5; i++) {
     yield e;
@@ -125,7 +135,7 @@ function* chain(error: unknown): Generator<unknown> {
   }
 }
 
-function describe(error: unknown): string {
+export function describe(error: unknown): string {
   const status = statusCode(error);
   const msg = error instanceof Error ? error.message : String(error);
   return `${status ? `${status} ` : ""}${msg}`.slice(0, 300);
