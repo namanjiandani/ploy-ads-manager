@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { confirmSetup, loadSetup, refreshAvailability } from "@/app/brands/[brandId]/setup-actions";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import type { KitField } from "@/lib/brand-kit";
+import { kitDate, type KitSummary } from "@/lib/kit-summary";
 import type { CampaignDraft, KitDraft, SetupData, SetupMode, SetupProduct } from "@/lib/setup/types";
 import { NotesList } from "../notes-list";
 import { BrandSection, HEX, type KitErrors } from "./brand-section";
@@ -23,12 +25,16 @@ const SCRAPED_FIELDS: KitField[] = ["name", "logo", "colors", "fonts", "proof_po
 export function SetupPanel({
   brandId,
   mode,
+  kit,
   chatBusy,
   onConfirmed,
   onCancel,
 }: {
   brandId: string;
+  /** From the kit's state (R7 D2): brand check while draft, campaign only once approved. */
   mode: SetupMode;
+  /** For the "Using <name> kit" line on a new campaign. */
+  kit: KitSummary;
   /** The agent is mid-reply; Confirm waits so its answer can resume the chat. */
   chatBusy: boolean;
   onConfirmed: (campaignId: string, campaignName: string) => void;
@@ -77,18 +83,20 @@ export function SetupPanel({
       </div>
     );
   }
-  return <SetupForm data={data} mode={mode} chatBusy={chatBusy} onConfirmed={onConfirmed} onCancel={onCancel} />;
+  return <SetupForm data={data} mode={mode} kitSummary={kit} chatBusy={chatBusy} onConfirmed={onConfirmed} onCancel={onCancel} />;
 }
 
 function SetupForm({
   data,
   mode,
+  kitSummary,
   chatBusy,
   onConfirmed,
   onCancel,
 }: {
   data: SetupData;
   mode: SetupMode;
+  kitSummary: KitSummary;
   chatBusy: boolean;
   onConfirmed: (campaignId: string, campaignName: string) => void;
   onCancel?: () => void;
@@ -97,7 +105,10 @@ function SetupForm({
   const [edited, setEdited] = useState<Set<KitField>>(new Set());
   const [campaign, setCampaign] = useState<CampaignDraft>(data.campaign);
   const [products, setProducts] = useState(() => new Map(data.products.map((p) => [p.id, p])));
-  const [editingBrand, setEditingBrand] = useState(mode === "brand_and_campaign");
+  // R7 D2: the brand is checked once, on the first campaign. A later one
+  // never shows the kit's fields.
+  const editingBrand = mode === "brand_and_campaign";
+  const [kitOpen, setKitOpen] = useState(false);
   const [saving, startSaving] = useTransition();
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -154,7 +165,6 @@ function SetupForm({
       setSaveError(null);
       const res = await confirmSetup({
         brandId: data.brandId,
-        mode,
         kit: editingBrand ? cleanKit(kit) : null,
         edited: [...edited],
         campaign: {
@@ -177,33 +187,35 @@ function SetupForm({
     // (not the window: the chat takes 400 px of it).
     <div className="@container flex min-h-full flex-col">
       <div className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 sm:p-8 @4xl:max-w-5xl">
-        <div className="space-y-1">
-          <p className="eyebrow">Step 1 of 3 · Your input</p>
-          <h1 className="text-xl font-semibold tracking-tight">{mode === "campaign_only" ? "New campaign" : "Check your brand"}</h1>
-          <p className="text-sm text-muted-foreground">
-            {mode === "campaign_only"
-              ? "Pick the products and an offer for this campaign. Nothing is generated until you confirm."
-              : "We filled this in from your store. Fix anything that's wrong, then confirm. Nothing is generated until you do."}
-          </p>
-          {editingBrand && <CheckSummary toCheck={toCheck} missing={missing} />}
-        </div>
-
-        <section className="space-y-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-semibold">Brand</h2>
-            {!editingBrand && (
-              <Button type="button" size="sm" variant="link" onClick={() => setEditingBrand(true)}>
-                Edit brand
-              </Button>
-            )}
+        {editingBrand ? (
+          <>
+            <div className="space-y-1">
+              <p className="eyebrow">Step 1 of 3 · Your input</p>
+              <h1 className="text-xl font-semibold tracking-tight">Check your brand</h1>
+              <p className="text-sm text-muted-foreground">
+                We filled this in from your store. Fix anything that&apos;s wrong, then confirm. You only do this once: later
+                campaigns reuse this brand kit. Nothing is generated until you confirm.
+              </p>
+              <CheckSummary toCheck={toCheck} missing={missing} />
+            </div>
+            <section className="space-y-3">
+              <h2 className="font-semibold">Brand</h2>
+              <BrandSection brandId={data.brandId} kit={kit} update={update} badge={badge} errors={kitErrors} />
+              <NotesList brandId={data.brandId} hideWhenEmpty heading={<h3 className="text-sm font-medium">Notes</h3>} />
+            </section>
+          </>
+        ) : (
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <p className="eyebrow">New campaign</p>
+              <h1 className="text-xl font-semibold tracking-tight">What&apos;s this campaign for?</h1>
+              <p className="text-sm text-muted-foreground">
+                Pick the products and an offer. Nothing is generated until you confirm.
+              </p>
+            </div>
+            <KitLine summary={kitSummary} onEdit={() => setKitOpen(true)} />
           </div>
-          {editingBrand ? (
-            <BrandSection brandId={data.brandId} kit={kit} update={update} badge={badge} errors={kitErrors} />
-          ) : (
-            <BrandSummary kit={kit} />
-          )}
-          <NotesList brandId={data.brandId} hideWhenEmpty heading={<h3 className="text-sm font-medium">Notes</h3>} />
-        </section>
+        )}
 
         {mode === "brand_and_campaign" && (
           <SetAsideList
@@ -244,10 +256,51 @@ function SetupForm({
           )}
           <Button size="pill" onClick={confirm} disabled={saving || chatBusy || problems.length > 0}>
             {saving && <Spinner />}
-            {saveError ? "Retry" : "Looks right: write briefs"}
+            {saveError ? "Retry" : editingBrand ? "Looks right: write briefs" : "Write briefs"}
           </Button>
         </div>
       </div>
+
+      {!editingBrand && (
+        <Dialog open={kitOpen} onOpenChange={setKitOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Brand kit</DialogTitle>
+              <DialogDescription>Every campaign of this brand uses it.</DialogDescription>
+            </DialogHeader>
+            <BrandSummary kit={kit} />
+            <NotesList brandId={data.brandId} hideWhenEmpty heading={<h3 className="text-sm font-medium">Notes</h3>} />
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+/**
+ * R7 D2, D3: on a new campaign the kit is one line, not a section. It says
+ * which kit the ads will use and when it was approved.
+ */
+function KitLine({ summary, onEdit }: { summary: KitSummary; onEdit: () => void }) {
+  const approved = kitDate(summary.confirmedAt);
+  return (
+    <div className="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+      {summary.logoUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- remote store image
+        <img src={summary.logoUrl} alt="" className="size-7 shrink-0 rounded border bg-card object-contain" />
+      )}
+      <span className="flex shrink-0 -space-x-1" aria-hidden>
+        {summary.colors.slice(0, 3).map((c, i) => (
+          <span key={i} className="size-3.5 rounded-full border border-card" style={{ backgroundColor: c }} />
+        ))}
+      </span>
+      <p className="min-w-0 flex-1 truncate text-muted-foreground">
+        Using <span className="font-medium text-foreground">{summary.name ?? "your brand"}</span> kit
+        {approved && <> · approved {approved}</>}
+      </p>
+      <Button type="button" size="sm" variant="link" className="h-auto shrink-0 p-0" onClick={onEdit}>
+        View
+      </Button>
     </div>
   );
 }

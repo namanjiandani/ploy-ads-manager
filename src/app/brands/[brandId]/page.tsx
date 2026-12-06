@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Workspace, type WorkspaceBrand } from "@/components/workspace/workspace";
 import type { StepState } from "@/lib/research/steps";
 import { loadChat } from "@/lib/chat/store";
+import { KIT_SUMMARY_COLUMNS, kitSummaryFrom } from "@/lib/kit-summary";
 import { createClient } from "@/lib/supabase/server";
 
 // The brand workspace (spec §1.1): chat on the left, work panel on the right,
@@ -21,7 +22,7 @@ async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, 
   const { data: brand } = await supabase
     .from("brands")
     .select(
-      "id, domain, store_url, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(name, one_liner, sources)",
+      `id, domain, store_url, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(one_liner, sources, ${KIT_SUMMARY_COLUMNS})`,
     )
     .eq("id", brandId)
     .maybeSingle();
@@ -46,6 +47,7 @@ async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, 
     one_liner: brand.brand_kits?.one_liner ?? null,
     productsCount: products.count ?? 0,
     timings: Array.isArray(sources.research_timings) ? sources.research_timings : [],
+    kit: kitSummaryFrom(brand.brand_kits),
   };
 
   return <Workspace brand={initial} initialMessages={chat?.messages ?? []} />;

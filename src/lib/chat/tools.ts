@@ -39,10 +39,12 @@ export function chatTools(supabase: Supabase, brandId: string, source: NoteSourc
     // output with `addToolOutput({ campaignId })`.
     confirmSetup: tool({
       description:
-        "Open the setup screen in the work panel, where the user checks the brand kit and the campaign's products, then clicks Confirm. Call it right after researchStore succeeds (mode brand_and_campaign), or when the user asks for a new campaign on a brand that is already set up (mode campaign_only). It returns { campaignId } once the user confirms. Call it at most once per turn.",
+        "Open the setup screen in the work panel, then wait for the user to click Confirm. Call it right after researchStore succeeds, or when the user asks for a new campaign. The app decides what the screen shows: the brand kit and first campaign while the kit is a draft, only the new campaign once the kit is approved. It returns { campaignId } once the user confirms. Call it at most once per turn.",
+      // R7 D9: no `mode`. The screen follows brand_kits.kit_status, so the
+      // model can't reopen the kit editor on an approved brand. Saved calls
+      // from before still carry `mode`; the object strips it when validating.
       inputSchema: z.object({
         brandId: z.string().describe("The brand id from your instructions"),
-        mode: z.enum(["brand_and_campaign", "campaign_only"]),
       }),
       outputSchema: z.object({ campaignId: z.string() }),
     }),

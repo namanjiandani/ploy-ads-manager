@@ -244,15 +244,15 @@ export async function confirmSetup(raw: ConfirmInput): Promise<{ ok: true; campa
 
   const { data: brand } = await supabase
     .from("brands")
-    .select("id, research_status, brand_kits(provenance, fonts)")
+    .select("id, research_status, brand_kits(provenance, fonts, kit_status)")
     .eq("id", input.brandId)
     .maybeSingle();
   if (!brand) return { ok: false, error: "Brand not found." };
-  const saveKit = input.mode === "brand_and_campaign" || input.kit !== null;
+  // R7 D2, D9: the kit's state decides, not the screen or the agent. A draft
+  // kit is saved and approved with this campaign; an approved one is never
+  // written here.
+  const saveKit = brand.brand_kits?.kit_status !== "approved";
   if (saveKit && !input.kit) return { ok: false, error: "The brand section is missing." };
-  if (input.mode === "campaign_only" && brand.research_status !== "ready") {
-    return { ok: false, error: "Confirm the brand first." };
-  }
 
   const productIds = input.campaign.products.map((p) => p.product_id);
   if (new Set(productIds).size !== productIds.length) return { ok: false, error: "A product is in the list twice." };

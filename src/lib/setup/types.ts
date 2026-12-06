@@ -112,8 +112,11 @@ const EDITABLE: [KitField, ...KitField[]] = [
 
 export const ConfirmInput = z.object({
   brandId: z.uuid(),
-  mode: z.enum(["brand_and_campaign", "campaign_only"]),
-  /** Sent in brand_and_campaign mode, or campaign-only after "Edit brand". */
+  /**
+   * The kit as the brand check left it. Saved only while the kit is a draft:
+   * the server reads `kit_status` and ignores this once the kit is approved
+   * (R7 D2, D9). Kit edits after that go through the Brand kit tab.
+   */
   kit: KitInput.nullable(),
   /** Fields the user changed: their provenance becomes `user`. */
   edited: z.array(z.enum(EDITABLE)),

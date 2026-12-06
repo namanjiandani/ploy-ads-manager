@@ -611,3 +611,23 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - Research stamps `catalog_synced_at` when the catalog step finishes.
 - **Why:** R7 D4, D6, D8. Additive columns with defaults keep the code from before this change working while the later R7 issues land.
 - **Rejected:** renaming `confirmed_at`. Every reader would have to change at once for no gain.
+
+## 2026-12-06: R7-2 the brand step never comes back, as built (#97)
+- **Decision:**
+  - **The kit's state decides the screen.** `Workspace` holds the kit summary (`src/lib/kit-summary.ts`) loaded with the page. The setup screen's mode is `campaign_only` whenever `kit_status = 'approved'` (or this tab just confirmed), else `brand_and_campaign`.
+  - **`confirmSetup` has no `mode`.** Calls saved before this still carry it; the `z.object` schema strips it when the history is validated.
+  - **The server enforces it too.** The `confirmSetup` server action reads `brand_kits.kit_status` and saves kit fields only while `draft`. The `mode` field is gone from `ConfirmInput`.
+  - **The new-campaign screen:**
+    - eyebrow "New campaign", title "What's this campaign for?"
+    - one kit line: logo, 3 swatches, "Using <name> kit · approved <date>"
+    - then the campaign fields; the button reads "Write briefs"
+    - the kit line's **View** opens a read-only dialog with the kit summary and notes until the Brand kit tab (#98) replaces it with Edit
+  - The brand check gains "You only do this once: later campaigns reuse this brand kit."
+  - The chat setup card's eyebrow follows the kit state: "New campaign · Your input" or "Step 1 of 3 · Your input".
+  - The agent's brand state has "Brand kit: approved <date>, last edited <date>". Its instructions drop the mode rules and add: the kit is checked once; kit changes live under Brand kit, which the agent can't edit.
+  - After the first Confirm, `loadKitSummary` (new `kit-actions.ts`) reloads the kit, so the line shows the logo and colours research found.
+- **Why:** R7 §1.3 causes 1, 3 and 4. Checked in the browser on a fresh loopycases.com brand:
+  - the first run shows the full brand check
+  - the header's New campaign shows only the campaign
+  - "Start a new campaign, and let me redo the whole brand setup from scratch too" in chat also opens only the campaign
+- **Rejected:** keeping `mode` in the tool and overriding it in the client. The model would still be asked to choose something that has no effect.

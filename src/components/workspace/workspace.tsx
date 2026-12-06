@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeftIcon, PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ChatUIMessage } from "@/lib/chat/tools";
+import type { KitSummary } from "@/lib/kit-summary";
 import type { SetupMode } from "@/lib/setup/types";
 import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps";
 import { cn } from "@/lib/utils";
@@ -38,6 +40,8 @@ export type WorkspaceBrand = {
   productsCount: number;
   /** Step times saved by the last finished research run. */
   timings: StepState[];
+  /** The kit's approval state and glance fields (R7 D8). Not live: it changes only through this tab's own actions. */
+  kit: KitSummary;
 };
 
 type Tab = "chat" | "ads";
@@ -83,6 +87,12 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   // (pause 2), a "writing briefs" state while writeBriefs runs, else the
   // campaign.
   const writing = writingBriefs(chat.messages);
+  // R7 D2, D9: which setup screen opens comes from the kit's own state, never
+  // from the mode the agent passed (old saved calls may still carry one).
+  // A Confirm in this tab approves the kit before the page reloads.
+  const [kit, setKit] = useState(brand.kit);
+  const kitApproved = kit.status === "approved" || confirmed !== null;
+  const setupMode: SetupMode = kitApproved ? "campaign_only" : "brand_and_campaign";
   type View =
     | { kind: "research" }
     | { kind: "setup"; mode: SetupMode }
@@ -96,9 +106,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
       : status === "needs_confirmation" && !confirmed
         ? { kind: "setup", mode: "brand_and_campaign" }
         : open && open.toolCallId !== confirmed?.callId
-          ? { kind: "setup", mode: status === "needs_confirmation" ? "brand_and_campaign" : open.mode }
+          ? { kind: "setup", mode: setupMode }
           : newCampaign && status === "ready"
-            ? { kind: "setup", mode: "campaign_only" }
+            ? { kind: "setup", mode: setupMode }
             : pauseTwo.pending
             ? { kind: "briefs", campaignId: pauseTwo.pending.campaignId }
             : writing
@@ -154,6 +164,12 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
    */
   const onConfirmed = (campaignId: string, campaignName: string) => {
     setNewCampaign(false);
+    if (kit.status !== "approved") {
+      // Approved at once; then the saved kit (logo, colours) for the kit line.
+      const now = new Date().toISOString();
+      setKit((k) => ({ ...k, status: "approved", confirmedAt: now, updatedAt: now }));
+      void loadKitSummary(brand.id).then((k) => k && setKit(k));
+    }
     openCampaign(campaignId, "push");
     // Opened by the header button: no agent call waits, so tell the agent in
     // words. The request carries the URL's campaign (now the new one).
@@ -182,7 +198,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
           type: "tool-confirmSetup",
           toolCallId,
           state: "input-available",
-          input: { brandId: brand.id, mode: open?.mode ?? "brand_and_campaign" },
+          input: { brandId: brand.id },
         },
       ],
     };
@@ -280,6 +296,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                   focusPanel();
                 }}
                 pauseWaiting={pauseOpen !== null}
+                kitApproved={kitApproved}
                 pauseTwo={pauseTwo}
                 notes={noteApproval}
                 attached={attached}
@@ -311,6 +328,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                   key={view.mode}
                   brandId={brand.id}
                   mode={view.mode}
+                  kit={kit}
                   chatBusy={chat.busy}
                   onConfirmed={onConfirmed}
                   // Only a screen opened by the header button can be closed; one the
@@ -385,13 +403,11 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
 }
 
 /** confirmSetup calls still waiting for the user, oldest first. */
-function openSetupCalls(messages: ChatUIMessage[]): { toolCallId: string; mode: SetupMode }[] {
-  const out: { toolCallId: string; mode: SetupMode }[] = [];
+function openSetupCalls(messages: ChatUIMessage[]): { toolCallId: string }[] {
+  const out: { toolCallId: string }[] = [];
   for (const m of messages) {
     for (const p of m.parts) {
-      if (p.type === "tool-confirmSetup" && p.state === "input-available") {
-        out.push({ toolCallId: p.toolCallId, mode: p.input.mode });
-      }
+      if (p.type === "tool-confirmSetup" && p.state === "input-available") out.push({ toolCallId: p.toolCallId });
     }
   }
   return out;
