@@ -433,3 +433,13 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - Campaign products are compact rows, not tall cards.
 - **Why:** R6 §3.2. Tints on half the fields made everything look urgent, and the form was one long column even on wide screens.
 - **Rejected:** a viewport `lg:` split. At 1024 px the work panel is only about 620 px wide.
+
+## 2026-12-06: Brief cards read like the ad (#67)
+- **Decision:**
+  - Each brief card reads top to bottom like the ad. The angle pill, then the headline edited in place in the title style (a borderless one-row `Textarea` that shows its border on hover and focus), then the CTA as an ink pill input sized to its text (`field-sizing: content`).
+  - The price is a shadcn `Switch`. The scene is a two-line preview behind "Edit scene", and a scene error opens it.
+  - A field's problem replaces its counter instead of adding a line.
+  - One product's briefs sit in a `minmax(260px, 1fr)` grid.
+  - Generate shows a `⌘↵` `Kbd`, and ⌘↵ or Ctrl+Enter anywhere in the editor generates.
+- **Why:** R6 §3.3. Three stacked labelled inputs per brief read like a form, not an ad, and three angles took three screens.
+- **Rejected:** a rendered mock ad as the editor. It is too close to the real render and would set the wrong expectations.
