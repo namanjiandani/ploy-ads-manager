@@ -65,6 +65,10 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   // The open campaign is in the URL (`?campaign=<id>`, spec §1.1), so a
   // reload or a shared link opens it. None means the newest.
   const openCampaignId = useSearchParams().get("campaign");
+  // The last finished batch of renders, shown as a line at the end of the
+  // chat until the next message (R6 §3). Tied to the message count so it
+  // disappears without an effect once anything is sent.
+  const [batchDone, setBatchDone] = useState<{ ready: number; failed: number; at: number } | null>(null);
 
   // What the work panel shows (spec §1.1). The setup screen is open while the
   // brand waits for confirmation (also after "Fill it in myself", where the
@@ -254,6 +258,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
             notes={noteApproval}
             attached={attached}
             onDetach={() => setAttached(null)}
+            batchDone={batchDone && batchDone.at === chat.messages.length ? batchDone : null}
           />
         </section>
         <section
@@ -332,6 +337,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               busy={chat.busy}
               onAsk={(text) => void chat.sendMessage({ text })}
               onSelectAd={setAttached}
+              onBatchDone={(counts) => setBatchDone({ ...counts, at: chat.messages.length })}
               onFeedback={(ad, text) => {
                 // The drawer's Feedback box (spec §1.7, §2.2): sent with the ad attached.
                 setAttached(null);
