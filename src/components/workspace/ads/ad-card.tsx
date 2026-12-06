@@ -26,6 +26,7 @@ export function AdCard({
   onDismiss,
   onOpen,
   attached = false,
+  olderKit = false,
 }: {
   ad: LibraryAd;
   now: number;
@@ -38,6 +39,8 @@ export function AdCard({
   onOpen: () => void;
   /** Attached to the next chat message (spec §2.2): an ink ring. */
   attached?: boolean;
+  /** R7 D4: ready, not approved, and made before the kit's last edit. */
+  olderKit?: boolean;
 }) {
   const running = isRunning(ad);
   const hasImage = !!ad.image_url;
@@ -147,6 +150,11 @@ export function AdCard({
       <div className="flex flex-wrap items-center gap-1">
         {angle && <Badge variant="quiet">{angle}</Badge>}
         <StatusBadge ad={ad} />
+        {olderKit && (
+          <Badge variant="outline" title="Made before the brand kit's last edit">
+            Older kit
+          </Badge>
+        )}
       </div>
     </article>
   );

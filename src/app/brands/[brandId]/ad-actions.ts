@@ -37,7 +37,7 @@ export async function loadAdsLibrary(brandId: string, campaignId: string | null 
 
   const { data: ads } = await supabase
     .from("ads")
-    .select(`${AD_COLUMNS}, briefs(angle, headline, cta), ad_versions!ads_current_version_id_fkey(image_url)`)
+    .select(`${AD_COLUMNS}, briefs(angle, headline, cta), ad_versions!ads_current_version_id_fkey(image_url, created_at)`)
     .eq("campaign_id", data.id)
     .order("created_at")
     .order("id");
@@ -69,6 +69,7 @@ export async function loadAdsLibrary(brandId: string, campaignId: string | null 
       angle: a.briefs?.angle ?? null,
       headline: a.briefs?.headline ?? null,
       image_url: a.ad_versions?.image_url ?? null,
+      version_created_at: a.ad_versions?.created_at ?? null,
     })),
   };
 }
@@ -102,7 +103,7 @@ export async function loadLibraryAd(adId: string): Promise<LibraryAd | null> {
   const supabase = await createClient();
   const { data: a } = await supabase
     .from("ads")
-    .select(`${AD_COLUMNS}, briefs(angle, headline), ad_versions!ads_current_version_id_fkey(image_url)`)
+    .select(`${AD_COLUMNS}, briefs(angle, headline), ad_versions!ads_current_version_id_fkey(image_url, created_at)`)
     .eq("id", adId)
     .maybeSingle();
   if (!a) return null;
@@ -118,6 +119,7 @@ export async function loadLibraryAd(adId: string): Promise<LibraryAd | null> {
     angle: a.briefs?.angle ?? null,
     headline: a.briefs?.headline ?? null,
     image_url: a.ad_versions?.image_url ?? null,
+    version_created_at: a.ad_versions?.created_at ?? null,
   };
 }
 

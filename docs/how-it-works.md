@@ -283,6 +283,18 @@ just the logo and name). It opens the Brand kit tab.
   fields `user` and sets `kit_updated_at`, then returns the new summary for
   the chip.
 
+**Older kit** (R7 D4): every library ad carries its current version's
+`created_at`. A ready, unapproved card whose version predates
+`brand_kits.kit_updated_at` shows an "Older kit" badge. A version that arrives
+live in this tab has no time, so it never counts as older. After a save, the
+tab asks `listOlderKitAds` for those ads across every campaign. If there are
+any, it offers "N ready ads were made with the old kit. Regenerate them?".
+**Regenerate** runs `regenerateOlderKitAds`: one `startRegenerate` per ad (the
+agent's `regenerateAd` path), with feedback asking to follow the updated kit
+and keep the concept. So approved or updating ads and the daily limit are
+refused per ad, and the result line says how many started. Nothing
+regenerates on its own.
+
 From the new-campaign screen, the kit line's **Edit** shows the Brand kit tab
 over the screen. The screen stays mounted (hidden), so campaign edits
 survive **Back to the new campaign**.

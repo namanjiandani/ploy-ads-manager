@@ -2,7 +2,7 @@
 
 import { ArrowLeftIcon } from "lucide-react";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { loadKit, saveKit } from "@/app/brands/[brandId]/kit-actions";
+import { listOlderKitAds, loadKit, regenerateOlderKitAds, saveKit } from "@/app/brands/[brandId]/kit-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { Provenance } from "@/lib/brand-kit";
@@ -14,24 +14,24 @@ import { cleanKit, useKitForm } from "./setup/use-kit-form";
 
 /**
  * The Brand kit tab (spec §1.8, R7 D3): the approved kit outside campaign
- * creation. Read-only until Edit; Save writes it and moves `kit_updated_at`.
- * `after` sits under the saved line (R7-4's regenerate offer goes there).
+ * creation. Read-only until Edit; Save writes it and moves `kit_updated_at`,
+ * then offers to regenerate ready ads made with the old kit (R7 D4).
  */
 export function BrandKitPanel({
   brandId,
   onSaved,
   onBack,
-  after,
 }: {
   brandId: string;
   onSaved: (summary: KitSummary) => void;
   /** Shown when opened from the new-campaign screen: returns to it. */
   onBack?: () => void;
-  after?: ReactNode;
 }) {
   const [loaded, setLoaded] = useState<{ kit: KitDraft; provenance: Provenance; summary: KitSummary } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Set by a save in this tab: the regenerate offer only follows an edit.
+  const [olderAds, setOlderAds] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,9 +80,10 @@ export function BrandKitPanel({
       onSaved={(summary, kit) => {
         setLoaded((l) => (l ? { ...l, kit, summary } : l));
         onSaved(summary);
+        void listOlderKitAds(brandId).then((ids) => setOlderAds(ids.length));
       }}
       onBack={onBack}
-      after={after}
+      after={olderAds ? <OlderKitOffer brandId={brandId} count={olderAds} onDone={() => setOlderAds(null)} /> : null}
     />
   );
 }
@@ -185,4 +186,48 @@ function KitForm({
 
 function capitalise(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
+ * R7 D4: after a kit edit, one line offers to bring ready ads up to date.
+ * Never automatic; approved ads are never in the count.
+ */
+function OlderKitOffer({ brandId, count, onDone }: { brandId: string; count: number; onDone: () => void }) {
+  const [busy, startBusy] = useTransition();
+  const [result, setResult] = useState<string | null>(null);
+
+  const regenerate = () =>
+    startBusy(async () => {
+      const res = await regenerateOlderKitAds(brandId).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
+      if (!res.ok) return setResult(res.error);
+      const skipped = res.skipped.length ? ` ${res.skipped.length} couldn't start: ${res.skipped[0].error}` : "";
+      setResult(`Regenerating ${res.started} ad${res.started === 1 ? "" : "s"}. They update in their campaigns in about a minute.${skipped}`);
+    });
+
+  return (
+    <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+      {result ? (
+        <>
+          <p className="min-w-0 flex-1">{result}</p>
+          <Button size="sm" variant="ghost" onClick={onDone}>
+            Close
+          </Button>
+        </>
+      ) : (
+        <>
+          <p className="min-w-0 flex-1">
+            {count} ready ad{count === 1 ? " was" : "s were"} made with the old kit. Regenerate {count === 1 ? "it" : "them"}?
+            Approved ads stay as they are.
+          </p>
+          <Button size="sm" variant="ghost" onClick={onDone} disabled={busy}>
+            Not now
+          </Button>
+          <Button size="sm" onClick={regenerate} disabled={busy}>
+            {busy && <Spinner />}
+            Regenerate {count}
+          </Button>
+        </>
+      )}
+    </div>
+  );
 }

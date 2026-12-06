@@ -5,7 +5,7 @@ import { loadAdsLibrary, loadLibraryAd } from "@/app/brands/[brandId]/ad-actions
 import type { LibraryAd, LibraryData } from "@/lib/jobs/library-types";
 import { createClient } from "@/lib/supabase/client";
 
-type AdRow = Omit<LibraryAd, "angle" | "headline" | "image_url">;
+type AdRow = Omit<LibraryAd, "angle" | "headline" | "image_url" | "version_created_at">;
 const AD_KEYS = [
   "status",
   "status_changed_at",
@@ -90,7 +90,12 @@ export function useAdsLibrary(brandId: string, openCampaignId: string | null, re
                 a.id !== row.id
                   ? a
                   : // A new current version: its image comes from `versions` (or a fetch).
-                    { ...a, ...pick(row), image_url: row.current_version_id === a.current_version_id ? a.image_url : null },
+                    {
+                      ...a,
+                      ...pick(row),
+                      image_url: row.current_version_id === a.current_version_id ? a.image_url : null,
+                      version_created_at: row.current_version_id === a.current_version_id ? a.version_created_at : null,
+                    },
               ),
             };
           });
