@@ -1,0 +1,26 @@
+// What the ads library (spec §1.6) shows. Types only, safe in the browser.
+import type { Database } from "@/lib/supabase/database.types";
+
+export type AdStatus = Database["public"]["Enums"]["ad_status"];
+export type AdAngle = Database["public"]["Enums"]["ad_angle"];
+
+/** An `ads` row plus its brief's angle and headline and the current image. */
+export type LibraryAd = {
+  id: string;
+  product_id: string;
+  status: AdStatus;
+  status_changed_at: string;
+  current_version_id: string | null;
+  approved_version_id: string | null;
+  warning: string | null;
+  error: string | null;
+  angle: AdAngle | null;
+  headline: string | null;
+  image_url: string | null;
+};
+
+export type LibraryData = {
+  campaign: { id: string; name: string; goal: string | null; offer: string | null };
+  products: { id: string; title: string; image: string | null; proposedBriefs: number }[];
+  ads: LibraryAd[];
+};

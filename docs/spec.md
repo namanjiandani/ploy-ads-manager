@@ -182,7 +182,7 @@ Realtime on `ads` (§3.4).
 |---|---|
 | `queued` | Skeleton, "Waiting…" |
 | `generating` | Shimmer, "Drawing the ad · 0:14" (elapsed time from `status_changed_at`) |
-| `checking_text` | The image dimmed, "Checking the text" |
+| `checking_text` | "Checking the text" with the elapsed time: over the shimmer on a first draw (the image becomes visible only when its version is saved, after the check), over the dimmed current image otherwise [E6, decisions.md] |
 | `ready` | The image, angle chip, headline. A warning badge if `warning` is set (§4.4) |
 | `failed`, no version yet | The reason in plain words, plus **Retry** and **Rewrite brief** |
 | `failed`, with a previous version (an edit failed) | The previous image, an "Edit didn't work: …" strip, **Retry** and **Dismiss** |

@@ -107,7 +107,7 @@ export function GenerateAdsCard({
     if ("error" in out) return <p className="text-sm text-destructive">{out.error}</p>;
     return (
       <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
-        <CheckIcon className="size-3.5 shrink-0" /> {out.adIds.length} ad{out.adIds.length === 1 ? "" : "s"} queued
+        <CheckIcon className="size-3.5 shrink-0" /> {out.adIds.length} ad{out.adIds.length === 1 ? "" : "s"} started
       </div>
     );
   }

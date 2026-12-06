@@ -1,8 +1,9 @@
 // What happens when the user clicks Generate (pause 2, spec §1.5, §4.2
 // `generateAds`): the campaign's saved `proposed` briefs (not the tool's
 // original input) are checked, set to `approved`, and get one `queued` ad
-// each. Starting the image jobs is E6 (#33); `startAdJobs` is its seam.
+// each, and starts one image job per ad (spec §5.1).
 import "server-only";
+import { startAdJobs } from "@/lib/jobs/start";
 import { LIMITS } from "@/lib/limits";
 import type { createClient } from "@/lib/supabase/server";
 import { checkBriefFields } from "./rules";
@@ -19,12 +20,15 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export type GenerateOutput = { adIds: string[]; perProduct: { title: string; ads: number }[]; summary: string };
 export type GenerateResult = ({ ok: true } & GenerateOutput) | { ok: false; error: string };
 
-/** Ads this visitor created since midnight UTC (spec §6.4 daily image limit). RLS scopes it to them. */
+/**
+ * Image jobs this visitor started since midnight UTC (spec §6.4 daily image
+ * limit): each generate, retry or edit is one job. RLS scopes it to them.
+ */
 export async function imagesUsedToday(supabase: Supabase): Promise<number> {
   const midnight = new Date();
   midnight.setUTCHours(0, 0, 0, 0);
   const { count, error } = await supabase
-    .from("ads")
+    .from("jobs")
     .select("id", { count: "exact", head: true })
     .gte("created_at", midnight.toISOString());
   if (error) throw new Error(`imagesUsedToday: ${error.message}`);
@@ -81,19 +85,14 @@ export async function startGeneration(supabase: Supabase, brandId: string, campa
   }
 
   const adIds = ads.map((a) => a.id);
-  await startAdJobs(adIds);
+  // Awaits only each job route's 202 (spec §5.1). An ad whose job couldn't
+  // start is already marked failed with Retry.
+  const { failed } = await startAdJobs(supabase, adIds);
   const perProduct = ctx.products
     .map((p) => ({ title: p.title, ads: briefs.filter((b) => b.product_id === p.id).length }))
     .filter((p) => p.ads > 0);
   const counts = perProduct.map((p) => `${p.title} (${p.ads})`).join(", ");
-  const summary = `Queued ${adIds.length} ads: ${counts}. This is everything that was generated, read from the briefs as the user left them in the editor (edited, removed, added or retried). Nothing else is pending.`;
+  const notStarted = failed.length ? ` ${failed.length} of them couldn't start and show Retry on their card.` : "";
+  const summary = `Started ${adIds.length} ads: ${counts}. They render in the background on the right, about 30-60 seconds each, all at once.${notStarted} This is everything that was generated, read from the briefs as the user left them in the editor (edited, removed, added or retried). Nothing else is pending.`;
   return { ok: true, adIds, perProduct, summary };
-}
-
-/**
- * Stub until E6 (#33): inserts a `jobs` row per ad and calls
- * `/api/jobs/run` (spec §5.1). Until then the ads stay `queued`.
- */
-async function startAdJobs(adIds: string[]): Promise<void> {
-  console.info(`[generate] ${adIds.length} ads queued; image jobs arrive with E6 (#33)`);
 }

@@ -1,0 +1,196 @@
+"use client";
+
+import { useState } from "react";
+import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
+import { Button } from "@/components/ui/button";
+import { ANGLE_LABELS } from "@/lib/briefs/rules";
+import type { LibraryAd } from "@/lib/jobs/library-types";
+import { cn } from "@/lib/utils";
+import { useNow } from "../use-now";
+import { AdCard, isRunning } from "./ad-card";
+import { useAdsLibrary } from "./use-ads-library";
+
+type Filter = "all" | "progress" | "ready" | "approved" | "failed";
+
+const FILTERS: { key: Filter; label: string; test: (a: LibraryAd) => boolean }[] = [
+  { key: "all", label: "All", test: () => true },
+  { key: "progress", label: "In progress", test: isRunning },
+  { key: "ready", label: "Ready", test: (a) => a.status === "ready" && !a.approved_version_id },
+  { key: "approved", label: "Approved", test: (a) => !!a.approved_version_id },
+  { key: "failed", label: "Failed", test: (a) => a.status === "failed" },
+];
+
+const EMPTY: Record<Filter, string> = {
+  all: "No ads yet.",
+  progress: "Nothing is rendering right now.",
+  ready: "No ads are waiting for review.",
+  approved: "Nothing approved yet. Open an ad and click Approve when it's ready to run.",
+  failed: "No failed ads.",
+};
+
+/**
+ * The work panel after setup (spec §1.6): the newest campaign's ads, grouped
+ * by product, live over Realtime. Before any ad exists it shows the
+ * campaign's products and what comes next.
+ */
+export function AdsLibrary({
+  brandId,
+  refreshKey,
+  busy,
+  onAsk,
+  onDraft,
+}: {
+  brandId: string;
+  refreshKey: string;
+  /** The agent is answering: buttons that message it wait. */
+  busy: boolean;
+  /** Sends a chat message to the agent. */
+  onAsk: (text: string) => void;
+  /** Puts a suggested message in the chat box, unsent. */
+  onDraft: (text: string) => void;
+}) {
+  const { data, reload } = useAdsLibrary(brandId, refreshKey);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [pending, setPending] = useState<Record<string, boolean>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const anyRunning = !!data?.ads.some(isRunning);
+  const now = useNow(anyRunning);
+
+  if (data === undefined) {
+    return (
+      <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
+        <div className="h-40 animate-pulse rounded-lg bg-muted" />
+      </div>
+    );
+  }
+  if (data === null) {
+    return (
+      <div className="mx-auto w-full max-w-xl p-4 text-sm text-muted-foreground sm:p-8">
+        Confirm your brand to start your first campaign. Ask the agent if the setup screen isn&apos;t open.
+      </div>
+    );
+  }
+
+  const act = async (adId: string, action: (id: string) => Promise<{ ok: true } | { ok: false; error: string }>) => {
+    setPending((p) => ({ ...p, [adId]: true }));
+    setErrors((e) => without(e, adId));
+    const res = await action(adId);
+    setPending((p) => without(p, adId));
+    if (!res.ok) setErrors((e) => ({ ...e, [adId]: res.error }));
+    void reload();
+  };
+
+  const { campaign, products, ads } = data;
+  const active = FILTERS.find((f) => f.key === filter)!;
+  const shown = ads.filter(active.test);
+  const waiting = products.reduce((n, p) => n + p.proposedBriefs, 0);
+
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
+      <div className="space-y-1">
+        <p className="text-sm text-muted-foreground">Campaign</p>
+        <h1 className="text-lg font-semibold">{campaign.name}</h1>
+        {(campaign.goal || campaign.offer) && (
+          <p className="text-sm text-muted-foreground">
+            {[campaign.goal && `Goal: ${campaign.goal}`, campaign.offer && `Offer: ${campaign.offer}`].filter(Boolean).join(" · ")}
+          </p>
+        )}
+      </div>
+
+      {ads.length === 0 ? (
+        <>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {products.map((p) => (
+              <li key={p.id} className="space-y-2">
+                <div className="aspect-square overflow-hidden rounded-lg border bg-muted">
+                  {p.image && (
+                    // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN, sizes vary
+                    <img src={p.image} alt="" className="size-full object-cover" />
+                  )}
+                </div>
+                <p className="line-clamp-2 text-sm">{p.title}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            {waiting > 0
+              ? `${waiting} brief${waiting === 1 ? " is" : "s are"} waiting. Tell the agent what to change, or ask it to show them again for Generate.`
+              : "Next, the agent writes ad briefs for you to check."}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter ads">
+            {FILTERS.map((f) => {
+              const count = ads.filter(f.test).length;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  aria-pressed={filter === f.key}
+                  onClick={() => setFilter(f.key)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-sm",
+                    filter === f.key ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {f.label}
+                  {f.key !== "all" && count > 0 && <span className="ml-1 opacity-70">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          {shown.length === 0 && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{EMPTY[filter]}</p>}
+
+          {products.map((p) => {
+            const productAds = shown.filter((a) => a.product_id === p.id);
+            const all = ads.filter((a) => a.product_id === p.id);
+            if (!productAds.length && (filter !== "all" || !all.length)) return null;
+            return (
+              <section key={p.id} className="space-y-3" aria-label={p.title}>
+                <div className="flex items-center gap-3">
+                  {p.image && (
+                    // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail
+                    <img src={p.image} alt="" className="size-8 rounded border object-cover" />
+                  )}
+                  <h2 className="min-w-0 flex-1 truncate text-sm font-medium">{p.title}</h2>
+                </div>
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {productAds.map((ad) => (
+                    <li key={ad.id}>
+                      <AdCard
+                        ad={ad}
+                        now={now}
+                        pending={!!pending[ad.id]}
+                        onRetry={() => void act(ad.id, retryAd)}
+                        onDismiss={() => void act(ad.id, dismissAdError)}
+                        onRewrite={() =>
+                          onDraft(
+                            `Rewrite the ${ad.angle ? ANGLE_LABELS[ad.angle].toLowerCase() : ""} brief for ${p.title} ("${ad.headline ?? ""}"): ${ad.error ?? "it failed"} Try a different scene: `,
+                          )
+                        }
+                      />
+                      {errors[ad.id] && <p className="mt-1 text-xs text-destructive">{errors[ad.id]}</p>}
+                    </li>
+                  ))}
+                </ul>
+                {filter === "all" && (
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => onAsk(`More ads for ${p.title}, please.`)}>
+                    More for {p.title}
+                  </Button>
+                )}
+              </section>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
+}
+
+function without<T>(record: Record<string, T>, key: string): Record<string, T> {
+  const next = { ...record };
+  delete next[key];
+  return next;
+}
