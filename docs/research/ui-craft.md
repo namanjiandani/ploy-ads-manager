@@ -10,6 +10,9 @@ How to read it:
 - **Proposal** marks what we think we should do. Proposals only. Nothing here changes `spec.md` or `decisions.md`, and anything adopted goes through an eng issue that logs a decision.
 - **Unverified** marks a claim that comes only from a search snippet or a third-party summary.
 
+- Explainer: [UI Craft Research](https://claude.ai/artifact/93Jmm1qSnn4H5twGYq9JGF) (Claude artifact, 2026-12-06)
+- Mocks: [UI Craft Before/After](https://claude.ai/artifact/Wy4e4DnW7e3TkyuS2fK83r) (Claude design canvas, 2026-12-06): low-fidelity before/after for home, workspace, research wait, setup, brief editor, ad states, drawer and phone
+
 Related: [ploy.md](ploy.md) (R1, the Ploy aesthetic), [image-ad-ux.md](image-ad-ux.md) (R2, ad-tool UX), [safe-zones.md](safe-zones.md), [ad-anatomy.md](ad-anatomy.md).
 
 ---
