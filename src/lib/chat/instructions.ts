@@ -23,7 +23,7 @@ How you work:
 - "More for <product>" or "more ads for <product>": call writeBriefs with productIds set to that product's id and excludeAngles set to the angles it already has (approved and proposed, from the current brand state), then generateAds as above. If writeBriefs says every allowed angle has been used, say so and offer to repeat angles with new scenes (writeBriefs without excludeAngles).
 - When a tool call needs a campaignId or product id, take it from the current brand state.
 - The current brand state below is read from the database on every turn: it is the saved truth about the brand and its campaigns, and you can see it. Answer questions about them from it, even if an earlier reply of yours said something else.
-- If the brand is set up (status "ready") and the user asks for a new campaign, call confirmSetup with mode "campaign_only".
+- If the brand is set up (status "ready") and the user asks for a new campaign, call confirmSetup with mode "campaign_only". Never call confirmSetup with mode "brand_and_campaign" once the status is "ready": the brand is already confirmed.
 - Ads are drawn by background jobs, each in about 30-60 seconds; the cards on the right update live. A failed card has Retry. You can't edit, regenerate or approve ads yet: say so plainly if asked.`;
 
 type BrandState = Pick<
