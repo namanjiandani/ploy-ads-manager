@@ -121,7 +121,8 @@ chat as one line per finished step, and each step is also written to
 1. **Claim**: it moves the brand from `detect` to `catalog` with a
    conditional update, so two requests can't run research twice.
 2. **Catalog**: `fetchCatalog` reads every product from Shopify and upserts
-   them into `products`. If Shopify fails here, research stops with "We
+   them into `products`, then stamps `brands.catalog_synced_at` (how fresh
+   the catalog is, R7 D6). If Shopify fails here, research stops with "We
    couldn't read the product catalog from Shopify." and a Retry button.
 3. **Brand look**, two things at once, 30 s each: Firecrawl scrapes the
    homepage (`src/lib/firecrawl.ts`: colours, fonts, the page text, and its
@@ -216,7 +217,10 @@ research's product ranking (for swap suggestions). The form then has:
 applies). In order: it writes the campaign (its id comes from the screen, so
 Retry rewrites the same campaign), replaces its `campaign_products` (position
 and reason), updates the kit (provenance `user` for edited fields,
-`confirmed_at`), and sets the brand to `ready`. If any step fails it deletes
+`confirmed_at`, `kit_status = 'approved'` and `kit_updated_at`), and sets the
+brand to `ready`. `kit_status` is the kit's own approval state (R7 D8):
+`draft` until this first Confirm, then `approved` for good, while
+`research_status` only says where research is. If any step fails it deletes
 the campaign again and the screen shows the error with Retry, keeping the
 edits. Then it gives every waiting `confirmSetup` call in the saved chat the
 output `{ campaignId }`. In the browser, the waiting call in the newest

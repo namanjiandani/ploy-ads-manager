@@ -595,3 +595,19 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - A 7-day research cache by domain shared across users. It saves Firecrawl and model spend but not the repeated approval, and it would be the app's first data path between users.
   - Password accounts. Magic links need no password UI and fit "no login screen".
 - **Needs:** email delivery. Supabase's built-in SMTP is rate-limited and meant for testing, so production needs a custom SMTP provider set in Supabase Auth. The eng issue picks the provider and logs it here.
+
+## 2026-12-06: R7-1 schema, as built (#96)
+- **Decision:** Migration `20261206225126_r7_organization.sql`, applied to production on 2026-12-06 with the user's OK. It only adds:
+  - the `kit_status` enum (`draft`, `approved`)
+  - `brand_kits.kit_status` (default `draft`) and `brand_kits.kit_updated_at`
+  - `brands.catalog_synced_at` and `campaigns.archived_at`
+  - a partial index `ads_approved_idx (owner_id, approved_at desc) where approved_version_id is not null`
+- **Backfill:**
+  - Kits of `ready` brands become `approved`, with `confirmed_at = coalesce(confirmed_at, brands.updated_at)` and `kit_updated_at = confirmed_at`.
+  - `catalog_synced_at = max(products.updated_at)` per brand.
+  - The brands `set_updated_at` trigger is switched off for that one statement, so the backfill doesn't change Home's "last activity".
+- **Writers:**
+  - `confirmSetup` sets `kit_status = 'approved'` and `kit_updated_at` with `confirmed_at`.
+  - Research stamps `catalog_synced_at` when the catalog step finishes.
+- **Why:** R7 D4, D6, D8. Additive columns with defaults keep the code from before this change working while the later R7 issues land.
+- **Rejected:** renaming `confirmed_at`. Every reader would have to change at once for no gain.

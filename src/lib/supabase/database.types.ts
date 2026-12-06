@@ -201,6 +201,8 @@ export type Database = {
           default_cta: string | null
           fonts: Json | null
           imagery_style: string | null
+          kit_status: Database["public"]["Enums"]["kit_status"]
+          kit_updated_at: string | null
           logo: Json | null
           name: string | null
           one_liner: string | null
@@ -223,6 +225,8 @@ export type Database = {
           default_cta?: string | null
           fonts?: Json | null
           imagery_style?: string | null
+          kit_status?: Database["public"]["Enums"]["kit_status"]
+          kit_updated_at?: string | null
           logo?: Json | null
           name?: string | null
           one_liner?: string | null
@@ -244,6 +248,8 @@ export type Database = {
           default_cta?: string | null
           fonts?: Json | null
           imagery_style?: string | null
+          kit_status?: Database["public"]["Enums"]["kit_status"]
+          kit_updated_at?: string | null
           logo?: Json | null
           name?: string | null
           one_liner?: string | null
@@ -268,6 +274,7 @@ export type Database = {
       }
       brands: {
         Row: {
+          catalog_synced_at: string | null
           created_at: string
           currency: string | null
           domain: string
@@ -283,6 +290,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          catalog_synced_at?: string | null
           created_at?: string
           currency?: string | null
           domain: string
@@ -297,6 +305,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          catalog_synced_at?: string | null
           created_at?: string
           currency?: string | null
           domain?: string
@@ -430,6 +439,7 @@ export type Database = {
       }
       campaigns: {
         Row: {
+          archived_at: string | null
           brand_id: string
           created_at: string
           goal: string | null
@@ -441,6 +451,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
           brand_id: string
           created_at?: string
           goal?: string | null
@@ -451,6 +462,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           brand_id?: string
           created_at?: string
           goal?: string | null
@@ -817,6 +829,7 @@ export type Database = {
       feedback_route: "edit" | "regenerate" | "standing_note" | "clarify"
       job_kind: "generate" | "edit" | "regenerate"
       job_status: "queued" | "running" | "succeeded" | "failed"
+      kit_status: "draft" | "approved"
       note_kind: "avoid" | "rule"
       note_status: "active" | "archived"
       research_step:
@@ -973,6 +986,7 @@ export const Constants = {
       feedback_route: ["edit", "regenerate", "standing_note", "clarify"],
       job_kind: ["generate", "edit", "regenerate"],
       job_status: ["queued", "running", "succeeded", "failed"],
+      kit_status: ["draft", "approved"],
       note_kind: ["avoid", "rule"],
       note_status: ["active", "archived"],
       research_step: [
