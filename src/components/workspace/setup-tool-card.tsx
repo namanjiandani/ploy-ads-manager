@@ -24,7 +24,8 @@ export function SetupToolCard({ part, onShowPanel }: { part: SetupPart; onShowPa
   }
   const campaignOnly = part.input?.mode === "campaign_only";
   return (
-    <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
+    <div className="space-y-2 rounded-lg border bg-card p-3 text-sm shadow-card">
+      <p className="eyebrow">Step 1 of 3 · Your input</p>
       <div className="flex items-start gap-2">
         <ClipboardListIcon className="mt-0.5 size-3.5 shrink-0" />
         <span>
@@ -34,7 +35,7 @@ export function SetupToolCard({ part, onShowPanel }: { part: SetupPart; onShowPa
         </span>
       </div>
       <Button size="sm" variant="outline" className="md:hidden" onClick={onShowPanel}>
-        Open setup
+        Review →
       </Button>
     </div>
   );

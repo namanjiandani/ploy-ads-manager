@@ -65,7 +65,8 @@ export function GenerateAdsCard({
   if (part.state === "approval-requested") {
     if (!current) return <p className="text-sm text-muted-foreground">These briefs were replaced by a newer set.</p>;
     return (
-      <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
+      <div className="space-y-2 rounded-lg border bg-card p-3 text-sm shadow-card">
+        <p className="eyebrow">Step 2 of 3 · Your input</p>
         <div className="flex items-start gap-2">
           <FileTextIcon className="mt-0.5 size-3.5 shrink-0" />
           <span>
@@ -75,14 +76,14 @@ export function GenerateAdsCard({
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={onGenerate} disabled={busy || !status?.canGenerate}>
+          <Button size="pill" onClick={onGenerate} disabled={busy || !status?.canGenerate}>
             Generate
           </Button>
           <Button size="sm" variant="outline" onClick={onCancel} disabled={busy}>
             Cancel
           </Button>
           <Button size="sm" variant="ghost" className="md:hidden" onClick={onShowPanel}>
-            Open briefs
+            Review →
           </Button>
         </div>
         {status?.reason && status.count > 0 && <p className="text-xs text-muted-foreground">{status.reason}</p>}

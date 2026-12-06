@@ -38,6 +38,7 @@ export function ChatPanel({
   attached,
   onDetach,
   notes,
+  batchDone,
 }: {
   brand: LiveBrand;
   chat: WorkspaceChat;
@@ -50,6 +51,8 @@ export function ChatPanel({
   notes: NoteApproval;
   /** Phones: switch to the tab that holds the work panel. */
   onShowPanel: () => void;
+  /** The last batch of renders just settled (R6 §3): one line, not a message. */
+  batchDone: { ready: number; failed: number } | null;
 }) {
   const { messages, sendMessage, addToolOutput, status, error, busy } = chat;
   const lastId = messages.at(-1)?.id;
@@ -75,7 +78,7 @@ export function ChatPanel({
                     case "text":
                       return <MessageResponse key={key}>{part.text}</MessageResponse>;
                     case "tool-researchStore":
-                      return <ResearchToolCard key={key} part={part} />;
+                      return <ResearchToolCard key={key} part={part} domain={brand.domain} />;
                     case "tool-confirmSetup":
                       return <SetupToolCard key={key} part={part} onShowPanel={onShowPanel} />;
                     case "tool-writeBriefs":
@@ -124,6 +127,14 @@ export function ChatPanel({
               </MessageContent>
             </Message>
           ))}
+          {batchDone && !busy && (
+            <p role="status" className="rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+              {batchLine(batchDone)}{" "}
+              <button type="button" onClick={onShowPanel} className="font-medium underline underline-offset-2 md:hidden">
+                Show ads
+              </button>
+            </p>
+          )}
           {status === "submitted" && <p className="text-sm text-muted-foreground">Thinking…</p>}
           {researchInBackground && (
             <p className="text-sm text-muted-foreground">
@@ -170,4 +181,14 @@ export function ChatPanel({
       </div>
     </div>
   );
+}
+
+/** "3 ads ready · 1 failed. Open one to approve it or tell me what to change." */
+function batchLine({ ready, failed }: { ready: number; failed: number }): string {
+  const parts = [`${ready} ad${ready === 1 ? "" : "s"} ready`];
+  if (failed) parts.push(`${failed} failed`);
+  const next = ready
+    ? "Open one to approve it or tell me what to change."
+    : "Open a failed one to retry it or rewrite its brief.";
+  return `${parts.join(" · ")}. ${next}`;
 }

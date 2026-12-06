@@ -1,7 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
 import { Button } from "@/components/ui/button";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
@@ -44,6 +44,7 @@ export function AdsLibrary({
   onAsk,
   onSelectAd,
   onFeedback,
+  onBatchDone,
 }: {
   brandId: string;
   /** The open campaign; null shows the newest. */
@@ -57,6 +58,8 @@ export function AdsLibrary({
   onSelectAd: (ad: AttachedAd) => void;
   /** The drawer's Feedback box: a chat message with this ad attached. */
   onFeedback: (ad: AttachedAd, text: string) => void;
+  /** Every running ad has settled: the chat says so in one line (R6 §3). */
+  onBatchDone?: (counts: { ready: number; failed: number }) => void;
 }) {
   const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
   const [filter, setFilter] = useState<Filter>("all");
@@ -68,6 +71,26 @@ export function AdsLibrary({
   const anyRunning = !!data?.ads.some(isRunning);
   const openAd = open ? (data?.ads.find((a) => a.id === open.id) ?? null) : null;
   const now = useNow(anyRunning);
+
+  // A batch is the ads that were running together. When the last one
+  // settles, count how those ended (not the whole campaign).
+  const batch = useRef<Set<string>>(new Set());
+  const runningIds = data?.ads.filter(isRunning).map((a) => a.id).join(",") ?? "";
+  useEffect(() => {
+    if (!data) return;
+    for (const a of data.ads) if (isRunning(a)) batch.current.add(a.id);
+    if (anyRunning || batch.current.size === 0) return;
+    const ended = data.ads.filter((a) => batch.current.has(a.id));
+    batch.current = new Set();
+    // Ads from another campaign (switched away mid-batch) aren't here.
+    if (ended.length === 0) return;
+    onBatchDone?.({
+      ready: ended.filter((a) => a.status === "ready").length,
+      failed: ended.filter((a) => a.status === "failed").length,
+    });
+    // runningIds stands in for data: only a change in what runs matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runningIds, anyRunning]);
 
   if (data === undefined) {
     return (
