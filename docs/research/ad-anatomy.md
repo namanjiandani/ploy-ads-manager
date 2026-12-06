@@ -6,6 +6,7 @@ get closer to them?
 
 Desk research with live web sources, 2026-12-05, plus a re-read of our own S2
 outputs (`spikes/image-gen/out/`).
+- Explainer: [9:16 Ad Anatomy](https://claude.ai/artifact/TSRa2qHH8Csk3bRtgn1aBe) (Claude artifact, 2026-12-05)
 
 **Status: input for v1.1, not v1.** By the user's instruction (2026-12-05) this
 doc does not gate E5 (#32), E6 (#33) or #22. v1 builds to docs/spec.md as it
