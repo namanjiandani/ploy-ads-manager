@@ -163,13 +163,20 @@ export function ChatPanel({
         >
           {attached && (
             <PromptInputHeader className="px-3 pt-2">
-              <AdChip label={attached.label} onRemove={onDetach} />
+              <AdChip label={attached.label} image={attached.image} onRemove={onDetach} />
             </PromptInputHeader>
           )}
           <PromptInputBody>
             <PromptInputTextarea
               value={input}
               onChange={(e) => setInput(e.currentTarget.value)}
+              // Esc takes the attached ad off the next message (R6 §2.4).
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && attached) {
+                  e.preventDefault();
+                  onDetach();
+                }
+              }}
               placeholder={attached ? "What should change on this ad?" : "Ask the agent…"}
             />
           </PromptInputBody>

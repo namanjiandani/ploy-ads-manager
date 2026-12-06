@@ -13,10 +13,32 @@ type EditAdPart = Extract<Part, { type: "tool-editAd" }>;
 type RegenerateAdPart = Extract<Part, { type: "tool-regenerateAd" }>;
 
 /** The ad attached to a message (spec §2.2), as a chip: "Leopard · Problem-solution". */
-export function AdChip({ label, onRemove, className }: { label: string; onRemove?: () => void; className?: string }) {
+export function AdChip({
+  label,
+  image,
+  onRemove,
+  className,
+}: {
+  label: string;
+  /** A 9:16 thumbnail (the input's chip); sent messages show the icon. */
+  image?: string | null;
+  onRemove?: () => void;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full border bg-background px-2.5 py-0.5 text-xs", className)}>
-      <ImageIcon className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+    <span
+      className={cn(
+        "inline-flex max-w-full items-center gap-1.5 rounded-full border bg-background px-2.5 py-0.5 text-xs",
+        image && "rounded-lg py-1 pl-1",
+        className,
+      )}
+    >
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL
+        <img src={image} alt="" className="aspect-[9/16] h-8 shrink-0 rounded-sm border object-cover" />
+      ) : (
+        <ImageIcon className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+      )}
       <span className="truncate">{label}</span>
       {onRemove && (
         <button type="button" onClick={onRemove} className="-mr-1 rounded-full p-0.5 hover:bg-muted" aria-label={`Detach ${label}`}>

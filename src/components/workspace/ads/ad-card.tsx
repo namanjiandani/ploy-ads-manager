@@ -24,6 +24,7 @@ export function AdCard({
   onRewrite,
   onDismiss,
   onOpen,
+  attached = false,
 }: {
   ad: LibraryAd;
   now: number;
@@ -34,6 +35,8 @@ export function AdCard({
   onDismiss: () => void;
   /** Opens the drawer (spec §1.7). */
   onOpen: () => void;
+  /** Attached to the next chat message (spec §2.2): an ink ring. */
+  attached?: boolean;
 }) {
   const approved = !!ad.approved_version_id;
   const running = isRunning(ad);
@@ -47,7 +50,12 @@ export function AdCard({
       aria-label={[angle, ad.headline].filter(Boolean).join(": ") || "Ad"}
       aria-busy={running}
     >
-      <div className="relative aspect-[9/16] overflow-hidden rounded-lg border bg-muted">
+      <div
+        className={cn(
+          "relative aspect-[9/16] overflow-hidden rounded-lg border bg-muted",
+          attached && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+        )}
+      >
         {/* Opens the drawer. Under the failed overlays, whose buttons stay clickable. */}
         <button
           type="button"
