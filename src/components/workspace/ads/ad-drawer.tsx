@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, Download, Eye, EyeOff, HelpCircle, Lock } from "lucide-react";
+import { AlertTriangle, Check, Download, Eye, EyeOff, HelpCircle, Lock, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyFieldEdit,
@@ -12,7 +12,6 @@ import {
 } from "@/app/brands/[brandId]/ad-detail-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ANGLE_LABELS, checkBriefFields } from "@/lib/briefs/rules";
@@ -24,8 +23,9 @@ import { isRunning } from "./ad-card";
 type Result = { ok: true } | { ok: false; error: string };
 
 /**
- * The ad drawer (spec §1.7): a side sheet on a wide screen, full screen on a
- * phone. `ad` is the library's live row (Realtime), so status, current
+ * The ad drawer (spec §1.7): covers the work panel only, full screen on a
+ * phone. It is non-modal (R6 §2.4): the chat stays live beside it, so the
+ * reply to "Send to the agent" shows while the ad is open. Esc closes it. `ad` is the library's live row (Realtime), so status, current
  * version and approval update here as they change; the rest is loaded and
  * reloaded whenever one of those moves.
  */
@@ -56,29 +56,51 @@ export function AdDrawer({
   /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
   onFeedback: (text: string) => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = open && !!ad;
+  const adId = ad?.id;
+  // Focus moves into the drawer when it opens or shows another ad.
+  useEffect(() => {
+    if (shown) ref.current?.focus();
+  }, [shown, adId]);
+  if (!shown) return null;
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        className={cn(
-          "top-0 right-0 left-auto h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-y-auto rounded-none p-0",
-          "sm:max-w-4xl sm:rounded-l-xl data-open:zoom-in-100 data-closed:zoom-out-100",
-        )}
-      >
-        {ad && (
-          <DrawerBody
-            key={ad.id}
-            ad={ad}
-            now={now}
-            pending={pending}
-            busy={busy}
-            feedbackDraft={feedbackDraft}
-            onRetry={onRetry}
-            onDismiss={onDismiss}
-            onFeedback={onFeedback}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="ad-drawer-title"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+      className={cn(
+        "@container fixed inset-0 z-40 flex flex-col bg-background outline-none",
+        "animate-in duration-200 fade-in-0 slide-in-from-right-8",
+        // The header (h-12) and the chat (400 px) stay visible from md.
+        "md:top-12 md:left-[400px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)]",
+      )}
+    >
+      <Button size="icon-sm" variant="ghost" className="absolute top-3 right-3 z-10" onClick={onClose} aria-label="Close">
+        <X aria-hidden />
+      </Button>
+      {ad && (
+        <DrawerBody
+          key={ad.id}
+          ad={ad}
+          now={now}
+          pending={pending}
+          busy={busy}
+          feedbackDraft={feedbackDraft}
+          onRetry={onRetry}
+          onDismiss={onDismiss}
+          onFeedback={onFeedback}
+        />
+      )}
+    </div>
   );
 }
 
@@ -123,6 +145,7 @@ function DrawerBody({
   const elapsed = formatElapsed(now - Date.parse(ad.status_changed_at));
   const current = detail?.versions.find((v) => v.id === ad.current_version_id) ?? null;
   const imageUrl = ad.image_url ?? current?.image_url ?? null;
+  const approvedNo = detail?.versions.find((v) => v.id === ad.approved_version_id)?.version_no;
   const title = [detail?.productTitle, ad.angle && ANGLE_LABELS[ad.angle]].filter(Boolean).join(" · ") || "Ad";
 
   const act = async (key: string, fn: () => Promise<Result>) => {
@@ -134,222 +157,223 @@ function DrawerBody({
   };
 
   return (
-    <div className="grid min-h-full gap-6 p-4 pt-12 sm:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] sm:p-6 sm:pt-12">
-      {/* Image */}
-      <div className="space-y-3">
-        <div className="relative mx-auto aspect-[9/16] max-h-[78dvh] overflow-hidden rounded-lg border bg-muted">
-          {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL, full size
-            <img
-              src={imageUrl}
-              alt={ad.headline ?? ""}
-              className={cn("size-full object-cover transition-opacity", running && "opacity-50")}
-            />
-          ) : (
-            <div className="flex size-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-              {running ? `Drawing the ad · ${elapsed}` : (ad.error ?? "No image yet.")}
-            </div>
-          )}
-          {showBand && detail && <SafeBand band={detail.safeBand} />}
-          {imageUrl && running && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-medium">
-                {ad.status === "checking_text" ? "Checking the text" : "Updating…"} {elapsed}
-              </span>
-            </div>
-          )}
-          {approved && (
-            <Badge variant="ok" className="absolute top-2 right-2">
-              <Check aria-hidden /> Approved
-            </Badge>
-          )}
+    <>
+      <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 pt-12 sm:p-6 sm:pt-12 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        {/* Image */}
+        <div className="space-y-3">
+          <div className="relative mx-auto aspect-[9/16] max-h-[70dvh] overflow-hidden rounded-lg border bg-muted">
+            {imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL, full size
+              <img
+                src={imageUrl}
+                alt={ad.headline ?? ""}
+                className={cn("size-full object-cover transition-opacity", running && "opacity-50")}
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+                {running ? `Drawing the ad · ${elapsed}` : (ad.error ?? "No image yet.")}
+              </div>
+            )}
+            {showBand && detail && <SafeBand band={detail.safeBand} />}
+            {imageUrl && running && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-medium">
+                  {ad.status === "checking_text" ? "Checking the text" : "Updating…"} {elapsed}
+                </span>
+              </div>
+            )}
+          </div>
+          {/* A review aid, kept quiet; Download sits with Approve. */}
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
+            <button
+              type="button"
+              aria-pressed={showBand}
+              onClick={() => setShowBand((s) => !s)}
+              disabled={!imageUrl}
+              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+            >
+              {showBand ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
+              {showBand ? "Hide safe area" : "Show safe area"}
+            </button>
+            {!(ad.status === "ready" && ad.warning) && <SafeAreaHelp />}
+          </div>
         </div>
-        {/* A review aid, kept quiet; Download sits with Approve. */}
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-          <button
-            type="button"
-            aria-pressed={showBand}
-            onClick={() => setShowBand((s) => !s)}
-            disabled={!imageUrl}
-            className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+
+        {/* Controls */}
+        <div className="flex flex-col gap-5">
+          <div className="space-y-1 pr-8">
+            <h2 id="ad-drawer-title" className="text-base font-semibold">
+              {title}
+            </h2>
+            {approved && (
+              <Badge variant="ok">
+                <Check aria-hidden /> Approved{approvedNo ? ` v${approvedNo}` : ""}
+              </Badge>
+            )}
+            <p className="text-sm text-muted-foreground">
+              {detail === undefined
+                ? "Loading…"
+                : current
+                  ? `Version ${current.version_no} of ${detail?.versions.length ?? 1}`
+                  : "Not drawn yet"}
+            </p>
+          </div>
+
+          {/* Status banners */}
+          {ad.status === "failed" && (
+            <div role="alert" className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+              <p>
+                {imageUrl ? <span className="font-medium">Edit didn&apos;t work: </span> : null}
+                {ad.error ?? "Something went wrong."}
+                {imageUrl ? " The current image is unchanged." : ""}
+              </p>
+              <div className="flex gap-2">
+                <Button size="sm" onClick={onRetry} disabled={pending}>
+                  Retry
+                </Button>
+                {imageUrl && (
+                  <Button size="sm" variant="outline" onClick={onDismiss} disabled={pending}>
+                    Dismiss
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+          {ad.status === "ready" && ad.warning && (
+            <div className="space-y-2 rounded-lg bg-status-check/60 p-3 text-sm text-status-check-foreground">
+              <p className="flex gap-2">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>{ad.warning}</span>
+              </p>
+              {/* The problem, the fix and the check sit together (the image's own toggle stays for any ad). */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-6">
+                {detail?.canFixText && (
+                  <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("fix", () => fixTextPlacement(ad.id))}>
+                    Fix text placement
+                  </Button>
+                )}
+                {imageUrl && (
+                  <button
+                    type="button"
+                    aria-pressed={showBand}
+                    onClick={() => setShowBand((s) => !s)}
+                    className="text-sm font-medium underline underline-offset-3 hover:no-underline"
+                  >
+                    {showBand ? "Hide safe area" : "Show safe area"}
+                  </button>
+                )}
+                <SafeAreaHelp />
+              </div>
+            </div>
+          )}
+
+          {/* Direct edits */}
+          {detail && current && (
+            <div className="space-y-4">
+              <FieldEdit
+                key={`headline:${detail.headline}`}
+                label="Headline"
+                field="headline"
+                initial={detail.headline}
+                detail={detail}
+                disabled={locked}
+                readOnly={approved}
+                applying={acting === "headline"}
+                onApply={(v) => void act("headline", () => applyFieldEdit(ad.id, "headline", v))}
+              />
+              <FieldEdit
+                key={`cta:${detail.cta}`}
+                label="CTA"
+                field="cta"
+                initial={detail.cta}
+                detail={detail}
+                disabled={locked}
+                readOnly={approved}
+                applying={acting === "cta"}
+                onApply={(v) => void act("cta", () => applyFieldEdit(ad.id, "cta", v))}
+              />
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+
+          {/* Feedback to the agent */}
+          <form
+            className="space-y-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const text = feedback.trim();
+              if (!text) return;
+              onFeedback(text);
+              setFeedback("");
+            }}
           >
-            {showBand ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
-            {showBand ? "Hide safe area" : "Show safe area"}
-          </button>
-          {!(ad.status === "ready" && ad.warning) && <SafeAreaHelp />}
+            <label htmlFor="ad-feedback" className="text-sm font-medium">
+              Feedback
+            </label>
+            <Textarea
+              id="ad-feedback"
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+              placeholder="Tell the agent what to change"
+              rows={3}
+            />
+            <Button type="submit" size="sm" variant="outline" disabled={busy || !feedback.trim()}>
+              Send to the agent
+            </Button>
+          </form>
+
+          {/* Versions */}
+          {detail && detail.versions.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-sm font-medium">Versions</h3>
+              <ul className="flex gap-3 overflow-x-auto pb-2">
+                {detail.versions.map((v) => (
+                  <VersionThumb
+                    key={v.id}
+                    v={v}
+                    current={v.id === ad.current_version_id}
+                    approved={v.id === ad.approved_version_id}
+                    disabled={locked}
+                    restoring={acting === `restore:${v.id}`}
+                    onRestore={() => void act(`restore:${v.id}`, () => restoreVersion(ad.id, v.id))}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+          {detail === undefined && <div className="h-40 animate-pulse rounded-lg bg-muted" />}
         </div>
       </div>
 
-      {/* Controls */}
-      <div className="flex flex-col gap-5">
-        <div className="space-y-1 pr-8">
-          <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground">
-            {detail === undefined
-              ? "Loading…"
-              : current
-                ? `Version ${current.version_no} of ${detail?.versions.length ?? 1}`
-                : "Not drawn yet"}
-          </DialogDescription>
-        </div>
-
-        {/* Status banners */}
-        {ad.status === "failed" && (
-          <div role="alert" className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-            <p>
-              {imageUrl ? <span className="font-medium">Edit didn&apos;t work: </span> : null}
-              {ad.error ?? "Something went wrong."}
-              {imageUrl ? " The current image is unchanged." : ""}
-            </p>
-            <div className="flex gap-2">
-              <Button size="sm" onClick={onRetry} disabled={pending}>
-                Retry
-              </Button>
-              {imageUrl && (
-                <Button size="sm" variant="outline" onClick={onDismiss} disabled={pending}>
-                  Dismiss
-                </Button>
-              )}
-            </div>
-          </div>
-        )}
-        {ad.status === "ready" && ad.warning && (
-          <div className="space-y-2 rounded-lg bg-status-check/60 p-3 text-sm text-status-check-foreground">
-            <p className="flex gap-2">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>{ad.warning}</span>
-            </p>
-            {/* The problem, the fix and the check sit together (the image's own toggle stays for any ad). */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-6">
-              {detail?.canFixText && (
-                <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("fix", () => fixTextPlacement(ad.id))}>
-                  Fix text placement
-                </Button>
-              )}
-              {imageUrl && (
-                <button
-                  type="button"
-                  aria-pressed={showBand}
-                  onClick={() => setShowBand((s) => !s)}
-                  className="text-sm font-medium underline underline-offset-3 hover:no-underline"
-                >
-                  {showBand ? "Hide safe area" : "Show safe area"}
-                </button>
-              )}
-              <SafeAreaHelp />
-            </div>
-          </div>
-        )}
-        {approved && (
-          <p className="flex items-center gap-2 rounded-lg border bg-muted/50 p-3 text-sm">
-            <Lock className="size-4 shrink-0" aria-hidden /> Approved. Unapprove to make changes.
+      {/* Approve sits in a footer that never scrolls away (R6 §2.4). */}
+      {current && (
+        <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
+          <p className="mr-auto text-xs text-muted-foreground">
+            {running ? "Updating… Edits, Restore and Approve wait until it's done." : approved ? "Ready to run. Unapprove to change it." : ""}
           </p>
-        )}
-
-        {/* Direct edits */}
-        {detail && current && (
-          <div className="space-y-4">
-            <FieldEdit
-              key={`headline:${detail.headline}`}
-              label="Headline"
-              field="headline"
-              initial={detail.headline}
-              detail={detail}
-              disabled={locked}
-              applying={acting === "headline"}
-              onApply={(v) => void act("headline", () => applyFieldEdit(ad.id, "headline", v))}
-            />
-            <FieldEdit
-              key={`cta:${detail.cta}`}
-              label="CTA"
-              field="cta"
-              initial={detail.cta}
-              detail={detail}
-              disabled={locked}
-              applying={acting === "cta"}
-              onApply={(v) => void act("cta", () => applyFieldEdit(ad.id, "cta", v))}
-            />
-          </div>
-        )}
-
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-
-        {/* Approve */}
-        {current && (
-          <div>
-            <div className="flex flex-wrap gap-2">
-              {approved ? (
-                <Button variant="outline" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
-                  Unapprove
-                </Button>
-              ) : (
-                <Button size="pill" disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
-                  <Check aria-hidden /> Approve
-                </Button>
-              )}
-              {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
-              <Button variant="outline" asChild>
-                <a href={downloadUrl(current.image_url, pngName(detail!, current))} download>
-                  <Download aria-hidden /> Download PNG
-                </a>
-              </Button>
-            </div>
-            {running && <p className="mt-1 text-xs text-muted-foreground">Updating… Edits, Restore and Approve wait until it&apos;s done.</p>}
-          </div>
-        )}
-
-        {/* Feedback to the agent */}
-        <form
-          className="space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const text = feedback.trim();
-            if (!text) return;
-            onFeedback(text);
-            setFeedback("");
-          }}
-        >
-          <label htmlFor="ad-feedback" className="text-sm font-medium">
-            Feedback
-          </label>
-          <Textarea
-            id="ad-feedback"
-            value={feedback}
-            onChange={(e) => setFeedback(e.target.value)}
-            placeholder="Tell the agent what to change"
-            rows={3}
-          />
-          <Button type="submit" size="sm" variant="outline" disabled={busy || !feedback.trim()}>
-            Send to the agent
+          {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
+          <Button variant="outline" asChild>
+            <a href={downloadUrl(current.image_url, pngName(detail!, current))} download>
+              <Download aria-hidden /> Download PNG
+            </a>
           </Button>
-        </form>
-
-        {/* Versions */}
-        {detail && detail.versions.length > 0 && (
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Versions</h3>
-            <ul className="flex gap-3 overflow-x-auto pb-2">
-              {detail.versions.map((v) => (
-                <VersionThumb
-                  key={v.id}
-                  v={v}
-                  current={v.id === ad.current_version_id}
-                  approved={v.id === ad.approved_version_id}
-                  disabled={locked}
-                  restoring={acting === `restore:${v.id}`}
-                  onRestore={() => void act(`restore:${v.id}`, () => restoreVersion(ad.id, v.id))}
-                />
-              ))}
-            </ul>
-          </div>
-        )}
-        {detail === undefined && <div className="h-40 animate-pulse rounded-lg bg-muted" />}
-      </div>
-    </div>
+          {approved ? (
+            <Button variant="outline" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
+              <Lock aria-hidden /> Unapprove to edit
+            </Button>
+          ) : (
+            <Button size="pill" disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
+              <Check aria-hidden /> Approve
+            </Button>
+          )}
+        </footer>
+      )}
+    </>
   );
 }
 
@@ -359,6 +383,7 @@ function FieldEdit({
   initial,
   detail,
   disabled,
+  readOnly,
   applying,
   onApply,
 }: {
@@ -367,6 +392,8 @@ function FieldEdit({
   initial: string;
   detail: AdDetail;
   disabled: boolean;
+  /** Approved: shown with a lock, not editable (R6 §2.4). */
+  readOnly: boolean;
   applying: boolean;
   onApply: (value: string) => void;
 }) {
@@ -382,14 +409,25 @@ function FieldEdit({
         if (changed && !problem) onApply(value);
       }}
     >
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="flex items-center gap-1.5 text-sm font-medium">
         {label}
+        {readOnly && <Lock className="size-3 text-muted-foreground" aria-label="Locked while approved" />}
       </label>
       <div className="flex gap-2">
-        <Input id={id} value={value} onChange={(e) => setValue(e.target.value)} disabled={disabled} aria-invalid={!!problem} />
-        <Button type="submit" size="sm" disabled={disabled || !changed || !!problem}>
-          {applying ? "Starting…" : "Apply"}
-        </Button>
+        <Input
+          id={id}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          readOnly={readOnly}
+          disabled={disabled && !readOnly}
+          className={cn(readOnly && "bg-muted text-muted-foreground")}
+          aria-invalid={!!problem}
+        />
+        {!readOnly && (
+          <Button type="submit" size="sm" disabled={disabled || !changed || !!problem}>
+            {applying ? "Starting…" : "Apply"}
+          </Button>
+        )}
       </div>
       {problem && <p className="text-xs text-destructive">{problem}</p>}
     </form>

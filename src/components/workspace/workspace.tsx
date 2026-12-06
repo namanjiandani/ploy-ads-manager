@@ -337,6 +337,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               busy={chat.busy}
               onAsk={(text) => void chat.sendMessage({ text })}
               onSelectAd={setAttached}
+              attachedId={attached?.id ?? null}
               onBatchDone={(counts) => setBatchDone({ ...counts, at: chat.messages.length })}
               onFeedback={(ad, text) => {
                 // The drawer's Feedback box (spec §1.7, §2.2): sent with the ad attached.

@@ -45,6 +45,7 @@ export function AdsLibrary({
   onSelectAd,
   onFeedback,
   onBatchDone,
+  attachedId,
 }: {
   brandId: string;
   /** The open campaign; null shows the newest. */
@@ -60,6 +61,8 @@ export function AdsLibrary({
   onFeedback: (ad: AttachedAd, text: string) => void;
   /** Every running ad has settled: the chat says so in one line (R6 §3). */
   onBatchDone?: (counts: { ready: number; failed: number }) => void;
+  /** The ad attached to the next chat message, ringed in the grid. */
+  attachedId: string | null;
 }) {
   const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
   const [filter, setFilter] = useState<Filter>("all");
@@ -214,6 +217,7 @@ export function AdsLibrary({
                         ad={ad}
                         now={now}
                         pending={!!pending[ad.id]}
+                        attached={ad.id === attachedId}
                         onRetry={() => void act(ad.id, retryAd)}
                         onDismiss={() => void act(ad.id, dismissAdError)}
                         onOpen={() => {
@@ -267,7 +271,7 @@ export function AdsLibrary({
 
 /** The chip label (spec §2.2): "Leopard · Problem-solution". */
 function chipFor(ad: LibraryAd, productTitle: string): AttachedAd {
-  return { id: ad.id, label: [productTitle, ad.angle && ANGLE_LABELS[ad.angle]].filter(Boolean).join(" · ") };
+  return { id: ad.id, label: [productTitle, ad.angle && ANGLE_LABELS[ad.angle]].filter(Boolean).join(" · "), image: ad.image_url };
 }
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {

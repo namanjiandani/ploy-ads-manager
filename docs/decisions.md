@@ -402,3 +402,11 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Two `@utility` classes for type roles**: `eyebrow` (11 px semibold caps at 64% ink, which passes 4.5:1 on the grey) and `font-display` (Archivo at `font-stretch: 62%`, weight 800, caps, `leading-[0.9]`). Archivo loads with `next/font/google` and its `wdth` axis; no npm package.
 - **Badge gets status variants** (`check`, `missing`, `ok`, `info`, `quiet`), and **Button gets a `pill` size** for the one primary action per pause (Confirm, Generate, Approve) and the home "Make ads".
 - **shadcn copy-in components added for the R6 series** (#62–#70): `badge`, `tabs`, `skeleton`, `toggle-group` (+ `toggle`), `scroll-area`, `progress`, `collapsible`, `switch`, `kbd`. All build on the `radix-ui` package we already have; `package.json` is unchanged. Rejected: `sonner` and `resizable`, which each add a package (R6 §4).
+
+## 2026-12-06: Ad drawer is a non-modal panel over the work panel (#64)
+- **Decision:** The drawer is a plain `role="dialog" aria-modal="false"` panel fixed over the work panel only (below the header, right of the 400 px chat; full screen on phones). It is not a Radix Dialog.
+  - Esc or × closes it. Approve and Download sit in a footer that doesn't scroll.
+  - An approved ad shows "✓ Approved vN" and locked fields, with "Unapprove to edit".
+  - The attached ad gets a thumbnail in the chat chip and an ink ring in the grid. Esc in the chat box detaches it.
+- **Why:** Spec §1.1 and §1.7 already say the drawer covers the work panel. The modal blocked the chat, so the agent's reply to "Send to the agent" couldn't be watched (R6 §2.4).
+- **Rejected:** Radix Dialog with `modal={false}`. It still portals to the body and fights the pane layout, and it adds nothing a fixed panel and an Esc handler don't.
