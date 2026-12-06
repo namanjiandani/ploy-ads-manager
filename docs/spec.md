@@ -32,7 +32,14 @@ locked and can be downloaded.
   - Chat on the left, about 400 px wide.
   - The work panel on the right. It shows whatever the current step needs:
     research progress, the setup screen, the brief editor or the ads library.
-  - A campaign switcher sits at the top of the work panel.
+  - Once the kit is approved, the work panel has three brand-level tabs
+    [R7 D1]. The tab is in the URL as `?view=approved|kit` (none means
+    Campaigns), next to `?campaign=`. There are no new routes.
+    - **Campaigns**: the campaign switcher and the open campaign, as before.
+    - **Approved** (§1.9): approved ads from every campaign.
+    - **Brand kit** (§1.8): view and edit the kit.
+  - The header carries a **kit chip**: logo, name and 3 swatches, or just the
+    logo on phones. It opens the Brand kit tab [R7 D3].
 - **Phones**: the two panes become tabs (Chat, Ads). A pause switches to the
   tab that holds it.
 - **Ad detail**: a drawer over the work panel. On a phone it is a full-screen
@@ -57,7 +64,16 @@ anonymously, so every visitor gets their own workspace [D2.4].
 
 **With brands**: the same input, and below it one card per brand (logo, name,
 domain, count of ads ready and approved, last activity). Clicking a card
-opens the workspace.
+opens the workspace on its newest campaign [R7 D1].
+- Kit `approved`: the card has **New campaign**, which opens the workspace
+  with the new-campaign screen (§1.4a). It also links the brand's 3 latest
+  active campaigns.
+- Kit `draft` (research done, never confirmed): the card says "Brand kit not
+  approved yet" and has **Finish setup**, which opens the setup screen (§1.4).
+- **Save your work** (§3.5): a quiet link under the brand list while the user
+  is anonymous. Once an email is linked, it shows "Signed in as <email>" and
+  "Sign out". With no session, Home also offers "Already saved your work?
+  Get a sign-in link" [R7 D10].
 
 **Submitting a URL** runs the server action `startBrand(url)`. It runs store
 detection before any brand or chat exists, which takes about 1 s [S1]:
@@ -96,7 +112,9 @@ line per step from the tool's progress messages (§4.2). Total time is about
 ### 1.4 Setup screen: brand kit and first campaign (pause 1, blocking)
 
 One prefilled screen in two sections. Nothing is generated until the user
-clicks **Confirm** [D1.4].
+clicks **Confirm** [D1.4]. It is shown **only while the kit is `draft`**.
+Confirm sets the kit to `approved` and creates the first campaign. After that,
+new campaigns use §1.4a and kit edits use §1.8 [R7 D2].
 
 **Brand** (stored in `brand_kits`, shared by every campaign of this brand)
 
@@ -141,6 +159,27 @@ The **Confirm** button reads "Looks right: write briefs".
 | A colour is missing (Firecrawl skipped) | Highlighted, with a "Pick colours" prompt. Not required |
 | A suggested product sold out since research | Its card shows "Sold out" and a swap suggestion |
 | Saving fails | Inline error with Retry. The form keeps the user's edits |
+
+### 1.4a New-campaign screen (approved kit, pause 1) [R7 D2, D3, D6]
+
+Opened by **New campaign** (Home card or workspace header) or by the agent's
+`confirmSetup` once the kit is `approved`. It has no Brand section.
+- Eyebrow "New campaign". No "Step n of 3".
+- One kit line: "Using **<name>** kit · approved <date> · Edit". Edit opens
+  the Brand kit tab (§1.8). Coming back keeps the campaign edits.
+- **This campaign**: the same fields as §1.4 (name, goal, offer, products),
+  prefilled with fresh picks that avoid the last campaign's products.
+- Products show "Catalog checked <relative time>".
+  - If `brands.catalog_synced_at` is over 24 h old, the catalog is re-read in
+    the background when the screen opens (Shopify `products.json`; no
+    Firecrawl, no model).
+  - New products join the picker.
+  - A picked product that changed price or sold out is flagged on its card,
+    never swapped by itself.
+- Buttons: **Cancel** (only when opened by the button, not by an agent call)
+  and **Write briefs →**.
+- Clicking New campaign while the kit is `draft` opens §1.4 instead, with the
+  line "Approve your brand kit first. You'll only do this once."
 
 ### 1.5 Brief editor (pause 2, blocking)
 
@@ -203,6 +242,10 @@ again.
 **Header actions**: **New campaign** (§2.4) and **Download approved (.zip)**,
 which is disabled when nothing is approved.
 
+Ready cards whose current version was made before the kit's last edit
+(`ad_versions.created_at < brand_kits.kit_updated_at`) show a small "Older
+kit" label [R7 D4].
+
 ### 1.7 Ad detail (drawer)
 
 - The image, large, with three quiet options under it: **Off · Safe area ·
@@ -233,6 +276,44 @@ which is disabled when nothing is approved.
 | A job is running on this ad | Edit, Restore and Approve are disabled, with "Updating…" |
 | OCR warning | Banner explaining it, e.g. "The headline may sit under Instagram's top bar", with **Fix text placement**. That runs an edit asking to move the text into the band |
 | Edit failed | The current image stays. Error strip with Retry |
+
+### 1.8 Brand kit tab [R7 D1, D3, D4, D6]
+
+The kit outside campaign creation, with the same fields, controls and
+provenance badges as the Brand section of §1.4.
+- Read-only by default, with **Edit**. **Save** updates the kit and bumps
+  `kit_updated_at`, and `kit_status` stays `approved`.
+- After a save, if the brand has ready, unapproved ads made before the edit,
+  one line offers: "N ready ads were made with the old kit. Regenerate them?"
+  - **Regenerate** starts one regenerate job per ad and skips any that are
+    approved or updating.
+  - It is never automatic. Approved ads never change.
+- **Refresh from site**:
+  - It re-runs the branding and inferring steps of research (Firecrawl plus
+    the `research` model). It doesn't touch the catalog.
+  - It shows a per-field diff (old → new) to accept one by one.
+  - Fields with provenance `user` are listed as "kept (you edited this)" and
+    never overwritten.
+  - Nothing is saved until **Apply**.
+- The brand's Notes list sits below the kit.
+
+### 1.9 Approved tab [R7 D7]
+
+Approved ads from every campaign of the brand, newest approval first.
+- Filters: Campaign (All, or one; archived campaigns included), Product,
+  Angle.
+- Each card shows the approved version's image, ✓, the campaign name and
+  `v<n>`.
+- **Select** for several; **Download** downloads one ad, the selection, or
+  all shown as a .zip.
+- Clicking a card opens the ad drawer (§1.7).
+- The drawer adds **Iterate in chat**. It opens the ad's campaign (Campaigns
+  tab, `?campaign=`) with the ad attached to the chat box. The ad stays
+  locked: the user asks for a variation (a new ad from the same brief) or
+  unapproves first.
+- Empty: "Nothing approved yet. Open an ad and click Approve when it's ready
+  to run."
+- The per-campaign Approved filter and per-campaign zip (§1.6) stay.
 
 ## 2. Pause points and the feedback loop
 
@@ -307,13 +388,19 @@ route `standing_note`, and the note's `feedback_id` points to it (E9).
 
 ### 2.4 Later campaigns and "More"
 
-- **New campaign** (workspace header): opens the setup screen in
-  campaign-only mode at once, without a chat turn. It shows only the campaign
-  section, with the brand kit read-only and an "Edit brand" link, plus Cancel.
-  Confirm opens the new campaign and sends 'I set up a new campaign, "<name>".
-  Please write its briefs.'; the agent writes briefs for the open campaign,
-  then pause 2 as usual. Asking in chat still works: the agent calls
-  `confirmSetup` in campaign-only mode.
+- **New campaign** (workspace header or Home card): opens the new-campaign
+  screen (§1.4a) at once, without a chat turn.
+  - Confirm opens the new campaign and sends 'I set up a new campaign,
+    "<name>". Please write its briefs.'.
+  - The agent writes briefs for the open campaign, then pause 2 as usual.
+  - Asking in chat still works: the agent calls `confirmSetup`, and the
+    screen shown depends on the kit's state, not on the agent (§4.2) [R7 D9].
+- **Archive** (campaign switcher, per campaign): sets `archived_at`. Archived
+  campaigns leave the switcher's main list and the Home links. They stay
+  under "Archived" in the switcher, and their ads stay in the Approved tab.
+  **Unarchive** clears it [R7 D8].
+- **Campaign-specific tone or rules** use a campaign-scoped standing note
+  (§2.3). There are no per-campaign kit overrides [R7 D5].
 - **More for a product**: `writeBriefs` with `excludeAngles` set to the angles
   that product already has in this campaign, then pause 2. If every allowed
   angle has been used, the agent says so and offers to repeat angles with new
@@ -360,6 +447,7 @@ brands ─1:1─ brand_kits
 | `research_step` | `research_step` | Drives the checklist in §1.3 |
 | `research_error` | text null | Plain-language reason |
 | `research_warnings` | text[] | E.g. "firecrawl_skipped" |
+| `catalog_synced_at` | timestamptz null | Last full read of `products.json`: research, or the 24 h re-read on the new-campaign screen (§1.4a) [R7 D6] |
 
 **`brand_kits`** (primary key `brand_id`): the kit, with provenance per field
 [D1.4, R3 §3].
@@ -380,7 +468,9 @@ brands ─1:1─ brand_kits
 | `provenance` | jsonb | `{ <field>: { source: 'scraped'\|'inferred'\|'user'\|'missing', url?, at } }` |
 | `sources` | jsonb | Raw research inputs (meta description, Firecrawl `branding` and `json`), kept for debugging and re-inference |
 | `research_model` | text | The model id that actually wrote the kit (primary or fallback) |
-| `confirmed_at` | timestamptz null | Set by pause 1 |
+| `confirmed_at` | timestamptz null | Set by pause 1: the time of first approval |
+| `kit_status` | `kit_status` | `draft` until the first Confirm, then `approved` for good. Decides which setup screen opens (§1.4, §1.4a) [R7 D8] |
+| `kit_updated_at` | timestamptz null | Set to `confirmed_at` on first approval and bumped by every save in the Brand kit tab (§1.8). Versions created before it are "older kit" [R7 D4] |
 
 Rule for any later re-scrape: a field whose provenance is `user` is never
 overwritten [D1.4].
@@ -407,6 +497,7 @@ overwritten [D1.4].
 | `name` | text | |
 | `goal` | text null | |
 | `offer` | jsonb null | `{ text, code?, ends_at? }`. The `offer` angle is allowed only when this is set [D1.7] |
+| `archived_at` | timestamptz null | Null = active. Set by Archive (§2.4) [R7 D8] |
 
 **`campaign_products`**: primary key (`campaign_id`, `product_id`); also
 `position` int, and `reason` text (the agent's one-line reason; null if the
@@ -509,7 +600,8 @@ where the rule came from.
 
 | Enum | Values |
 |---|---|
-| `brand_status` | `researching`, `needs_confirmation`, `ready`, `research_failed` |
+| `brand_status` | `researching`, `needs_confirmation`, `ready`, `research_failed` (where research is; kit approval is `kit_status`) |
+| `kit_status` | `draft`, `approved` [R7 D8] |
 | `research_step` | `detect`, `catalog`, `branding`, `inferring`, `suggesting`, `done` |
 | `brief_status` | `proposed`, `approved`, `discarded` |
 | `ad_angle` | `offer`, `problem-solution`, `social-proof`, `lifestyle`, `gift`, `feature` |
@@ -528,6 +620,11 @@ where the rule came from.
 
 Approval is not a status. It is `approved_version_id`, so an approved ad still
 has a normal job status.
+
+**Kit and campaign transitions** [R7 D8]
+- Kit: `draft → approved` on the first Confirm. A save in the Brand kit tab
+  keeps `approved` and bumps `kit_updated_at`. It never returns to `draft`.
+- Campaign: active (`archived_at` null) ↔ archived.
 
 ### 3.4 Realtime
 
@@ -564,9 +661,32 @@ user's own server actions. It doesn't change behind the user's back.
 - **Storage**: `ad-images` stays public-read with server-only writes [#5].
   Paths start with `owner_id`. Uploaded logos go to
   `{owner_id}/brands/{brand_id}/logo.{ext}`.
-- **Accepted risk**: clearing cookies loses the workspace. Fine for a demo.
-  "Save your work" (linking an email to the anonymous user) is a possible
-  later issue.
+- **Save your work** [R7 D10]: a new browser used to mean a new anonymous
+  user, so research and the brand check ran again. Linking an email keeps the
+  workspace across browsers.
+  - **Link**: the anonymous user enters an email, and the app calls
+    `supabase.auth.updateUser({ email })`. Supabase sends a confirmation link,
+    and once it is clicked the user is permanent.
+    - The `auth.uid()` doesn't change, so every row, RLS policy and Storage
+      path keeps working with no data migration.
+    - Copy: "Check your inbox to finish saving your work."
+  - **Sign in elsewhere**: "Already saved your work? Get a sign-in link" calls
+    `signInWithOtp({ email, options: { shouldCreateUser: false } })`.
+    - If the current browser's anonymous user owns any brand, a dialog warns
+      first: "This browser's brands (Loopy) will be left behind." Their data
+      isn't merged.
+    - Unknown emails get the same "Check your inbox" message, so the form
+      doesn't reveal which emails exist.
+  - **Sign out**: only for linked users. It clears the session; the next
+    visit starts a fresh anonymous workspace.
+  - Needs: email confirmations and the confirm and magic-link templates
+    pointing at `/auth/confirm`, which exchanges the token for a session and
+    redirects to `/`.
+    - Production needs custom SMTP in Supabase Auth: the built-in sender is
+      rate-limited and meant for testing. The provider is chosen in its eng
+      issue and logged in decisions.md.
+- **Accepted risk**: an anonymous user who never links an email still loses
+  the workspace when cookies are cleared.
 
 ## 4. Agent and tools
 
@@ -577,7 +697,9 @@ user's own server actions. It doesn't change behind the user's back.
   after 12 steps.
 - `instructions` is built per request:
   - the role and routing rules (§2.2)
-  - the brand kit summary and active notes
+  - the brand kit summary and active notes, including "Brand kit: <status>
+    <date>, last edited <date>" [R7 D9]. The full kit isn't in the prompt:
+    `writeBriefs` and the jobs read it from the database
   - the open campaign's ads (id, product, angle, headline, status)
   - the attached ad (if any)
 - Saves `UIMessage[]` to `chat_messages` in `onEnd`, and calls
@@ -596,7 +718,7 @@ a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
 | Tool | Input | Output | Model | Pause | Failure behaviour |
 |---|---|---|---|---|---|
 | `researchStore` | `{ brandId }` | `{ ok, productsCount, kitFieldsMissing[], suggestedProductIds[], warnings[] }`, streamed as preliminary results, one per step (`async *` execute) | `research` (+ text fallback) | none | See §1.3. Shopify failure after detection: `ok: false` with a reason, and the agent offers Retry. Firecrawl failure: skip and warn. Model failure: fallback, then `ok: false` with a "fill it in myself" option. Never throws to the chat |
-| `confirmSetup` | `{ brandId, mode: 'brand_and_campaign' \| 'campaign_only' }` | Client output: `{ campaignId }` | none | **Pause 1** (no `execute`) | If the user leaves, the call stays open. Reopening the workspace shows the setup screen again from the saved state |
+| `confirmSetup` | `{ brandId }` (R7 D9: `mode` dropped. The screen comes from `brand_kits.kit_status`: §1.4 while `draft`, §1.4a once `approved`; the server action saves kit fields only while `draft`) | Client output: `{ campaignId }` | none | **Pause 1** (no `execute`) | If the user leaves, the call stays open. Reopening the workspace shows the setup screen again from the saved state |
 | `writeBriefs` | `{ campaignId, productIds?, perProduct = 3, excludeAngles? }` | `{ briefIds[], perProduct: [{ productId, angles[], error? }] }` | `briefs` (+ text fallback) | none | Runs per product in parallel. A product whose call fails twice (primary, then fallback) returns an `error` and the others continue. Code checks (§4.3) reject a bad brief, and the model rewrites it once |
 | `generateAds` | `{ campaignId }` (E5: `briefIds` dropped, see decisions.md) | `{ adIds[], perProduct: [{ title, ads }], summary }`, returned straight away | none (starts jobs) | **Pause 2** (`toolApproval: 'user-approval'`) | Reads the campaign's `proposed` briefs from the database after approval. Checks the daily limit (§6.4) before creating anything. If starting a job fails, that ad is marked `failed` with Retry and the rest go ahead |
 | `editAd` | `{ adId, instruction, feedbackText, headline?, cta? }` (E8: `feedbackText` required; `headline`/`cta` carry the new text when the edit changes it, so the text check expects it; see decisions.md) | `{ jobId }` | The image model that made the current version | none | Refused if the ad is approved ("Unapprove it first") or a job is running. Job failures as in §4.4 |
@@ -607,7 +729,10 @@ a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
 Not agent tools, only direct server actions: approve, unapprove, restore a
 version, edit the headline or CTA field (starts the same edit job as
 `editAd`), retry a failed ad, the brief editor edits, the setup screen saves,
-and downloads. Approving is a human act, so the agent can't approve [D2.3].
+and downloads, the Brand kit tab's save, Regenerate and Refresh from site, and
+Archive. Approving is a human act, so the agent can't approve [D2.3]. The agent
+never edits the kit either: a kit change asked in chat points to the Brand kit
+tab [R7 D9].
 
 ### 4.3 Research and brief details
 
@@ -875,9 +1000,13 @@ The existing ones (CLAUDE.md), plus:
 | Cross-model edits and the taste re-test | #22 |
 | A model picker, or a draft/final switch | [D1.2] |
 | Pushing to Meta | Not planned |
-| Teams, real accounts, linking an email to the anonymous user | Not planned |
+| Teams, password accounts | Not planned. Email linking is in (§3.5) [R7 D10] |
+| Per-campaign kit overrides (tone, colours) | Campaign-scoped notes instead [R7 D5] |
+| Kit version history or rollback | A timestamp only [R7 D4] |
+| A library across brands; a brand switcher in the workspace | Not planned [R7 D7, D10] |
+| A research cache shared between users, by domain | Follow-up issue [R7 D10] |
 | Resumable chat streams (Redis) | Not planned |
-| Re-running research on an existing brand | The provenance rule in §3.2 is ready for it |
+| Re-running all of research on an existing brand | Only the branding part, from Brand kit → Refresh from site (§1.8). The catalog re-reads on its own (§1.4a) |
 
 ## 8. Open risks to watch in eng
 
