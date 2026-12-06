@@ -373,22 +373,23 @@ function DrawerBody({
 
       {/* Approve sits in a footer that never scrolls away (R6 §2.4). */}
       {current && (
-        <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
-          <p className="mr-auto text-xs text-muted-foreground">
-            {running ? "Updating… Edits, Restore and Approve wait until it's done." : approved ? "Ready to run. Unapprove to change it." : ""}
+        // One row at any width: the note gives way (two lines at most), the buttons never wrap under it.
+        <footer className="flex shrink-0 items-center gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
+          <p className="line-clamp-2 min-w-0 flex-1 text-xs text-muted-foreground">
+            {running ? "Updating… Approve waits until it's done." : approved ? "Ready to run. Unapprove to change it." : ""}
           </p>
           {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
-          <Button variant="outline" asChild>
+          <Button variant="outline" className="shrink-0" asChild>
             <a href={downloadUrl(current.image_url, pngName(detail!, current))} download>
-              <Download aria-hidden /> Download PNG
+              <Download aria-hidden /> <span className="sr-only sm:not-sr-only">Download </span>PNG
             </a>
           </Button>
           {approved ? (
-            <Button variant="outline" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
+            <Button variant="outline" className="shrink-0" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
               <Lock aria-hidden /> Unapprove to edit
             </Button>
           ) : (
-            <Button size="pill" disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
+            <Button size="pill" className="shrink-0" disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
               <Check aria-hidden /> Approve
             </Button>
           )}
