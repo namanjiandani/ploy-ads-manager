@@ -55,6 +55,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   const noteApproval = useNoteApproval(chat, brand.id);
   // Brand → Notes (spec §2.3), opened from the header over the ads library.
   const [notesOpen, setNotesOpen] = useState(false);
+  // New campaign (spec §2.4) opens the setup screen here, without waiting
+  // for the agent; Confirm then resumes the agent with the campaign id.
+  const [newCampaign, setNewCampaign] = useState(false);
   // The ad attached to the next chat message (spec §2.2): set by clicking a
   // card, cleared when a message is sent or the chip is removed.
   const [attached, setAttached] = useState<AttachedAd | null>(null);
@@ -88,7 +91,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
         ? { kind: "setup", mode: "brand_and_campaign" }
         : open && open.toolCallId !== confirmed?.callId
           ? { kind: "setup", mode: status === "needs_confirmation" ? "brand_and_campaign" : open.mode }
-          : pauseTwo.pending
+          : newCampaign && status === "ready"
+            ? { kind: "setup", mode: "campaign_only" }
+            : pauseTwo.pending
             ? { kind: "briefs", campaignId: pauseTwo.pending.campaignId }
             : writing
               ? { kind: "writing" }
@@ -121,8 +126,15 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
    * `confirmSetup` call is added at the end of the chat and answered the
    * same way, so the agent always resumes from the tool's result (#48).
    */
-  const onConfirmed = (campaignId: string) => {
+  const onConfirmed = (campaignId: string, campaignName: string) => {
+    setNewCampaign(false);
     openCampaign(campaignId, "push");
+    // Opened by the header button: no agent call waits, so tell the agent in
+    // words. The request carries the URL's campaign (now the new one).
+    if (newCampaign && !open) {
+      void chat.sendMessage({ text: `I set up a new campaign, "${campaignName}". Please write its briefs.` });
+      return;
+    }
     const last = chat.messages.at(-1);
     const inLast =
       last?.role === "assistant" ? openCalls.find((c) => last.parts.some((p) => "toolCallId" in p && p.toolCallId === c.toolCallId)) : undefined;
@@ -199,9 +211,13 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
             size="sm"
             variant="outline"
             className="shrink-0"
-            // The agent opens the setup screen in campaign-only mode (spec §2.4).
-            disabled={chat.busy || view.kind !== "campaign"}
-            onClick={() => void chat.sendMessage({ text: "Start a new campaign." })}
+            // Opens the setup screen in campaign-only mode at once (spec §2.4).
+            disabled={view.kind !== "campaign" && view.kind !== "notes"}
+            onClick={() => {
+              setNewCampaign(true);
+              setNotesOpen(false);
+              setTab("ads");
+            }}
           >
             New campaign
           </Button>
@@ -263,6 +279,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               mode={view.mode}
               chatBusy={chat.busy}
               onConfirmed={onConfirmed}
+              // Only a screen opened by the header button can be closed; one the
+              // agent opened is a pending tool call that Confirm must answer.
+              onCancel={newCampaign && !open ? () => setNewCampaign(false) : undefined}
             />
           )}
           {view.kind === "briefs" && (
