@@ -334,12 +334,14 @@ async function closeSetupCalls(supabase: Supabase, brandId: string, campaignId: 
   await saveMessages(supabase, chat.chatId, changed);
 }
 
-/** The latest campaign of a brand, for the panel after Confirm. */
+/** The latest campaign of a brand, with ads and waiting briefs per product, for the panel after Confirm. */
 export async function loadLatestCampaign(brandId: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("campaigns")
-    .select("id, name, goal, offer, campaign_products(position, reason, products(title, images))")
+    .select(
+      "id, name, goal, offer, campaign_products(position, reason, product_id, products(title, images)), ads(product_id), briefs(product_id, status)",
+    )
     .eq("brand_id", brandId)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -352,7 +354,13 @@ export async function loadLatestCampaign(brandId: string) {
     offer: (data.offer as { text?: string } | null)?.text ?? null,
     products: [...data.campaign_products]
       .sort((a, b) => a.position - b.position)
-      .map((cp) => ({ title: cp.products?.title ?? "", image: cp.products ? packshotUrl(cp.products.images) : null })),
+      .map((cp) => ({
+        id: cp.product_id,
+        title: cp.products?.title ?? "",
+        image: cp.products ? packshotUrl(cp.products.images) : null,
+        ads: data.ads.filter((a) => a.product_id === cp.product_id).length,
+        proposedBriefs: data.briefs.filter((b) => b.product_id === cp.product_id && b.status === "proposed").length,
+      })),
   };
 }
 

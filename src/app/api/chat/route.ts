@@ -68,9 +68,13 @@ export async function POST(req: Request) {
   const result = streamText({
     model: MODELS.chat,
     instructions: buildInstructions(brand, campaigns),
-    messages: await convertToModelMessages(closeWaitingSetupCalls(messages), { tools }),
+    messages: await convertToModelMessages(closeWaitingCalls(messages), { tools }),
     tools,
     stopWhen: isStepCount(12),
+    // Pause 2 (spec §2.1): Generate is a signed tool approval, so a client
+    // can't forge one [R4 §5].
+    toolApproval: { generateAds: "user-approval" },
+    experimental_toolApprovalSecret: approvalSecret(),
     // A brand that hasn't been researched yet gets research on the first
     // step, whatever the message says (spec §1.2: research starts
     // automatically).
@@ -110,29 +114,46 @@ export async function POST(req: Request) {
 }
 
 /**
- * The model's view of the history only (what's saved is unchanged): a
- * `confirmSetup` call that is still waiting for the user, followed by later
- * messages (the user chatted while the setup screen was open), gets a
- * placeholder result. A tool call with no result would make the provider
- * reject the request.
+ * The model's view of the history only (what's saved is unchanged): a call
+ * that is still waiting for the user (a `confirmSetup` with no output, a
+ * `generateAds` approval with no answer), followed by later messages (the
+ * user chatted while the screen was open), gets a placeholder result. A tool
+ * call with no result would make the provider reject the request.
  */
-function closeWaitingSetupCalls(messages: ChatUIMessage[]): ChatUIMessage[] {
+function closeWaitingCalls(messages: ChatUIMessage[]): ChatUIMessage[] {
   return messages.map((m, i) => {
     if (i === messages.length - 1 || m.role !== "assistant") return m;
-    if (!m.parts.some((p) => p.type === "tool-confirmSetup" && p.state === "input-available")) return m;
+    if (!m.parts.some(isWaiting)) return m;
     return {
       ...m,
-      parts: m.parts.map((p) =>
-        p.type === "tool-confirmSetup" && p.state === "input-available"
-          ? ({
-              ...p,
-              state: "output-available",
-              output: { status: "waiting", note: "The setup screen is still open; the user hasn't confirmed yet." },
-            } as unknown as typeof p)
-          : p,
-      ),
+      parts: m.parts.map((p) => {
+        if (!isWaiting(p)) return p;
+        const note =
+          p.type === "tool-confirmSetup"
+            ? "The setup screen is still open; the user hasn't confirmed yet."
+            : "The brief editor is still open; the user hasn't clicked Generate or Cancel yet.";
+        // No approval on the placeholder: the model only needs to know it's still open.
+        return { ...p, approval: undefined, state: "output-available", output: { status: "waiting", note } } as unknown as typeof p;
+      }),
     };
   });
+}
+
+function isWaiting(p: ChatUIMessage["parts"][number]): boolean {
+  return (
+    (p.type === "tool-confirmSetup" && p.state === "input-available") ||
+    (p.type === "tool-generateAds" && p.state === "approval-requested")
+  );
+}
+
+let warnedNoSecret = false;
+function approvalSecret(): string | undefined {
+  const secret = process.env.AI_APPROVAL_SECRET;
+  if (!secret && !warnedNoSecret) {
+    warnedNoSecret = true;
+    console.warn("[chat] AI_APPROVAL_SECRET is not set: tool approvals are not signed");
+  }
+  return secret || undefined;
 }
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -140,19 +161,31 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 async function loadCampaigns(supabase: Supabase, brandId: string): Promise<CampaignState[]> {
   const { data, error } = await supabase
     .from("campaigns")
-    .select("name, goal, offer, created_at, campaign_products(position, products(title))")
+    .select(
+      "id, name, goal, offer, created_at, campaign_products(position, products(id, title)), briefs(product_id, angle, status), ads(status)",
+    )
     .eq("brand_id", brandId)
     .order("created_at", { ascending: false })
     .limit(5);
   if (error) console.error("[chat] campaigns load failed", error);
   return (data ?? []).map((c) => ({
+    id: c.id,
     name: c.name,
     goal: c.goal,
     offer: (c.offer as { text?: string } | null)?.text ?? null,
     products: [...c.campaign_products]
       .sort((a, b) => a.position - b.position)
-      .map((cp) => cp.products?.title)
-      .filter((t): t is string => !!t),
+      .flatMap((cp) => (cp.products ? [cp.products] : []))
+      .map((p) => {
+        const briefs = c.briefs.filter((b) => b.product_id === p.id);
+        return {
+          id: p.id,
+          title: p.title,
+          approvedAngles: briefs.filter((b) => b.status === "approved").map((b) => b.angle),
+          proposedAngles: briefs.filter((b) => b.status === "proposed").map((b) => b.angle),
+        };
+      }),
+    adsCount: c.ads.length,
   }));
 }
 

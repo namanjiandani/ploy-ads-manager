@@ -105,3 +105,67 @@ export async function scrapeHomepage(url: string): Promise<ScrapeResult> {
 function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x);
 }
+
+/** What brief writing asks Firecrawl's LLM for on a product page (spec §4.3). */
+const PRODUCT_SCHEMA = {
+  type: "object",
+  properties: {
+    description: { type: "string", description: "What the product is and does, in 2-4 sentences, from the page" },
+    benefits: {
+      type: "array",
+      items: { type: "string" },
+      description: "Up to 8 concrete benefits or features stated on the page (materials, fit, compatibility, care)",
+    },
+  },
+};
+
+export type ProductPageScrape = { description: string; benefits: string[] };
+
+/**
+ * Scrape a product page for brief writing: Firecrawl's `json` extraction of
+ * the description and benefits. Never throws; brief writing falls back to
+ * Shopify's own fields when this fails (spec §4.3).
+ */
+export async function scrapeProductPage(
+  url: string,
+): Promise<{ ok: true; page: ProductPageScrape } | { ok: false; reason: string }> {
+  const key = process.env.FIRECRAWL_API_KEY;
+  if (!key) return { ok: false, reason: "FIRECRAWL_API_KEY is not set" };
+  let res: Response;
+  try {
+    res = await fetch(API, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        url,
+        onlyMainContent: true,
+        formats: [
+          {
+            type: "json",
+            prompt: "Extract the product's description and its concrete benefits and features as stated on the page.",
+            schema: PRODUCT_SCHEMA,
+          },
+        ],
+        timeout: LIMITS.firecrawlTimeoutMs,
+      }),
+      signal: AbortSignal.timeout(LIMITS.firecrawlTimeoutMs),
+      cache: "no-store",
+    });
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    return { ok: false, reason: timedOut ? "timed out after 30 s" : `network error: ${String(error)}` };
+  }
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    return { ok: false, reason: `HTTP ${res.status}: ${body.slice(0, 200)}` };
+  }
+  const body = (await res.json().catch(() => null)) as { success?: boolean; data?: { json?: unknown }; error?: string } | null;
+  const json = body?.data?.json;
+  if (!body?.success || !isObject(json)) return { ok: false, reason: body?.error ?? "no data in response" };
+  const description = typeof json.description === "string" ? json.description.trim() : "";
+  const benefits = Array.isArray(json.benefits)
+    ? json.benefits.filter((b): b is string => typeof b === "string" && b.trim() !== "").map((b) => b.trim()).slice(0, 8)
+    : [];
+  if (!description && benefits.length === 0) return { ok: false, reason: "the page had no product copy" };
+  return { ok: true, page: { description, benefits } };
+}

@@ -16,6 +16,8 @@ import {
   PromptInputTools,
 } from "@/components/ai-elements/prompt-input";
 import { isResearchPending, RESEARCH_STALE_MS } from "@/lib/research/steps";
+import type { PauseTwo } from "./briefs/pause-two";
+import { GenerateAdsCard, WriteBriefsCard } from "./briefs/brief-tool-cards";
 import { ResearchToolCard } from "./research-tool-card";
 import { SetupToolCard } from "./setup-tool-card";
 import type { LiveBrand } from "./use-live-brand";
@@ -27,9 +29,12 @@ export function ChatPanel({
   brand,
   chat,
   onShowPanel,
+  pauseTwo,
 }: {
   brand: LiveBrand;
   chat: WorkspaceChat;
+  /** Generate and Cancel for the waiting generateAds call (spec §1.5). */
+  pauseTwo: PauseTwo;
   /** Phones: switch to the tab that holds the work panel. */
   onShowPanel: () => void;
 }) {
@@ -57,6 +62,21 @@ export function ChatPanel({
                       return <ResearchToolCard key={key} part={part} />;
                     case "tool-confirmSetup":
                       return <SetupToolCard key={key} part={part} onShowPanel={onShowPanel} />;
+                    case "tool-writeBriefs":
+                      return <WriteBriefsCard key={key} part={part} />;
+                    case "tool-generateAds":
+                      return (
+                        <GenerateAdsCard
+                          key={key}
+                          part={part}
+                          current={part.toolCallId === pauseTwo.currentCallId}
+                          status={pauseTwo.status}
+                          busy={busy || pauseTwo.answering}
+                          onGenerate={pauseTwo.generate}
+                          onCancel={pauseTwo.cancel}
+                          onShowPanel={onShowPanel}
+                        />
+                      );
                     default:
                       return null;
                   }

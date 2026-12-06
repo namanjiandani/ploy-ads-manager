@@ -6,6 +6,10 @@ import type { ChatUIMessage } from "@/lib/chat/tools";
 import type { SetupMode } from "@/lib/setup/types";
 import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps";
 import { cn } from "@/lib/utils";
+import { markProductRetried } from "@/lib/briefs/chat-patch";
+import { failedBriefs, writingBriefs } from "./briefs/brief-calls";
+import { BriefEditor } from "./briefs/brief-editor";
+import { usePauseTwo } from "./briefs/pause-two";
 import { CampaignPanel } from "./campaign-panel";
 import { ChatPanel } from "./chat-panel";
 import { ResearchPanel } from "./research-panel";
@@ -42,6 +46,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   const [tab, setTab] = useState<Tab>("chat");
   // Set by Confirm, before the brand row and the chat catch up.
   const [confirmed, setConfirmed] = useState<{ campaignId: string; callId: string | null } | null>(null);
+  const pauseTwo = usePauseTwo(chat, brand.id);
 
   // What the work panel shows (spec §1.1). The setup screen is open while the
   // brand waits for confirmation (also after "Fill it in myself", where the
@@ -50,22 +55,36 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   const openCalls = openSetupCalls(chat.messages);
   const open = openCalls.at(-1) ?? null;
   const status = brand.research_status;
-  const view: { kind: "research" } | { kind: "setup"; mode: SetupMode } | { kind: "campaign" } =
+  // After setup: the brief editor while a generateAds approval waits
+  // (pause 2), a "writing briefs" state while writeBriefs runs, else the
+  // campaign.
+  const writing = writingBriefs(chat.messages);
+  type View =
+    | { kind: "research" }
+    | { kind: "setup"; mode: SetupMode }
+    | { kind: "briefs"; campaignId: string }
+    | { kind: "writing" }
+    | { kind: "campaign" };
+  const view: View =
     status === "researching" || status === "research_failed"
       ? { kind: "research" }
       : status === "needs_confirmation" && !confirmed
         ? { kind: "setup", mode: "brand_and_campaign" }
         : open && open.toolCallId !== confirmed?.callId
           ? { kind: "setup", mode: status === "needs_confirmation" ? "brand_and_campaign" : open.mode }
-          : { kind: "campaign" };
+          : pauseTwo.pending
+            ? { kind: "briefs", campaignId: pauseTwo.pending.campaignId }
+            : writing
+              ? { kind: "writing" }
+              : { kind: "campaign" };
 
   // A pause switches phones to the tab that holds it (spec §1.1).
-  // Adjusted during render when the setup screen opens (no effect needed).
-  const setupOpen = view.kind === "setup";
-  const [wasSetupOpen, setWasSetupOpen] = useState(setupOpen);
-  if (setupOpen !== wasSetupOpen) {
-    setWasSetupOpen(setupOpen);
-    if (setupOpen) setTab("ads");
+  // Adjusted during render when a pause opens (no effect needed).
+  const pauseOpen = view.kind === "setup" || view.kind === "briefs" ? view.kind : null;
+  const [wasPauseOpen, setWasPauseOpen] = useState(pauseOpen);
+  if (pauseOpen !== wasPauseOpen) {
+    setWasPauseOpen(pauseOpen);
+    if (pauseOpen) setTab("ads");
   }
 
   /**
@@ -139,7 +158,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
           aria-label="Chat"
           className={cn("min-h-0 w-full flex-col border-r md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
         >
-          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} />
+          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} pauseTwo={pauseTwo} />
         </section>
         <section
           aria-label="Work panel"
@@ -157,7 +176,40 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               onConfirmed={onConfirmed}
             />
           )}
-          {view.kind === "campaign" && <CampaignPanel brandId={brand.id} refreshKey={confirmed?.campaignId ?? ""} />}
+          {view.kind === "briefs" && (
+            <BriefEditor
+              key={pauseTwo.pending?.toolCallId}
+              brandId={brand.id}
+              campaignId={view.campaignId}
+              failed={failedBriefs(chat.messages, view.campaignId)}
+              busy={chat.busy || pauseTwo.answering}
+              error={pauseTwo.error}
+              flushRef={pauseTwo.flushRef}
+              onStatus={pauseTwo.setStatus}
+              onRetried={(productId, retried) =>
+                // The browser's copy too: Generate sends the newest message
+                // back, and it must not undo the server's fix.
+                chat.setMessages((ms) => markProductRetried(ms, view.campaignId, productId, retried).messages)
+              }
+              onGenerate={pauseTwo.generate}
+              onCancel={pauseTwo.cancel}
+            />
+          )}
+          {view.kind === "writing" && (
+            <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8" aria-busy>
+              <p className="text-sm text-muted-foreground">Writing briefs. This takes about 10-30 seconds.</p>
+              <div className="h-48 animate-pulse rounded-lg bg-muted" />
+              <div className="h-48 animate-pulse rounded-lg bg-muted" />
+            </div>
+          )}
+          {view.kind === "campaign" && (
+            <CampaignPanel
+              brandId={brand.id}
+              refreshKey={`${confirmed?.campaignId ?? ""}:${chat.messages.length}:${chat.status}`}
+              busy={chat.busy}
+              onAsk={(text) => void chat.sendMessage({ text })}
+            />
+          )}
         </section>
       </div>
     </div>
