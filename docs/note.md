@@ -61,6 +61,19 @@ A campaign is a named run with an optional goal and offer: "Loopy · December, h
 
 A new campaign skips the brand (it's already confirmed) and suggests products the last campaign didn't use, because a second campaign on the same three products is rarely what a marketer wants. A switcher at the top of the ads panel moves between campaigns, and the open one is in the URL so a reload or a shared link lands on it.
 
+## Looks like it belongs in Ploy
+The app borrows Ploy's look, not its brand:
+- **Colours.** A light grey page, white cards and near-black text. The app chrome stays monochrome, so the ads carry the colour.
+- **Buttons.** Pill buttons appear only on the step that moves you forward: confirm the brand, generate, approve.
+- **Display font.** One heavy condensed face (Archivo) for the big headlines on the home page and in empty states. It gives Ploy's feel without using Ploy's own font.
+- **Badges.** Small pastel badges say where each brand fact came from (scraped, inferred, yours, missing) and what state each ad is in.
+
+When you review an ad, you can see it two ways:
+- **Safe area**: the exact band where text is safe. It turns on by itself when the text check flags something.
+- **Story preview**: a simple mock-up of a Story or Reel with the brand name, "Sponsored", a button and the side icons, so you see roughly what a customer will see.
+
+The safe area also keeps text out of the corner where Reels put their like, comment and share buttons.
+
 ## Approve means "ready to run"
 No tool we studied had an approval state; they stop at download. Here, approving an ad locks the version that was approved, so nothing changes it by accident, and approved ads can be downloaded as full-size PNGs, one at a time or as a zip of the campaign. The agent can't approve anything. That is the marketer's call.
 
