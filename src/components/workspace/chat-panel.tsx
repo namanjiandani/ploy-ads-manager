@@ -19,13 +19,15 @@ import {
 import { isResearchPending, RESEARCH_STALE_MS } from "@/lib/research/steps";
 import type { PauseTwo } from "./briefs/pause-two";
 import { GenerateAdsCard, WriteBriefsCard } from "./briefs/brief-tool-cards";
-import { AdChip, AskUserCard, EditAdCard, RegenerateAdCard } from "./feedback-cards";
+import { latestNoteMessageId } from "@/lib/notes/note-calls";
+import { AdChip, AskUserCard, EditAdCard, NoteCard, RegenerateAdCard } from "./feedback-cards";
 import { ResearchToolCard } from "./research-tool-card";
 import { SetupToolCard } from "./setup-tool-card";
 import type { LiveBrand } from "./use-live-brand";
 import type { AttachedAd } from "./use-workspace-chat";
 import { useNow } from "./use-now";
 import type { WorkspaceChat } from "./use-workspace-chat";
+import type { NoteApproval } from "./use-note-approval";
 
 /** The chat (spec §1.1, §4.1). Its state lives in `useWorkspaceChat`. */
 export function ChatPanel({
@@ -35,6 +37,7 @@ export function ChatPanel({
   pauseTwo,
   attached,
   onDetach,
+  notes,
 }: {
   brand: LiveBrand;
   chat: WorkspaceChat;
@@ -43,11 +46,14 @@ export function ChatPanel({
   onDetach: () => void;
   /** Generate and Cancel for the waiting generateAds call (spec §1.5). */
   pauseTwo: PauseTwo;
+  /** Save and Don't save on standing-note cards (spec §2.3). */
+  notes: NoteApproval;
   /** Phones: switch to the tab that holds the work panel. */
   onShowPanel: () => void;
 }) {
   const { messages, sendMessage, addToolOutput, status, error, busy } = chat;
   const lastId = messages.at(-1)?.id;
+  const noteMessageId = latestNoteMessageId(messages);
   const researching = brand.research_status === "researching";
   const [input, setInput] = useState("");
   const now = useNow(researching);
@@ -100,6 +106,17 @@ export function ChatPanel({
                       return <EditAdCard key={key} part={part} />;
                     case "tool-regenerateAd":
                       return <RegenerateAdCard key={key} part={part} />;
+                    case "tool-proposeStandingNote":
+                      return (
+                        <NoteCard
+                          key={key}
+                          part={part}
+                          active={message.id === noteMessageId && !busy}
+                          answering={notes.answering === part.toolCallId}
+                          error={notes.errors[part.toolCallId]}
+                          onAnswer={(approved) => void notes.answer(part, approved)}
+                        />
+                      );
                     default:
                       return null;
                   }

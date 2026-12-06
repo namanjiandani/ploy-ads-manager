@@ -1,6 +1,6 @@
 // The agent's tools (spec §4.2). E3 has `researchStore`, E4 `confirmSetup`,
 // E5 `writeBriefs` and `generateAds`, E8 `editAd`, `regenerateAd` and
-// `askUser`; later issues add the rest here.
+// `askUser`, E9 `proposeStandingNote`.
 import "server-only";
 import { tool, type InferUITools, type UIMessage } from "ai";
 import { z } from "zod";
@@ -9,13 +9,15 @@ import { ANGLES, type Angle } from "@/lib/briefs/rules";
 import { writeBriefs } from "@/lib/briefs/write";
 import { startRegenerate } from "@/lib/jobs/regenerate";
 import { LIMITS } from "@/lib/limits";
+import { noteInputSchema, saveStandingNote, type NoteSource } from "@/lib/notes/notes";
 import { runResearch } from "@/lib/research/run";
 import type { createClient } from "@/lib/supabase/server";
 import { editAdForAgent } from "./ad-feedback";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-export function chatTools(supabase: Supabase, brandId: string) {
+/** `source`: the user's message a standing note comes from (E9); empty when validating saved messages. */
+export function chatTools(supabase: Supabase, brandId: string, source: NoteSource = NO_SOURCE) {
   return {
     researchStore: tool({
       description:
@@ -144,6 +146,23 @@ export function chatTools(supabase: Supabase, brandId: string) {
       },
     }),
 
+    // Spec §2.3, §4.2: a rule for every later brief and image.
+    // `toolApproval: 'user-approval'` is set for this tool in the chat route,
+    // so `execute` runs only after the user clicks Save on the card.
+    proposeStandingNote: tool({
+      description:
+        "Propose a standing note: a rule the user wants for every future ad (\"never say grip\", \"no dark backgrounds\", \"always show it in use\"). The chat shows a card with Save and Don't save; the note is saved only if they click Save. It changes new briefs and images only, never existing ads.",
+      inputSchema: noteInputSchema,
+      async execute(input) {
+        try {
+          return await saveStandingNote(supabase, brandId, input, source);
+        } catch (error) {
+          console.error("[chat] proposeStandingNote failed", error);
+          return { ok: false as const, error: "Saving the note failed on our side." };
+        }
+      },
+    }),
+
     // Spec §2.1, §2.2: a clarifying question with quick replies. No
     // `execute`: the chat shows the options and a click gives the call its
     // output with `addToolOutput({ answer })`.
@@ -158,6 +177,8 @@ export function chatTools(supabase: Supabase, brandId: string) {
     }),
   };
 }
+
+const NO_SOURCE: NoteSource = { userText: null, adId: null, adCampaignId: null, openCampaignId: null };
 
 export type ChatTools = ReturnType<typeof chatTools>;
 /**

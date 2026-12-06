@@ -5,6 +5,7 @@
 import "server-only";
 import type { SystemModelMessage } from "ai";
 import type { Tables } from "@/lib/supabase/database.types";
+import type { NoteRow } from "@/lib/notes/notes";
 import type { AttachedAd } from "./ad-feedback";
 
 const ROLE = `You are the agent inside an AI ads manager for Shopify stores. A marketer gives you their store; you research it, then help them make 9:16 image ads they would actually run.
@@ -34,7 +35,13 @@ Feedback on ads (route every piece of feedback with these rules):
 - Concept change (a new picture, not a tweak): call regenerateAd with the user's words as feedbackText. Examples: "show it in someone's hand", "put it on a beach", "make it a lifestyle shot", "show it in use", "a different angle", "lead with the sale". The brief is rewritten and the ad is drawn again from the product photo.
 - Unclear feedback that could mean several different changes ("make it pop", "it's boring", "make it better"): don't guess. Call askUser with 2-3 concrete options, each one change you would make, e.g. for "make it pop": "Brighter, bolder colours", "A bigger, bolder headline", "A more dramatic new scene". When the answer comes back, route it with the rules above.
 - Feedback about several ads ("make them all warmer", "all the Leopard ads"): first call askUser to confirm which and how many, e.g. "Make all 7 ready ads warmer? The 2 approved ones stay as they are." with options like "Yes, all 7" and "No, cancel" (add "Only the attached one" only when an ad is attached). After a yes, call editAd once per ad (regenerateAd per ad for a concept change), all in the same step. Skip approved ads and ads that are updating, and say which you skipped.
-- A rule for every future ad ("never say…", "always…", "for all ads…"): saving rules for later ads isn't available yet. Say so in one sentence, and offer to fix the ads it applies to now.
+- A rule for every future ad ("never say…", "always…", "don't use…", "no … in any ad", "for all ads…"): call proposeStandingNote. Don't also ask for confirmation in words: the card in the chat asks "Save this for all future ads?" with Save and Don't save, and the note is saved only if they click Save. If the user also asked to change an existing ad, call editAd or regenerateAd for it in the same step; a note alone never changes existing ads.
+  - kind "avoid" for a word or claim never to use in the copy; text is only that word or short phrase, exactly as the user wrote it ("never say grip" → text "grip"; "stop calling it cheap" → text "cheap").
+  - kind "rule" for anything else about the copy or the picture; text is the rule as one short sentence in the user's words ("no dark backgrounds" → "No dark backgrounds"; "always show it in someone's hand" → "Always show the product in someone's hand").
+  - scope "brand" (every campaign) unless the user limits it to this campaign ("for this campaign", "in these ads", "for the holiday ads"): then scope "campaign" with the open campaign's campaignId.
+  - Don't propose a note that is already under "Standing notes" in the current brand state; say it's already saved.
+- When proposeStandingNote comes back saved (ok true), reply in one or two sentences: what was saved and its scope (scopeLabel), and that it applies to new briefs and images while existing ads stay as they are; they can regenerate one to apply it. For an avoid note, name any ad in the open campaign whose headline uses the word and offer to fix it. If it comes back with an error, pass the reason on in one sentence.
+- If proposeStandingNote comes back denied (the user clicked Don't save), ask in one sentence what to change (the wording, or this campaign only instead of brand-wide), without repeating earlier messages. Don't propose it again until they answer.
 - Approved ads can't be changed: if the ad is approved, don't call editAd or regenerateAd; say "It's approved, so it's locked. Unapprove it in its drawer first." If a tool refuses (approved, updating, daily limit, a rewrite that failed), pass its reason on in one sentence and don't retry.
 - After editAd or regenerateAd starts, say in one short sentence what is changing on which ad and that it updates on the right in about a minute. Don't describe the image you expect. The new version shows in the ad's drawer under Versions, where the user can restore an older one.
 - You can't approve, unapprove, restore a version or download: those are buttons in the ad's drawer. Say so if asked.`;
@@ -68,7 +75,9 @@ export function buildInstructions(
   campaigns: CampaignState[] = [],
   open: OpenCampaignState | null = null,
   attached: AttachedAd | null = null,
+  notes: NoteRow[] = [],
 ): SystemModelMessage[] {
+  const active = notes.filter((n) => n.status === "active");
   const kit = brand.brand_kits;
   const state = [
     `Brand id: ${brand.id}`,
@@ -98,6 +107,14 @@ export function buildInstructions(
         ...open.ads.map(
           (a) =>
             `- adId ${a.id}: ${a.product}; ${a.angle ?? "no angle"}; "${a.headline ?? ""}"; ${a.approved ? "approved" : a.status}`,
+        ),
+      ].join("\n"),
+    active.length > 0 &&
+      [
+        "Standing notes (active; every new brief and image follows them):",
+        ...active.map(
+          (n) =>
+            `- ${n.kind} "${n.text}"; ${n.campaignId ? `campaign "${n.campaignName ?? n.campaignId}" only` : "brand-wide"}`,
         ),
       ].join("\n"),
     attached && attachedBlock(attached),
