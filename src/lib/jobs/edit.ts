@@ -1,6 +1,6 @@
 // Starting an edit of an ad's current image (spec §4.4 "Edit", §1.7). Used
 // by the drawer's Headline / CTA Apply and Fix text placement, and by the
-// agent's `editAd` later (E8). Runs as the visitor, so RLS applies.
+// agent's `editAd` (E8). Runs as the visitor, so RLS applies.
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { imagesUsedToday } from "@/lib/briefs/generate";
@@ -21,7 +21,7 @@ export type EditRequest = {
   feedback: { text: string; source: "field" | "chat"; route?: Route };
 };
 
-export type EditResult = { ok: true } | { ok: false; error: string };
+export type EditResult = { ok: true; jobId: string } | { ok: false; error: string };
 
 export const EDIT_REFUSALS = {
   notFound: "Ad not found.",
@@ -76,7 +76,7 @@ export async function startEdit(supabase: Supabase, req: EditRequest): Promise<E
     ...(ad.ad_versions.brief_snapshot as unknown as BriefSnapshot),
     ...req.briefPatch,
   } satisfies BriefSnapshot;
-  const { failed } = await startJobs(supabase, [
+  const { failed, jobIds } = await startJobs(supabase, [
     {
       ad_id: ad.id,
       kind: "edit",
@@ -88,7 +88,7 @@ export async function startEdit(supabase: Supabase, req: EditRequest): Promise<E
       },
     },
   ]);
-  return failed.length ? { ok: false, error: "We couldn't start the edit. Try again." } : { ok: true };
+  return failed.length ? { ok: false, error: "We couldn't start the edit. Try again." } : { ok: true, jobId: jobIds[ad.id] };
 }
 
 /** `ad_versions.ocr` as stored: an OCR result, or `{ checked: false }` when the OCR models failed. */

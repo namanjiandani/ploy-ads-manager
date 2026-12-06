@@ -1,14 +1,17 @@
 // The agent's tools (spec §4.2). E3 has `researchStore`, E4 `confirmSetup`,
-// E5 `writeBriefs` and `generateAds`; later issues add the rest here.
+// E5 `writeBriefs` and `generateAds`, E8 `editAd`, `regenerateAd` and
+// `askUser`; later issues add the rest here.
 import "server-only";
 import { tool, type InferUITools, type UIMessage } from "ai";
 import { z } from "zod";
 import { startGeneration } from "@/lib/briefs/generate";
 import { ANGLES, type Angle } from "@/lib/briefs/rules";
 import { writeBriefs } from "@/lib/briefs/write";
+import { startRegenerate } from "@/lib/jobs/regenerate";
 import { LIMITS } from "@/lib/limits";
 import { runResearch } from "@/lib/research/run";
 import type { createClient } from "@/lib/supabase/server";
+import { editAdForAgent } from "./ad-feedback";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -90,8 +93,80 @@ export function chatTools(supabase: Supabase, brandId: string) {
         }
       },
     }),
+
+    // Spec §2.2, §4.2: a local change to one ad's current image, on the
+    // model that made it (E7's edit job). One call per ad.
+    editAd: tool({
+      description:
+        "Edit one ad's current image for a local change: headline or button text, colour, light, warmth, a less busy background, removing an object. Uses the image model that made the ad, so the look stays the same. Refused for approved ads and ads that are updating. Starts a background job (about a minute) and returns straight away.",
+      inputSchema: z.object({
+        adId: z.string(),
+        instruction: z
+          .string()
+          .min(1)
+          .max(500)
+          .describe('Starts with "Change only" and names exactly what changes, e.g. Change only the light to warmer, golden-hour tones. Quote new text exactly: Change only the headline to "Summer ready".'),
+        feedbackText: z
+          .string()
+          .min(1)
+          .max(1000)
+          .describe("The user's own words for this change (after a quick reply, their message plus the option they picked), stored as the feedback"),
+        headline: z.string().optional().describe("The new headline, only when the edit changes it (same text as quoted in instruction)"),
+        cta: z.string().optional().describe("The new button text, only when the edit changes it"),
+      }),
+      async execute(input) {
+        try {
+          const r = await editAdForAgent(supabase, brandId, input);
+          return r.ok ? { ok: true as const, jobId: r.jobId } : { ok: false as const, error: r.error };
+        } catch (error) {
+          console.error("[chat] editAd failed", error);
+          return { ok: false as const, error: "Starting the edit failed on our side." };
+        }
+      },
+    }),
+
+    // Spec §2.2, §4.2: a concept change. The briefs model rewrites the brief
+    // with the feedback, then the generate model draws a new image.
+    regenerateAd: tool({
+      description:
+        "Rewrite one ad's brief with the user's feedback and draw a new image from it: a different scene, setting, pose, camera angle or lead message (\"show it in someone's hand\", \"lead with the sale\"). Takes 10-30 s to rewrite, then the image renders in the background (about a minute). Refused for approved ads and ads that are updating.",
+      inputSchema: z.object({
+        adId: z.string(),
+        feedbackText: z.string().min(1).max(1000).describe("What the user wants changed, in their words"),
+      }),
+      async execute(input) {
+        try {
+          return await startRegenerate(supabase, brandId, input);
+        } catch (error) {
+          console.error("[chat] regenerateAd failed", error);
+          return { ok: false as const, error: "Starting the new image failed on our side. The ad is unchanged." };
+        }
+      },
+    }),
+
+    // Spec §2.1, §2.2: a clarifying question with quick replies. No
+    // `execute`: the chat shows the options and a click gives the call its
+    // output with `addToolOutput({ answer })`.
+    askUser: tool({
+      description:
+        "Ask the user one short question with 2-4 quick-reply options, when feedback is unclear (\"make it pop\") or to confirm a change to several ads. The turn stops until they answer. Each option is a short, concrete reply they can click.",
+      inputSchema: z.object({
+        question: z.string().min(1).max(300),
+        options: z.array(z.string().min(1).max(80)).min(2).max(4),
+      }),
+      outputSchema: z.object({ answer: z.string() }),
+    }),
   };
 }
 
 export type ChatTools = ReturnType<typeof chatTools>;
-export type ChatUIMessage = UIMessage<never, never, InferUITools<ChatTools>>;
+/**
+ * A user message's metadata (spec §2.2): the ad attached as a chip. `adLabel`
+ * is only for showing the chip again in the chat; the server reads the ad
+ * itself by `adId`.
+ */
+export const chatMetadataSchema = z
+  .object({ adId: z.string().uuid().optional(), adLabel: z.string().max(200).optional() })
+  .optional();
+export type ChatMetadata = z.infer<typeof chatMetadataSchema>;
+export type ChatUIMessage = UIMessage<ChatMetadata, never, InferUITools<ChatTools>>;

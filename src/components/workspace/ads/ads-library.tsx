@@ -4,9 +4,11 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
 import { Button } from "@/components/ui/button";
+import { ANGLE_LABELS } from "@/lib/briefs/rules";
 import type { LibraryAd } from "@/lib/jobs/library-types";
 import { cn } from "@/lib/utils";
 import { useNow } from "../use-now";
+import type { AttachedAd } from "../use-workspace-chat";
 import { AdCard, isRunning } from "./ad-card";
 import { AdDrawer } from "./ad-drawer";
 import { useAdsLibrary } from "./use-ads-library";
@@ -40,6 +42,8 @@ export function AdsLibrary({
   refreshKey,
   busy,
   onAsk,
+  onSelectAd,
+  onFeedback,
 }: {
   brandId: string;
   /** The open campaign; null shows the newest. */
@@ -49,6 +53,10 @@ export function AdsLibrary({
   busy: boolean;
   /** Sends a chat message to the agent. */
   onAsk: (text: string) => void;
+  /** A card was clicked: attach it to the next chat message (spec §2.2). */
+  onSelectAd: (ad: AttachedAd) => void;
+  /** The drawer's Feedback box: a chat message with this ad attached. */
+  onFeedback: (ad: AttachedAd, text: string) => void;
 }) {
   const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
   const [filter, setFilter] = useState<Filter>("all");
@@ -185,7 +193,10 @@ export function AdsLibrary({
                         pending={!!pending[ad.id]}
                         onRetry={() => void act(ad.id, retryAd)}
                         onDismiss={() => void act(ad.id, dismissAdError)}
-                        onOpen={() => setOpen({ id: ad.id, feedback: "", shown: true })}
+                        onOpen={() => {
+                          setOpen({ id: ad.id, feedback: "", shown: true });
+                          onSelectAd(chipFor(ad, p.title));
+                        }}
                         // Spec §4.4: opens the drawer's feedback with a suggestion.
                         onRewrite={() =>
                           setOpen({
@@ -220,13 +231,20 @@ export function AdsLibrary({
         onClose={() => setOpen((o) => (o ? { ...o, shown: false } : o))}
         onRetry={() => openAd && void act(openAd.id, retryAd)}
         onDismiss={() => openAd && void act(openAd.id, dismissAdError)}
-        onAsk={(text) => {
-          onAsk(text);
+        onFeedback={(text) => {
+          if (!openAd) return;
+          const title = products.find((p) => p.id === openAd.product_id)?.title ?? "Ad";
+          onFeedback(chipFor(openAd, title), text);
           setOpen((o) => (o ? { ...o, shown: false } : o));
         }}
       />
     </div>
   );
+}
+
+/** The chip label (spec §2.2): "Leopard · Problem-solution". */
+function chipFor(ad: LibraryAd, productTitle: string): AttachedAd {
+  return { id: ad.id, label: [productTitle, ad.angle && ANGLE_LABELS[ad.angle]].filter(Boolean).join(" · ") };
 }
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {

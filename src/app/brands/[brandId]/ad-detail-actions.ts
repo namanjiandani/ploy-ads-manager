@@ -7,13 +7,13 @@ import { SAFE_BAND } from "@/lib/config";
 import { checkBriefFields } from "@/lib/briefs/rules";
 import { loadBriefContext } from "@/lib/briefs/write";
 import type { AdDetail, AdVersionItem } from "@/lib/jobs/detail-types";
-import { EDIT_REFUSALS, startEdit, type EditResult, type StoredOcr } from "@/lib/jobs/edit";
+import { EDIT_REFUSALS, startEdit, type StoredOcr } from "@/lib/jobs/edit";
 import { passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "@/lib/jobs/ocr";
 import { fieldInstruction, placementInstruction } from "@/lib/jobs/prompt";
 import type { BriefSnapshot } from "@/lib/jobs/start";
 import { createClient } from "@/lib/supabase/server";
 
-type Result = EditResult;
+type Result = { ok: true } | { ok: false; error: string };
 
 /** The ad's brief text, versions (newest first) and what the drawer needs to validate edits. */
 export async function loadAdDetail(adId: string): Promise<AdDetail | null> {

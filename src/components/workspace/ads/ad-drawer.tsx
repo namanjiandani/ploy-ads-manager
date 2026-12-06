@@ -38,7 +38,7 @@ export function AdDrawer({
   onClose,
   onRetry,
   onDismiss,
-  onAsk,
+  onFeedback,
 }: {
   ad: LibraryAd | null;
   open: boolean;
@@ -52,7 +52,8 @@ export function AdDrawer({
   onClose: () => void;
   onRetry: () => void;
   onDismiss: () => void;
-  onAsk: (text: string) => void;
+  /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
+  onFeedback: (text: string) => void;
 }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -72,7 +73,7 @@ export function AdDrawer({
             feedbackDraft={feedbackDraft}
             onRetry={onRetry}
             onDismiss={onDismiss}
-            onAsk={onAsk}
+            onFeedback={onFeedback}
           />
         )}
       </DialogContent>
@@ -88,7 +89,7 @@ function DrawerBody({
   feedbackDraft,
   onRetry,
   onDismiss,
-  onAsk,
+  onFeedback,
 }: {
   ad: LibraryAd;
   now: number;
@@ -97,7 +98,8 @@ function DrawerBody({
   feedbackDraft: string;
   onRetry: () => void;
   onDismiss: () => void;
-  onAsk: (text: string) => void;
+  /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
+  onFeedback: (text: string) => void;
 }) {
   const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
   const [showBand, setShowBand] = useState(false);
@@ -285,7 +287,7 @@ function DrawerBody({
             e.preventDefault();
             const text = feedback.trim();
             if (!text) return;
-            onAsk(`About the ${ad.angle ? ANGLE_LABELS[ad.angle].toLowerCase() + " " : ""}ad for ${detail?.productTitle ?? "this product"} ("${ad.headline ?? ""}"): ${text}`);
+            onFeedback(text);
             setFeedback("");
           }}
         >

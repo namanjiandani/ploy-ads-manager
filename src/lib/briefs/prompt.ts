@@ -95,6 +95,8 @@ export type BriefPromptInput = {
   count: number;
   avoid: string[];
   rules: string[];
+  /** Replaces the closing "write exactly N briefs" line (a regenerate's rewrite, E8). */
+  task?: string;
 };
 
 export function briefPrompt(i: BriefPromptInput): string {
@@ -137,7 +139,7 @@ export function briefPrompt(i: BriefPromptInput): string {
   ];
   return `${blocks
     .map((lines) => lines.filter(Boolean).join("\n"))
-    .join("\n\n")}\n\nWrite exactly ${i.count} brief${i.count === 1 ? "" : "s"} for this product, each with a different angle from ALLOWED ANGLES.`;
+    .join("\n\n")}\n\n${i.task ?? `Write exactly ${i.count} brief${i.count === 1 ? "" : "s"} for this product, each with a different angle from ALLOWED ANGLES.`}`;
 }
 
 /** The one rewrite after a failed code check (spec §4.3): the same prompt plus what was wrong. */

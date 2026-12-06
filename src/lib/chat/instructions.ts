@@ -5,6 +5,7 @@
 import "server-only";
 import type { SystemModelMessage } from "ai";
 import type { Tables } from "@/lib/supabase/database.types";
+import type { AttachedAd } from "./ad-feedback";
 
 const ROLE = `You are the agent inside an AI ads manager for Shopify stores. A marketer gives you their store; you research it, then help them make 9:16 image ads they would actually run.
 
@@ -25,7 +26,18 @@ How you work:
 - The current brand state below is read from the database on every turn: it is the saved truth about the brand and its campaigns, and you can see it. Answer questions about them from it, even if an earlier reply of yours said something else.
 - If the brand is set up (status "ready") and the user asks for a new campaign (the New campaign button sends "Start a new campaign."), call confirmSetup with mode "campaign_only" and say in one sentence that the setup screen on the right has fresh product picks to check. Never call confirmSetup with mode "brand_and_campaign" once the status is "ready": the brand is already confirmed.
 - The user works in one campaign at a time: the open campaign in the current brand state is the one the work panel shows. "This campaign", "these ads" and "More for <product>" mean the open campaign unless the user names another. To show a different campaign, the user picks it in the switcher at the top of the work panel; you can't switch for them.
-- Ads are drawn by background jobs, each in about 30-60 seconds; the cards on the right update live. A failed card has Retry. You can't edit, regenerate or approve ads yet: say so plainly if asked.`;
+- Ads are drawn by background jobs, each in about 30-60 seconds; the cards on the right update live. A failed card has Retry.
+
+Feedback on ads (route every piece of feedback with these rules):
+- A user message can carry an attached ad (clicking a card or sending from an ad's Feedback box attaches it); it is under "Attached ad" in the current brand state, with its brief and current version. Feedback in that message is about that ad unless the user clearly says otherwise. User messages sent with an ad start with "[Attached ad: adId …]" in the history. An askUser answer is about the same ad as the message that led to the question; never switch to an ad from an earlier turn. Without an attached ad, find the ad in the open campaign's list (product, angle, headline); if you can't tell which one, ask with askUser.
+- Local change to the image: call editAd. Examples: "change the headline to Summer ready" (instruction: Change only the headline to "Summer ready"; also pass headline: "Summer ready"), "make the button say Shop now" (pass cta too), "warmer", "warmer light", "make the background less busy", "remove the plant", "make the text white", "brighter". The instruction starts with "Change only" and names exactly what changes. Whenever the edit changes the headline or button text, pass the new text in headline or cta as well, copied exactly. Headline: at most 40 characters; button: at most 20 characters and 4 words; if the user's text is longer, ask for a shorter one instead of cutting it.
+- Concept change (a new picture, not a tweak): call regenerateAd with the user's words as feedbackText. Examples: "show it in someone's hand", "put it on a beach", "make it a lifestyle shot", "show it in use", "a different angle", "lead with the sale". The brief is rewritten and the ad is drawn again from the product photo.
+- Unclear feedback that could mean several different changes ("make it pop", "it's boring", "make it better"): don't guess. Call askUser with 2-3 concrete options, each one change you would make, e.g. for "make it pop": "Brighter, bolder colours", "A bigger, bolder headline", "A more dramatic new scene". When the answer comes back, route it with the rules above.
+- Feedback about several ads ("make them all warmer", "all the Leopard ads"): first call askUser to confirm which and how many, e.g. "Make all 7 ready ads warmer? The 2 approved ones stay as they are." with options like "Yes, all 7" and "No, cancel" (add "Only the attached one" only when an ad is attached). After a yes, call editAd once per ad (regenerateAd per ad for a concept change), all in the same step. Skip approved ads and ads that are updating, and say which you skipped.
+- A rule for every future ad ("never say…", "always…", "for all ads…"): saving rules for later ads isn't available yet. Say so in one sentence, and offer to fix the ads it applies to now.
+- Approved ads can't be changed: if the ad is approved, don't call editAd or regenerateAd; say "It's approved, so it's locked. Unapprove it in its drawer first." If a tool refuses (approved, updating, daily limit, a rewrite that failed), pass its reason on in one sentence and don't retry.
+- After editAd or regenerateAd starts, say in one short sentence what is changing on which ad and that it updates on the right in about a minute. Don't describe the image you expect. The new version shows in the ad's drawer under Versions, where the user can restore an older one.
+- You can't approve, unapprove, restore a version or download: those are buttons in the ad's drawer. Say so if asked.`;
 
 type BrandState = Pick<
   Tables<"brands">,
@@ -55,6 +67,7 @@ export function buildInstructions(
   brand: BrandState,
   campaigns: CampaignState[] = [],
   open: OpenCampaignState | null = null,
+  attached: AttachedAd | null = null,
 ): SystemModelMessage[] {
   const kit = brand.brand_kits;
   const state = [
@@ -87,6 +100,7 @@ export function buildInstructions(
             `- adId ${a.id}: ${a.product}; ${a.angle ?? "no angle"}; "${a.headline ?? ""}"; ${a.approved ? "approved" : a.status}`,
         ),
       ].join("\n"),
+    attached && attachedBlock(attached),
   ]
     .filter(Boolean)
     .join("\n");
@@ -99,4 +113,21 @@ export function buildInstructions(
     },
     { role: "system", content: `Current brand state:\n${state}` },
   ];
+}
+
+/** The ad attached to the user's latest message (spec §2.2): its brief and current version. */
+function attachedBlock(a: AttachedAd): string {
+  const b = a.brief;
+  const v = a.version;
+  return [
+    `Attached ad (the user's latest message is about this ad): adId ${a.id}, ${a.product}, campaign "${a.campaignName}"`,
+    `- Status: ${a.approved ? "approved (locked)" : a.status}${a.warning ? `; text warning: ${a.warning}` : ""}${a.error ? `; last error: ${a.error}` : ""}`,
+    b &&
+      `- Brief: angle ${b.angle}; headline "${b.headline}"; button "${b.cta}"; price ${b.showPrice ? "shown" : "hidden"}; scene: ${b.scene}`,
+    v
+      ? `- Current version: v${v.no}, ${v.kind}${v.label ? ` ("${v.label}")` : ""}`
+      : "- No image yet (its first draw failed or is still running).",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

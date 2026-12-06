@@ -68,9 +68,9 @@ export async function startAdJobs(
 export async function startJobs(
   supabase: SupabaseClient<Database>,
   rows: { ad_id: string; kind: Kind; input: JobInput }[],
-): Promise<{ started: string[]; failed: string[] }> {
+): Promise<{ started: string[]; failed: string[]; jobIds: Record<string, string> }> {
   const adIds = rows.map((r) => r.ad_id);
-  if (!rows.length) return { started: [], failed: [] };
+  if (!rows.length) return { started: [], failed: [], jobIds: {} };
   const { data: jobs, error: insertError } = await supabase
     .from("jobs")
     .insert(rows.map((r) => ({ ...r, input: r.input as unknown as JsonValue })))
@@ -78,7 +78,7 @@ export async function startJobs(
   if (insertError || !jobs) {
     console.error("[jobs] insert failed", insertError);
     await markFailed(supabase, adIds);
-    return { started: [], failed: adIds };
+    return { started: [], failed: adIds, jobIds: {} };
   }
 
   const origin = await requestOrigin();
@@ -101,6 +101,8 @@ export async function startJobs(
   return {
     started: results.filter((r) => r.ok).map((r) => r.ad_id),
     failed: failedJobs.map((r) => r.ad_id),
+    /** Ad id → its new job's id, for the jobs that started. */
+    jobIds: Object.fromEntries(results.filter((r) => r.ok).map((r) => [r.ad_id, r.id])),
   };
 }
 
