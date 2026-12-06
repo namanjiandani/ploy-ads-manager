@@ -27,6 +27,10 @@ export function useAdsLibrary(brandId: string, refreshKey: string) {
   // Image URLs of versions seen over Realtime, by version id.
   const [versions, setVersions] = useState<Record<string, string>>({});
   const seq = useRef(0);
+  const latest = useRef(data);
+  useEffect(() => {
+    latest.current = data;
+  }, [data]);
 
   const reload = useCallback(async () => {
     const n = ++seq.current;
@@ -63,13 +67,14 @@ export function useAdsLibrary(brandId: string, refreshKey: string) {
         (payload) => {
           if (payload.eventType === "DELETE") return;
           const row = payload.new as AdRow;
-          let unknown = false;
+          // Read from the last render: a setState updater may run later, so
+          // flags set inside one can't be trusted here.
+          const known = latest.current?.ads.find((a) => a.id === row.id);
+          const unknown = !known;
+          const newVersion = !!known && row.current_version_id !== undefined && known.current_version_id !== row.current_version_id;
           setData((prev) => {
             if (!prev || prev.campaign.id !== campaignId) return prev;
-            if (!prev.ads.some((a) => a.id === row.id)) {
-              unknown = true;
-              return prev;
-            }
+            if (!prev.ads.some((a) => a.id === row.id)) return prev;
             return {
               ...prev,
               ads: prev.ads.map((a) =>
@@ -81,7 +86,8 @@ export function useAdsLibrary(brandId: string, refreshKey: string) {
             };
           });
           // A new ad (from another tab, or More): its brief comes with a fetch.
-          if (unknown) void fetchOne(row.id);
+          // So does a new current version (an edit or Restore can change the headline).
+          if (unknown || newVersion) void fetchOne(row.id);
         },
       )
       .subscribe((status) => {

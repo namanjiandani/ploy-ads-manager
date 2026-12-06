@@ -67,7 +67,7 @@ export async function callImageModel(model: ImageModelId, prompt: string, images
           {
             role: "user",
             content: [
-              ...images.map((data) => ({ type: "file" as const, data, mediaType: "image/jpeg" })),
+              ...images.map((data) => ({ type: "file" as const, data, mediaType: mediaTypeOf(data) })),
               { type: "text" as const, text: prompt },
             ],
           },
@@ -100,6 +100,11 @@ export async function callImageModel(model: ImageModelId, prompt: string, images
     if (error instanceof ImageCallError) throw error;
     throw new ImageCallError(describe(error), isRefusal(error) ? "refused" : "busy", model, Date.now() - t0);
   }
+}
+
+/** The reference is a JPEG; an edit sends the stored PNG of the current version. */
+function mediaTypeOf(data: Buffer): string {
+  return data.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) ? "image/png" : "image/jpeg";
 }
 
 /**

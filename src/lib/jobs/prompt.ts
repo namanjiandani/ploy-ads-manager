@@ -89,3 +89,58 @@ export function imagePrompt(input: ImagePromptInput): string {
 export function retryNote(problems: string[]): string {
   return `IMPORTANT, the previous attempt had these problems, fix them: ${problems.join("; ")}.`;
 }
+
+// --- Edits (spec §4.4 "Edit") --------------------------------------------------
+
+/**
+ * The instruction for a direct headline or CTA change (spec §4.4, D1.1),
+ * stored in `ad_versions.instruction` and `feedback.text`. Double quotes,
+ * because headlines often hold an apostrophe.
+ */
+export function fieldInstruction(field: "headline" | "cta", value: string): string {
+  return field === "headline" ? `Change only the headline to "${value}"` : `Change only the button text to "${value}"`;
+}
+
+/**
+ * "Fix text placement" (spec §1.7): what the last text check found, turned
+ * into an edit. Null when there is nothing specific to fix.
+ */
+export function placementInstruction(ocr: {
+  headline: { exact: boolean };
+  cta: { exact: boolean };
+  in_safe_band: boolean;
+}, expected: { headline: string; cta: string }): string | null {
+  const parts: string[] = [];
+  if (!ocr.headline.exact) parts.push(`make the headline read exactly "${expected.headline}"`);
+  if (!ocr.cta.exact) parts.push(`make the button read exactly "${expected.cta}"`);
+  if (!ocr.in_safe_band) parts.push("move the text into the safe area described below, keeping its words, font and style");
+  if (!parts.length) return null;
+  const sentence = parts.join(", and ");
+  return `Fix the text only: ${sentence}`;
+}
+
+/**
+ * The edit prompt: the current image is the only input picture. Built on
+ * S2's text-edit prompt (spikes/image-gen/briefs.mjs, `promptTextEdit`),
+ * which kept the CTA in 18/18 headline edits, made generic for any
+ * instruction, plus the spec's "keep everything else the same" and the band
+ * in this model's pixels.
+ */
+export function editPrompt(input: {
+  instruction: string;
+  /** The text the edited image must show (the instruction's change applied). */
+  brief: { headline: string; cta: string };
+  priceText: string | null;
+  size: { width: number; height: number };
+}): string {
+  const band = safeBandPx(input.size);
+  const sentence = (s: string) => s.trim().replace(/[.\s]+$/, "") + ".";
+  const text = [`the headline "${input.brief.headline}"`, `the button text "${input.brief.cta}"`, input.priceText && `the price line "${input.priceText}"`]
+    .filter(Boolean)
+    .join(", ");
+  return [
+    `Edit this image. ${sentence(input.instruction)} If you change text, set it in the same font, colour, size and style as the current text.`,
+    `Keep the product, scene, lighting, colours, layout and everything else exactly the same. After the edit the image shows exactly this text and no other: ${text}.`,
+    `The image is ${input.size.width}x${input.size.height} pixels. Every piece of text must sit between y=${band.top} and y=${band.bottom} and at least ${band.side} px from the left and right edges.`,
+  ].join("\n\n");
+}

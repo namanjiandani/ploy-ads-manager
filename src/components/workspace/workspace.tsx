@@ -227,10 +227,6 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               refreshKey={`${confirmed?.campaignId ?? ""}:${chat.messages.length}:${chat.status}`}
               busy={chat.busy}
               onAsk={(text) => void chat.sendMessage({ text })}
-              onDraft={(text) => {
-                setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }));
-                setTab("chat");
-              }}
             />
           )}
         </section>

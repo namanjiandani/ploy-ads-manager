@@ -478,7 +478,7 @@ where the rule came from.
 | `ad_id` | uuid | |
 | `kind` | `job_kind` | `generate` \| `edit` \| `regenerate` |
 | `status` | `job_status` | |
-| `input` | jsonb | `{ instruction?, brief_snapshot, source_version_id? }` |
+| `input` | jsonb | `{ instruction?, brief_snapshot, source_version_id?, feedback_id? }`. An edit's `brief_snapshot` is the current version's with the change applied [E7, decisions.md] |
 | `attempts` | jsonb | Log: `[{ phase, model, ms, ok, error? }]` |
 | `started_at`, `heartbeat_at`, `finished_at` | timestamptz | |
 | `error` | text null | |

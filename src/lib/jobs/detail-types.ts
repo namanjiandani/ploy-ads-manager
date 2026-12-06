@@ -1,0 +1,31 @@
+// What the ad drawer (spec §1.7) shows. Types only, safe in the browser.
+import type { AdAngle } from "./library-types";
+
+export type VersionKind = "generate" | "edit" | "regenerate";
+
+export type AdVersionItem = {
+  id: string;
+  version_no: number;
+  kind: VersionKind;
+  image_url: string;
+  /** The feedback behind it, else the edit instruction. Null for a first draw. */
+  label: string | null;
+  created_at: string;
+};
+
+export type AdDetail = {
+  id: string;
+  productTitle: string;
+  productHandle: string;
+  angle: AdAngle | null;
+  headline: string;
+  cta: string;
+  /** Avoid terms for this campaign (spec §2.3), checked as the user types. */
+  avoid: string[];
+  /** Newest first. */
+  versions: AdVersionItem[];
+  /** "Fix text placement" can run: the current version's check found something specific. */
+  canFixText: boolean;
+  /** Meta's safe band as fractions (spec §6.3), for the outline toggle. */
+  safeBand: { top: number; bottom: number; side: number };
+};
