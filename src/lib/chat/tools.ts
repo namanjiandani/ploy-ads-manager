@@ -1,5 +1,5 @@
-// The agent's tools (spec §4.2). E3 has `researchStore`; later issues add
-// confirmSetup, writeBriefs, generateAds and the rest here.
+// The agent's tools (spec §4.2). E3 has `researchStore`, E4 `confirmSetup`;
+// later issues add writeBriefs, generateAds and the rest here.
 import "server-only";
 import { tool, type InferUITools, type UIMessage } from "ai";
 import { z } from "zod";
@@ -23,6 +23,19 @@ export function chatTools(supabase: Supabase, brandId: string) {
         }
         yield* runResearch(supabase, brandId);
       },
+    }),
+
+    // Pause 1 (spec §2.1): no `execute`. The client shows the setup screen,
+    // saves it with a server action on Confirm, then gives this call its
+    // output with `addToolOutput({ campaignId })`.
+    confirmSetup: tool({
+      description:
+        "Open the setup screen in the work panel, where the user checks the brand kit and the campaign's products, then clicks Confirm. Call it right after researchStore succeeds (mode brand_and_campaign), or when the user asks for a new campaign on a brand that is already set up (mode campaign_only). It returns { campaignId } once the user confirms. Call it at most once per turn.",
+      inputSchema: z.object({
+        brandId: z.string().describe("The brand id from your instructions"),
+        mode: z.enum(["brand_and_campaign", "campaign_only"]),
+      }),
+      outputSchema: z.object({ campaignId: z.string() }),
     }),
   };
 }

@@ -63,9 +63,9 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
         </h1>
         <p className="text-sm text-muted-foreground">
           {filledInByUser
-            ? "We saved the catalog and what we could read from the site. You'll fill in the rest on the setup screen, which is on its way."
+            ? "We saved the catalog and what we could read from the site. You'll fill in the rest on the setup screen."
             : finished
-            ? "Next: check your brand and pick products. The setup screen is on its way."
+            ? "Next: check your brand and pick products."
             : failed || stale
               ? "Something went wrong part of the way through. What we got so far is saved."
               : "This takes about a minute. You can leave this page; it keeps going."}

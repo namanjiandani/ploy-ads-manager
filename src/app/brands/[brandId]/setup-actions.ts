@@ -1,0 +1,400 @@
+"use server";
+
+// Server actions of the setup screen (spec §1.4, pause 1). They run as the
+// visitor (RLS applies), except the logo upload, which writes to Storage with
+// the secret key (spec §3.5: server-only writes, path starts with owner_id).
+import type {
+  KitAudience,
+  KitColors,
+  KitFonts,
+  KitLogo,
+  KitVoice,
+  LogoCandidate,
+  ProofPoint,
+  Provenance,
+  SetAsideItem,
+  SuggestedProduct,
+} from "@/lib/brand-kit";
+import { loadChat, saveMessages } from "@/lib/chat/store";
+import type { ChatUIMessage } from "@/lib/chat/tools";
+import { rankCandidates } from "@/lib/research/candidates";
+import { imageSize } from "@/lib/research/logo";
+import { FIRECRAWL_SKIPPED } from "@/lib/research/steps";
+import {
+  ConfirmInput,
+  LOGO_MAX_BYTES,
+  LOGO_TYPES,
+  type CampaignDraft,
+  type SetupData,
+  type SetupProduct,
+} from "@/lib/setup/types";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { Json, Tables } from "@/lib/supabase/database.types";
+import { createClient } from "@/lib/supabase/server";
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+type Fail = { ok: false; error: string };
+
+const PRODUCT_COLUMNS = "id, title, product_type, price, compare_at_price, available, images, tags, published_at" as const;
+type ProductRow = Pick<
+  Tables<"products">,
+  "id" | "title" | "product_type" | "price" | "compare_at_price" | "available" | "images" | "tags" | "published_at"
+>;
+
+/**
+ * Everything the setup screen shows, read fresh from the database. The
+ * campaign starts from research's 3 picks in both modes; E10 (#37) gives
+ * campaign-only mode fresh picks.
+ */
+export async function loadSetup(brandId: string): Promise<{ ok: true; data: SetupData } | Fail> {
+  const supabase = await createClient();
+  const [{ data: brand }, products] = await Promise.all([
+    supabase
+      .from("brands")
+      .select("id, domain, currency, research_warnings, brand_kits(*)")
+      .eq("id", brandId)
+      .maybeSingle(),
+    loadAllProducts(supabase, brandId),
+  ]);
+  if (!brand) return { ok: false, error: "Brand not found." };
+  if (!products) return { ok: false, error: "We couldn't load the product catalog. Try again." };
+  const kit = brand.brand_kits;
+
+  const sources = (isObject(kit?.sources) ? kit.sources : {}) as { suggested_products?: SuggestedProduct[] | null };
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const suggested = (Array.isArray(sources.suggested_products) ? sources.suggested_products : []).filter((s) =>
+    byId.has(s.product_id),
+  );
+  const ranked = rankCandidates(products).map((p) => p.id);
+  // Research always leaves 3 picks; "Fill it in myself" leaves none, so start
+  // from the top of the ranked list then.
+  const picks: CampaignDraft["products"] = suggested.length
+    ? suggested.map((s) => ({ product_id: s.product_id, reason: s.reason }))
+    : ranked.slice(0, 3).map((id) => ({ product_id: id, reason: null }));
+
+  const name = kit?.name?.trim() || brand.domain;
+  const month = new Date().toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+  const voice = (kit?.voice ?? null) as KitVoice | null;
+  const audience = (kit?.audience ?? null) as KitAudience | null;
+
+  return {
+    ok: true,
+    data: {
+      brandId: brand.id,
+      domain: brand.domain,
+      currency: brand.currency,
+      kit: {
+        name: kit?.name ?? "",
+        logo: (kit?.logo ?? null) as KitLogo | null,
+        colors: { primary: null, accent: null, background: null, text: null, ...((kit?.colors ?? {}) as Partial<KitColors>) },
+        fonts: { heading: null, body: null, ...((kit?.fonts ?? {}) as Partial<KitFonts>) },
+        one_liner: kit?.one_liner ?? "",
+        audience: { summary: audience?.summary ?? "", segments: audience?.segments ?? [] },
+        voice: {
+          adjectives: voice?.adjectives ?? [],
+          sample_lines: voice?.sample_lines ?? [],
+          avoid: voice?.avoid ?? [],
+        },
+        imagery_style: kit?.imagery_style ?? "",
+        default_cta: kit?.default_cta ?? "",
+        proof_points: (Array.isArray(kit?.proof_points) ? kit.proof_points : []) as ProofPoint[],
+      },
+      provenance: (isObject(kit?.provenance) ? kit.provenance : {}) as Provenance,
+      setAside: (Array.isArray(kit?.set_aside) ? kit.set_aside : []) as SetAsideItem[],
+      products: products.map(toSetupProduct),
+      rankedIds: ranked,
+      campaign: {
+        id: crypto.randomUUID(),
+        name: `${name} · ${month}`,
+        goal: "",
+        offer: { text: "", code: "", ends_at: "" },
+        products: picks,
+      },
+      firecrawlSkipped: brand.research_warnings.includes(FIRECRAWL_SKIPPED),
+    },
+  };
+}
+
+/**
+ * Ask the store whether these products are still in stock (spec §1.4: "sold
+ * out since research"), via Shopify's `/products/<handle>.js`. Saves any
+ * change to `products.available`. A product the store no longer has counts
+ * as sold out; a request that fails keeps what we had.
+ */
+export async function refreshAvailability(
+  brandId: string,
+  productIds: string[],
+): Promise<{ id: string; available: boolean }[]> {
+  const supabase = await createClient();
+  const ids = productIds.slice(0, 10);
+  const [{ data: brand }, { data: rows }] = await Promise.all([
+    supabase.from("brands").select("store_url").eq("id", brandId).maybeSingle(),
+    supabase.from("products").select("id, handle, available").eq("brand_id", brandId).in("id", ids),
+  ]);
+  if (!brand || !rows) return [];
+
+  const checked = await Promise.all(
+    rows.map(async (p) => {
+      try {
+        const res = await fetch(`${brand.store_url}/products/${encodeURIComponent(p.handle)}.js`, {
+          signal: AbortSignal.timeout(5_000),
+          headers: { accept: "application/json" },
+          cache: "no-store",
+        });
+        if (res.status === 404) return { id: p.id, available: false, was: p.available };
+        if (!res.ok) return { id: p.id, available: p.available, was: p.available };
+        const json = (await res.json()) as { available?: unknown };
+        return { id: p.id, available: json.available === true, was: p.available };
+      } catch {
+        return { id: p.id, available: p.available, was: p.available };
+      }
+    }),
+  );
+  await Promise.all(
+    checked
+      .filter((c) => c.available !== c.was)
+      .map((c) => supabase.from("products").update({ available: c.available }).eq("id", c.id)),
+  );
+  return checked.map(({ id, available }) => ({ id, available }));
+}
+
+/**
+ * Upload a logo (spec §1.4, §3.5) to `{owner_id}/brands/{brand_id}/logo.{ext}`
+ * and add it to the kit's candidates right away, so it survives a reload.
+ * Picking it is saved by Confirm, like every other edit.
+ */
+export async function uploadLogo(formData: FormData): Promise<{ ok: true; candidate: LogoCandidate } | Fail> {
+  const brandId = String(formData.get("brandId") ?? "");
+  const file = formData.get("file");
+  if (!(file instanceof File)) return { ok: false, error: "Choose an image file." };
+  const ext = LOGO_TYPES[file.type as keyof typeof LOGO_TYPES];
+  if (!ext) return { ok: false, error: "Use a PNG, JPEG or WebP image." };
+  if (file.size > LOGO_MAX_BYTES) return { ok: false, error: "That file is over 3 MB. Try a smaller one." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const ownerId = claims?.claims.sub;
+  const { data: kit } = await supabase.from("brand_kits").select("logo").eq("brand_id", brandId).maybeSingle();
+  if (!ownerId || !kit) return { ok: false, error: "Brand not found." };
+
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const size = imageSize(bytes);
+  if (!size) return { ok: false, error: "That file doesn't look like an image we can read." };
+
+  const path = `${ownerId}/brands/${brandId}/logo.${ext}`;
+  const admin = createAdminClient();
+  const { error: uploadError } = await admin.storage
+    .from("ad-images")
+    .upload(path, bytes, { contentType: file.type, upsert: true });
+  if (uploadError) {
+    console.error("[setup] logo upload failed", uploadError);
+    return { ok: false, error: "The upload failed. Try again." };
+  }
+  // Same path on every upload, so bust caches with a version.
+  const url = `${admin.storage.from("ad-images").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+  const candidate: LogoCandidate = { url, width: size.width, height: size.height, source: "upload" };
+
+  const logo = kit.logo as KitLogo | null;
+  const others = (logo?.candidates ?? []).filter((c) => c.source !== "upload");
+  const next: KitLogo = logo
+    ? { ...logo, candidates: [...others, candidate] }
+    : { ...candidate, candidates: [candidate] };
+  const { error } = await supabase
+    .from("brand_kits")
+    .update({ logo: next as unknown as Json })
+    .eq("brand_id", brandId);
+  if (error) console.error("[setup] logo candidate save failed", error);
+  return { ok: true, candidate };
+}
+
+/**
+ * Confirm (spec §1.4, §2.1): save the kit and the campaign, mark the brand
+ * ready and give any waiting `confirmSetup` call in the saved chat its
+ * output. The client then calls `addToolOutput({ campaignId })`.
+ *
+ * The campaign id comes from the client, so Retry after a failure writes the
+ * same campaign instead of a second one. A failure part-way removes the
+ * campaign again, so nothing half-saved is left behind.
+ */
+export async function confirmSetup(raw: ConfirmInput): Promise<{ ok: true; campaignId: string } | Fail> {
+  const parsed = ConfirmInput.safeParse(raw);
+  if (!parsed.success) {
+    console.error("[setup] invalid confirm input", parsed.error.issues);
+    return { ok: false, error: "Some fields aren't valid. Check the highlighted ones." };
+  }
+  const input = parsed.data;
+  const supabase = await createClient();
+
+  const { data: brand } = await supabase
+    .from("brands")
+    .select("id, research_status, brand_kits(provenance, fonts)")
+    .eq("id", input.brandId)
+    .maybeSingle();
+  if (!brand) return { ok: false, error: "Brand not found." };
+  const saveKit = input.mode === "brand_and_campaign" || input.kit !== null;
+  if (saveKit && !input.kit) return { ok: false, error: "The brand section is missing." };
+  if (input.mode === "campaign_only" && brand.research_status !== "ready") {
+    return { ok: false, error: "Confirm the brand first." };
+  }
+
+  const productIds = input.campaign.products.map((p) => p.product_id);
+  if (new Set(productIds).size !== productIds.length) return { ok: false, error: "A product is in the list twice." };
+  const { data: owned } = await supabase.from("products").select("id").eq("brand_id", input.brandId).in("id", productIds);
+  if ((owned ?? []).length !== productIds.length) return { ok: false, error: "A product isn't in this store's catalog." };
+
+  const fail = async (what: string, error: unknown): Promise<Fail> => {
+    console.error(`[setup] ${what} failed`, error);
+    await supabase.from("campaigns").delete().eq("id", input.campaign.id);
+    return { ok: false, error: "We couldn't save your setup. Your edits are still here; try again." };
+  };
+
+  const { offer } = input.campaign;
+  const { error: campaignError } = await supabase.from("campaigns").upsert({
+    id: input.campaign.id,
+    brand_id: input.brandId,
+    name: input.campaign.name,
+    goal: input.campaign.goal || null,
+    offer: offer.text
+      ? ({ text: offer.text, ...(offer.code ? { code: offer.code } : {}), ...(offer.ends_at ? { ends_at: offer.ends_at } : {}) } as Json)
+      : null,
+  });
+  if (campaignError) return fail("campaign save", campaignError);
+
+  const { error: clearError } = await supabase.from("campaign_products").delete().eq("campaign_id", input.campaign.id);
+  if (clearError) return fail("campaign products clear", clearError);
+  const { error: productsError } = await supabase.from("campaign_products").insert(
+    input.campaign.products.map((p, position) => ({
+      campaign_id: input.campaign.id,
+      product_id: p.product_id,
+      position,
+      reason: p.reason,
+    })),
+  );
+  if (productsError) return fail("campaign products save", productsError);
+
+  const now = new Date().toISOString();
+  if (saveKit && input.kit) {
+    const kit = input.kit;
+    const provenance = { ...((brand.brand_kits?.provenance ?? {}) as Provenance) };
+    for (const field of input.edited) provenance[field] = { source: "user", at: now };
+    const { error: kitError } = await supabase
+      .from("brand_kits")
+      .update({
+        name: kit.name,
+        logo: kit.logo as unknown as Json,
+        colors: kit.colors as unknown as Json,
+        // Fonts are read-only on the screen (spec §1.4): keep what research found.
+        one_liner: kit.one_liner,
+        audience: (kit.audience.summary || kit.audience.segments.length ? kit.audience : null) as unknown as Json,
+        voice: kit.voice as unknown as Json,
+        imagery_style: kit.imagery_style || null,
+        default_cta: kit.default_cta || null,
+        proof_points: kit.proof_points as unknown as NonNullable<Json>,
+        provenance: provenance as unknown as NonNullable<Json>,
+        confirmed_at: now,
+      })
+      .eq("brand_id", input.brandId);
+    if (kitError) return fail("kit save", kitError);
+  }
+
+  if (brand.research_status !== "ready") {
+    const { error: brandError } = await supabase
+      .from("brands")
+      .update({ research_status: "ready" })
+      .eq("id", input.brandId);
+    if (brandError) return fail("brand status", brandError);
+  }
+
+  // Not fatal: the client gives the call its output too, and that message
+  // replaces this one when it reaches the chat route.
+  try {
+    await closeSetupCalls(supabase, input.brandId, input.campaign.id);
+  } catch (error) {
+    console.error("[setup] chat update failed", error);
+  }
+  return { ok: true, campaignId: input.campaign.id };
+}
+
+/** Give every waiting `confirmSetup` call in the saved chat its output. */
+async function closeSetupCalls(supabase: Supabase, brandId: string, campaignId: string) {
+  const chat = await loadChat(supabase, brandId);
+  if (!chat) return;
+  const changed: ChatUIMessage[] = [];
+  for (const m of chat.messages) {
+    if (!m.parts.some((p) => p.type === "tool-confirmSetup" && p.state === "input-available")) continue;
+    changed.push({
+      ...m,
+      parts: m.parts.map((p) =>
+        p.type === "tool-confirmSetup" && p.state === "input-available"
+          ? { ...p, state: "output-available" as const, output: { campaignId } }
+          : p,
+      ),
+    } as ChatUIMessage);
+  }
+  await saveMessages(supabase, chat.chatId, changed);
+}
+
+/** The latest campaign of a brand, for the panel after Confirm. */
+export async function loadLatestCampaign(brandId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("campaigns")
+    .select("id, name, goal, offer, campaign_products(position, reason, products(title, images))")
+    .eq("brand_id", brandId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    id: data.id,
+    name: data.name,
+    goal: data.goal,
+    offer: (data.offer as { text?: string } | null)?.text ?? null,
+    products: [...data.campaign_products]
+      .sort((a, b) => a.position - b.position)
+      .map((cp) => ({ title: cp.products?.title ?? "", image: cp.products ? packshotUrl(cp.products.images) : null })),
+  };
+}
+
+// --- helpers ----------------------------------------------------------------
+
+async function loadAllProducts(supabase: Supabase, brandId: string): Promise<ProductRow[] | null> {
+  const out: ProductRow[] = [];
+  // PostgREST returns at most 1000 rows per request.
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("products")
+      .select(PRODUCT_COLUMNS)
+      .eq("brand_id", brandId)
+      .order("title")
+      .range(from, from + 999);
+    if (error) {
+      console.error("[setup] products load failed", error);
+      return null;
+    }
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+
+function toSetupProduct(p: ProductRow): SetupProduct {
+  return {
+    id: p.id,
+    title: p.title,
+    productType: p.product_type,
+    price: p.price,
+    compareAtPrice: p.compare_at_price,
+    available: p.available,
+    image: packshotUrl(p.images),
+  };
+}
+
+function packshotUrl(images: Json): string | null {
+  if (!Array.isArray(images)) return null;
+  const list = images as { url?: string; kind?: string }[];
+  return (list.find((i) => i?.kind === "packshot") ?? list[0])?.url ?? null;
+}
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}

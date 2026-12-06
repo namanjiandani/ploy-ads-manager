@@ -11,7 +11,7 @@ import {
   validateUIMessages,
 } from "ai";
 import { after } from "next/server";
-import { buildInstructions } from "@/lib/chat/instructions";
+import { buildInstructions, type CampaignState } from "@/lib/chat/instructions";
 import { loadChat, saveMessages } from "@/lib/chat/store";
 import { chatTools, type ChatUIMessage } from "@/lib/chat/tools";
 import { MODELS } from "@/lib/config";
@@ -38,7 +38,9 @@ export async function POST(req: Request) {
     .select("id, domain, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(name, one_liner, default_cta)")
     .eq("id", brandId)
     .maybeSingle();
-  const chat = brand ? await loadChat(supabase, brandId) : null;
+  const [chat, campaigns] = brand
+    ? await Promise.all([loadChat(supabase, brandId), loadCampaigns(supabase, brandId)])
+    : [null, []];
   if (!brand || !chat) return Response.json({ error: "Brand not found" }, { status: 404 });
 
   const tools = chatTools(supabase, brandId);
@@ -65,8 +67,8 @@ export async function POST(req: Request) {
   const researchPending = isResearchPending(brand);
   const result = streamText({
     model: MODELS.chat,
-    instructions: buildInstructions(brand),
-    messages: await convertToModelMessages(messages, { tools }),
+    instructions: buildInstructions(brand, campaigns),
+    messages: await convertToModelMessages(closeWaitingSetupCalls(messages), { tools }),
     tools,
     stopWhen: isStepCount(12),
     // A brand that hasn't been researched yet gets research on the first
@@ -105,6 +107,53 @@ export async function POST(req: Request) {
   after(() => drain(forServer));
 
   return createUIMessageStreamResponse({ stream: forClient });
+}
+
+/**
+ * The model's view of the history only (what's saved is unchanged): a
+ * `confirmSetup` call that is still waiting for the user, followed by later
+ * messages (the user chatted while the setup screen was open), gets a
+ * placeholder result. A tool call with no result would make the provider
+ * reject the request.
+ */
+function closeWaitingSetupCalls(messages: ChatUIMessage[]): ChatUIMessage[] {
+  return messages.map((m, i) => {
+    if (i === messages.length - 1 || m.role !== "assistant") return m;
+    if (!m.parts.some((p) => p.type === "tool-confirmSetup" && p.state === "input-available")) return m;
+    return {
+      ...m,
+      parts: m.parts.map((p) =>
+        p.type === "tool-confirmSetup" && p.state === "input-available"
+          ? ({
+              ...p,
+              state: "output-available",
+              output: { status: "waiting", note: "The setup screen is still open; the user hasn't confirmed yet." },
+            } as unknown as typeof p)
+          : p,
+      ),
+    };
+  });
+}
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+async function loadCampaigns(supabase: Supabase, brandId: string): Promise<CampaignState[]> {
+  const { data, error } = await supabase
+    .from("campaigns")
+    .select("name, goal, offer, created_at, campaign_products(position, products(title))")
+    .eq("brand_id", brandId)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  if (error) console.error("[chat] campaigns load failed", error);
+  return (data ?? []).map((c) => ({
+    name: c.name,
+    goal: c.goal,
+    offer: (c.offer as { text?: string } | null)?.text ?? null,
+    products: [...c.campaign_products]
+      .sort((a, b) => a.position - b.position)
+      .map((cp) => cp.products?.title)
+      .filter((t): t is string => !!t),
+  }));
 }
 
 async function drain(stream: ReadableStream<unknown>) {

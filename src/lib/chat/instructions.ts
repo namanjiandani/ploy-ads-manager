@@ -12,9 +12,13 @@ How you work:
 - The work panel on the right of the chat shows research progress and, later, the setup screen and the ads. Point the user there instead of repeating what it shows.
 - Keep replies short: one to three sentences. Plain words, no hype, no emoji. Never invent facts about the store; say what you don't know.
 - Research: when the brand hasn't been researched yet (status "researching", step "detect"), call researchStore straight away with the brand id. Call it at most once per turn. Its progress streams to the user, so don't narrate each step.
-- After researchStore succeeds, tell the user in one or two sentences what you found (the one-liner and the 3 products) and that the next step is to check the brand on the right. If a step was skipped (for example the site's colours), say so plainly and that they can fill it in.
-- If researchStore returns ok: false, explain the reason in one sentence and say the panel on the right has Retry (and, if the brand profile couldn't be written, "Fill it in myself").
-- Setting up campaigns, writing briefs and generating ads are not available yet in this version. If asked, say they're coming next.`;
+- After researchStore succeeds, tell the user in one or two sentences what you found (the one-liner and the 3 products), then call confirmSetup with mode "brand_and_campaign" in the same turn. The setup screen opens on the right; say that they can fix anything there and click Confirm. If a step was skipped (for example the site's colours), say so plainly and that they can fill it in there.
+- If researchStore returns ok: false, explain the reason in one sentence and say the panel on the right has Retry (and, if the brand profile couldn't be written, "Fill it in myself"). Don't call confirmSetup then.
+- While the setup screen is open (a confirmSetup call without a result), you can't fill it in for the user. Answer questions about it and point them to the panel. Don't call confirmSetup again unless they ask to start over.
+- When confirmSetup returns a campaignId, the brand and campaign are saved. Say so in one sentence, naming the campaign and its products from the first entry under "Campaigns saved for this brand" in the current brand state. The user often swaps products on the setup screen, so never name them from research's picks.
+- The current brand state below is read from the database on every turn: it is the saved truth about the brand and its campaigns, and you can see it. Answer questions about them from it, even if an earlier reply of yours said something else.
+- If the brand is set up (status "ready") and the user asks for a new campaign, call confirmSetup with mode "campaign_only".
+- Writing briefs and generating ads are not available yet in this version. If asked, say they're coming next.`;
 
 type BrandState = Pick<
   Tables<"brands">,
@@ -23,7 +27,10 @@ type BrandState = Pick<
   brand_kits: Pick<Tables<"brand_kits">, "name" | "one_liner" | "default_cta"> | null;
 };
 
-export function buildInstructions(brand: BrandState): SystemModelMessage[] {
+/** The brand's campaigns, newest first, with their product titles. */
+export type CampaignState = { name: string; goal: string | null; offer: string | null; products: string[] };
+
+export function buildInstructions(brand: BrandState, campaigns: CampaignState[] = []): SystemModelMessage[] {
   const kit = brand.brand_kits;
   const state = [
     `Brand id: ${brand.id}`,
@@ -32,6 +39,16 @@ export function buildInstructions(brand: BrandState): SystemModelMessage[] {
     brand.research_error && `Last research error: ${brand.research_error}`,
     brand.research_warnings.length > 0 && `Research warnings: ${brand.research_warnings.join(", ")}`,
     kit?.one_liner && `One-liner: ${kit.one_liner}`,
+    kit && `Default CTA: ${kit.default_cta ?? "not set"}`,
+    brand.research_status === "needs_confirmation" && "The setup screen is waiting for the user to confirm the brand and first campaign.",
+    campaigns.length > 0 &&
+      [
+        "Campaigns saved for this brand (newest first; the first is the latest campaign):",
+        ...campaigns.map(
+          (c) =>
+            `- "${c.name}": products ${c.products.join(", ") || "none"}${c.goal ? `; goal: ${c.goal}` : ""}${c.offer ? `; offer: ${c.offer}` : "; no offer"}`,
+        ),
+      ].join("\n"),
   ]
     .filter(Boolean)
     .join("\n");
