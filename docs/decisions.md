@@ -691,3 +691,19 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - Filtering on the server. It costs a round trip per change for lists this small.
   - POSTing the ids for the zip. A plain link keeps the browser's own download, which a POST from a script would lose.
+
+## 2026-12-06: R7-7 Home cards and campaign archive, as built (#102)
+- **Decision:**
+  - **Home card.** It is now a `div` with a stretched link, so New campaign, Finish setup and the campaign links can sit inside the card without nesting links.
+    - Kit `approved`: New campaign goes to `?new=1`, plus links to the 3 newest active campaigns.
+    - Kit `draft` while research waits for confirmation: "Brand kit not approved yet" and Finish setup.
+  - **`?new=1`.** The workspace starts with the new-campaign screen open, then removes `new` with `replaceState`, so Back or a reload doesn't reopen it.
+  - **Archive.** A new `setCampaignArchived` action. The switcher menu lists active campaigns, then an "Archived (N)" submenu, then Archive or Unarchive for the open campaign. When the URL has no campaign, the open one is first written into it, so archiving doesn't swap the panel to another campaign.
+  - **Default campaign.** With no `?campaign=`, `loadAdsLibrary` picks the newest active campaign (`archived_at` nulls first), and an archived one only if all are archived.
+- **Why:** R7 D1 and D8. Checked in the browser:
+  - Home → New campaign opened "What's this campaign for?", and the URL lost `new=1`.
+  - Archive moved the campaign to "Archived (1)" and tagged it. Home stopped linking it. Unarchive restored it.
+- **Known gap:** Finish setup wasn't seen; no brand in the test workspace has a draft kit.
+- **Rejected:**
+  - Archive and Unarchive buttons inside each menu row. A button inside a menu item is awkward with keyboard and screen readers. The action applies to the open campaign, so archiving another one means opening it first.
+  - Hiding archived campaigns' ads from the Approved tab. R7 D8 keeps approved work findable.

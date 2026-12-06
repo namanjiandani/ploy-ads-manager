@@ -80,7 +80,7 @@ async function loadBrands(): Promise<BrandCardData[]> {
   const { data, error } = await supabase
     .from("brands")
     .select(
-      "id, domain, research_status, updated_at, brand_kits(name, logo), campaigns(ads(status, approved_version_id, status_changed_at))",
+      "id, domain, research_status, updated_at, brand_kits(name, logo, kit_status), campaigns(id, name, created_at, archived_at, ads(status, approved_version_id, status_changed_at))",
     );
   if (error) {
     console.error("Home: loading brands failed", error);
@@ -106,6 +106,13 @@ async function loadBrands(): Promise<BrandCardData[]> {
         approvedCount: ads.filter((a) => a.approved_version_id).length,
         lastActivity,
         lastActivityLabel: relativeTime(lastActivity, now),
+        kitStatus: b.brand_kits?.kit_status ?? null,
+        // R7 D8: archived campaigns aren't linked from Home.
+        campaigns: b.campaigns
+          .filter((c) => !c.archived_at)
+          .sort((x, y) => y.created_at.localeCompare(x.created_at))
+          .slice(0, 3)
+          .map((c) => ({ id: c.id, name: c.name })),
       };
     })
     .sort((a, b) => b.lastActivity.localeCompare(a.lastActivity));
