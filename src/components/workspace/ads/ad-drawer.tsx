@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, Download, Eye, EyeOff, HelpCircle, Lock, X } from "lucide-react";
+import { AlertTriangle, Check, Download, Eye, EyeOff, HelpCircle, Lock, PencilLine, RefreshCw, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyFieldEdit,
@@ -13,7 +13,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ANGLE_LABELS, checkBriefFields } from "@/lib/briefs/rules";
 import type { AdDetail, AdVersionItem } from "@/lib/jobs/detail-types";
 import type { LibraryAd } from "@/lib/jobs/library-types";
@@ -129,6 +131,8 @@ function DrawerBody({
   const [acting, setActing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(feedbackDraft);
+  // A version shown in the big image before restoring it (R6 §3.5).
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const seq = useRef(0);
 
   // Reload when the live row moves: a new version, a status change, approval.
@@ -144,7 +148,8 @@ function DrawerBody({
   const locked = approved || running || !!acting;
   const elapsed = formatElapsed(now - Date.parse(ad.status_changed_at));
   const current = detail?.versions.find((v) => v.id === ad.current_version_id) ?? null;
-  const imageUrl = ad.image_url ?? current?.image_url ?? null;
+  const preview = previewId && previewId !== ad.current_version_id ? (detail?.versions.find((v) => v.id === previewId) ?? null) : null;
+  const imageUrl = preview?.image_url ?? ad.image_url ?? current?.image_url ?? null;
   const approvedNo = detail?.versions.find((v) => v.id === ad.approved_version_id)?.version_no;
   const title = [detail?.productTitle, ad.angle && ANGLE_LABELS[ad.angle]].filter(Boolean).join(" · ") || "Ad";
 
@@ -183,7 +188,28 @@ function DrawerBody({
               </div>
             )}
           </div>
-          {/* A review aid, kept quiet; Download sits with Approve. */}
+          {preview && (
+          <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm shadow-card">
+            <span className="font-medium">Viewing v{preview.version_no}</span>
+            <Button
+              size="xs"
+              disabled={locked}
+              onClick={() =>
+                void act(`restore:${preview.id}`, async () => {
+                  const res = await restoreVersion(ad.id, preview.id);
+                  if (res.ok) setPreviewId(null);
+                  return res;
+                })
+              }
+            >
+              {acting === `restore:${preview.id}` ? "Restoring…" : "Restore"}
+            </Button>
+            <Button size="xs" variant="ghost" onClick={() => setPreviewId(null)}>
+              Back to current
+            </Button>
+          </div>
+        )}
+        {/* A review aid, kept quiet; Download sits with Approve. */}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
             <button
               type="button"
@@ -327,26 +353,28 @@ function DrawerBody({
             </Button>
           </form>
 
-          {/* Versions */}
-          {detail && detail.versions.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-sm font-medium">Versions</h3>
-              <ul className="flex gap-3 overflow-x-auto pb-2">
+          {/* Versions: click one to look at it in the big image, then Restore (R6 §3.5). */}
+        {detail && detail.versions.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="text-sm font-medium">Versions</h3>
+            <ScrollArea className="w-full">
+              <ul className="flex gap-2 pb-3">
                 {detail.versions.map((v) => (
                   <VersionThumb
                     key={v.id}
                     v={v}
                     current={v.id === ad.current_version_id}
                     approved={v.id === ad.approved_version_id}
-                    disabled={locked}
-                    restoring={acting === `restore:${v.id}`}
-                    onRestore={() => void act(`restore:${v.id}`, () => restoreVersion(ad.id, v.id))}
+                    viewing={v.id === (preview?.id ?? ad.current_version_id)}
+                    onView={() => setPreviewId(v.id === ad.current_version_id ? null : v.id)}
                   />
                 ))}
               </ul>
-            </div>
-          )}
-          {detail === undefined && <div className="h-40 animate-pulse rounded-lg bg-muted" />}
+              <ScrollBar orientation="horizontal" />
+            </ScrollArea>
+          </div>
+        )}
+        {detail === undefined && <div className="h-40 animate-pulse rounded-lg bg-muted" />}
         </div>
       </div>
 
@@ -434,46 +462,61 @@ function FieldEdit({
   );
 }
 
-const KIND = { generate: "Generated", edit: "Edit", regenerate: "Regenerated" } as const;
+const KIND = {
+  generate: { label: "Generated", Icon: Sparkles },
+  edit: { label: "Edit", Icon: PencilLine },
+  regenerate: { label: "Regenerated", Icon: RefreshCw },
+} as const;
 
+/** A 56×100 thumbnail; the tooltip says what changed (the feedback behind it). */
 function VersionThumb({
   v,
   current,
   approved,
-  disabled,
-  restoring,
-  onRestore,
+  viewing,
+  onView,
 }: {
   v: AdVersionItem;
   current: boolean;
   approved: boolean;
-  disabled: boolean;
-  restoring: boolean;
-  onRestore: () => void;
+  /** Shown in the big image right now. */
+  viewing: boolean;
+  onView: () => void;
 }) {
-  const label = v.label ? `${KIND[v.kind]}: ${v.label.replace(/^Change only /, "")}` : KIND[v.kind];
+  const { label: kind, Icon } = KIND[v.kind];
+  const label = v.label ? `${kind}: ${v.label.replace(/^Change only /, "")}` : kind;
   return (
-    <li className="w-24 shrink-0 space-y-1">
-      <div className={cn("relative aspect-[9/16] overflow-hidden rounded border", current && "ring-2 ring-foreground")}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL */}
-        <img src={v.image_url} alt={`Version ${v.version_no}`} className="size-full object-cover" loading="lazy" />
-        {approved && (
-          <span className="absolute top-1 right-1 rounded-full bg-status-ok p-0.5 text-status-ok-foreground">
-            <Check className="size-3" aria-label="Approved" />
-          </span>
-        )}
-      </div>
-      <p className="text-xs font-medium">v{v.version_no}</p>
-      <p className="line-clamp-3 text-xs text-muted-foreground" title={label}>
-        {label}
-      </p>
-      {current ? (
-        <p className="text-xs">Current</p>
-      ) : (
-        <Button size="xs" variant="outline" disabled={disabled} onClick={onRestore}>
-          {restoring ? "Restoring…" : "Restore"}
-        </Button>
-      )}
+    <li className="shrink-0">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            onClick={onView}
+            aria-pressed={viewing}
+            aria-label={`v${v.version_no}${current ? " (current)" : ""}${approved ? " (approved)" : ""}. ${label}`}
+            className={cn(
+              "relative block h-[100px] w-14 overflow-hidden rounded-md border outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              viewing && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL */}
+            <img src={v.image_url} alt="" className="size-full object-cover" loading="lazy" />
+            <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/55 px-1 py-0.5 text-[10px] font-semibold text-white">
+              v{v.version_no}
+              <Icon className="size-2.5" aria-hidden />
+            </span>
+            {approved && (
+              <span className="absolute top-1 right-1 rounded-full bg-status-ok p-0.5 text-status-ok-foreground">
+                <Check className="size-2.5" aria-hidden />
+              </span>
+            )}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-60">
+          {current ? "Current · " : ""}
+          {label}
+        </TooltipContent>
+      </Tooltip>
     </li>
   );
 }

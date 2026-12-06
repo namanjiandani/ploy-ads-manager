@@ -4,9 +4,9 @@ import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
 import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
 import type { LibraryAd } from "@/lib/jobs/library-types";
-import { cn } from "@/lib/utils";
 import { useNow } from "../use-now";
 import type { AttachedAd } from "../use-workspace-chat";
 import { AdCard, isRunning } from "./ad-card";
@@ -174,25 +174,31 @@ export function AdsLibrary({
         </>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter ads">
-            {FILTERS.map((f) => {
-              const count = ads.filter(f.test).length;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  aria-pressed={filter === f.key}
-                  onClick={() => setFilter(f.key)}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-sm",
-                    filter === f.key ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {f.label}
-                  {f.key !== "all" && count > 0 && <span className="ml-1 opacity-70">{count}</span>}
-                </button>
-              );
-            })}
+          {/* One row that scrolls sideways on a phone instead of wrapping (R6 §3.4). */}
+          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <ToggleGroup
+              type="single"
+              value={filter}
+              onValueChange={(v) => v && setFilter(v as Filter)}
+              aria-label="Filter ads"
+              spacing={1}
+              className="rounded-full border bg-card p-0.5"
+            >
+              {FILTERS.map((f) => {
+                const count = ads.filter(f.test).length;
+                return (
+                  <ToggleGroupItem
+                    key={f.key}
+                    value={f.key}
+                    size="sm"
+                    className="rounded-full px-3 data-[state=on]:bg-foreground data-[state=on]:text-background"
+                  >
+                    {f.label}
+                    {f.key !== "all" && <span className="tabular-nums opacity-60">{count}</span>}
+                  </ToggleGroupItem>
+                );
+              })}
+            </ToggleGroup>
           </div>
 
           {shown.length === 0 && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{EMPTY[filter]}</p>}
@@ -203,14 +209,23 @@ export function AdsLibrary({
             if (!productAds.length && (filter !== "all" || !all.length)) return null;
             return (
               <section key={p.id} className="space-y-3" aria-label={p.title}>
-                <div className="flex items-center gap-3">
+                {/* Sticks under the campaign bar while this product's ads scroll by. */}
+                <div className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-background/95 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8">
                   {p.image && (
                     // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail
-                    <img src={p.image} alt="" className="size-8 rounded border object-cover" />
+                    <img src={p.image} alt="" className="size-8 rounded-md border bg-card object-cover" />
                   )}
-                  <h2 className="min-w-0 flex-1 truncate text-sm font-medium">{p.title}</h2>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-sm font-semibold">{p.title}</h2>
+                    <p className="text-xs text-muted-foreground tabular-nums">{productCounts(all)}</p>
+                  </div>
+                  {filter === "all" && (
+                    <Button size="sm" variant="outline" className="shrink-0" disabled={busy} onClick={() => onAsk(`More ads for ${p.title}, please.`)}>
+                      More<span className="sr-only"> for {p.title}</span>
+                    </Button>
+                  )}
                 </div>
-                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
                   {productAds.map((ad) => (
                     <li key={ad.id}>
                       <AdCard
@@ -237,11 +252,6 @@ export function AdsLibrary({
                     </li>
                   ))}
                 </ul>
-                {filter === "all" && (
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => onAsk(`More ads for ${p.title}, please.`)}>
-                    More for {p.title}
-                  </Button>
-                )}
               </section>
             );
           })}
@@ -267,6 +277,21 @@ export function AdsLibrary({
       />
     </div>
   );
+}
+
+/** "3 ready · 1 approved · 1 drawing" for a product's header. */
+function productCounts(ads: LibraryAd[]): string {
+  const approved = ads.filter((a) => a.approved_version_id).length;
+  const ready = ads.filter((a) => a.status === "ready" && !a.approved_version_id).length;
+  const drawing = ads.filter(isRunning).length;
+  const failed = ads.filter((a) => a.status === "failed").length;
+  const parts = [
+    ready && `${ready} ready`,
+    approved && `${approved} approved`,
+    drawing && `${drawing} drawing`,
+    failed && `${failed} failed`,
+  ].filter(Boolean);
+  return parts.join(" · ") || `${ads.length} ad${ads.length === 1 ? "" : "s"}`;
 }
 
 /** The chip label (spec §2.2): "Leopard · Problem-solution". */

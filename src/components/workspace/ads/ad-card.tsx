@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, Check } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
@@ -38,7 +39,6 @@ export function AdCard({
   /** Attached to the next chat message (spec §2.2): an ink ring. */
   attached?: boolean;
 }) {
-  const approved = !!ad.approved_version_id;
   const running = isRunning(ad);
   const hasImage = !!ad.image_url;
   const elapsed = formatElapsed(now - Date.parse(ad.status_changed_at));
@@ -74,16 +74,19 @@ export function AdCard({
 
         {/* No image yet: queued, drawing, checking (first draw), or a failed first draw. */}
         {!hasImage && ad.status === "queued" && (
-          <Overlay>
-            <span className="text-sm text-muted-foreground">Waiting…</span>
-          </Overlay>
+          <Skeleton className="absolute inset-0 rounded-none">
+            <Overlay>
+              <StatePill>Waiting to start</StatePill>
+            </Overlay>
+          </Skeleton>
         )}
         {!hasImage && (ad.status === "generating" || ad.status === "checking_text") && (
-          <div className="absolute inset-0 animate-pulse bg-gradient-to-b from-muted via-muted-foreground/10 to-muted">
-            <Overlay>
-              <span className="text-sm font-medium">
-                {ad.status === "generating" ? "Drawing the ad" : "Checking the text"} · {elapsed}
-              </span>
+          <div className="shimmer absolute inset-0">
+            <Overlay className="gap-1.5">
+              <StatePill>
+                {ad.status === "generating" ? "Drawing" : "Checking text"} · {elapsed}
+              </StatePill>
+              <span className="text-xs whitespace-nowrap text-muted-foreground">usually about 30 s</span>
             </Overlay>
           </div>
         )}
@@ -105,12 +108,12 @@ export function AdCard({
         {/* Has an image: a job running on it, or a failed edit. */}
         {hasImage && ad.status === "checking_text" && (
           <Overlay className="bg-background/30">
-            <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-medium">Checking the text · {elapsed}</span>
+            <StatePill>Checking text · {elapsed}</StatePill>
           </Overlay>
         )}
         {hasImage && (ad.status === "generating" || ad.status === "queued") && (
-          <Overlay className="bg-background/50">
-            <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-medium">Updating… {elapsed}</span>
+          <Overlay className="shimmer bg-background/50">
+            <StatePill>Updating · {elapsed}</StatePill>
           </Overlay>
         )}
         {hasImage && ad.status === "failed" && (
@@ -129,11 +132,6 @@ export function AdCard({
           </div>
         )}
 
-        {approved && (
-          <Badge variant="ok" className="pointer-events-none absolute top-2 right-2 z-[2]">
-            <Check aria-hidden /> Approved
-          </Badge>
-        )}
         {ad.status === "ready" && ad.warning && (
           <span
             className="pointer-events-none absolute top-2 left-2 z-[2] flex max-w-[85%] items-center gap-1 rounded-full bg-status-check px-2 py-0.5 text-xs font-semibold text-status-check-foreground"
@@ -145,11 +143,35 @@ export function AdCard({
         )}
       </div>
 
-      <div className="space-y-1">
+      {/* The headline is on the image; screen readers get it from the article's label. */}
+      <div className="flex flex-wrap items-center gap-1">
         {angle && <Badge variant="quiet">{angle}</Badge>}
-        {ad.headline && <p className="line-clamp-2 text-sm">{ad.headline}</p>}
+        <StatusBadge ad={ad} />
       </div>
     </article>
+  );
+}
+
+/** One status pill per card, under the image (R6 §3.4). */
+function StatusBadge({ ad }: { ad: LibraryAd }) {
+  if (ad.approved_version_id) {
+    return (
+      <Badge variant="ok">
+        <Check aria-hidden /> Approved
+      </Badge>
+    );
+  }
+  if (isRunning(ad)) return <Badge variant="info">{ad.status === "queued" ? "Waiting" : "Drawing"}</Badge>;
+  if (ad.status === "failed") return <Badge variant="missing">Failed</Badge>;
+  return <Badge variant="quiet">Ready</Badge>;
+}
+
+/** A centred status over the card's image; never wraps on a narrow card. */
+function StatePill({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-semibold whitespace-nowrap tabular-nums shadow-card">
+      {children}
+    </span>
   );
 }
 
