@@ -326,3 +326,9 @@
 - **The job route sets the ad to `generating` at the claim**, so the card leaves "Waiting…" as soon as its invocation starts. The ad also moves back from `checking_text` to `generating` for the retry draw, so the timer restarts for the second image.
 - **The internal call** uses the incoming request's host (`x-forwarded-host`/`host` and `x-forwarded-proto`), falling back to `VERCEL_URL`. On a protected preview it adds `x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET` when that variable is set (spec §5.1, §6.5).
 - **The campaign panel became the ads library.** Before any ad exists it shows the campaign's products and what comes next, as the E4/E5 panel did. `loadLatestCampaign` in `setup-actions.ts` is now unused; it is left for #48's session to remove, since that file is theirs right now.
+
+## 2026-12-06: Vercel Protection Bypass for Automation on (#33, E6)
+
+- **Decision**: Protection Bypass for Automation is enabled on the `ploy-ads-manager` Vercel project. Vercel then sets the system env var `VERCEL_AUTOMATION_BYPASS_SECRET` on every deployment, and `src/lib/jobs/start.ts` sends it as `x-vercel-protection-bypass` when a preview calls its own `/api/jobs/run`. It is not in `.env.local` or `.env.example`: Vercel provides it, and locally there is no protection to bypass.
+- **Why**: Deployment Protection answers the preview's server-to-server call with a 302 to the Vercel login, so no job could start on a preview. Production is not protected and doesn't need it.
+- **Rejected**: turning Deployment Protection off for previews (opens every preview to the public); a hand-made env var holding a copy of the secret (Vercel's own variable stays in step if the secret is regenerated).
