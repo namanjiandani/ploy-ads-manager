@@ -11,6 +11,7 @@ import {
   PromptInput,
   PromptInputBody,
   PromptInputFooter,
+  PromptInputHeader,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
@@ -18,9 +19,11 @@ import {
 import { isResearchPending, RESEARCH_STALE_MS } from "@/lib/research/steps";
 import type { PauseTwo } from "./briefs/pause-two";
 import { GenerateAdsCard, WriteBriefsCard } from "./briefs/brief-tool-cards";
+import { AdChip, AskUserCard, EditAdCard, RegenerateAdCard } from "./feedback-cards";
 import { ResearchToolCard } from "./research-tool-card";
 import { SetupToolCard } from "./setup-tool-card";
 import type { LiveBrand } from "./use-live-brand";
+import type { AttachedAd } from "./use-workspace-chat";
 import { useNow } from "./use-now";
 import type { WorkspaceChat } from "./use-workspace-chat";
 
@@ -30,15 +33,21 @@ export function ChatPanel({
   chat,
   onShowPanel,
   pauseTwo,
+  attached,
+  onDetach,
 }: {
   brand: LiveBrand;
   chat: WorkspaceChat;
+  /** The ad attached to the next message as a chip (spec §2.2). */
+  attached: AttachedAd | null;
+  onDetach: () => void;
   /** Generate and Cancel for the waiting generateAds call (spec §1.5). */
   pauseTwo: PauseTwo;
   /** Phones: switch to the tab that holds the work panel. */
   onShowPanel: () => void;
 }) {
-  const { messages, sendMessage, status, error, busy } = chat;
+  const { messages, sendMessage, addToolOutput, status, error, busy } = chat;
+  const lastId = messages.at(-1)?.id;
   const researching = brand.research_status === "researching";
   const [input, setInput] = useState("");
   const now = useNow(researching);
@@ -53,6 +62,7 @@ export function ChatPanel({
           {messages.map((message) => (
             <Message from={message.role} key={message.id}>
               <MessageContent>
+                {message.role === "user" && message.metadata?.adLabel && <AdChip label={message.metadata.adLabel} className="self-end" />}
                 {message.parts.map((part, i) => {
                   const key = `${message.id}-${i}`;
                   switch (part.type) {
@@ -77,6 +87,19 @@ export function ChatPanel({
                           onShowPanel={onShowPanel}
                         />
                       );
+                    case "tool-askUser":
+                      return (
+                        <AskUserCard
+                          key={key}
+                          part={part}
+                          active={message.id === lastId && !busy}
+                          onAnswer={(answer) => void addToolOutput({ tool: "askUser", toolCallId: part.toolCallId, output: { answer } })}
+                        />
+                      );
+                    case "tool-editAd":
+                      return <EditAdCard key={key} part={part} />;
+                    case "tool-regenerateAd":
+                      return <RegenerateAdCard key={key} part={part} />;
                     default:
                       return null;
                   }
@@ -105,15 +128,21 @@ export function ChatPanel({
         <PromptInput
           onSubmit={({ text }) => {
             if (!text.trim() || busy) return;
-            void sendMessage({ text });
+            void sendMessage({ text, metadata: attached ? { adId: attached.id, adLabel: attached.label } : undefined });
             setInput("");
+            onDetach();
           }}
         >
+          {attached && (
+            <PromptInputHeader className="px-3 pt-2">
+              <AdChip label={attached.label} onRemove={onDetach} />
+            </PromptInputHeader>
+          )}
           <PromptInputBody>
             <PromptInputTextarea
               value={input}
               onChange={(e) => setInput(e.currentTarget.value)}
-              placeholder="Ask the agent…"
+              placeholder={attached ? "What should change on this ad?" : "Ask the agent…"}
             />
           </PromptInputBody>
           <PromptInputFooter>

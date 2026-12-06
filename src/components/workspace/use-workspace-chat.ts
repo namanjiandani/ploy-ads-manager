@@ -95,3 +95,6 @@ export function useWorkspaceChat(brand: LiveBrand, initialMessages: ChatUIMessag
 }
 
 export type WorkspaceChat = ReturnType<typeof useWorkspaceChat>;
+
+/** An ad attached to the next chat message (spec §2.2). */
+export type AttachedAd = { id: string; label: string };

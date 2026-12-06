@@ -184,6 +184,15 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
         .update({ headline: ctx.snapshot.headline, cta: ctx.snapshot.cta })
         .eq("id", ctx.snapshot.id)
         .eq("owner_id", owner);
+    } else if (job.kind === "regenerate") {
+      // A regenerate's rewritten brief becomes the brief once its image is
+      // shown, so a failed regenerate leaves the brief matching the old image (E8).
+      const b = ctx.snapshot;
+      await admin
+        .from("briefs")
+        .update({ angle: b.angle, headline: b.headline, cta: b.cta, scene: b.scene, show_price: b.show_price })
+        .eq("id", b.id)
+        .eq("owner_id", owner);
     }
 
     // The image that lost the comparison is never shown; drop its file.

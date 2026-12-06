@@ -272,7 +272,7 @@ async function writeForProduct(
 }
 
 /** The code checks of spec §4.3, as sentences the model can act on. */
-function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[]): string[] {
+export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[]): string[] {
   const problems: string[] = [];
   const counts = new Map<Angle, number>();
   for (const d of drafts) counts.set(d.angle, (counts.get(d.angle) ?? 0) + 1);

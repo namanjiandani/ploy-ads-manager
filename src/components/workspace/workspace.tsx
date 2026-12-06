@@ -18,7 +18,7 @@ import { ChatPanel } from "./chat-panel";
 import { ResearchPanel } from "./research-panel";
 import { SetupPanel } from "./setup/setup-panel";
 import { useLiveBrand } from "./use-live-brand";
-import { useWorkspaceChat } from "./use-workspace-chat";
+import { useWorkspaceChat, type AttachedAd } from "./use-workspace-chat";
 
 export type WorkspaceBrand = {
   id: string;
@@ -50,6 +50,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   // Set by Confirm, before the brand row and the chat catch up.
   const [confirmed, setConfirmed] = useState<{ campaignId: string; callId: string | null } | null>(null);
   const pauseTwo = usePauseTwo(chat, brand.id);
+  // The ad attached to the next chat message (spec §2.2): set by clicking a
+  // card, cleared when a message is sent or the chip is removed.
+  const [attached, setAttached] = useState<AttachedAd | null>(null);
   // A suggested message for the chat box (Rewrite brief on a failed card).
   // The open campaign is in the URL (`?campaign=<id>`, spec §1.1), so a
   // reload or a shared link opens it. None means the newest.
@@ -204,7 +207,14 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
           aria-label="Chat"
           className={cn("min-h-0 w-full flex-col border-r md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
         >
-          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} pauseTwo={pauseTwo} />
+          <ChatPanel
+            brand={brand}
+            chat={chat}
+            onShowPanel={() => setTab("ads")}
+            pauseTwo={pauseTwo}
+            attached={attached}
+            onDetach={() => setAttached(null)}
+          />
         </section>
         <section
           aria-label="Work panel"
@@ -264,6 +274,13 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               refreshKey={refreshKey}
               busy={chat.busy}
               onAsk={(text) => void chat.sendMessage({ text })}
+              onSelectAd={setAttached}
+              onFeedback={(ad, text) => {
+                // The drawer's Feedback box (spec §1.7, §2.2): sent with the ad attached.
+                setAttached(null);
+                void chat.sendMessage({ text, metadata: { adId: ad.id, adLabel: ad.label } });
+                setTab("chat");
+              }}
             />
           )}
         </section>

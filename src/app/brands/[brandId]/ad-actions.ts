@@ -154,7 +154,9 @@ export async function retryAd(adId: string): Promise<Result> {
     .limit(1)
     .maybeSingle();
   const { failed } =
-    ad.current_version_id && lastJob
+    // A later job (an edit, or a regenerate with its rewritten brief, E8)
+    // reruns as it was; a failed first draw starts from the brief as it is now.
+    lastJob && lastJob.kind !== "generate"
       ? await startJobs(supabase, [{ ad_id: adId, kind: lastJob.kind, input: lastJob.input as unknown as JobInput }])
       : await startAdJobs(supabase, [adId]);
   return failed.length ? { ok: false, error: "We couldn't start the retry. Try again." } : { ok: true };

@@ -493,6 +493,69 @@ ad's approved version into one zip with `fflate`, named
 `<product>-<angle>-v<n>.png`. It runs as the visitor, so it only sees their
 own ads.
 
-**Feedback box.** "Tell the agent what to change" sends a chat message naming
-the ad (product, angle, headline). Attaching the ad itself to the message,
-and the agent's edit-or-regenerate routing, come with E8.
+**Feedback box.** "Tell the agent what to change" sends the text to the chat
+with this ad attached (next section).
+
+## Feedback routing
+**Attaching an ad.** Clicking a card opens its drawer and also attaches the ad
+to the chat input as a chip ("Loopy Leopard · Problem-solution", × to detach).
+The next message carries it in its metadata (`{ adId, adLabel }`), and the
+chip shows on that message in the history. The drawer's Feedback box sends its
+text the same way. The chip clears once a message is sent.
+
+**What the agent sees.** The chat route validates the metadata, reads the ad
+by `adId` (as the visitor, and only if it belongs to this brand) and adds an
+"Attached ad" block to that turn's instructions: product, campaign, status
+(approved, updating, warning), the brief (angle, headline, button, price
+shown, scene) and the current version (number, kind, what it was asked).
+When the agent resumes after a quick reply, it still sees the ad from the
+user's last message.
+
+**Routing.** The rules, with examples, are in the agent's fixed instructions
+(`src/lib/chat/instructions.ts`):
+- A local change (headline or button text, colour, light, "warmer", a less
+  busy background, removing an object) → `editAd`.
+- A concept change (a new scene, pose, setting or lead message: "show it in
+  someone's hand", "lead with the sale") → `regenerateAd`.
+- Unclear ("make it pop") → `askUser` with 2-3 concrete options.
+- Several ads ("make them all warmer") → `askUser` to confirm which and how
+  many, then one `editAd` per ad, skipping approved and updating ones.
+- A rule for later ads ("never say…") → for now the agent says saving rules
+  comes later (E9) and offers to fix the current ads.
+- An approved ad → the agent says to unapprove it first.
+
+**`editAd`** (`editAdForAgent` in `src/lib/chat/ad-feedback.ts`) checks the
+ad is in this brand. If the edit changes the headline or button, the agent
+also passes the new text; it is checked like the drawer fields (length,
+words, avoid list) and goes into the edit's brief, so the text check expects
+it. Then it is E7's `startEdit`: refused if approved or a job is running,
+daily cap, a `feedback` row (`source: 'chat'`, `route: 'edit'`, the user's
+words), and one `edit` job on the model that made the current image.
+
+**`regenerateAd`** (`startRegenerate`, `src/lib/jobs/regenerate.ts`) makes the
+same checks, then asks the briefs model (with the text fallback) to rewrite
+the ad's brief (`src/lib/briefs/rewrite.ts`). The model gets everything brief
+writing gets, plus the current brief and the feedback, and returns one
+brief: usually a new scene, a new headline or angle only if the feedback
+asks for a new message. The same code checks run, with one rewrite on a
+miss. If the rewrite fails, nothing changes and the agent says so.
+Otherwise the ad is claimed ("Updating…" over the old image, or "Waiting…"
+if it never had one), a `feedback` row is saved with `route: 'regenerate'`,
+and a `regenerate` job starts with the rewritten brief as its snapshot. The
+job draws like a first draw: the product photo, the generate model, the
+image fallback, the text check. When the new version is saved, the brief row
+takes the rewritten fields, so the card and the drawer show the new
+headline. If the job fails, the old image and brief stay; Retry reruns the
+regenerate.
+
+**`askUser`** has no `execute`. The chat shows the question with one button
+per option; a click gives the call its answer, which resumes the agent. If
+the user types instead, the options grey out and the typed message is the
+answer. When the user's message had an ad attached, it is saved in
+`feedback` with `route: 'clarify'`.
+
+**Where it shows.** The chat shows "Edit: Change only …" or "New brief:
+"…"" with the new scene, or the reason a tool refused. The card shows
+"Updating…" and then the new image. Every new version points at its
+`feedback` row, so the drawer's Versions strip labels it with the user's
+words.
