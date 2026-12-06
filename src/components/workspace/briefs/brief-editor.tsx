@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon, RotateCwIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, PlusIcon, RotateCwIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   addAngle,
@@ -17,6 +17,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { EditorBrief, EditorData, EditorProduct } from "@/lib/briefs/editor-types";
@@ -269,9 +272,22 @@ export function BriefEditor({
   }
 
   const cost = count * data.costPerAd;
+  const generate = async () => {
+    if (!canGenerate || !(await flush())) return;
+    onGenerate();
+  };
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 sm:p-8">
+    <div
+      className="flex min-h-full flex-col"
+      // ⌘↵ / Ctrl+Enter anywhere in the editor generates (R6 §3.3).
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          void generate();
+        }
+      }}
+    >
+      <div className="mx-auto w-full max-w-5xl flex-1 space-y-8 p-4 sm:p-8">
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">{data.campaign.name}</p>
           <h1 className="text-xl font-semibold tracking-tight">Check the briefs, then Generate</h1>
@@ -300,7 +316,7 @@ export function BriefEditor({
       </div>
 
       <div className="sticky bottom-0 border-t bg-card/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-3 p-3 sm:px-8">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-3 p-3 sm:px-8">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">
               {count} ad{count === 1 ? "" : "s"} · about {TYPICAL_AD_SECONDS} s · about ${cost.toFixed(2)}
@@ -310,15 +326,9 @@ export function BriefEditor({
           <Button variant="outline" onClick={onCancel} disabled={busy}>
             Cancel
           </Button>
-          <Button
-            size="pill"
-            onClick={async () => {
-              if (!(await flush())) return;
-              onGenerate();
-            }}
-            disabled={!canGenerate}
-          >
+          <Button size="pill" onClick={() => void generate()} disabled={!canGenerate}>
             Generate
+            <Kbd className="hidden bg-background/15 text-background sm:inline-flex">⌘↵</Kbd>
           </Button>
         </div>
       </div>
@@ -402,18 +412,21 @@ function ProductGroup({
         </div>
       )}
 
-      {product.briefs.map((b) => (
-        <BriefCard
-          key={b.id}
-          brief={b}
-          priceLine={product.priceLine}
-          errors={errorsById.get(b.id) ?? {}}
-          saveError={saveErrors[b.id]}
-          canRemove={product.briefs.length > 1}
-          onEdit={(patch, delay) => onEdit(b.id, patch, delay)}
-          onRemove={() => onRemove(b.id)}
-        />
-      ))}
+      {/* One product's angles side by side (R6 §3.3). */}
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
+        {product.briefs.map((b) => (
+          <BriefCard
+            key={b.id}
+            brief={b}
+            priceLine={product.priceLine}
+            errors={errorsById.get(b.id) ?? {}}
+            saveError={saveErrors[b.id]}
+            canRemove={product.briefs.length > 1}
+            onEdit={(patch, delay) => onEdit(b.id, patch, delay)}
+            onRemove={() => onRemove(b.id)}
+          />
+        ))}
+      </div>
 
       {adding && (
         <div className="flex items-center gap-2 rounded-lg border p-4 text-sm text-muted-foreground">
@@ -449,18 +462,23 @@ function BriefCard({
 }) {
   const id = (f: string) => `${brief.id}-${f}`;
   const ctaWords = wordCount(brief.cta);
+  // The scene is a two-line preview until asked for (R6 §3.3); a problem opens it.
+  const [sceneOpen, setSceneOpen] = useState(false);
+  const showScene = sceneOpen || !!errors.scene;
   return (
-    <article className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
+    // Laid out like the ad reads: angle, headline, CTA, then price and scene.
+    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card">
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{ANGLE_LABELS[brief.angle]}</span>
+        <Badge variant="quiet">{ANGLE_LABELS[brief.angle]}</Badge>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon-sm"
           onClick={onRemove}
           disabled={!canRemove}
-          title={canRemove ? undefined : "Each product keeps at least one brief"}
+          aria-label="Remove this brief"
+          title={canRemove ? "Remove this brief" : "Each product keeps at least one brief"}
         >
-          <Trash2Icon className="size-3.5" /> Remove
+          <Trash2Icon className="size-3.5" />
         </Button>
       </div>
 
@@ -470,11 +488,14 @@ function BriefCard({
         counter={`${brief.headline.trim().length}/${LIMITS.headlineMaxChars}`}
         error={errors.headline}
       >
-        <Input
+        {/* Edited in place, in the title style; the border shows on hover and focus. */}
+        <Textarea
           id={id("headline")}
           value={brief.headline}
+          rows={1}
           aria-invalid={!!errors.headline}
-          onChange={(e) => onEdit({ headline: e.currentTarget.value })}
+          onChange={(e) => onEdit({ headline: e.currentTarget.value.replace(/\n/g, " ") })}
+          className="min-h-0 resize-none border-transparent bg-transparent px-1.5 py-1 text-lg leading-snug font-semibold tracking-tight shadow-none hover:border-input focus-visible:border-ring md:text-lg"
         />
       </FieldRow>
 
@@ -484,46 +505,57 @@ function BriefCard({
         counter={`${brief.cta.trim().length}/${LIMITS.ctaMaxChars} · ${ctaWords}/${LIMITS.ctaMaxWords} words`}
         error={errors.cta}
       >
+        {/* A pill, as it will look on the ad. */}
         <Input
           id={id("cta")}
           value={brief.cta}
           aria-invalid={!!errors.cta}
           onChange={(e) => onEdit({ cta: e.currentTarget.value })}
+          className="h-8 w-auto max-w-full min-w-24 rounded-full bg-foreground px-4 text-sm font-semibold text-background [field-sizing:content] placeholder:text-background/60"
+          placeholder="Shop now"
         />
       </FieldRow>
 
-      <div className="flex items-center justify-between gap-3 rounded-md bg-muted/50 px-3 py-2 text-sm">
-        <span className={cn(!brief.show_price && "text-muted-foreground line-through")}>
+      <div className="flex items-center justify-between gap-3 rounded-md bg-muted/60 px-3 py-2 text-sm">
+        <label htmlFor={id("price")} className={cn(!brief.show_price && "text-muted-foreground line-through")}>
           {priceLine ?? "No price for this product"}
-        </span>
-        <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            className="size-4 accent-foreground"
-            aria-label="Show price"
-            checked={brief.show_price}
-            disabled={!priceLine}
-            onChange={(e) => onEdit({ show_price: e.currentTarget.checked }, 0)}
-          />
-          Show price
         </label>
+        <Switch
+          id={id("price")}
+          aria-label="Show price on the ad"
+          checked={brief.show_price}
+          disabled={!priceLine}
+          onCheckedChange={(checked) => onEdit({ show_price: checked }, 0)}
+        />
       </div>
 
-      <FieldRow
-        label="Scene"
-        htmlFor={id("scene")}
-        counter={`${brief.scene.trim().length}/${LIMITS.sceneMaxChars}`}
-        error={errors.scene}
-      >
-        <Textarea
-          id={id("scene")}
-          value={brief.scene}
-          rows={3}
-          aria-invalid={!!errors.scene}
-          onChange={(e) => onEdit({ scene: e.currentTarget.value })}
-          className="text-sm"
-        />
-      </FieldRow>
+      {showScene ? (
+        <FieldRow
+          label="Scene"
+          htmlFor={id("scene")}
+          counter={`${brief.scene.trim().length}/${LIMITS.sceneMaxChars}`}
+          error={errors.scene}
+        >
+          <Textarea
+            id={id("scene")}
+            value={brief.scene}
+            rows={4}
+            autoFocus={sceneOpen}
+            aria-invalid={!!errors.scene}
+            onChange={(e) => onEdit({ scene: e.currentTarget.value })}
+            onBlur={() => !errors.scene && setSceneOpen(false)}
+            className="text-sm"
+          />
+        </FieldRow>
+      ) : (
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">Scene</p>
+          <p className="line-clamp-2 text-sm text-muted-foreground">{brief.scene}</p>
+          <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setSceneOpen(true)}>
+            <PencilIcon className="size-3" /> Edit scene
+          </Button>
+        </div>
+      )}
 
       {saveError && <p className="text-xs text-destructive">{saveError}</p>}
     </article>
@@ -549,10 +581,12 @@ function FieldRow({
         <label htmlFor={htmlFor} className="text-xs font-medium text-muted-foreground">
           {label}
         </label>
-        <span className={cn("text-xs tabular-nums", error ? "text-destructive" : "text-muted-foreground")}>{counter}</span>
+        {/* A problem replaces the counter, so the card doesn't grow a line (R6 §3.3). */}
+        <span className={cn("min-w-0 text-right text-xs tabular-nums", error ? "text-destructive" : "text-muted-foreground")}>
+          {error ?? counter}
+        </span>
       </div>
       {children}
-      {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }
