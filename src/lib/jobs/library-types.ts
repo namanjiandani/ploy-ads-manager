@@ -24,3 +24,6 @@ export type LibraryData = {
   products: { id: string; title: string; image: string | null; proposedBriefs: number }[];
   ads: LibraryAd[];
 };
+
+/** One row of the campaign switcher. */
+export type CampaignSummary = { id: string; name: string; ads: number; approved: number; running: number };
