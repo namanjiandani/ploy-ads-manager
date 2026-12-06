@@ -1,9 +1,11 @@
 "use client";
 
 import { CheckIcon, CircleDashedIcon, MinusIcon, XIcon } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { fillInMyself, retryResearch } from "@/app/brands/[brandId]/actions";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import {
   FIRECRAWL_SKIPPED,
@@ -12,12 +14,17 @@ import {
   stepIndex,
   type StepState,
 } from "@/lib/research/steps";
+import type { KitColors, KitFonts } from "@/lib/brand-kit";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { requestResearchRestart } from "./research-events";
 import type { LiveBrand } from "./use-live-brand";
 import { useNow } from "./use-now";
 
 type RowStatus = "pending" | "running" | "done" | "skipped" | "failed";
+
+/** What a run usually takes end to end (R6 §3.1); the header compares against it. */
+const TYPICAL_RESEARCH_MS = 70_000;
 
 /** The research checklist (spec §1.3), driven by `brands.research_step`. */
 export function ResearchPanel({ brand }: { brand: LiveBrand }) {
@@ -49,6 +56,13 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
     return { step, label, status, ms };
   });
 
+  const running = brand.research_status === "researching" && !stale;
+  const results = useResearchResults(brand.id, current, finished);
+  useTabTitle(running ? `Researching… · ${brand.domain}` : null);
+  const doneCount = rows.filter((r) => r.status === "done" || r.status === "skipped").length;
+  // Seen in this tab (or saved by the last run); a reload mid-run counts from there.
+  const elapsed = rows.reduce((n, r) => n + (r.status !== "pending" && r.ms !== undefined ? r.ms : 0), 0);
+
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4 sm:p-8">
       <div className="space-y-1">
@@ -68,9 +82,24 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
             ? "Next: check your brand and pick products."
             : failed || stale
               ? "Something went wrong part of the way through. What we got so far is saved."
-              : "This takes about a minute. You can leave this page; it keeps going."}
+              : "You can leave this page; it keeps going."}
         </p>
       </div>
+
+      {(running || finished) && !filledInByUser && (
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between gap-2 text-sm">
+            <span className="font-medium tabular-nums" suppressHydrationWarning>
+              {clock(elapsed)}
+              <span className="font-normal text-muted-foreground"> · usually about {clock(TYPICAL_RESEARCH_MS)}</span>
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {doneCount} of {RESEARCH_STEPS.length} steps
+            </span>
+          </div>
+          <Progress value={(doneCount / RESEARCH_STEPS.length) * 100} aria-label="Research progress" />
+        </div>
+      )}
 
       <ol className="divide-y rounded-xl border bg-card shadow-card">
         {rows.map((row) => (
@@ -85,7 +114,7 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
                   <span className="text-xs tabular-nums text-muted-foreground" suppressHydrationWarning>{seconds(row.ms)}</span>
                 )}
               </div>
-              <RowDetail row={row} brand={brand} stale={stale} />
+              <RowDetail row={row} brand={brand} stale={stale} results={results} />
             </div>
           </li>
         ))}
@@ -96,7 +125,17 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
   );
 }
 
-function RowDetail({ row, brand, stale }: { row: { step: string; status: RowStatus }; brand: LiveBrand; stale: boolean }) {
+function RowDetail({
+  row,
+  brand,
+  stale,
+  results,
+}: {
+  row: { step: string; status: RowStatus };
+  brand: LiveBrand;
+  stale: boolean;
+  results: ResearchResults;
+}) {
   const muted = "text-sm text-muted-foreground";
   switch (row.step) {
     case "detect":
@@ -107,15 +146,31 @@ function RowDetail({ row, brand, stale }: { row: { step: string; status: RowStat
       );
     case "catalog":
       if (row.status === "failed") return <p className="text-sm text-destructive">{brand.research_error ?? "Couldn't read the catalog."}</p>;
+      if (row.status === "done" && results.packshots.length > 0) {
+        // The products as they arrived (R6 §3.1).
+        return (
+          <ul className="flex gap-1.5 overflow-hidden" aria-label="Product photos found">
+            {results.packshots.map((url) => (
+              <li key={url} className="size-11 shrink-0 overflow-hidden rounded-md border bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail */}
+                <img src={url} alt="" className="size-full object-cover" loading="lazy" />
+              </li>
+            ))}
+          </ul>
+        );
+      }
       return <p className={muted}>Product titles, prices, sale prices and images</p>;
     case "branding":
       if (row.status === "skipped") {
+        // Calm, not an error: the next screen asks for colours instead (R6 §3.1).
         return (
-          <p className={muted}>
-            Skipped: we couldn&apos;t read the site&apos;s styling. You&apos;ll pick colours on the next screen.
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <Badge variant="check">Skipped</Badge>
+            We couldn&apos;t read the site&apos;s styling. You&apos;ll pick colours next.
           </p>
         );
       }
+      if (row.status === "done" && results.kit) return <BrandingResult colors={results.kit.colors} fonts={results.kit.fonts} />;
       return <p className={muted}>Colours and fonts from the site</p>;
     case "inferring":
       if (row.status === "failed") {
@@ -138,6 +193,98 @@ function RowDetail({ row, brand, stale }: { row: { step: string; status: RowStat
     default:
       return null;
   }
+}
+
+/** Swatches, and the font names set in their own faces when the browser has them. */
+function BrandingResult({ colors, fonts }: { colors: KitColors; fonts: KitFonts }) {
+  const swatches = Object.values(colors).filter((c): c is string => !!c);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {swatches.length > 0 && (
+        <span className="flex -space-x-1">
+          {swatches.map((c, i) => (
+            <span key={i} className="size-5 rounded-full border-2 border-card shadow-sm" style={{ backgroundColor: c }} title={c} />
+          ))}
+        </span>
+      )}
+      {fonts.heading && (
+        <span className="text-sm font-semibold" style={{ fontFamily: `"${fonts.heading}", var(--font-sans)` }}>
+          {fonts.heading}
+        </span>
+      )}
+      {fonts.body && fonts.body !== fonts.heading && (
+        <span className="text-sm text-muted-foreground" style={{ fontFamily: `"${fonts.body}", var(--font-sans)` }}>
+          {fonts.body}
+        </span>
+      )}
+    </div>
+  );
+}
+
+type ResearchResults = { packshots: string[]; kit: { colors: KitColors; fonts: KitFonts } | null };
+
+/**
+ * What research found so far, read once each part exists: product photos
+ * after the catalog step, colours and fonts once the kit is saved (at the
+ * end of the run). Not Realtime: these tables aren't published, and one read
+ * per step is enough.
+ */
+function useResearchResults(brandId: string, current: number, finished: boolean): ResearchResults {
+  const [packshots, setPackshots] = useState<string[]>([]);
+  const [kit, setKit] = useState<ResearchResults["kit"]>(null);
+  const pastCatalog = finished || current > stepIndex("catalog");
+
+  useEffect(() => {
+    if (!pastCatalog) return;
+    let cancelled = false;
+    void createClient()
+      .from("products")
+      .select("images")
+      .eq("brand_id", brandId)
+      .limit(8)
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        const urls = data
+          .map((p) => (Array.isArray(p.images) ? (p.images as { url?: string }[]) : [])[0]?.url)
+          .filter((u): u is string => !!u);
+        setPackshots(urls);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pastCatalog, brandId]);
+
+  useEffect(() => {
+    if (!finished) return;
+    let cancelled = false;
+    void createClient()
+      .from("brand_kits")
+      .select("colors, fonts")
+      .eq("brand_id", brandId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data?.colors && data.fonts) {
+          setKit({ colors: data.colors as KitColors, fonts: data.fonts as KitFonts });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [finished, brandId]);
+
+  return { packshots, kit };
+}
+
+/** Sets the tab's title while `title` is given, and puts the old one back after. */
+function useTabTitle(title: string | null) {
+  useEffect(() => {
+    if (!title) return;
+    const before = document.title;
+    document.title = title;
+    return () => {
+      document.title = before;
+    };
+  }, [title]);
 }
 
 function RetryButtons({ brand, fillIn = false }: { brand: LiveBrand; fillIn?: boolean }) {
@@ -192,7 +339,7 @@ function StatusIcon({ status }: { status: RowStatus }) {
       );
     case "skipped":
       return (
-        <span className={cn(base, "border text-muted-foreground")} aria-label="Skipped">
+        <span className={cn(base, "bg-status-check text-status-check-foreground")} aria-label="Skipped">
           <MinusIcon className="size-3" />
         </span>
       );
@@ -209,6 +356,12 @@ function StatusIcon({ status }: { status: RowStatus }) {
         </span>
       );
   }
+}
+
+/** "1:10" */
+function clock(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 function seconds(ms: number): string {
