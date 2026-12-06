@@ -24,12 +24,15 @@ export function SetupPanel({
   mode,
   chatBusy,
   onConfirmed,
+  onCancel,
 }: {
   brandId: string;
   mode: SetupMode;
   /** The agent is mid-reply; Confirm waits so its answer can resume the chat. */
   chatBusy: boolean;
-  onConfirmed: (campaignId: string) => void;
+  onConfirmed: (campaignId: string, campaignName: string) => void;
+  /** Closes the screen without saving (New campaign opened from the header). */
+  onCancel?: () => void;
 }) {
   const [data, setData] = useState<SetupData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -73,7 +76,7 @@ export function SetupPanel({
       </div>
     );
   }
-  return <SetupForm data={data} mode={mode} chatBusy={chatBusy} onConfirmed={onConfirmed} />;
+  return <SetupForm data={data} mode={mode} chatBusy={chatBusy} onConfirmed={onConfirmed} onCancel={onCancel} />;
 }
 
 function SetupForm({
@@ -81,11 +84,13 @@ function SetupForm({
   mode,
   chatBusy,
   onConfirmed,
+  onCancel,
 }: {
   data: SetupData;
   mode: SetupMode;
   chatBusy: boolean;
-  onConfirmed: (campaignId: string) => void;
+  onConfirmed: (campaignId: string, campaignName: string) => void;
+  onCancel?: () => void;
 }) {
   const [kit, setKit] = useState<KitDraft>(data.kit);
   const [edited, setEdited] = useState<Set<KitField>>(new Set());
@@ -160,7 +165,7 @@ function SetupForm({
         },
       }).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Your edits are still here; try again." }));
       if (!res.ok) return setSaveError(res.error);
-      onConfirmed(res.campaignId);
+      onConfirmed(res.campaignId, campaign.name.trim());
     });
 
   return (
@@ -224,6 +229,11 @@ function SetupForm({
               <p className="text-muted-foreground">The agent is still answering…</p>
             ) : null}
           </div>
+          {onCancel && (
+            <Button variant="outline" onClick={onCancel} disabled={saving}>
+              Cancel
+            </Button>
+          )}
           <Button onClick={confirm} disabled={saving || chatBusy || problems.length > 0}>
             {saving && <Spinner />}
             {saveError ? "Retry" : "Looks right: write briefs"}

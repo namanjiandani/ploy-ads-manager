@@ -218,7 +218,9 @@ which is disabled when nothing is approved.
   **Restore**. Restore makes that version current and generates nothing.
 - **Approve**: sets `approved_version_id` to the current version and locks
   the edit controls. **Unapprove** unlocks them [D2.3].
-- **Download PNG**: the current version, at full resolution.
+- **Download PNG**: the current version, at full resolution. It sits beside
+  Approve / Unapprove, approved or not; the safe-area toggle under the image
+  is a quiet text control.
 - Model and cost are not shown. The marketer judges ads, not models [D1.2].
 
 | Case | Behaviour |
@@ -300,10 +302,13 @@ route `standing_note`, and the note's `feedback_id` points to it (E9).
 
 ### 2.4 Later campaigns and "More"
 
-- **New campaign** (workspace header): the agent calls `confirmSetup` again in
-  campaign-only mode. The setup screen then shows only the campaign section,
-  with the brand kit read-only and an "Edit brand" link. Then pause 2 as
-  usual.
+- **New campaign** (workspace header): opens the setup screen in
+  campaign-only mode at once, without a chat turn. It shows only the campaign
+  section, with the brand kit read-only and an "Edit brand" link, plus Cancel.
+  Confirm opens the new campaign and sends 'I set up a new campaign, "<name>".
+  Please write its briefs.'; the agent writes briefs for the open campaign,
+  then pause 2 as usual. Asking in chat still works: the agent calls
+  `confirmSetup` in campaign-only mode.
 - **More for a product**: `writeBriefs` with `excludeAngles` set to the angles
   that product already has in this campaign, then pause 2. If every allowed
   angle has been used, the agent says so and offers to repeat angles with new
