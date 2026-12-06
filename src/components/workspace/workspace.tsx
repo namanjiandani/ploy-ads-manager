@@ -91,32 +91,49 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
    * The setup screen saved (the server action also closed the calls in the
    * stored chat). Resume the agent: the waiting call in the last message
    * gets its output, which sends it automatically (spec §2.1). With no call
-   * there (the user chatted since, or filled the kit in by hand), a short
-   * message tells the agent instead.
+   * there (the user chatted since, the agent never opened the screen as
+   * after "Fill it in myself", or a brand researched before E4), a
+   * `confirmSetup` call is added at the end of the chat and answered the
+   * same way, so the agent always resumes from the tool's result (#48).
    */
   const onConfirmed = (campaignId: string) => {
-    setConfirmed({ campaignId, callId: open?.toolCallId ?? null });
     const last = chat.messages.at(-1);
     const inLast =
       last?.role === "assistant" ? openCalls.find((c) => last.parts.some((p) => "toolCallId" in p && p.toolCallId === c.toolCallId)) : undefined;
-    const older = openCalls.filter((c) => c !== inLast).map((c) => c.toolCallId);
-    if (older.length) {
-      chat.setMessages(
-        chat.messages.map((m) => ({
-          ...m,
-          parts: m.parts.map((p) =>
-            p.type === "tool-confirmSetup" && older.includes(p.toolCallId)
-              ? ({ ...p, state: "output-available", output: { campaignId } } as typeof p)
-              : p,
-          ),
-        })),
-      );
-    }
     if (inLast) {
+      setConfirmed({ campaignId, callId: inLast.toolCallId });
       void chat.addToolOutput({ tool: "confirmSetup", toolCallId: inLast.toolCallId, output: { campaignId } });
-    } else {
-      void chat.sendMessage({ text: "I've confirmed the setup." });
+      return;
     }
+    const older = openCalls.map((c) => c.toolCallId);
+    // Derived from the campaign id, so a second Confirm of the same campaign
+    // can't add a second call.
+    const toolCallId = `confirm-${campaignId}`;
+    setConfirmed({ campaignId, callId: toolCallId });
+    const added: ChatUIMessage = {
+      id: `msg-confirm-${campaignId}`,
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-confirmSetup",
+          toolCallId,
+          state: "input-available",
+          input: { brandId: brand.id, mode: open?.mode ?? "brand_and_campaign" },
+        },
+      ],
+    };
+    chat.setMessages([
+      ...chat.messages.map((m) => ({
+        ...m,
+        parts: m.parts.map((p) =>
+          p.type === "tool-confirmSetup" && older.includes(p.toolCallId)
+            ? ({ ...p, state: "output-available", output: { campaignId } } as typeof p)
+            : p,
+        ),
+      })),
+      ...(chat.messages.some((m) => m.id === added.id) ? [] : [added]),
+    ]);
+    void chat.addToolOutput({ tool: "confirmSetup", toolCallId, output: { campaignId } });
   };
 
   return (
