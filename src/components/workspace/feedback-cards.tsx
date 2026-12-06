@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckIcon, ImageIcon, PencilIcon, RefreshCwIcon, XIcon } from "lucide-react";
+import { BookmarkIcon, CheckIcon, ImageIcon, PencilIcon, RefreshCwIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { ChatUIMessage } from "@/lib/chat/tools";
+import type { NotePart } from "@/lib/notes/note-calls";
 import { cn } from "@/lib/utils";
 
 type Part = ChatUIMessage["parts"][number];
@@ -91,6 +92,93 @@ export function RegenerateAdCard({ part }: { part: RegenerateAdPart }) {
       <span className="block">New brief: &ldquo;{out.brief.headline}&rdquo;</span>
       <span className="line-clamp-2 text-muted-foreground">{out.brief.scene}</span>
     </ToolLine>
+  );
+}
+
+/** How a note reads in the Notes list: an avoid term as Never say "…". */
+export function noteLabel(kind: "avoid" | "rule", text: string): string {
+  return kind === "avoid" ? `Never say \u201c${text}\u201d` : text;
+}
+
+/** The same, quoted for the card: "No dark backgrounds", Never say "grip". */
+function quotedNote(kind: "avoid" | "rule", text: string): string {
+  return kind === "avoid" ? noteLabel(kind, text) : `\u201c${text}\u201d`;
+}
+
+/**
+ * `proposeStandingNote` (spec §2.3): "Save this for all future ads? 'Never
+ * say grip' · Brand-wide" with Save and Don't save. Only cards in the newest
+ * message with a note call take a click; once saved, the card says that
+ * existing ads are unchanged.
+ */
+export function NoteCard({
+  part,
+  active,
+  answering,
+  error,
+  onAnswer,
+}: {
+  part: NotePart;
+  active: boolean;
+  answering: boolean;
+  error?: string;
+  onAnswer: (approved: boolean) => void;
+}) {
+  if (part.state === "input-streaming" || !part.input) return null;
+  const { kind, text, scope } = part.input;
+  const label = quotedNote(kind, text);
+  const out = part.state === "output-available" ? part.output : null;
+
+  if (out?.ok) {
+    return (
+      <div className="space-y-1 rounded-lg border bg-muted/40 p-3 text-sm">
+        <p className="flex items-start gap-2">
+          <CheckIcon className="mt-0.5 size-3.5 shrink-0 text-emerald-600" aria-hidden />
+          <span>
+            Saved: {label} &middot; {out.scopeLabel}
+          </span>
+        </p>
+        <p className="text-muted-foreground">{out.appliesTo}</p>
+      </div>
+    );
+  }
+  if (out && !out.ok) return <ToolLine icon={<XIcon className="size-3.5 text-destructive" />}>{out.error}</ToolLine>;
+  if (part.state === "output-error") return <ToolLine icon={<XIcon className="size-3.5 text-destructive" />}>Saving the note failed.</ToolLine>;
+  const denied = part.state === "output-denied" || (part.state === "approval-responded" && !part.approval.approved);
+  if (denied) {
+    return <ToolLine icon={<XIcon className="size-3.5 text-muted-foreground" />}>Not saved: {label}</ToolLine>;
+  }
+
+  const waiting = part.state === "approval-requested";
+  const saving = answering || (part.state === "approval-responded" && part.approval.approved);
+  return (
+    <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
+      <p className="flex items-start gap-2">
+        <BookmarkIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        <span>
+          {scope === "brand" ? "Save this for all future ads?" : "Save this for future ads in this campaign?"} {label} &middot;{" "}
+          <span className="font-medium">{scope === "brand" ? "Brand-wide" : "This campaign only"}</span>
+        </span>
+      </p>
+      {waiting && active && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={answering} onClick={() => onAnswer(true)}>
+            {answering && <Spinner />}
+            Save
+          </Button>
+          <Button size="sm" variant="outline" disabled={answering} onClick={() => onAnswer(false)}>
+            Don&apos;t save
+          </Button>
+        </div>
+      )}
+      {waiting && !active && <p className="text-xs text-muted-foreground">Not answered.</p>}
+      {saving && !answering && (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Spinner className="size-3" /> Saving…
+        </p>
+      )}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
   );
 }
 

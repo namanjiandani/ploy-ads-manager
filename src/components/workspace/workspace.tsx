@@ -15,9 +15,11 @@ import { usePauseTwo } from "./briefs/pause-two";
 import { AdsLibrary } from "./ads/ads-library";
 import { CampaignSwitcher } from "./campaign-switcher";
 import { ChatPanel } from "./chat-panel";
+import { NotesList } from "./notes-list";
 import { ResearchPanel } from "./research-panel";
 import { SetupPanel } from "./setup/setup-panel";
 import { useLiveBrand } from "./use-live-brand";
+import { useNoteApproval } from "./use-note-approval";
 import { useWorkspaceChat, type AttachedAd } from "./use-workspace-chat";
 
 export type WorkspaceBrand = {
@@ -50,6 +52,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   // Set by Confirm, before the brand row and the chat catch up.
   const [confirmed, setConfirmed] = useState<{ campaignId: string; callId: string | null } | null>(null);
   const pauseTwo = usePauseTwo(chat, brand.id);
+  const noteApproval = useNoteApproval(chat, brand.id);
+  // Brand → Notes (spec §2.3), opened from the header over the ads library.
+  const [notesOpen, setNotesOpen] = useState(false);
   // The ad attached to the next chat message (spec §2.2): set by clicking a
   // card, cleared when a message is sent or the chip is removed.
   const [attached, setAttached] = useState<AttachedAd | null>(null);
@@ -74,6 +79,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
     | { kind: "setup"; mode: SetupMode }
     | { kind: "briefs"; campaignId: string }
     | { kind: "writing" }
+    | { kind: "notes" }
     | { kind: "campaign" };
   const view: View =
     status === "researching" || status === "research_failed"
@@ -86,7 +92,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
             ? { kind: "briefs", campaignId: pauseTwo.pending.campaignId }
             : writing
               ? { kind: "writing" }
-              : { kind: "campaign" };
+              : notesOpen
+                ? { kind: "notes" }
+                : { kind: "campaign" };
 
   // A pause switches phones to the tab that holds it (spec §1.1).
   // Adjusted during render when a pause opens (no effect needed).
@@ -174,8 +182,23 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
         {status === "ready" && (
           <Button
             size="sm"
-            variant="outline"
+            variant={view.kind === "notes" ? "secondary" : "ghost"}
             className="ml-auto shrink-0"
+            aria-pressed={view.kind === "notes"}
+            disabled={view.kind !== "campaign" && view.kind !== "notes"}
+            onClick={() => {
+              setNotesOpen((o) => !o);
+              setTab("ads");
+            }}
+          >
+            Notes
+          </Button>
+        )}
+        {status === "ready" && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="shrink-0"
             // The agent opens the setup screen in campaign-only mode (spec §2.4).
             disabled={chat.busy || view.kind !== "campaign"}
             onClick={() => void chat.sendMessage({ text: "Start a new campaign." })}
@@ -212,6 +235,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
             chat={chat}
             onShowPanel={() => setTab("ads")}
             pauseTwo={pauseTwo}
+            notes={noteApproval}
             attached={attached}
             onDetach={() => setAttached(null)}
           />
@@ -265,6 +289,20 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               <p className="text-sm text-muted-foreground">Writing briefs. This takes about 10-30 seconds.</p>
               <div className="h-48 animate-pulse rounded-lg bg-muted" />
               <div className="h-48 animate-pulse rounded-lg bg-muted" />
+            </div>
+          )}
+          {view.kind === "notes" && (
+            <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8">
+              <div className="flex items-baseline justify-between gap-2">
+                <div>
+                  <p className="text-xs text-muted-foreground">Brand</p>
+                  <h1 className="text-lg font-semibold">Notes</h1>
+                </div>
+                <Button size="sm" variant="link" onClick={() => setNotesOpen(false)}>
+                  Back to ads
+                </Button>
+              </div>
+              <NotesList brandId={brand.id} refreshKey={refreshKey} />
             </div>
           )}
           {view.kind === "campaign" && (

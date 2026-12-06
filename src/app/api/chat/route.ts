@@ -16,6 +16,7 @@ import { buildInstructions, type CampaignState, type OpenCampaignState } from "@
 import { loadChat, saveMessages } from "@/lib/chat/store";
 import { chatMetadataSchema, chatTools, type ChatUIMessage } from "@/lib/chat/tools";
 import { MODELS } from "@/lib/config";
+import { listStandingNotes } from "@/lib/notes/notes";
 import { isResearchPending } from "@/lib/research/steps";
 import { createClient } from "@/lib/supabase/server";
 
@@ -40,12 +41,19 @@ export async function POST(req: Request) {
     .select("id, domain, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(name, one_liner, default_cta)")
     .eq("id", brandId)
     .maybeSingle();
-  const [chat, campaigns, openCampaign] = brand
-    ? await Promise.all([loadChat(supabase, brandId), loadCampaigns(supabase, brandId), loadOpenCampaign(supabase, brandId, openCampaignId)])
-    : [null, [], null];
+  const [chat, campaigns, openCampaign, notes] = brand
+    ? await Promise.all([
+        loadChat(supabase, brandId),
+        loadCampaigns(supabase, brandId),
+        loadOpenCampaign(supabase, brandId, openCampaignId),
+        listStandingNotes(supabase, brandId),
+      ])
+    : [null, [], null, []];
   if (!brand || !chat) return Response.json({ error: "Brand not found" }, { status: 404 });
 
-  const tools = chatTools(supabase, brandId);
+  // Schemas only, to validate the history; the tools that run are made
+  // below, once the user's latest message is known.
+  const schemaTools = chatTools(supabase, brandId);
 
   // The client sends only its newest message. A message with a known id
   // replaces the stored one (a tool output added on the client); a new id is
@@ -56,7 +64,7 @@ export async function POST(req: Request) {
 
   let messages: ChatUIMessage[];
   try {
-    messages = await validateUIMessages<ChatUIMessage>({ messages: merged, tools, metadataSchema: chatMetadataSchema });
+    messages = await validateUIMessages<ChatUIMessage>({ messages: merged, tools: schemaTools, metadataSchema: chatMetadataSchema });
   } catch (error) {
     console.error("[chat] invalid messages", error);
     return Response.json({ error: "Invalid message" }, { status: 400 });
@@ -73,16 +81,25 @@ export async function POST(req: Request) {
   const attached = attachedId ? await loadAttachedAd(supabase, brandId, attachedId) : null;
   const newUserTurn = messages.at(-1)?.role === "user";
 
+  // A standing note approved on this turn records the user's words it came
+  // from (spec §2.3): the latest user message, which led to the proposal.
+  const tools = chatTools(supabase, brandId, {
+    userText: lastUser ? userText(lastUser) : null,
+    adId: attached?.id ?? null,
+    adCampaignId: attached?.campaignId ?? null,
+    openCampaignId: openCampaign?.id ?? null,
+  });
+
   const researchPending = isResearchPending(brand);
   const result = streamText({
     model: MODELS.chat,
-    instructions: buildInstructions(brand, campaigns, openCampaign, attached),
+    instructions: buildInstructions(brand, campaigns, openCampaign, attached, notes),
     messages: await convertToModelMessages(markAttachedAds(closeWaitingCalls(messages)), { tools }),
     tools,
     stopWhen: isStepCount(12),
     // Pause 2 (spec §2.1): Generate is a signed tool approval, so a client
-    // can't forge one [R4 §5].
-    toolApproval: { generateAds: "user-approval" },
+    // can't forge one [R4 §5]. A standing note is saved only on Save (§2.3).
+    toolApproval: { generateAds: "user-approval", proposeStandingNote: "user-approval" },
     experimental_toolApprovalSecret: approvalSecret(),
     // A brand that hasn't been researched yet gets research on the first
     // step, whatever the message says (spec §1.2: research starts
@@ -113,7 +130,7 @@ export async function POST(req: Request) {
       // Feedback on the attached ad that the agent answered with a question
       // is stored with route `clarify` (spec §2.2).
       if (attached && newUserTurn && lastUser && responseMessage.parts.some((p) => p.type === "tool-askUser")) {
-        const text = lastUser.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n").trim();
+        const text = userText(lastUser);
         if (text) await recordClarify(supabase, attached, text);
       }
     },
@@ -131,7 +148,8 @@ export async function POST(req: Request) {
 /**
  * The model's view of the history only (what's saved is unchanged): a call
  * that is still waiting for the user (a `confirmSetup` with no output, a
- * `generateAds` approval with no answer, an `askUser` nobody clicked), followed by later messages (the
+ * `generateAds` or `proposeStandingNote` approval with no answer, an
+ * `askUser` nobody clicked), followed by later messages (the
  * user chatted while the screen was open), gets a placeholder result. A tool
  * call with no result would make the provider reject the request.
  */
@@ -148,7 +166,9 @@ function closeWaitingCalls(messages: ChatUIMessage[]): ChatUIMessage[] {
             ? "The setup screen is still open; the user hasn't confirmed yet."
             : p.type === "tool-askUser"
               ? "The user didn't pick an option; their next message is the answer."
-              : "The brief editor is still open; the user hasn't clicked Generate or Cancel yet.";
+              : p.type === "tool-proposeStandingNote"
+                ? "The note card is still in the chat; the user hasn't clicked Save or Don't save. Nothing is saved yet."
+                : "The brief editor is still open; the user hasn't clicked Generate or Cancel yet.";
         // No approval on the placeholder: the model only needs to know it's still open.
         return { ...p, approval: undefined, state: "output-available", output: { status: "waiting", note } } as unknown as typeof p;
       }),
@@ -170,11 +190,16 @@ function markAttachedAds(messages: ChatUIMessage[]): ChatUIMessage[] {
   });
 }
 
+function userText(m: ChatUIMessage): string {
+  return m.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n").trim();
+}
+
 function isWaiting(p: ChatUIMessage["parts"][number]): boolean {
   return (
     (p.type === "tool-confirmSetup" && p.state === "input-available") ||
     (p.type === "tool-generateAds" && p.state === "approval-requested") ||
-    (p.type === "tool-askUser" && p.state === "input-available")
+    (p.type === "tool-askUser" && p.state === "input-available") ||
+    (p.type === "tool-proposeStandingNote" && p.state === "approval-requested")
   );
 }
 

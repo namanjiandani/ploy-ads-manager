@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { KitField } from "@/lib/brand-kit";
 import type { CampaignDraft, KitDraft, SetupData, SetupMode, SetupProduct } from "@/lib/setup/types";
+import { NotesList } from "../notes-list";
 import { BrandSection, HEX, type KitErrors } from "./brand-section";
 import { CampaignSection, SetAsideList } from "./campaign-section";
 import type { Badge } from "./fields";
@@ -188,6 +189,7 @@ function SetupForm({
           ) : (
             <BrandSummary kit={kit} />
           )}
+          <NotesList brandId={data.brandId} hideWhenEmpty heading={<h3 className="text-sm font-medium">Notes</h3>} />
         </section>
 
         {mode === "brand_and_campaign" && (

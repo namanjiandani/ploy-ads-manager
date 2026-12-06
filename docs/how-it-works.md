@@ -414,9 +414,9 @@ campaign's id, and the agent's per-turn state names it and lists its ads
 (id, product, angle, headline, status), so "these ads" and "More for X"
 mean the campaign the user is looking at.
 
-Standing notes (E9) are read per campaign: brief writing and image jobs
+Standing notes are read per campaign: brief writing and image jobs
 take brand-wide notes plus only the notes whose `campaign_id` is the
-campaign being worked on.
+campaign being worked on (see "Standing notes").
 
 ## The ads library
 After Generate, the work panel shows the campaign's ads grouped by product
@@ -520,8 +520,9 @@ user's last message.
 - Unclear ("make it pop") → `askUser` with 2-3 concrete options.
 - Several ads ("make them all warmer") → `askUser` to confirm which and how
   many, then one `editAd` per ad, skipping approved and updating ones.
-- A rule for later ads ("never say…") → for now the agent says saving rules
-  comes later (E9) and offers to fix the current ads.
+- A rule for later ads ("never say…", "no dark backgrounds") →
+  `proposeStandingNote` (next section), plus an edit or regenerate if the
+  user also asked to fix this ad.
 - An approved ad → the agent says to unapprove it first.
 
 **`editAd`** (`editAdForAgent` in `src/lib/chat/ad-feedback.ts`) checks the
@@ -559,3 +560,80 @@ answer. When the user's message had an ad attached, it is saved in
 "Updating…" and then the new image. Every new version points at its
 `feedback` row, so the drawer's Versions strip labels it with the user's
 words.
+
+## Standing notes
+**Proposing one.** When the user states a rule for every later ad ("never
+say grip", "no dark backgrounds", "for this campaign, always show it in
+use"), the agent calls `proposeStandingNote` (`src/lib/chat/tools.ts`) with
+the text, a kind and a scope:
+- **kind** `avoid` for a word or claim never to use in the copy (the text is
+  just the word, "grip"), `rule` for anything else (one short sentence, "No
+  dark backgrounds").
+- **scope** `brand` (every campaign) unless the user limits it to this
+  campaign; then `campaign` with the open campaign's id from the agent's
+  state (if the id is missing, the open campaign from the request is used).
+
+The tool needs the user's approval (`toolApproval: 'user-approval'` in the
+chat route, signed like Generate), so nothing is saved yet. The chat shows a
+card: "Save this for all future ads? "Never say "grip"" · Brand-wide" with
+**Save** and **Don't save**. An avoid note reads "Never say …" on the card
+and in the list. Only cards in the newest message that holds a note call
+take a click.
+
+**Saving.** Save answers the approval with `addToolApprovalResponse`, which
+resumes the agent, and the tool runs (`saveStandingNote`,
+`src/lib/notes/notes.ts`), as the visitor:
+1. If the same note (kind, text in any case, scope) is already active, it
+   returns that one.
+2. When a campaign is known (the note's, else the attached ad's, else the
+   open one), the user's message is stored in `feedback` with route
+   `standing_note`, and the note's `feedback_id` points to it.
+3. The note is saved as `active` in `standing_notes` (`campaign_id` null for
+   brand-wide).
+4. A brand-wide `avoid` note is also added to the kit's `voice.avoid`, so it
+   shows in the setup screen's "Words and claims to avoid". A campaign avoid
+   note needs no copy: brief writing reads active avoid notes for the
+   campaign.
+
+The card then shows "Saved: … · Brand-wide" (or "Loopy · December only")
+and "Applies to new briefs and images. Existing ads stay as they are;
+regenerate one to apply it." The agent says the same in a sentence and, for
+an avoid note, names any ad in the open campaign whose headline uses the
+word. **Don't save** denies the approval and the agent asks what to change
+(the wording, or this campaign only). If the user typed instead of clicking
+and the card is no longer in the newest message, the buttons still work:
+a server action (`answerNoteFromChat`, `note-actions.ts`) saves the note and
+marks the call answered in the saved chat, the browser patches its copy,
+and a short chat message ("I saved the note "grip".") tells the agent. For
+the model only, a note card nobody answered gets a placeholder result, as
+for Generate.
+
+**How notes change later generations.** Nothing reads notes at save time;
+every later run reads the active ones:
+- **Briefs** (`loadBriefContext`, `src/lib/briefs/write.ts`): brand-wide
+  notes plus the campaign's own. The prompt lists the avoid terms (the kit's
+  `voice.avoid` plus active avoid notes) under AVOID and the rule notes under
+  RULES, and the instructions say never to use an AVOID word and to follow
+  every RULE. Code then rejects a headline or CTA with an avoid term (whole
+  word, any case) and asks for one rewrite; a brief that still has one is
+  flagged red in the editor and Generate refuses it. The same list checks
+  "More", Add angle, regenerate rewrites, the drawer's text fields and the
+  agent's text edits.
+- **Images** (`loadJobContext`, `src/lib/jobs/run.ts`): every active `rule`
+  note for the brand or the ad's campaign goes into the image prompt under
+  "Rules (always follow)". Edits use their own prompt and don't include
+  rules: an edit changes only what it names.
+
+**What the agent knows.** Its per-turn state lists the active notes (kind,
+text, scope), so it doesn't propose one twice and can answer "what notes do
+I have?".
+
+**The Notes list.** Brand → Notes: the workspace header's **Notes** button
+(once the brand is ready) opens it in the work panel, and the setup screen
+shows it under Brand once any note exists. Each active note shows its text,
+"Avoid word" or "Rule" and its scope, with **Archive**. Archived notes are
+listed below, greyed. Archiving a brand-wide avoid note also removes the
+word from the kit's `voice.avoid`, unless another active brand-wide avoid
+note has it. Archived notes stop applying to new briefs and images; ads
+already made don't change.
+

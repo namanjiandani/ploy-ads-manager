@@ -277,7 +277,10 @@ text, a kind and a scope:
   proposes one; the user can deny and say the other.
 
 The approval card reads: "Save this for all future ads? 'Never say grip' ·
-Brand-wide". Approving saves it as an active note.
+Brand-wide" (campaign scope: "Save this for future ads in this campaign? …
+· This campaign only"), with Save and Don't save. Approving saves it as an
+active note. The user's message it came from is stored in `feedback` with
+route `standing_note`, and the note's `feedback_id` points to it (E9).
 
 **How notes reach later generations**
 - The brief-writing prompt lists every active brand and campaign note and the
@@ -585,7 +588,7 @@ a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
 | `generateAds` | `{ campaignId }` (E5: `briefIds` dropped, see decisions.md) | `{ adIds[], perProduct: [{ title, ads }], summary }`, returned straight away | none (starts jobs) | **Pause 2** (`toolApproval: 'user-approval'`) | Reads the campaign's `proposed` briefs from the database after approval. Checks the daily limit (§6.4) before creating anything. If starting a job fails, that ad is marked `failed` with Retry and the rest go ahead |
 | `editAd` | `{ adId, instruction, feedbackText, headline?, cta? }` (E8: `feedbackText` required; `headline`/`cta` carry the new text when the edit changes it, so the text check expects it; see decisions.md) | `{ jobId }` | The image model that made the current version | none | Refused if the ad is approved ("Unapprove it first") or a job is running. Job failures as in §4.4 |
 | `regenerateAd` | `{ adId, feedbackText }` | `{ jobId, brief }` | `briefs` rewrites the brief with the feedback (+ text fallback), then the generate model | none | If the brief rewrite fails, the agent says so and the ad is unchanged. Image failures as in §4.4 |
-| `proposeStandingNote` | `{ text, kind, scope, feedbackId? }` | `{ noteId }` | none | `toolApproval: 'user-approval'` | Denied: the agent asks how to change it |
+| `proposeStandingNote` | `{ text, kind, scope, campaignId? }` (E9: `feedbackId` dropped, `campaignId` added; see decisions.md) | `{ ok, noteId, scopeLabel, appliesTo }`, or `{ ok: false, error }` | none | `toolApproval: 'user-approval'` | Denied: the agent asks how to change it |
 | `askUser` | `{ question, options[] }` | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
 
 Not agent tools, only direct server actions: approve, unapprove, restore a
