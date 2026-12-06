@@ -1,7 +1,11 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } from "ai";
+import {
+  DefaultChatTransport,
+  lastAssistantMessageIsCompleteWithApprovalResponses,
+  lastAssistantMessageIsCompleteWithToolCalls,
+} from "ai";
 import { useEffect, useRef } from "react";
 import { loadMessages } from "@/app/brands/[brandId]/actions";
 import type { ChatUIMessage } from "@/lib/chat/tools";
@@ -14,7 +18,8 @@ import type { LiveBrand } from "./use-live-brand";
  * panel: the panel needs the open `confirmSetup` call to show the setup
  * screen and to answer it. History comes from the server on load; each send
  * carries only the newest message, and the server appends it to the stored
- * chat. A tool call answered on the client (`addToolOutput`) resumes the
+ * chat. A tool call answered on the client (`addToolOutput`, pause 1) or an
+ * approval answered there (`addToolApprovalResponse`, pause 2) resumes the
  * agent by itself (spec §2.1).
  */
 export function useWorkspaceChat(brand: LiveBrand, initialMessages: ChatUIMessage[]) {
@@ -27,7 +32,8 @@ export function useWorkspaceChat(brand: LiveBrand, initialMessages: ChatUIMessag
         body: { brandId: id, message: messages.at(-1) },
       }),
     }),
-    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+    sendAutomaticallyWhen: (options) =>
+      lastAssistantMessageIsCompleteWithToolCalls(options) || lastAssistantMessageIsCompleteWithApprovalResponses(options),
   });
   const { messages, sendMessage, setMessages, status } = chat;
   const busy = status === "submitted" || status === "streaming";

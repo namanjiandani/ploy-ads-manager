@@ -224,8 +224,7 @@ message gets the same output with `addToolOutput`, and `useChat` sends it
 straight away (`sendAutomaticallyWhen`), so the agent carries on and names
 the campaign. If the waiting call isn't in the newest message (the user
 chatted meanwhile) or there is none, the browser sends "I've confirmed the
-setup." instead. The panel then shows the campaign; the brief editor
-(E5) replaces that.
+setup." instead. The agent then writes the briefs (next section).
 
 **Chatting while it's open.** The saved call stays without a result, which
 the model provider would reject. So for the model only, the chat route gives
@@ -242,3 +241,70 @@ read-only summary with "Edit brand", which opens the full brand form; only
 then is the kit saved too. "Left out of your brand" isn't shown. The New
 campaign button and fresh product picks come with E10 (#37); for now the
 agent opens it when asked for a new campaign, starting from research's picks.
+
+## Briefs
+**Writing them.** When Confirm resumes the agent, it calls `writeBriefs`
+(`src/lib/briefs/write.ts`) with the new campaign. For each of the
+campaign's products, in parallel:
+1. **Product facts** (`product-facts.ts`): the product page is scraped once
+   with Firecrawl for its description and benefits, and Shopify's
+   `/products/<handle>.js` adds the photos' alt text and tells us which image
+   belongs to the first in-stock variant. That image becomes the brief's
+   reference packshot. All of this is saved in `products.page_copy`, so the
+   next run skips the scrape. If Firecrawl fails, the Shopify description
+   stands in and the model is told the copy is thin (and the next run tries
+   Firecrawl again).
+2. **The briefs model** (`MODELS.briefs`, with the text fallback) gets the
+   brand kit, proof points, the campaign (goal, offer), the product facts and
+   the price line formatted in code (`$27.99 (was $39.99)`), plus the avoid
+   list and rule notes as hard rules (`prompt.ts`). It must return exactly
+   the asked number of briefs (3 by default), each with an angle from the
+   allowed list: `offer` only if the campaign has an offer, `social-proof`
+   only if the kit has proof points.
+3. **Code checks** (`rules.ts`): different angles, allowed angles, headline
+   ≤ 40 characters, CTA ≤ 20 characters and 4 words, scene ≤ 700, no avoid
+   term (whole word, any case). If anything fails, the model gets one
+   rewrite with the problems listed. A brief that still repeats an angle is
+   dropped; one that is still too long is kept and shows red in the editor.
+4. **Save**: the product's older `proposed` briefs are discarded and the new
+   ones saved as `proposed`. A product whose call fails on both models comes
+   back with an error; the others carry on.
+
+**Pause 2.** The agent says how many briefs are ready and calls
+`generateAds`. That tool needs the user's approval (`toolApproval:
+'user-approval'` in the chat route, signed with `AI_APPROVAL_SECRET` so a
+browser can't fake one), so the agent's turn stops there. The chat shows a
+card with Generate and Cancel, and the work panel shows the brief editor
+(`src/components/workspace/briefs/`).
+
+**The editor.** Briefs grouped by product, each with its angle, headline,
+CTA (with counters), the price line with a Show price toggle, the scene and
+Remove (down to one per product). Every edit is saved about half a second
+after the user stops typing (`brief-actions.ts`, as the visitor, so RLS
+applies). **Add angle** lists the allowed angles the product hasn't used yet
+(up to 6 briefs) and asks the briefs model for one brief with that angle. A
+product whose briefs failed shows "Couldn't write briefs for …" with
+**Retry**, which runs the same writer for that product only; the result in
+the chat is updated too, so the agent knows it worked. The bar at the
+bottom shows "9 ads · about 30 s · about $0.53" (per-image price × 1.2).
+Generate is disabled while a field is red, an edit didn't save, or the
+batch would go over the 60-images-a-day demo limit.
+
+**Generate** first saves any pending edits, then answers the approval. The
+tool runs on the server (`startGeneration`, `generate.ts`): it reads the
+campaign's `proposed` briefs as they are now (not what the agent first
+proposed), checks them and the daily limit again, marks them `approved` and
+creates one `ads` row per brief with status `queued`. Drawing the images is
+the next step (E6); until then the ads stay queued. The agent then says how
+many ads were queued for which products. **Cancel** denies the approval, and
+the agent asks what to change. If the user chatted while the editor was
+open, the approval is no longer in the newest message, which the AI SDK
+can't resume; then Generate and Cancel run as server actions that do the
+same work and mark the call answered in the saved chat, and a short chat
+message tells the agent.
+
+**More for a product.** After ads exist, the campaign panel has "More for
+<product>" under each product. It asks the agent, which calls `writeBriefs`
+for that product with the angles it already has excluded, then pause 2
+again. If every allowed angle is used, the agent says so and offers to
+repeat angles with new scenes.

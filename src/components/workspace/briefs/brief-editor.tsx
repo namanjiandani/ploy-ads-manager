@@ -1,0 +1,557 @@
+"use client";
+
+import { PlusIcon, RotateCwIcon, Trash2Icon } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  addAngle,
+  loadBriefEditor,
+  removeBrief,
+  retryProductBriefs,
+  updateBrief,
+} from "@/app/brands/[brandId]/brief-actions";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import type { EditorBrief, EditorData, EditorProduct } from "@/lib/briefs/editor-types";
+import {
+  ANGLE_LABELS,
+  checkBriefFields,
+  TYPICAL_AD_SECONDS,
+  wordCount,
+  type Angle,
+  type FieldErrors,
+} from "@/lib/briefs/rules";
+import { LIMITS } from "@/lib/limits";
+import { cn } from "@/lib/utils";
+
+/** What the chat card's Generate button needs to know (spec §1.5). */
+export type EditorStatus = { count: number; canGenerate: boolean; reason: string | null };
+
+type Patch = Partial<Pick<EditorBrief, "headline" | "cta" | "scene" | "show_price">>;
+
+const SAVE_DELAY_MS = 600;
+
+/**
+ * The brief editor (pause 2, spec §1.5): briefs grouped by product, edited
+ * in place and saved as the user types. Generate approves the waiting
+ * `generateAds` call, which then reads the saved rows.
+ */
+export function BriefEditor({
+  brandId,
+  campaignId,
+  failed: failedInfo,
+  busy,
+  error,
+  flushRef,
+  onStatus,
+  onRetried,
+  onGenerate,
+  onCancel,
+}: {
+  brandId: string;
+  campaignId: string;
+  /** Products whose brief writing failed (from the writeBriefs output), and the count it asked for. */
+  failed: { ids: string[]; perProduct?: number };
+  /** The chat is streaming, or a Generate/Cancel is on its way. */
+  busy: boolean;
+  /** Why the last Generate or Cancel didn't go through. */
+  error: string | null;
+  /** Set to a function that saves pending edits now; the chat card's Generate awaits it. */
+  flushRef: RefObject<(() => Promise<boolean>) | null>;
+  onStatus: (s: EditorStatus) => void;
+  /** A Retry wrote briefs for a product that had failed. */
+  onRetried: (productId: string, retried: { angles: Angle[]; briefIds: string[] }) => void;
+  onGenerate: () => void;
+  onCancel: () => void;
+}) {
+  const [data, setData] = useState<EditorData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [products, setProducts] = useState<EditorProduct[]>([]);
+  const [shown, setShown] = useState<string[]>([]);
+  const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
+  const [adding, setAdding] = useState<Record<string, Angle | undefined>>({});
+  const [retrying, setRetrying] = useState<Record<string, boolean>>({});
+  const [groupErrors, setGroupErrors] = useState<Record<string, string | undefined>>({});
+  const [reload, setReload] = useState(0);
+
+  // Read once per load: a successful Retry removes the product from the
+  // failed list, and reloading then would drop the user's unsaved edits.
+  const failedAtLoad = useRef(failedInfo.ids);
+  useEffect(() => {
+    let cancelled = false;
+    void loadBriefEditor(brandId, campaignId).then((res) => {
+      if (cancelled) return;
+      if (!res.ok) {
+        setLoadError(res.error);
+        return;
+      }
+      setLoadError(null);
+      setData(res.data);
+      setProducts(res.data.products);
+      // Shown: products with briefs waiting, plus products that failed. A
+      // "More" set only has the one product.
+      setShown(res.data.products.filter((p) => p.briefs.length > 0 || failedAtLoad.current.includes(p.id)).map((p) => p.id));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, campaignId, reload]);
+
+  // --- debounced saves ------------------------------------------------------
+  const pending = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; patch: Patch }>());
+  const inflight = useRef(new Set<Promise<void>>());
+  const failed = useRef(new Set<string>());
+
+  const send = useCallback((briefId: string) => {
+    const entry = pending.current.get(briefId);
+    if (!entry) return;
+    clearTimeout(entry.timer);
+    pending.current.delete(briefId);
+    const p = updateBrief(briefId, entry.patch)
+      .then((res) => {
+        if (res.ok) failed.current.delete(briefId);
+        else failed.current.add(briefId);
+        setSaveErrors((e) => {
+          const next = { ...e };
+          if (res.ok) delete next[briefId];
+          else next[briefId] = res.error;
+          return next;
+        });
+      })
+      .catch(() => {
+        failed.current.add(briefId);
+        setSaveErrors((e) => ({ ...e, [briefId]: "Couldn't save. Check your connection." }));
+      })
+      .finally(() => inflight.current.delete(p));
+    inflight.current.add(p);
+  }, []);
+
+  const schedule = useCallback(
+    (briefId: string, patch: Patch, delay = SAVE_DELAY_MS) => {
+      const prev = pending.current.get(briefId);
+      if (prev) clearTimeout(prev.timer);
+      const merged = { ...prev?.patch, ...patch };
+      pending.current.set(briefId, { patch: merged, timer: setTimeout(() => send(briefId), delay) });
+    },
+    [send],
+  );
+
+  /** Save everything now. True when every save went through. */
+  const flush = useCallback(async () => {
+    for (const id of [...pending.current.keys()]) send(id);
+    await Promise.all([...inflight.current]);
+    return failed.current.size === 0;
+  }, [send]);
+
+  useEffect(() => {
+    flushRef.current = flush;
+    return () => {
+      flushRef.current = null;
+      void flush(); // don't lose the last keystrokes when the editor closes
+    };
+  }, [flush, flushRef]);
+
+  // --- edits ------------------------------------------------------------------
+  const edit = (productId: string, briefId: string, patch: Patch, delay?: number) => {
+    setProducts((ps) =>
+      ps.map((p) =>
+        p.id === productId ? { ...p, briefs: p.briefs.map((b) => (b.id === briefId ? { ...b, ...patch } : b)) } : p,
+      ),
+    );
+    schedule(briefId, patch, delay);
+  };
+
+  const remove = async (productId: string, briefId: string) => {
+    const entry = pending.current.get(briefId);
+    if (entry) clearTimeout(entry.timer);
+    pending.current.delete(briefId);
+    const res = await removeBrief(briefId);
+    if (!res.ok) {
+      setGroupErrors((e) => ({ ...e, [productId]: res.error }));
+      return;
+    }
+    failed.current.delete(briefId);
+    setSaveErrors((e) => {
+      const next = { ...e };
+      delete next[briefId];
+      return next;
+    });
+    setGroupErrors((e) => ({ ...e, [productId]: undefined }));
+    setProducts((ps) => ps.map((p) => (p.id === productId ? { ...p, briefs: p.briefs.filter((b) => b.id !== briefId) } : p)));
+  };
+
+  const add = async (productId: string, angle: Angle) => {
+    setAdding((a) => ({ ...a, [productId]: angle }));
+    setGroupErrors((e) => ({ ...e, [productId]: undefined }));
+    const res = await addAngle(brandId, campaignId, productId, angle);
+    setAdding((a) => ({ ...a, [productId]: undefined }));
+    if (!res.ok) {
+      setGroupErrors((e) => ({ ...e, [productId]: res.error }));
+      return;
+    }
+    setProducts((ps) => ps.map((p) => (p.id === productId ? { ...p, briefs: [...p.briefs, res.brief] } : p)));
+  };
+
+  const retry = async (productId: string) => {
+    setRetrying((r) => ({ ...r, [productId]: true }));
+    setGroupErrors((e) => ({ ...e, [productId]: undefined }));
+    const res = await retryProductBriefs(brandId, campaignId, productId, failedInfo.perProduct);
+    setRetrying((r) => ({ ...r, [productId]: false }));
+    if (!res.ok) {
+      setGroupErrors((e) => ({ ...e, [productId]: res.error }));
+      return;
+    }
+    setProducts((ps) => ps.map((p) => (p.id === productId ? { ...p, briefs: res.briefs } : p)));
+    onRetried(productId, { angles: res.angles, briefIds: res.briefIds });
+  };
+
+  // --- totals and status ------------------------------------------------------
+  const visible = useMemo(() => products.filter((p) => shown.includes(p.id)), [products, shown]);
+  const avoid = data?.avoid ?? [];
+  const errorsById = useMemo(() => {
+    const out = new Map<string, FieldErrors>();
+    for (const p of visible) for (const b of p.briefs) out.set(b.id, checkBriefFields(b, avoid));
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, data]);
+  const count = visible.reduce((n, p) => n + p.briefs.length, 0);
+  const invalid = [...errorsById.values()].filter((e) => Object.keys(e).length > 0).length;
+  const working = Object.values(adding).some(Boolean) || Object.values(retrying).some(Boolean);
+  const saveFailed = Object.keys(saveErrors).length > 0;
+  const overLimit = data ? data.usedToday + count > data.dailyLimit : false;
+
+  const reason = !data
+    ? "Loading the briefs…"
+    : count === 0
+      ? "There are no briefs to generate."
+      : overLimit
+        ? data.usedToday >= data.dailyLimit
+          ? `You've hit today's demo limit of ${data.dailyLimit} images.`
+          : `That's ${count} images; only ${data.dailyLimit - data.usedToday} are left in today's demo limit of ${data.dailyLimit}.`
+        : invalid
+          ? `Fix ${invalid === 1 ? "the brief" : `${invalid} briefs`} marked in red first.`
+          : saveFailed
+            ? "Some edits didn't save. Edit the field again to retry."
+            : working
+              ? "Writing a brief…"
+              : null;
+  const canGenerate = reason === null && !busy;
+
+  useEffect(() => {
+    onStatus({ count, canGenerate, reason });
+  }, [count, canGenerate, reason, onStatus]);
+
+  if (loadError) {
+    return (
+      <div className="mx-auto w-full max-w-2xl space-y-3 p-4 sm:p-8">
+        <p className="text-sm text-destructive">{loadError}</p>
+        <Button variant="outline" size="sm" onClick={() => setReload((n) => n + 1)}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8">
+        <div className="h-8 w-48 animate-pulse rounded bg-muted" />
+        <div className="h-56 animate-pulse rounded-lg bg-muted" />
+        <div className="h-56 animate-pulse rounded-lg bg-muted" />
+      </div>
+    );
+  }
+
+  const cost = count * data.costPerAd;
+  return (
+    <div className="flex min-h-full flex-col">
+      <div className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 sm:p-8">
+        <div className="space-y-1">
+          <p className="text-sm text-muted-foreground">{data.campaign.name}</p>
+          <h1 className="text-lg font-semibold">Check the briefs, then Generate</h1>
+          <p className="text-sm text-muted-foreground">
+            One ad per brief. Edits save as you type{data.campaign.offer ? `. Offer: ${data.campaign.offer}` : ""}.
+          </p>
+        </div>
+
+        {visible.map((p) => (
+          <ProductGroup
+            key={p.id}
+            product={p}
+            allowed={data.allowedAngles}
+            errorsById={errorsById}
+            saveErrors={saveErrors}
+            adding={adding[p.id]}
+            retrying={!!retrying[p.id]}
+            groupError={groupErrors[p.id]}
+            failed={p.briefs.length === 0}
+            onEdit={(briefId, patch, delay) => edit(p.id, briefId, patch, delay)}
+            onRemove={(briefId) => void remove(p.id, briefId)}
+            onAdd={(angle) => void add(p.id, angle)}
+            onRetry={() => void retry(p.id)}
+          />
+        ))}
+      </div>
+
+      <div className="sticky bottom-0 border-t bg-background/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-3 p-3 sm:px-8">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">
+              {count} ad{count === 1 ? "" : "s"} · about {TYPICAL_AD_SECONDS} s · about ${cost.toFixed(2)}
+            </p>
+            {(error || (reason && count > 0)) && <p className="text-xs text-destructive">{error ?? reason}</p>}
+          </div>
+          <Button variant="outline" onClick={onCancel} disabled={busy}>
+            Cancel
+          </Button>
+          <Button
+            onClick={async () => {
+              if (!(await flush())) return;
+              onGenerate();
+            }}
+            disabled={!canGenerate}
+          >
+            Generate
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProductGroup({
+  product,
+  allowed,
+  errorsById,
+  saveErrors,
+  adding,
+  retrying,
+  groupError,
+  failed,
+  onEdit,
+  onRemove,
+  onAdd,
+  onRetry,
+}: {
+  product: EditorProduct;
+  allowed: Angle[];
+  errorsById: Map<string, FieldErrors>;
+  saveErrors: Record<string, string>;
+  adding: Angle | undefined;
+  retrying: boolean;
+  groupError: string | undefined;
+  failed: boolean;
+  onEdit: (briefId: string, patch: Patch, delay?: number) => void;
+  onRemove: (briefId: string) => void;
+  onAdd: (angle: Angle) => void;
+  onRetry: () => void;
+}) {
+  const used = new Set([...product.briefs.map((b) => b.angle), ...product.approvedAngles]);
+  const options = allowed.filter((a) => !used.has(a));
+  const full = product.briefs.length >= LIMITS.briefsPerProduct.max;
+
+  return (
+    <section className="space-y-3" aria-label={product.title}>
+      <div className="flex items-center gap-3">
+        <div className="size-12 shrink-0 overflow-hidden rounded-md border bg-muted">
+          {product.image && (
+            // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN, sizes vary
+            <img src={product.image} alt="" className="size-full object-cover" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-sm font-semibold">{product.title}</h2>
+          <p className="text-xs text-muted-foreground">
+            {failed ? "No briefs" : `${product.briefs.length} brief${product.briefs.length === 1 ? "" : "s"}`}
+            {product.priceLine ? ` · ${product.priceLine}` : ""}
+          </p>
+        </div>
+        {!failed && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" disabled={full || options.length === 0 || !!adding}>
+                {adding ? <Spinner className="size-3.5" /> : <PlusIcon className="size-3.5" />}
+                Add angle
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {options.map((a) => (
+                <DropdownMenuItem key={a} onSelect={() => onAdd(a)}>
+                  {ANGLE_LABELS[a]}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+
+      {failed && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-4 text-sm">
+          <span className="flex-1">Couldn&apos;t write briefs for {product.title}.</span>
+          <Button variant="outline" size="sm" onClick={onRetry} disabled={retrying}>
+            {retrying ? <Spinner className="size-3.5" /> : <RotateCwIcon className="size-3.5" />}
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {product.briefs.map((b) => (
+        <BriefCard
+          key={b.id}
+          brief={b}
+          priceLine={product.priceLine}
+          errors={errorsById.get(b.id) ?? {}}
+          saveError={saveErrors[b.id]}
+          canRemove={product.briefs.length > 1}
+          onEdit={(patch, delay) => onEdit(b.id, patch, delay)}
+          onRemove={() => onRemove(b.id)}
+        />
+      ))}
+
+      {adding && (
+        <div className="flex items-center gap-2 rounded-lg border p-4 text-sm text-muted-foreground">
+          <Spinner className="size-3.5" /> Writing a {ANGLE_LABELS[adding].toLowerCase()} brief…
+        </div>
+      )}
+      {groupError && <p className="text-xs text-destructive">{groupError}</p>}
+      {!failed && (full || options.length === 0) && !adding && (
+        <p className="text-xs text-muted-foreground">
+          {full ? `Up to ${LIMITS.briefsPerProduct.max} briefs per product.` : "Every allowed angle is in use."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function BriefCard({
+  brief,
+  priceLine,
+  errors,
+  saveError,
+  canRemove,
+  onEdit,
+  onRemove,
+}: {
+  brief: EditorBrief;
+  priceLine: string | null;
+  errors: FieldErrors;
+  saveError: string | undefined;
+  canRemove: boolean;
+  onEdit: (patch: Patch, delay?: number) => void;
+  onRemove: () => void;
+}) {
+  const id = (f: string) => `${brief.id}-${f}`;
+  const ctaWords = wordCount(brief.cta);
+  return (
+    <article className="space-y-3 rounded-lg border p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{ANGLE_LABELS[brief.angle]}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onRemove}
+          disabled={!canRemove}
+          title={canRemove ? undefined : "Each product keeps at least one brief"}
+        >
+          <Trash2Icon className="size-3.5" /> Remove
+        </Button>
+      </div>
+
+      <FieldRow
+        label="Headline"
+        htmlFor={id("headline")}
+        counter={`${brief.headline.trim().length}/${LIMITS.headlineMaxChars}`}
+        error={errors.headline}
+      >
+        <Input
+          id={id("headline")}
+          value={brief.headline}
+          aria-invalid={!!errors.headline}
+          onChange={(e) => onEdit({ headline: e.currentTarget.value })}
+        />
+      </FieldRow>
+
+      <FieldRow
+        label="CTA"
+        htmlFor={id("cta")}
+        counter={`${brief.cta.trim().length}/${LIMITS.ctaMaxChars} · ${ctaWords}/${LIMITS.ctaMaxWords} words`}
+        error={errors.cta}
+      >
+        <Input
+          id={id("cta")}
+          value={brief.cta}
+          aria-invalid={!!errors.cta}
+          onChange={(e) => onEdit({ cta: e.currentTarget.value })}
+        />
+      </FieldRow>
+
+      <div className="flex items-center justify-between gap-3 rounded-md bg-muted/50 px-3 py-2 text-sm">
+        <span className={cn(!brief.show_price && "text-muted-foreground line-through")}>
+          {priceLine ?? "No price for this product"}
+        </span>
+        <label className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            className="size-4 accent-foreground"
+            aria-label="Show price"
+            checked={brief.show_price}
+            disabled={!priceLine}
+            onChange={(e) => onEdit({ show_price: e.currentTarget.checked }, 0)}
+          />
+          Show price
+        </label>
+      </div>
+
+      <FieldRow
+        label="Scene"
+        htmlFor={id("scene")}
+        counter={`${brief.scene.trim().length}/${LIMITS.sceneMaxChars}`}
+        error={errors.scene}
+      >
+        <Textarea
+          id={id("scene")}
+          value={brief.scene}
+          rows={3}
+          aria-invalid={!!errors.scene}
+          onChange={(e) => onEdit({ scene: e.currentTarget.value })}
+          className="text-sm"
+        />
+      </FieldRow>
+
+      {saveError && <p className="text-xs text-destructive">{saveError}</p>}
+    </article>
+  );
+}
+
+function FieldRow({
+  label,
+  htmlFor,
+  counter,
+  error,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  counter: string;
+  error: string | undefined;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={htmlFor} className="text-xs font-medium text-muted-foreground">
+          {label}
+        </label>
+        <span className={cn("text-xs tabular-nums", error ? "text-destructive" : "text-muted-foreground")}>{counter}</span>
+      </div>
+      {children}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
