@@ -163,3 +163,82 @@ follows Realtime, so it shows the current step. The chat shows the saved
 first message and "Research is still running". When the brand leaves
 `researching`, the chat fetches the saved conversation a few times until
 the agent's reply is there.
+
+## Brand kit and setup
+**When the setup screen opens.** Research ends with the brand at
+`needs_confirmation`, and the agent's instructions tell it to sum up what it
+found and call `confirmSetup` (`src/lib/chat/tools.ts`). That tool has no
+`execute`: the call is saved in the chat with no result, the agent's turn
+ends, and the AI SDK waits for the browser to supply the result. The work
+panel (`src/components/workspace/workspace.tsx`) shows the setup screen
+whenever the brand is `needs_confirmation` (this also covers "Fill it in
+myself", where the agent never called the tool) or whenever a `confirmSetup`
+call is still waiting (a later campaign in `campaign_only` mode). On a phone
+the app switches to the Ads tab when the screen opens. The chat and the work
+panel share one `useChat` state (`use-workspace-chat.ts`), so the panel can
+see the waiting call and answer it.
+
+**What it shows** (`src/components/workspace/setup/`). `loadSetup` in
+`src/app/brands/[brandId]/setup-actions.ts` reads the saved kit, every
+product of the store, research's 3 picks (`brand_kits.sources`), and
+research's product ranking (for swap suggestions). The form then has:
+- **Brand**: logo candidates side by side plus Upload, name, colours (swatch
+  plus hex), fonts (read-only), one-liner (max 120), audience (summary and
+  segment chips), voice (3 adjectives, quoted sample lines), imagery style,
+  default CTA (max 20), proof points (max 5, with a link to their source) and
+  words to avoid. Each field has a badge from its provenance: Scraped,
+  Inferred: check this (highlighted), Missing (empty, highlighted) or You
+  (after an edit). Editing a field turns its badge to You; the words to avoid
+  are always "Asked" and don't change the voice's badge.
+- **Left out of your brand**: the time-limited promotions research set aside,
+  each with "Use as this campaign's offer", which copies it into the offer.
+- **This campaign**: name (prefilled "Brand · Month"), goal, offer (empty;
+  code and end date appear once there's offer text), and the product cards
+  with Swap, Remove (down to 1) and Add product (up to 5). Swap and Add open
+  a searchable picker over the whole catalog; sold-out products, products
+  already in the campaign and products with no photo can't be picked.
+
+**Checks while it's open.**
+- When it opens, `refreshAvailability` asks Shopify (`/products/<handle>.js`)
+  whether each picked product is still in stock and saves any change. A sold
+  out card shows "Sold out" and offers the best-ranked product that's in stock.
+- Confirm is disabled, with the reason next to it, while the name, the
+  one-liner or the products are empty, a colour isn't a hex code, or a proof
+  point is blank. Missing colours are only a prompt.
+- A logo that's missing or narrower than 200 px gets a notice; it isn't
+  required (v1 ads don't use the logo).
+- **Upload** sends the file through a server action (PNG, JPEG or WebP, max
+  3 MB), which measures it, stores it at
+  `{owner_id}/brands/{brand_id}/logo.{ext}` in `ad-images` with the secret
+  key, and adds it to the kit's candidates at once so it survives a reload.
+
+**Confirm** runs the `confirmSetup` server action as the visitor (RLS
+applies). In order: it writes the campaign (its id comes from the screen, so
+Retry rewrites the same campaign), replaces its `campaign_products` (position
+and reason), updates the kit (provenance `user` for edited fields,
+`confirmed_at`), and sets the brand to `ready`. If any step fails it deletes
+the campaign again and the screen shows the error with Retry, keeping the
+edits. Then it gives every waiting `confirmSetup` call in the saved chat the
+output `{ campaignId }`. In the browser, the waiting call in the newest
+message gets the same output with `addToolOutput`, and `useChat` sends it
+straight away (`sendAutomaticallyWhen`), so the agent carries on and names
+the campaign. If the waiting call isn't in the newest message (the user
+chatted meanwhile) or there is none, the browser sends "I've confirmed the
+setup." instead. The panel then shows the campaign; the brief editor
+(E5) replaces that.
+
+**Chatting while it's open.** The saved call stays without a result, which
+the model provider would reject. So for the model only, the chat route gives
+a waiting call that has later messages after it a placeholder result ("still
+open"); what's saved is unchanged.
+
+**Leaving and coming back.** Nothing but the logo upload is saved before
+Confirm, so a reload reopens the screen from the saved kit and research's
+picks. The waiting tool call is in the saved chat, so the agent's turn picks
+up where it was.
+
+**Campaign-only mode** (for later campaigns, spec §2.4): the brand shows as a
+read-only summary with "Edit brand", which opens the full brand form; only
+then is the kit saved too. "Left out of your brand" isn't shown. The New
+campaign button and fresh product picks come with E10 (#37); for now the
+agent opens it when asked for a new campaign, starting from research's picks.

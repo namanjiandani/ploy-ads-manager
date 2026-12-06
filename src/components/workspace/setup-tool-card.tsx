@@ -1,0 +1,41 @@
+"use client";
+
+import { CheckIcon, ClipboardListIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { ChatUIMessage } from "@/lib/chat/tools";
+
+type SetupPart = Extract<ChatUIMessage["parts"][number], { type: "tool-confirmSetup" }>;
+
+/**
+ * The `confirmSetup` call in the chat (pause 1, spec §2.1). The screen itself
+ * is in the work panel; this card says so, and on a phone opens that tab.
+ */
+export function SetupToolCard({ part, onShowPanel }: { part: SetupPart; onShowPanel: () => void }) {
+  if (part.state === "output-available") {
+    return (
+      <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+        <CheckIcon className="size-3.5 shrink-0" />
+        <span>Setup confirmed</span>
+      </div>
+    );
+  }
+  if (part.state === "output-error") {
+    return <p className="text-sm text-muted-foreground">Setup was closed without confirming.</p>;
+  }
+  const campaignOnly = part.input?.mode === "campaign_only";
+  return (
+    <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
+      <div className="flex items-start gap-2">
+        <ClipboardListIcon className="mt-0.5 size-3.5 shrink-0" />
+        <span>
+          {campaignOnly
+            ? "Set up the new campaign in the panel, then click Confirm."
+            : "Check your brand and products in the panel, then click Confirm."}
+        </span>
+      </div>
+      <Button size="sm" variant="outline" className="md:hidden" onClick={onShowPanel}>
+        Open setup
+      </Button>
+    </div>
+  );
+}
