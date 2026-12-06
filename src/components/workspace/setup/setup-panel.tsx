@@ -172,7 +172,7 @@ function SetupForm({
     <div className="flex min-h-full flex-col">
       <div className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 sm:p-8">
         <div className="space-y-1">
-          <h1 className="text-lg font-semibold">{mode === "campaign_only" ? "New campaign" : "Check your brand"}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{mode === "campaign_only" ? "New campaign" : "Check your brand"}</h1>
           <p className="text-sm text-muted-foreground">
             {mode === "campaign_only"
               ? "Pick the products and an offer for this campaign. Nothing is generated until you confirm."
@@ -218,7 +218,7 @@ function SetupForm({
         </section>
       </div>
 
-      <div className="sticky bottom-0 border-t bg-background/95 backdrop-blur">
+      <div className="sticky bottom-0 border-t bg-card/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 p-4 sm:flex-row sm:items-center sm:px-8">
           <div className="min-w-0 flex-1 text-sm">
             {saveError ? (
@@ -234,7 +234,7 @@ function SetupForm({
               Cancel
             </Button>
           )}
-          <Button onClick={confirm} disabled={saving || chatBusy || problems.length > 0}>
+          <Button size="pill" onClick={confirm} disabled={saving || chatBusy || problems.length > 0}>
             {saving && <Spinner />}
             {saveError ? "Retry" : "Looks right: write briefs"}
           </Button>
@@ -248,7 +248,7 @@ function SetupForm({
 function BrandSummary({ kit }: { kit: KitDraft }) {
   const colors = Object.values(kit.colors).filter((c): c is string => !!c);
   return (
-    <div className="flex gap-4 rounded-lg border p-4">
+    <div className="flex gap-4 rounded-xl border bg-card p-4 shadow-card">
       {kit.logo && (
         // eslint-disable-next-line @next/next/no-img-element -- remote store image
         <img src={kit.logo.url} alt="" className="size-14 shrink-0 rounded-md border object-contain" />

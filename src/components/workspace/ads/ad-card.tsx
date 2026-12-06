@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
 import type { LibraryAd } from "@/lib/jobs/library-types";
@@ -121,13 +122,13 @@ export function AdCard({
         )}
 
         {approved && (
-          <span className="pointer-events-none absolute top-2 right-2 z-[2] flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">
-            <Check className="size-3" aria-hidden /> Approved
-          </span>
+          <Badge variant="ok" className="pointer-events-none absolute top-2 right-2 z-[2]">
+            <Check aria-hidden /> Approved
+          </Badge>
         )}
         {ad.status === "ready" && ad.warning && (
           <span
-            className="pointer-events-none absolute top-2 left-2 z-[2] flex max-w-[85%] items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"
+            className="pointer-events-none absolute top-2 left-2 z-[2] flex max-w-[85%] items-center gap-1 rounded-full bg-status-check px-2 py-0.5 text-xs font-semibold text-status-check-foreground"
             title={ad.warning}
           >
             <AlertTriangle className="size-3 shrink-0" aria-hidden />
@@ -137,7 +138,7 @@ export function AdCard({
       </div>
 
       <div className="space-y-1">
-        {angle && <span className="inline-block rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{angle}</span>}
+        {angle && <Badge variant="quiet">{angle}</Badge>}
         {ad.headline && <p className="line-clamp-2 text-sm">{ad.headline}</p>}
       </div>
     </article>

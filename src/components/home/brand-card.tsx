@@ -27,7 +27,7 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
   return (
     <Link
       href={`/brands/${brand.id}`}
-      className="group flex items-center gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="group flex items-center gap-4 rounded-xl border bg-card p-4 shadow-card transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <BrandLogo name={brand.name} url={brand.logoUrl} />
       <div className="min-w-0 flex-1 space-y-0.5">

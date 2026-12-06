@@ -274,7 +274,7 @@ export function BriefEditor({
       <div className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 sm:p-8">
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">{data.campaign.name}</p>
-          <h1 className="text-lg font-semibold">Check the briefs, then Generate</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Check the briefs, then Generate</h1>
           <p className="text-sm text-muted-foreground">
             One ad per brief. Edits save as you type{data.campaign.offer ? `. Offer: ${data.campaign.offer}` : ""}.
           </p>
@@ -299,7 +299,7 @@ export function BriefEditor({
         ))}
       </div>
 
-      <div className="sticky bottom-0 border-t bg-background/95 backdrop-blur">
+      <div className="sticky bottom-0 border-t bg-card/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-3 p-3 sm:px-8">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">
@@ -311,6 +311,7 @@ export function BriefEditor({
             Cancel
           </Button>
           <Button
+            size="pill"
             onClick={async () => {
               if (!(await flush())) return;
               onGenerate();
@@ -449,7 +450,7 @@ function BriefCard({
   const id = (f: string) => `${brief.id}-${f}`;
   const ctaWords = wordCount(brief.cta);
   return (
-    <article className="space-y-3 rounded-lg border p-4">
+    <article className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
       <div className="flex items-center justify-between gap-2">
         <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{ANGLE_LABELS[brief.angle]}</span>
         <Button

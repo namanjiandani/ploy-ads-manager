@@ -26,7 +26,7 @@ export function SetAsideList({
 }) {
   if (items.length === 0) return null;
   return (
-    <section className="space-y-3 rounded-lg border p-4">
+    <section className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
       <div className="space-y-1">
         <h2 className="text-sm font-semibold">Left out of your brand</h2>
         <p className="text-sm text-muted-foreground">
@@ -152,7 +152,7 @@ export function CampaignSection({
             return (
               <li
                 key={cp.product_id}
-                className={cn("flex flex-col overflow-hidden rounded-lg border", !p.available && "border-destructive/50")}
+                className={cn("flex flex-col overflow-hidden rounded-xl border bg-card shadow-card", !p.available && "border-destructive/50")}
               >
                 <div className="relative aspect-square bg-muted">
                   {p.image && (

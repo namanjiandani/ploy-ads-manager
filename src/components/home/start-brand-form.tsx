@@ -41,7 +41,7 @@ export function StartBrandForm({ autoFocus = false }: { autoFocus?: boolean }) {
   return (
     <div className="w-full space-y-3">
       <form
-        className="flex flex-col gap-2 sm:flex-row"
+        className="flex flex-col gap-2 rounded-3xl border bg-card p-2 shadow-card focus-within:ring-3 focus-within:ring-ring/20 sm:flex-row sm:rounded-full"
         onSubmit={(e) => {
           e.preventDefault();
           submit(url);
@@ -68,9 +68,9 @@ export function StartBrandForm({ autoFocus = false }: { autoFocus?: boolean }) {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "store-url-error" : undefined}
           disabled={pending}
-          className="h-11 text-base md:text-base"
+          className="h-11 border-0 bg-transparent px-4 text-base shadow-none focus-visible:ring-0 md:text-base"
         />
-        <Button type="submit" size="lg" className="h-11 px-5" disabled={pending || !url.trim()}>
+        <Button type="submit" size="pill" className="h-11 px-5" disabled={pending || !url.trim()}>
           {pending ? (
             <>
               <Spinner /> Checking store

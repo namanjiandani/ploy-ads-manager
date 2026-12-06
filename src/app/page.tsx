@@ -21,11 +21,11 @@ async function HomeContent() {
   return (
     <div className="space-y-10">
       <section className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Make ads for a store</h1>
+        <h1 className="font-display text-4xl sm:text-5xl">Make ads for a store</h1>
         <StartBrandForm />
       </section>
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Your brands</h2>
+        <h2 className="eyebrow">Your brands</h2>
         <ul className="grid gap-3">
           {brands.map((brand) => (
             <li key={brand.id}>
@@ -39,25 +39,20 @@ async function HomeContent() {
 }
 
 function EmptyState() {
-  const steps = ["We read your store", "you check the brand", "you approve ads"];
+  const steps = [
+    ["Read", "We read your store"],
+    ["Check", "You check the brand"],
+    ["Approve", "You approve the ads"],
+  ];
   return (
     <div className="flex flex-1 flex-col justify-center gap-8 pb-16">
-      <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-        Turn your store into ads you&apos;d actually run.
-      </h1>
+      <h1 className="font-display text-5xl text-balance sm:text-7xl">Turn your store into ads you&apos;d actually run.</h1>
       <StartBrandForm autoFocus />
-      <ol className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-0">
-        {steps.map((step, i) => (
-          <li key={step} className="flex items-center">
-            <span className="mr-2 flex size-5 items-center justify-center rounded-full border text-xs">
-              {i + 1}
-            </span>
-            {i === 0 ? step : step.charAt(0).toUpperCase() + step.slice(1)}
-            {i < steps.length - 1 && (
-              <span aria-hidden className="mx-3 hidden sm:inline">
-                →
-              </span>
-            )}
+      <ol className="flex flex-col gap-3 text-sm sm:flex-row sm:gap-8">
+        {steps.map(([label, step]) => (
+          <li key={label} className="flex flex-col gap-0.5">
+            <span className="eyebrow">{label}</span>
+            {step}
           </li>
         ))}
       </ol>
