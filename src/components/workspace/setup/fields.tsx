@@ -28,8 +28,8 @@ export function ProvenanceBadge({ badge }: { badge: Badge }) {
 
 /**
  * One row of the setup form: label, badge, the control and an optional
- * note. "Inferred" and "Missing" fields are highlighted so the eye goes
- * there first.
+ * note. "Inferred" and "Missing" fields get a 2 px rule in their status
+ * colour (R6 §3.2), and `data-badge` lets the summary bar jump to them.
  */
 export function Field({
   label,
@@ -46,14 +46,15 @@ export function Field({
   error?: string | null;
   children: ReactNode;
 }) {
-  const highlight = badge === "inferred" || badge === "missing";
   return (
     <div
+      data-badge={badge}
+      // Scrolled to from the summary bar: leave room for the sticky bits.
+      tabIndex={-1}
       className={cn(
-        "space-y-2 rounded-lg p-3 -mx-3",
-        badge === "inferred" && "bg-amber-50/70 dark:bg-amber-950/20",
-        badge === "missing" && "bg-red-50/70 dark:bg-red-950/20",
-        !highlight && "py-2",
+        "-ml-3.5 scroll-mt-20 space-y-2 border-l-2 border-transparent py-2.5 pl-3 outline-none",
+        badge === "inferred" && "border-status-check-foreground/60",
+        badge === "missing" && "border-status-missing-foreground/60",
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -142,4 +143,57 @@ export function Counter({ value, max }: { value: string; max: number }) {
       {value.length}/{max}
     </span>
   );
+}
+
+/**
+ * "4 to check · 1 missing" (R6 §3.2). Each count is a button that scrolls to
+ * the next field with that badge, wrapping around.
+ */
+export function CheckSummary({ toCheck, missing }: { toCheck: number; missing: number }) {
+  const [next, setNext] = useState<Record<"inferred" | "missing", number>>({ inferred: 0, missing: 0 });
+  if (!toCheck && !missing) {
+    return <p className="text-sm text-muted-foreground">Everything was read from your store. Give it a quick look.</p>;
+  }
+  const jump = (badge: "inferred" | "missing") => {
+    const fields = document.querySelectorAll<HTMLElement>(`[data-badge="${badge}"]`);
+    if (!fields.length) return;
+    const el = fields[next[badge] % fields.length];
+    scrollPanelTo(el);
+    el.focus({ preventScroll: true });
+    setNext((n) => ({ ...n, [badge]: n[badge] + 1 }));
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      {toCheck > 0 && (
+        <button type="button" onClick={() => jump("inferred")} className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none">
+          <UiBadge variant="check" className="h-6 px-2.5 text-xs">
+            {toCheck} to check
+          </UiBadge>
+        </button>
+      )}
+      {missing > 0 && (
+        <button type="button" onClick={() => jump("missing")} className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none">
+          <UiBadge variant="missing" className="h-6 px-2.5 text-xs">
+            {missing} missing
+          </UiBadge>
+        </button>
+      )}
+      <span className="text-muted-foreground">Click a count to jump to the next one.</span>
+    </div>
+  );
+}
+
+/**
+ * Scroll the nearest scrolling ancestor (the work panel) so `el` sits near
+ * its top. Not `scrollIntoView`, which also scrolls the page and hides the
+ * workspace header.
+ */
+export function scrollPanelTo(el: HTMLElement, offset = 80) {
+  let box = el.parentElement;
+  while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) {
+    box = box.parentElement;
+  }
+  if (!box) return;
+  const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - offset;
+  box.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
