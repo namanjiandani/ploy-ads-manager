@@ -452,3 +452,11 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - The tab title reads "Researching… · domain" while research runs.
 - **Why:** R6 §3.1. A minute of spinners with no sense of "how long" or "what did it find" is the slowest-feeling part of the app.
 - **Rejected:** writing colours and fonts to the kit at the branding step so they could show mid-run. That changes the research pipeline's save order for a cosmetic gain.
+
+## 2026-12-06: Story preview and the rail, as built (#69)
+- **Decision:** This implements the 2026-12-06 R6 decision above.
+  - `SAFE_BAND.rail = { x: 0.79, y: 0.6 }`. `safeBandPx` returns `railX` and `railY`, and one sentence of prompt text covers both generate and edit.
+  - The OCR check adds an `out_of_band: "rail"` value with its own warning.
+  - The drawer's overlay is one of Off, Safe area and Story preview. Story preview's brand name, logo and default CTA come from `loadAdDetail`.
+- **Why:** As decided. Each place reads the same config, so they can't drift.
+- **Rejected:** a separate `RAIL` constant. Keeping it inside `SAFE_BAND` means every reader of the band sees it.

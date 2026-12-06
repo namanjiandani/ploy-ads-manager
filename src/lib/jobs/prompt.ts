@@ -29,7 +29,15 @@ export function safeBandPx({ width, height }: { width: number; height: number })
   const top = Math.ceil((height * SAFE_BAND.top) / 5) * 5;
   const bottom = Math.floor((height * (1 - SAFE_BAND.bottom)) / 5) * 5;
   const side = Math.ceil((width * SAFE_BAND.side) / 5) * 5;
-  return { top, bottom, side };
+  // The Reels button rail: below railY, text stays left of railX.
+  const railX = Math.floor((width * SAFE_BAND.rail.x) / 5) * 5;
+  const railY = Math.ceil((height * SAFE_BAND.rail.y) / 5) * 5;
+  return { top, bottom, side, railX, railY };
+}
+
+/** The band as one prompt sentence, shared by generate and edit. */
+function bandSentence(band: ReturnType<typeof safeBandPx>): string {
+  return `Every piece of text must sit between y=${band.top} and y=${band.bottom} and at least ${band.side} px from the left and right edges; below y=${band.railY}, keep text left of x=${band.railX}, where the app's side buttons sit.`;
 }
 
 export function imagePrompt(input: ImagePromptInput): string {
@@ -67,7 +75,7 @@ export function imagePrompt(input: ImagePromptInput): string {
     `Below it, between 45% and 63% of the image height (y=${button.top} to y=${button.bottom}), render a rounded pill-shaped button filled with ${buttonColour} containing exactly the text "${input.brief.cta}" in a clean, legible sans-serif with strong contrast.`,
     input.priceText &&
       `Directly above the button, inside the same area, render exactly this price line in smaller type: "${input.priceText}".`,
-    `The app's profile bar covers the top 14% and its buttons cover the bottom 35% of the screen, so text there is hidden. Every piece of text must sit between y=${band.top} and y=${band.bottom} (14% to 65% of the height) and at least ${band.side} px from the left and right edges. The bottom 35% (below y=${band.bottom}) shows only the scene, never text: if the product sits in the middle of the frame, place the button over the scene above y=${band.bottom} rather than below the product.`,
+    `The app's profile bar covers the top 14% and its buttons cover the bottom 35% of the screen, so text there is hidden. Every piece of text must sit between y=${band.top} and y=${band.bottom} (14% to 65% of the height) and at least ${band.side} px from the left and right edges; below y=${band.railY}, keep text left of x=${band.railX}, where the app's side buttons sit. The bottom 35% (below y=${band.bottom}) shows only the scene, never text: if the product sits in the middle of the frame, place the button over the scene above y=${band.bottom} rather than below the product.`,
     "Integrate the type naturally into the scene lighting.",
     `No other text, logos, watermarks or UI anywhere in the image${input.priceText ? " besides the headline, the button and the price line" : " besides the headline and the button"}.`,
   ]
@@ -141,6 +149,6 @@ export function editPrompt(input: {
   return [
     `Edit this image. ${sentence(input.instruction)} If you change text, set it in the same font, colour, size and style as the current text.`,
     `Keep the product, scene, lighting, colours, layout and everything else exactly the same. After the edit the image shows exactly this text and no other: ${text}.`,
-    `The image is ${input.size.width}x${input.size.height} pixels. Every piece of text must sit between y=${band.top} and y=${band.bottom} and at least ${band.side} px from the left and right edges.`,
+    `The image is ${input.size.width}x${input.size.height} pixels. ${bandSentence(band)}`,
   ].join("\n\n");
 }

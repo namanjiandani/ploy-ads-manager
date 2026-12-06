@@ -42,7 +42,7 @@ const EXAMPLES: Example[] = [
  * Two example ads in a 9:16 frame with Instagram Reels-style controls drawn
  * over them, and the safe area from `SAFE_BAND` (passed in by the page; spec §6.3) on top.
  */
-export type Band = { top: number; bottom: number; side: number };
+export type Band = { top: number; bottom: number; side: number; rail: { x: number; y: number } };
 
 export function SafeAreaDemo({ band }: { band: Band }) {
   const [showUi, setShowUi] = useState(true);
@@ -127,16 +127,22 @@ function Phone({ example, band, showUi, showBand }: { example: Example; band: Ba
 
 /** Shades what the app covers and outlines what stays visible. */
 function BandOverlay({ band }: { band: Band }) {
-  const { top, bottom, side } = band;
+  const { top, bottom, side, rail } = band;
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
       <div className="absolute inset-x-0 top-0 bg-red-500/20" style={{ height: pct(top) }} />
       <div className="absolute inset-x-0 bottom-0 bg-red-500/20" style={{ height: pct(bottom) }} />
       <div className="absolute left-0 bg-red-500/20" style={{ top: pct(top), bottom: pct(bottom), width: pct(side) }} />
       <div className="absolute right-0 bg-red-500/20" style={{ top: pct(top), bottom: pct(bottom), width: pct(side) }} />
+      {/* The Reels side buttons: the band steps in around them (spec §6.3). */}
+      <div className="absolute bg-red-500/20" style={{ top: pct(rail.y), bottom: pct(bottom), left: pct(rail.x), right: pct(side) }} />
       <div
-        className="absolute border-2 border-dashed border-emerald-600"
-        style={{ top: pct(top), bottom: pct(bottom), left: pct(side), right: pct(side) }}
+        className="absolute border-2 border-b-0 border-dashed border-emerald-600"
+        style={{ top: pct(top), height: pct(rail.y - top), left: pct(side), right: pct(side) }}
+      />
+      <div
+        className="absolute border-2 border-t-0 border-dashed border-emerald-600"
+        style={{ top: pct(rail.y), bottom: pct(bottom), left: pct(side), right: pct(1 - rail.x) }}
       />
       <span className="absolute right-[7%] rounded bg-emerald-600 px-1 text-[10px] font-medium text-white" style={{ top: `calc(${pct(top)} + 4px)` }}>
         safe area

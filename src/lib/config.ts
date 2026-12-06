@@ -40,5 +40,6 @@ export const IMAGE_MODELS = {
 export const COST_BUFFER = 1.2; // concurrent runs billed ~20% above per-image price [S2]
 
 // §6.3 Safe band (Meta Stories and Reels) [D1.1, S2]
-export const SAFE_BAND = { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01 };
-// On 1080x1920: text allowed in y 269..1248, x 65..1015.
+export const SAFE_BAND = { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01, rail: { x: 0.79, y: 0.6 } };
+// On 1080x1920: text allowed in y 269..1248, x 65..1015, and below y 1152
+// only left of x 853: Reels' like/comment/share rail sits there [R6, Adkit].
