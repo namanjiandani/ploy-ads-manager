@@ -22,25 +22,26 @@ export type Account = {
   brandNames: string[];
 };
 
-const INBOX = "Check your inbox to finish saving your work.";
-const SIGN_IN_INBOX = "Check your inbox for a sign-in link.";
+const MIN_PASSWORD = 8;
 
 /**
- * Home's account line (spec §1.2, §3.5, R7 D10). Anonymous: "Save your work"
- * links an email to this anonymous user, so `auth.uid()` and every row stay
- * the same, and "Get a sign-in link" opens a saved workspace in this browser.
- * Linked: "Signed in as <email>" and Sign out.
+ * Home's account line (spec §1.2, §3.5, R7 D10, revised to email and password). No email
+ * is sent: Supabase's "Confirm email" is off, so an email and password saved
+ * on the anonymous user take effect at once.
+ * - Anonymous: "Save your work" adds an email and password to this anonymous
+ *   user, so `auth.uid()` and every row stay the same. "Sign in" opens a saved
+ *   workspace in this browser.
+ * - Saved: "Signed in as <email>" and Sign out.
  */
 export function SaveYourWork({ account }: { account: Account }) {
   const router = useRouter();
   const [mode, setMode] = useState<"idle" | "save" | "signin">("idle");
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState<string | null>(null);
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [busy, startBusy] = useTransition();
-  const redirect = () => `${window.location.origin}/auth/confirm`;
-  // `/auth/confirm` sends a used or expired link here.
+  // `/auth/confirm` (kept for when email links come back) sends a bad link here.
   const linkFailed = useSearchParams().get("auth") === "failed";
 
   if (account.email) {
@@ -70,57 +71,52 @@ export function SaveYourWork({ account }: { account: Account }) {
   const save = () =>
     startBusy(async () => {
       setError(null);
-      const { error } = await createClient().auth.updateUser({ email: email.trim() }, { emailRedirectTo: redirect() });
-      if (!error) return setSent(INBOX);
-      console.error("[auth] link email failed", error.message);
-      setError(
-        /already|registered|exists/i.test(error.message)
-          ? "That email already has a saved workspace. Use “Get a sign-in link” to open it."
-          : "We couldn't send the email. Check the address and try again.",
-      );
+      const { data, error } = await createClient().auth.updateUser({ email: email.trim(), password });
+      if (error) {
+        console.error("[auth] save email failed", error.message);
+        return setError(
+          /already|registered|exists/i.test(error.message)
+            ? "That email already has a saved workspace. Use Sign in to open it."
+            : /password/i.test(error.message)
+              ? error.message
+              : "We couldn't save that. Check the email and try again.",
+        );
+      }
+      // With "Confirm email" on, Supabase would hold the email until a link
+      // is clicked, and no email can be sent. Say so instead of pretending.
+      if (data.user?.email?.toLowerCase() !== email.trim().toLowerCase()) {
+        return setError("The email is waiting for confirmation, which this demo can't send. Ask the app owner.");
+      }
+      setPassword("");
+      router.refresh();
     });
 
   const signIn = () =>
     startBusy(async () => {
       setError(null);
       setConfirmLeave(false);
-      const { error } = await createClient().auth.signInWithOtp({
-        email: email.trim(),
-        options: { shouldCreateUser: false, emailRedirectTo: redirect() },
-      });
-      // An unknown email gets the same answer, so the form doesn't reveal
-      // which emails have a workspace. Only rate limits are worth saying.
-      if (error) console.error("[auth] sign-in link failed", error.message);
-      if (error && /rate|too many/i.test(error.message)) return setError("Too many emails. Try again in a few minutes.");
-      setSent(SIGN_IN_INBOX);
+      const { error } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
+      if (error) {
+        console.error("[auth] sign in failed", error.message);
+        // One message for a wrong password and an unknown email, so the form
+        // doesn't reveal which emails have a workspace.
+        return setError(
+          /rate|too many/i.test(error.message)
+            ? "Too many tries. Wait a few minutes."
+            : "That email and password don't match a saved workspace.",
+        );
+      }
+      setPassword("");
+      router.refresh();
     });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || password.length < MIN_PASSWORD) return;
     if (mode === "save") save();
     else if (account.brandNames.length) setConfirmLeave(true);
     else signIn();
   };
-
-  if (sent) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {sent}{" "}
-        <Button
-          variant="link"
-          size="sm"
-          className="h-auto p-0"
-          onClick={() => {
-            setSent(null);
-            setMode("idle");
-          }}
-        >
-          Use another email
-        </Button>
-      </p>
-    );
-  }
 
   if (mode === "idle") {
     return (
@@ -136,7 +132,7 @@ export function SaveYourWork({ account }: { account: Account }) {
         <span className="text-muted-foreground">
           Already saved your work?{" "}
           <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setMode("signin")}>
-            Get a sign-in link
+            Sign in
           </Button>
         </span>
       </div>
@@ -147,8 +143,8 @@ export function SaveYourWork({ account }: { account: Account }) {
     <form onSubmit={submit} className="space-y-2">
       <p className="text-sm text-muted-foreground">
         {mode === "save"
-          ? "Add your email to keep these brands and ads, and to open them in another browser."
-          : "We'll email you a link that opens your saved work in this browser."}
+          ? "Add an email and password to keep these brands and ads, and to open them in another browser."
+          : "Open your saved brands and ads in this browser."}
       </p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
@@ -161,12 +157,22 @@ export function SaveYourWork({ account }: { account: Account }) {
           value={email}
           onChange={(e) => setEmail(e.currentTarget.value)}
         />
+        <Input
+          type="password"
+          required
+          minLength={MIN_PASSWORD}
+          autoComplete={mode === "save" ? "new-password" : "current-password"}
+          placeholder={mode === "save" ? `Password (${MIN_PASSWORD}+ characters)` : "Password"}
+          aria-label="Password"
+          value={password}
+          onChange={(e) => setPassword(e.currentTarget.value)}
+        />
         <div className="flex gap-2">
           <Button type="button" variant="ghost" onClick={() => setMode("idle")} disabled={busy}>
             Cancel
           </Button>
-          <Button type="submit" disabled={busy || !email.trim()}>
-            {mode === "save" ? "Save" : "Send link"}
+          <Button type="submit" disabled={busy || !email.trim() || password.length < MIN_PASSWORD}>
+            {mode === "save" ? "Save" : "Sign in"}
           </Button>
         </div>
       </div>
@@ -190,7 +196,7 @@ export function SaveYourWork({ account }: { account: Account }) {
               Cancel
             </Button>
             <Button onClick={signIn} disabled={busy}>
-              Send the link anyway
+              Sign in anyway
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -759,3 +759,22 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - Supabase's built-in sender. It only reaches the project team's addresses and is rate-limited.
   - Postmark. It was the other option offered; it needs an account approval step before sending to outside addresses.
+
+## 2026-12-06: Save your work uses email and password, not a magic link (#104; revises R7 D10)
+- **Decision:**
+  - "Save your work" calls `updateUser({ email, password })` on the anonymous user.
+  - "Sign in" calls `signInWithPassword`.
+  - Supabase Auth's "Confirm email" is off, so no email is ever sent and no SMTP provider is needed.
+  - `auth.uid()` still doesn't change, so R7 D10's core holds: one identity follows the user across browsers.
+- **Why:**
+  - The owner has no Resend account or sending domain.
+  - Supabase's built-in sender only reaches the project team, so a reviewer could never get a magic link.
+  - Email and password is the smallest change that makes the brand kit persist across browsers in the demo.
+  - This replaces the "Resend as SMTP sender" entry above, which was logged by mistake and isn't in effect.
+- **Accepted for the demo:**
+  - The email isn't verified, so anyone can save under any address.
+  - There's no password reset.
+  - Turning on SMTP and email confirmation later changes no data. `/auth/confirm` already handles token-hash and PKCE links for that.
+- **Rejected:**
+  - A magic link through the built-in sender. It doesn't reach outside addresses.
+  - A secret "restore link" without an account. It means custom token handling, with weaker security than a password.
