@@ -113,6 +113,12 @@ says.
 4. If the browser goes away mid-reply, the server carries on:
    `consumeStream()` keeps the model running, and a second copy of the reply
    stream is read to the end inside `after()`, so the save still happens.
+5. Leaving the workspace inside the app (All brands, Back) doesn't stop the
+   reply. With Cache Components, Next hides the old page instead of
+   unmounting it, which runs React effect cleanups. `useChat` aborts its
+   request on cleanup when it made the `Chat` itself, so the workspace makes
+   its own `Chat` and passes it in: the hidden page keeps reading its
+   stream, and coming back shows where the reply is now.
 
 **The research tool** (`researchStore`, `src/lib/research/run.ts`) is an
 async generator. Each `yield` is a progress snapshot that streams into the
@@ -162,7 +168,9 @@ brand stays `researching` without updates; after 5 minutes the panel shows
 follows Realtime, so it shows the current step. The chat shows the saved
 first message and "Research is still running". When the brand leaves
 `researching`, the chat fetches the saved conversation a few times until
-the agent's reply is there.
+the agent's reply is there. The same covers a stream that dropped (network,
+laptop asleep): the tab already has the reply with older parts, so the
+check compares the last message, not only the count.
 
 ## Brand kit and setup
 **When the setup screen opens.** Research ends with the brand at

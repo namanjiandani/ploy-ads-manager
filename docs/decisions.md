@@ -471,3 +471,9 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - The header stays on one line: the back link is an icon, the name truncates, and New campaign is a + icon.
 - **Why:** R6 §2.3. When the agent paused, nothing moved on screen, and on phones the Ads tab gave no hint that it was waiting.
 - **Rejected:** a CSS class toggled for the pulse. Replaying it needs a remount or a class dance; `animate()` replays on every call and needs no stylesheet.
+
+## 2026-12-06: The workspace owns its `Chat` instance (#93)
+- **Decision:** `useWorkspaceChat` creates the `Chat` (`@ai-sdk/react`) in a `useState` initializer and calls `useChat({ chat })`, instead of passing `ChatInit` options to `useChat`. The research-ended refetch also replaces the local copy when the saved last message differs, not only when there are more saved messages.
+- **Why:** `cacheComponents: true` hides a page we navigate away from in React `<Activity>`, which runs effect cleanups. `useChat` calls `chat.stop()` on cleanup for a chat it made, so going to All brands and back mid-research aborted the browser's stream and froze the tool part at its last preliminary output (brand `deb81818-…`, 22:01 UTC; Vercel logs show `GET /` at 22:01:23 while the research request ran on). `useChat` never stops an externally managed `Chat`. The old count check missed this case because the frozen copy had the same number of messages as the saved chat.
+- **Rejected:** a `bfcacheId` key or `resume: true` with a resumable stream store. The key remounts and drops the stream anyway; resumable streams need a Redis-like store we don't have, for a case where the request never actually has to end. Turning off `cacheComponents` changes every route for one hook.
+- **Trade-off:** the stream also keeps going after the page is really evicted (Next keeps 3 routes). It ends when the server's turn ends, which happens either way.
