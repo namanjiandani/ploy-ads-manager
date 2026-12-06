@@ -261,6 +261,32 @@ either (reason written in code, such as "New arrival"). A product from the
 last campaign only comes back if the catalog runs out. The name gets a
 number when the month's name is taken ("Loopy · December 2").
 
+## Brand-level tabs and the Brand kit tab
+Once the kit is approved, the work panel has three tabs above it: Campaigns,
+Approved and Brand kit (R7 D1, `brand-tabs.tsx`). The tab is in the URL as
+`?view=approved|kit` (no `view` means Campaigns), so Back and a reload keep
+it. Opening a campaign from the switcher clears `view`. The tabs hide
+whenever a pause or the agent holds the panel (setup, brief editor, writing
+briefs), and those always win over the tab.
+
+The header shows a **kit chip** (logo, name, up to 3 swatches; on a phone
+just the logo and name). It opens the Brand kit tab.
+
+**The Brand kit tab** (`brand-kit-panel.tsx`):
+- It loads the kit with `loadKit` (`kit-actions.ts`) and shows the same
+  fields and provenance badges as the setup screen. Both use `useKitForm`
+  (`setup/use-kit-form.ts`) and `kitDraftFrom`/`kitUpdate`
+  (`lib/setup/kit-draft.ts`), so they badge, validate and save the kit the
+  same way.
+- It is read-only until **Edit**: the fields sit in a disabled `fieldset`.
+- **Save brand kit** calls `saveKit`. It refuses a draft kit, marks edited
+  fields `user` and sets `kit_updated_at`, then returns the new summary for
+  the chip.
+
+From the new-campaign screen, the kit line's **Edit** shows the Brand kit tab
+over the screen. The screen stays mounted (hidden), so campaign edits
+survive **Back to the new campaign**.
+
 ## Briefs
 **Writing them.** When Confirm resumes the agent, it calls `writeBriefs`
 (`src/lib/briefs/write.ts`) with the new campaign. For each of the

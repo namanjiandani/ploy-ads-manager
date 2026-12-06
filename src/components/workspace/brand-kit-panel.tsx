@@ -1,0 +1,188 @@
+"use client";
+
+import { ArrowLeftIcon } from "lucide-react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { loadKit, saveKit } from "@/app/brands/[brandId]/kit-actions";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import type { Provenance } from "@/lib/brand-kit";
+import { kitStatusLine, type KitSummary } from "@/lib/kit-summary";
+import type { KitDraft } from "@/lib/setup/types";
+import { NotesList } from "./notes-list";
+import { BrandSection } from "./setup/brand-section";
+import { cleanKit, useKitForm } from "./setup/use-kit-form";
+
+/**
+ * The Brand kit tab (spec §1.8, R7 D3): the approved kit outside campaign
+ * creation. Read-only until Edit; Save writes it and moves `kit_updated_at`.
+ * `after` sits under the saved line (R7-4's regenerate offer goes there).
+ */
+export function BrandKitPanel({
+  brandId,
+  onSaved,
+  onBack,
+  after,
+}: {
+  brandId: string;
+  onSaved: (summary: KitSummary) => void;
+  /** Shown when opened from the new-campaign screen: returns to it. */
+  onBack?: () => void;
+  after?: ReactNode;
+}) {
+  const [loaded, setLoaded] = useState<{ kit: KitDraft; provenance: Provenance; summary: KitSummary } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadKit(brandId)
+      .then((res) => {
+        if (cancelled) return;
+        if (res.ok) setLoaded(res);
+        else setError(res.error);
+      })
+      .catch(() => !cancelled && setError("We couldn't load the brand kit."));
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, attempt]);
+
+  if (error) {
+    return (
+      <div className="mx-auto w-full max-w-2xl space-y-3 p-4 sm:p-8">
+        <p className="text-sm text-destructive">{error}</p>
+        <Button
+          size="sm"
+          onClick={() => {
+            setError(null);
+            setAttempt((a) => a + 1);
+          }}
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+  if (!loaded) {
+    return (
+      <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8" aria-busy>
+        <div className="h-8 w-1/3 animate-pulse rounded-lg bg-muted" />
+        <div className="h-64 animate-pulse rounded-lg bg-muted" />
+      </div>
+    );
+  }
+  return (
+    <KitForm
+      // A fresh form after each save, so edits start from what was saved.
+      key={loaded.summary.updatedAt ?? ""}
+      brandId={brandId}
+      initial={loaded}
+      onSaved={(summary, kit) => {
+        setLoaded((l) => (l ? { ...l, kit, summary } : l));
+        onSaved(summary);
+      }}
+      onBack={onBack}
+      after={after}
+    />
+  );
+}
+
+function KitForm({
+  brandId,
+  initial,
+  onSaved,
+  onBack,
+  after,
+}: {
+  brandId: string;
+  initial: { kit: KitDraft; provenance: Provenance; summary: KitSummary };
+  onSaved: (summary: KitSummary, kit: KitDraft) => void;
+  onBack?: () => void;
+  after?: ReactNode;
+}) {
+  const form = useKitForm(initial.kit, initial.provenance);
+  const [editing, setEditing] = useState(false);
+  const [saving, startSaving] = useTransition();
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const problems = Object.values(form.errors);
+
+  const save = () =>
+    startSaving(async () => {
+      setSaveError(null);
+      const kit = cleanKit(form.kit);
+      const res = await saveKit({ brandId, kit, edited: [...form.edited] }).catch(() => ({
+        ok: false as const,
+        error: "We couldn't reach the server. Your edits are still here; try again.",
+      }));
+      if (!res.ok) return setSaveError(res.error);
+      onSaved(res.summary, kit);
+    });
+
+  return (
+    <div className="@container flex min-h-full flex-col">
+      <div className="mx-auto w-full max-w-2xl flex-1 space-y-6 p-4 sm:p-8 @4xl:max-w-5xl">
+        {onBack && (
+          <Button type="button" variant="ghost" size="sm" className="-ml-2" onClick={onBack}>
+            <ArrowLeftIcon aria-hidden /> Back to the new campaign
+          </Button>
+        )}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h1 className="text-xl font-semibold tracking-tight">Brand kit</h1>
+            <p className="text-sm text-muted-foreground">
+              {capitalise(kitStatusLine(initial.summary))}. Every campaign uses it. Edits apply to new briefs and ads;
+              approved ads never change.
+            </p>
+          </div>
+          {!editing && (
+            <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
+              Edit
+            </Button>
+          )}
+        </div>
+        {after}
+
+        {/* Read-only until Edit: the same fields, disabled (R7 D3). */}
+        <fieldset disabled={!editing} className={editing ? undefined : "opacity-90"}>
+          <legend className="sr-only">Brand kit fields</legend>
+          <BrandSection brandId={brandId} kit={form.kit} update={form.update} badge={form.badge} errors={form.errors} />
+        </fieldset>
+
+        <NotesList brandId={brandId} hideWhenEmpty heading={<h2 className="font-semibold">Notes</h2>} />
+      </div>
+
+      {editing && (
+        <div className="sticky bottom-0 border-t bg-card/95 backdrop-blur">
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 p-4 sm:flex-row sm:items-center sm:px-8">
+            <div className="min-w-0 flex-1 text-sm">
+              {saveError ? (
+                <p className="text-destructive">{saveError}</p>
+              ) : problems.length ? (
+                <p className="text-muted-foreground">{problems[0]}</p>
+              ) : null}
+            </div>
+            <Button
+              variant="outline"
+              disabled={saving}
+              onClick={() => {
+                form.reset(initial.kit);
+                setSaveError(null);
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button size="pill" onClick={save} disabled={saving || problems.length > 0 || form.edited.size === 0}>
+              {saving && <Spinner />}
+              {saveError ? "Retry" : "Save brand kit"}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function capitalise(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

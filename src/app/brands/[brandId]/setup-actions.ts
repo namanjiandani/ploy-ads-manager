@@ -4,13 +4,8 @@
 // visitor (RLS applies), except the logo upload, which writes to Storage with
 // the secret key (spec §3.5: server-only writes, path starts with owner_id).
 import type {
-  KitAudience,
-  KitColors,
-  KitFonts,
   KitLogo,
-  KitVoice,
   LogoCandidate,
-  ProofPoint,
   Provenance,
   SetAsideItem,
   SuggestedProduct,
@@ -30,6 +25,7 @@ import {
   type SetupProduct,
 } from "@/lib/setup/types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { kitDraftFrom, kitUpdate } from "@/lib/setup/kit-draft";
 import type { Json, Tables } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -91,31 +87,13 @@ export async function loadSetup(brandId: string, mode: SetupMode = "brand_and_ca
   const taken = new Set((campaigns ?? []).map((c) => c.name));
   let campaignName = `${name} · ${month}`;
   for (let n = 2; taken.has(campaignName); n++) campaignName = `${name} · ${month} ${n}`;
-  const voice = (kit?.voice ?? null) as KitVoice | null;
-  const audience = (kit?.audience ?? null) as KitAudience | null;
-
   return {
     ok: true,
     data: {
       brandId: brand.id,
       domain: brand.domain,
       currency: brand.currency,
-      kit: {
-        name: kit?.name ?? "",
-        logo: (kit?.logo ?? null) as KitLogo | null,
-        colors: { primary: null, accent: null, background: null, text: null, ...((kit?.colors ?? {}) as Partial<KitColors>) },
-        fonts: { heading: null, body: null, ...((kit?.fonts ?? {}) as Partial<KitFonts>) },
-        one_liner: kit?.one_liner ?? "",
-        audience: { summary: audience?.summary ?? "", segments: audience?.segments ?? [] },
-        voice: {
-          adjectives: voice?.adjectives ?? [],
-          sample_lines: voice?.sample_lines ?? [],
-          avoid: voice?.avoid ?? [],
-        },
-        imagery_style: kit?.imagery_style ?? "",
-        default_cta: kit?.default_cta ?? "",
-        proof_points: (Array.isArray(kit?.proof_points) ? kit.proof_points : []) as ProofPoint[],
-      },
+      kit: kitDraftFrom(kit),
       provenance: (isObject(kit?.provenance) ? kit.provenance : {}) as Provenance,
       setAside: (Array.isArray(kit?.set_aside) ? kit.set_aside : []) as SetAsideItem[],
       products: products.map(toSetupProduct),
@@ -291,23 +269,10 @@ export async function confirmSetup(raw: ConfirmInput): Promise<{ ok: true; campa
 
   const now = new Date().toISOString();
   if (saveKit && input.kit) {
-    const kit = input.kit;
-    const provenance = { ...((brand.brand_kits?.provenance ?? {}) as Provenance) };
-    for (const field of input.edited) provenance[field] = { source: "user", at: now };
     const { error: kitError } = await supabase
       .from("brand_kits")
       .update({
-        name: kit.name,
-        logo: kit.logo as unknown as Json,
-        colors: kit.colors as unknown as Json,
-        // Fonts are read-only on the screen (spec §1.4): keep what research found.
-        one_liner: kit.one_liner,
-        audience: (kit.audience.summary || kit.audience.segments.length ? kit.audience : null) as unknown as Json,
-        voice: kit.voice as unknown as Json,
-        imagery_style: kit.imagery_style || null,
-        default_cta: kit.default_cta || null,
-        proof_points: kit.proof_points as unknown as NonNullable<Json>,
-        provenance: provenance as unknown as NonNullable<Json>,
+        ...kitUpdate(input.kit, (brand.brand_kits?.provenance ?? {}) as Provenance, input.edited, now),
         confirmed_at: now,
         // R7 D8: the first Confirm approves the kit for good.
         kit_status: "approved",

@@ -631,3 +631,23 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - the header's New campaign shows only the campaign
   - "Start a new campaign, and let me redo the whole brand setup from scratch too" in chat also opens only the campaign
 - **Rejected:** keeping `mode` in the tool and overriding it in the client. The model would still be asked to choose something that has no effect.
+
+## 2026-12-06: R7-3 tabs, kit chip and Brand kit tab, as built (#98)
+- **Decision:**
+  - **Tabs.** Campaigns | Approved | Brand kit sit at the top of the work panel once the kit is approved. The tab lives in `?view=` and is switched with `pushState` like `?campaign=`. Pauses and agent steps always win over the tab. Opening a campaign clears `view`.
+  - **Kit chip.** It replaces the brand name in the header: logo, name and 3 swatches (swatches hidden under `sm`). It opens the Brand kit tab; on the new-campaign screen it opens the kit over the screen instead.
+  - **Brand kit tab.** The same `BrandSection` as setup, inside a disabled `fieldset` until Edit.
+    - Save goes through a new `saveKit` server action. It validates with `SaveKitInput`, refuses draft kits, sets provenance `user` on edited fields and bumps `kit_updated_at`.
+    - The brand's Notes sit below.
+  - **Shared kit code.** The badge, validation and clean-up logic moved out of `setup-panel.tsx` into `useKitForm`. Row ↔ draft mapping moved to `lib/setup/kit-draft.ts`. `confirmSetup` and `saveKit` both write through `kitUpdate`.
+  - **New-campaign Edit.** The kit line's Edit shows the kit over the setup screen, which stays mounted and hidden, so campaign edits survive. "Back to the new campaign" returns.
+  - The read-only `BrandSummary` and the interim kit dialog from #97 are gone.
+- **Why:** R7 D1 and D3. Checked in the browser:
+  - A goal typed on the new-campaign screen survived Edit → Save → Back.
+  - The default CTA saved and reloaded.
+  - `?view=kit` survived Back.
+  - The header fits one line at 375 px.
+  - The agent, asked to redo the brand, said the kit is approved and lives under Brand kit.
+- **Rejected:**
+  - A separate read-only rendering of every kit field. That is a second copy of the form to keep in sync; the disabled fieldset shows the same fields.
+  - Unmounting the setup screen while the kit is open. It would lose the campaign edits.
