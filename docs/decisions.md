@@ -443,3 +443,12 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - Generate shows a `⌘↵` `Kbd`, and ⌘↵ or Ctrl+Enter anywhere in the editor generates.
 - **Why:** R6 §3.3. Three stacked labelled inputs per brief read like a form, not an ad, and three angles took three screens.
 - **Rejected:** a rendered mock ad as the editor. It is too close to the real render and would set the wrong expectations.
+
+## 2026-12-06: Research wait shows progress and results (#68)
+- **Decision:**
+  - The research panel shows the total elapsed time against "usually about 1:10", with a determinate `Progress` bar for steps done out of 5.
+  - Finished steps show what they found: product photos after the catalog, swatches and font names (in their own faces) once the kit is saved, and the one-liner. These are plain reads when a step passes, not Realtime, because the tables aren't published and one read per step is enough.
+  - A skipped branding step is a yellow "Skipped" pill, not error grey.
+  - The tab title reads "Researching… · domain" while research runs.
+- **Why:** R6 §3.1. A minute of spinners with no sense of "how long" or "what did it find" is the slowest-feeling part of the app.
+- **Rejected:** writing colours and fonts to the kit at the branding step so they could show mid-run. That changes the research pipeline's save order for a cosmetic gain.
