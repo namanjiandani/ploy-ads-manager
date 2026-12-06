@@ -223,8 +223,13 @@ output `{ campaignId }`. In the browser, the waiting call in the newest
 message gets the same output with `addToolOutput`, and `useChat` sends it
 straight away (`sendAutomaticallyWhen`), so the agent carries on and names
 the campaign. If the waiting call isn't in the newest message (the user
-chatted meanwhile) or there is none, the browser sends "I've confirmed the
-setup." instead. The agent then writes the briefs (next section).
+chatted meanwhile) or there is none (after "Fill it in myself" the agent
+never opened the screen), the browser closes any older call and adds a
+`confirmSetup` call to the end of the chat, answered the same way with
+`addToolOutput`. Its id comes from the campaign id, so it can't be added
+twice. Either way the agent resumes from the tool's result `{ campaignId }`,
+not from a chat message, so it goes straight on to the briefs (next section)
+instead of opening the setup screen again.
 
 **Chatting while it's open.** The saved call stays without a result, which
 the model provider would reject. So for the model only, the chat route gives
