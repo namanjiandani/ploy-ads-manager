@@ -28,8 +28,14 @@ export function useWorkspaceChat(brand: LiveBrand, initialMessages: ChatUIMessag
     messages: initialMessages,
     transport: new DefaultChatTransport({
       api: "/api/chat",
+      // The open campaign (the URL's, spec §4.1) tells the agent which
+      // campaign "these ads" means. Read at send time, so a switch counts.
       prepareSendMessagesRequest: ({ messages, id }) => ({
-        body: { brandId: id, message: messages.at(-1) },
+        body: {
+          brandId: id,
+          message: messages.at(-1),
+          campaignId: new URLSearchParams(window.location.search).get("campaign"),
+        },
       }),
     }),
     sendAutomaticallyWhen: (options) =>

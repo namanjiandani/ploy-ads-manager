@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import type { ChatUIMessage } from "@/lib/chat/tools";
 import type { SetupMode } from "@/lib/setup/types";
 import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps";
@@ -11,6 +13,7 @@ import { failedBriefs, writingBriefs } from "./briefs/brief-calls";
 import { BriefEditor } from "./briefs/brief-editor";
 import { usePauseTwo } from "./briefs/pause-two";
 import { AdsLibrary } from "./ads/ads-library";
+import { CampaignSwitcher } from "./campaign-switcher";
 import { ChatPanel } from "./chat-panel";
 import { ResearchPanel } from "./research-panel";
 import { SetupPanel } from "./setup/setup-panel";
@@ -48,7 +51,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   const [confirmed, setConfirmed] = useState<{ campaignId: string; callId: string | null } | null>(null);
   const pauseTwo = usePauseTwo(chat, brand.id);
   // A suggested message for the chat box (Rewrite brief on a failed card).
-  const [draft, setDraft] = useState<{ text: string; n: number } | null>(null);
+  // The open campaign is in the URL (`?campaign=<id>`, spec §1.1), so a
+  // reload or a shared link opens it. None means the newest.
+  const openCampaignId = useSearchParams().get("campaign");
 
   // What the work panel shows (spec §1.1). The setup screen is open while the
   // brand waits for confirmation (also after "Fill it in myself", where the
@@ -89,6 +94,13 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
     if (pauseOpen) setTab("ads");
   }
 
+  // Pause 2 for another campaign (e.g. "More" asked in chat for it) opens
+  // that campaign, so its ads show once the editor closes.
+  const pendingCampaignId = pauseTwo.pending?.campaignId ?? null;
+  useEffect(() => {
+    if (pendingCampaignId) openCampaign(pendingCampaignId, "replace");
+  }, [pendingCampaignId]);
+
   /**
    * The setup screen saved (the server action also closed the calls in the
    * stored chat). Resume the agent: the waiting call in the last message
@@ -99,6 +111,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
    * same way, so the agent always resumes from the tool's result (#48).
    */
   const onConfirmed = (campaignId: string) => {
+    openCampaign(campaignId, "push");
     const last = chat.messages.at(-1);
     const inLast =
       last?.role === "assistant" ? openCalls.find((c) => last.parts.some((p) => "toolCallId" in p && p.toolCallId === c.toolCallId)) : undefined;
@@ -138,6 +151,8 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
     void chat.addToolOutput({ tool: "confirmSetup", toolCallId, output: { campaignId } });
   };
 
+  const refreshKey = `${confirmed?.campaignId ?? ""}:${chat.messages.length}:${chat.status}`;
+
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex h-12 shrink-0 items-center gap-3 border-b px-4">
@@ -153,6 +168,18 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
         >
           {brand.domain}
         </a>
+        {status === "ready" && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="ml-auto shrink-0"
+            // The agent opens the setup screen in campaign-only mode (spec §2.4).
+            disabled={chat.busy || view.kind !== "campaign"}
+            onClick={() => void chat.sendMessage({ text: "Start a new campaign." })}
+          >
+            New campaign
+          </Button>
+        )}
       </header>
 
       <nav className="flex shrink-0 border-b md:hidden" aria-label="Workspace">
@@ -177,12 +204,21 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
           aria-label="Chat"
           className={cn("min-h-0 w-full flex-col border-r md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
         >
-          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} pauseTwo={pauseTwo} draft={draft} />
+          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} pauseTwo={pauseTwo} />
         </section>
         <section
           aria-label="Work panel"
           className={cn("min-h-0 flex-1 flex-col overflow-y-auto md:flex", tab === "ads" ? "flex" : "hidden")}
         >
+          {(view.kind === "campaign" || view.kind === "briefs" || view.kind === "writing") && (
+            <CampaignSwitcher
+              brandId={brand.id}
+              openId={view.kind === "briefs" ? view.campaignId : openCampaignId}
+              refreshKey={refreshKey}
+              disabled={view.kind !== "campaign"}
+              onSwitch={(id) => openCampaign(id, "push")}
+            />
+          )}
           {view.kind === "research" && <ResearchPanel brand={brand} />}
           {view.kind === "setup" && (
             <SetupPanel
@@ -224,7 +260,8 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
           {view.kind === "campaign" && (
             <AdsLibrary
               brandId={brand.id}
-              refreshKey={`${confirmed?.campaignId ?? ""}:${chat.messages.length}:${chat.status}`}
+              campaignId={openCampaignId}
+              refreshKey={refreshKey}
               busy={chat.busy}
               onAsk={(text) => void chat.sendMessage({ text })}
             />
@@ -246,4 +283,17 @@ function openSetupCalls(messages: ChatUIMessage[]): { toolCallId: string; mode: 
     }
   }
   return out;
+}
+
+/**
+ * Open a campaign in the work panel by putting it in the URL. Next.js turns
+ * `pushState` into a router update, so `useSearchParams` follows and Back
+ * returns to the previous campaign; nothing is fetched from the server.
+ */
+function openCampaign(campaignId: string, how: "push" | "replace") {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("campaign") === campaignId) return;
+  params.set("campaign", campaignId);
+  if (how === "push") window.history.pushState(null, "", `?${params}`);
+  else window.history.replaceState(null, "", `?${params}`);
 }

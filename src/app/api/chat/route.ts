@@ -11,7 +11,7 @@ import {
   validateUIMessages,
 } from "ai";
 import { after } from "next/server";
-import { buildInstructions, type CampaignState } from "@/lib/chat/instructions";
+import { buildInstructions, type CampaignState, type OpenCampaignState } from "@/lib/chat/instructions";
 import { loadChat, saveMessages } from "@/lib/chat/store";
 import { chatTools, type ChatUIMessage } from "@/lib/chat/tools";
 import { MODELS } from "@/lib/config";
@@ -24,8 +24,9 @@ export const maxDuration = 300;
 const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => null)) as { brandId?: unknown; message?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { brandId?: unknown; message?: unknown; campaignId?: unknown } | null;
   const brandId = typeof body?.brandId === "string" ? body.brandId : null;
+  const openCampaignId = typeof body?.campaignId === "string" ? body.campaignId : null;
   if (!brandId || !body?.message) return Response.json({ error: "brandId and message are required" }, { status: 400 });
 
   const supabase = await createClient();
@@ -38,9 +39,9 @@ export async function POST(req: Request) {
     .select("id, domain, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(name, one_liner, default_cta)")
     .eq("id", brandId)
     .maybeSingle();
-  const [chat, campaigns] = brand
-    ? await Promise.all([loadChat(supabase, brandId), loadCampaigns(supabase, brandId)])
-    : [null, []];
+  const [chat, campaigns, openCampaign] = brand
+    ? await Promise.all([loadChat(supabase, brandId), loadCampaigns(supabase, brandId), loadOpenCampaign(supabase, brandId, openCampaignId)])
+    : [null, [], null];
   if (!brand || !chat) return Response.json({ error: "Brand not found" }, { status: 404 });
 
   const tools = chatTools(supabase, brandId);
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
   const researchPending = isResearchPending(brand);
   const result = streamText({
     model: MODELS.chat,
-    instructions: buildInstructions(brand, campaigns),
+    instructions: buildInstructions(brand, campaigns, openCampaign),
     messages: await convertToModelMessages(closeWaitingCalls(messages), { tools }),
     tools,
     stopWhen: isStepCount(12),
@@ -187,6 +188,33 @@ async function loadCampaigns(supabase: Supabase, brandId: string): Promise<Campa
       }),
     adsCount: c.ads.length,
   }));
+}
+
+/**
+ * The campaign open in the work panel (the one in the URL, else the newest)
+ * and its ads (spec §4.1: id, product, angle, headline, status).
+ */
+async function loadOpenCampaign(supabase: Supabase, brandId: string, campaignId: string | null): Promise<OpenCampaignState | null> {
+  const base = supabase.from("campaigns").select("id, name, ads(id, status, approved_version_id, created_at, products(title), briefs(angle, headline))").eq("brand_id", brandId);
+  const { data, error } = await (campaignId
+    ? base.eq("id", campaignId).maybeSingle()
+    : base.order("created_at", { ascending: false }).limit(1).maybeSingle());
+  if (error) console.error("[chat] open campaign load failed", error);
+  if (!data) return campaignId ? loadOpenCampaign(supabase, brandId, null) : null;
+  return {
+    id: data.id,
+    name: data.name,
+    ads: [...data.ads]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((a) => ({
+        id: a.id,
+        product: a.products?.title ?? "",
+        angle: a.briefs?.angle ?? null,
+        headline: a.briefs?.headline ?? null,
+        status: a.status,
+        approved: !!a.approved_version_id,
+      })),
+  };
 }
 
 async function drain(stream: ReadableStream<unknown>) {

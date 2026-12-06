@@ -30,24 +30,27 @@ const EMPTY: Record<Filter, string> = {
 };
 
 /**
- * The work panel after setup (spec §1.6): the newest campaign's ads, grouped
+ * The work panel after setup (spec §1.6): the open campaign's ads, grouped
  * by product, live over Realtime. Before any ad exists it shows the
  * campaign's products and what comes next.
  */
 export function AdsLibrary({
   brandId,
+  campaignId,
   refreshKey,
   busy,
   onAsk,
 }: {
   brandId: string;
+  /** The open campaign; null shows the newest. */
+  campaignId: string | null;
   refreshKey: string;
   /** The agent is answering: buttons that message it wait. */
   busy: boolean;
   /** Sends a chat message to the agent. */
   onAsk: (text: string) => void;
 }) {
-  const { data, reload } = useAdsLibrary(brandId, refreshKey);
+  const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
   const [filter, setFilter] = useState<Filter>("all");
   const [pending, setPending] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -91,15 +94,15 @@ export function AdsLibrary({
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
       <div className="flex flex-wrap items-start gap-3">
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-sm text-muted-foreground">Campaign</p>
-        <h1 className="text-lg font-semibold">{campaign.name}</h1>
-        {(campaign.goal || campaign.offer) && (
-          <p className="text-sm text-muted-foreground">
-            {[campaign.goal && `Goal: ${campaign.goal}`, campaign.offer && `Offer: ${campaign.offer}`].filter(Boolean).join(" · ")}
-          </p>
-        )}
-      </div>
+        <div className="min-w-0 flex-1 space-y-1">
+          {/* The name is shown by the campaign switcher above. */}
+          <h1 className="sr-only">{campaign.name}</h1>
+          {(campaign.goal || campaign.offer) && (
+            <p className="text-sm text-muted-foreground">
+              {[campaign.goal && `Goal: ${campaign.goal}`, campaign.offer && `Offer: ${campaign.offer}`].filter(Boolean).join(" · ")}
+            </p>
+          )}
+        </div>
         {ads.length > 0 &&
           (approvedCount > 0 ? (
             <Button size="sm" variant="outline" asChild>

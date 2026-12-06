@@ -3,7 +3,7 @@
 // Server actions of the ads library (spec §1.6). They run as the visitor, so
 // RLS applies.
 import { imagesUsedToday } from "@/lib/briefs/generate";
-import type { LibraryAd, LibraryData } from "@/lib/jobs/library-types";
+import type { CampaignSummary, LibraryAd, LibraryData } from "@/lib/jobs/library-types";
 import { startAdJobs, startJobs, type JobInput } from "@/lib/jobs/start";
 import { sweepStaleJobs } from "@/lib/jobs/sweep";
 import { LIMITS } from "@/lib/limits";
@@ -13,26 +13,26 @@ import { createClient } from "@/lib/supabase/server";
 type Result = { ok: true } | { ok: false; error: string };
 
 /**
- * The newest campaign with its products and ads. Runs the stale sweep first
- * (spec §5.3: "when a campaign page loads"), so a job lost to a crash shows
- * as failed with Retry instead of drawing forever.
+ * The open campaign (or, with no id or an id that isn't this brand's, the
+ * newest) with its products and ads. Runs the stale sweep first (spec §5.3:
+ * "when a campaign page loads"), so a job lost to a crash shows as failed
+ * with Retry instead of drawing forever.
  */
-export async function loadAdsLibrary(brandId: string): Promise<LibraryData | null> {
+export async function loadAdsLibrary(brandId: string, campaignId: string | null = null): Promise<LibraryData | null> {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const owner = claims?.claims.sub;
   if (!owner) return null;
   await sweepStaleJobs(supabase, owner);
 
-  const { data } = await supabase
-    .from("campaigns")
-    .select(
-      "id, name, goal, offer, campaign_products(position, product_id, products(title, images)), briefs(product_id, status, angle)",
-    )
-    .eq("brand_id", brandId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const columns =
+    "id, name, goal, offer, campaign_products(position, product_id, products(title, images)), briefs(product_id, status, angle)" as const;
+  const latest = () =>
+    supabase.from("campaigns").select(columns).eq("brand_id", brandId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const { data: open } = campaignId
+    ? await supabase.from("campaigns").select(columns).eq("brand_id", brandId).eq("id", campaignId).maybeSingle()
+    : { data: null };
+  const data = open ?? (await latest()).data;
   if (!data) return null;
 
   const { data: ads } = await supabase
@@ -71,6 +71,28 @@ export async function loadAdsLibrary(brandId: string): Promise<LibraryData | nul
       image_url: a.ad_versions?.image_url ?? null,
     })),
   };
+}
+
+/**
+ * The brand's campaigns for the switcher (spec §1.1), newest first, with
+ * their ad counts. Read when the workspace changes and each time the
+ * switcher opens, so counts stay current.
+ */
+export async function loadCampaignList(brandId: string): Promise<CampaignSummary[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("campaigns")
+    .select("id, name, created_at, ads(status, approved_version_id)")
+    .eq("brand_id", brandId)
+    .order("created_at", { ascending: false });
+  if (error) console.error("[ads] campaign list failed", error);
+  return (data ?? []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    ads: c.ads.length,
+    approved: c.ads.filter((a) => a.approved_version_id).length,
+    running: c.ads.filter((a) => a.status === "queued" || a.status === "generating" || a.status === "checking_text").length,
+  }));
 }
 
 const AD_COLUMNS = "id, product_id, status, status_changed_at, current_version_id, approved_version_id, warning, error" as const;

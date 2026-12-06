@@ -36,7 +36,7 @@ export function SetupPanel({
 
   useEffect(() => {
     let cancelled = false;
-    void loadSetup(brandId)
+    void loadSetup(brandId, mode)
       .then((res) => {
         if (cancelled) return;
         if (res.ok) setData(res.data);
@@ -46,7 +46,7 @@ export function SetupPanel({
     return () => {
       cancelled = true;
     };
-  }, [brandId, attempt]);
+  }, [brandId, mode, attempt]);
 
   if (loadError) {
     return (
@@ -245,8 +245,9 @@ function BrandSummary({ kit }: { kit: KitDraft }) {
         <p className="font-medium">{kit.name}</p>
         <p className="text-muted-foreground">{kit.one_liner}</p>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {colors.map((c) => (
-            <span key={c} className="size-4 rounded-full border" style={{ backgroundColor: c }} title={c} />
+          {colors.map((c, i) => (
+            // Two roles can share a colour (Loopy's primary and accent).
+            <span key={i} className="size-4 rounded-full border" style={{ backgroundColor: c }} title={c} />
           ))}
           {kit.voice.adjectives.filter(Boolean).join(" · ")}
           {kit.default_cta && <span>· CTA “{kit.default_cta}”</span>}

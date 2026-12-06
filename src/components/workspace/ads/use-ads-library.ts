@@ -16,13 +16,14 @@ const AD_KEYS = [
 ] as const satisfies readonly (keyof AdRow)[];
 
 /**
- * The newest campaign and its ads, kept live over Realtime (spec §3.4):
+ * The open campaign (`campaignId`, or the newest when null) and its ads,
+ * kept live over Realtime (spec §3.4):
  * `ads` INSERT and UPDATE for the campaign, `ad_versions` INSERT for its
  * ads. A full reload runs on load, whenever `refreshKey` changes and each
  * time the channel (re)subscribes, so events missed while disconnected
  * don't leave a card stale.
  */
-export function useAdsLibrary(brandId: string, refreshKey: string) {
+export function useAdsLibrary(brandId: string, openCampaignId: string | null, refreshKey: string) {
   const [data, setData] = useState<LibraryData | null | undefined>(undefined);
   // Image URLs of versions seen over Realtime, by version id.
   const [versions, setVersions] = useState<Record<string, string>>({});
@@ -32,11 +33,19 @@ export function useAdsLibrary(brandId: string, refreshKey: string) {
     latest.current = data;
   }, [data]);
 
+  // A switch shows the skeleton, not the last campaign's cards, until the
+  // new one loads. The channels below follow `data.campaign.id`.
+  const [shownFor, setShownFor] = useState(openCampaignId);
+  if (shownFor !== openCampaignId) {
+    setShownFor(openCampaignId);
+    setData(undefined);
+  }
+
   const reload = useCallback(async () => {
     const n = ++seq.current;
-    const next = await loadAdsLibrary(brandId);
+    const next = await loadAdsLibrary(brandId, openCampaignId);
     if (n === seq.current) setData(next);
-  }, [brandId]);
+  }, [brandId, openCampaignId]);
 
   useEffect(() => {
     // The setState runs after the await, not synchronously in the effect.

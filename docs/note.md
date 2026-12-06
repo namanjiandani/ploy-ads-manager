@@ -59,6 +59,8 @@ Loopy sells 238 products, so an empty product picker is a chore. Research sugges
 
 A campaign is a named run with an optional goal and offer: "Loopy · December, holiday gifting, 20% off bundles". Offers and goals end, like campaigns do, so they live on the campaign rather than the brand. A brand can have many campaigns, and a rule can apply brand-wide or to one campaign only.
 
+A new campaign skips the brand (it's already confirmed) and suggests products the last campaign didn't use, because a second campaign on the same three products is rarely what a marketer wants. A switcher at the top of the ads panel moves between campaigns, and the open one is in the URL so a reload or a shared link lands on it.
+
 ## Approve means "ready to run"
 No tool we studied had an approval state; they stop at download. Here, approving an ad locks the version that was approved, so nothing changes it by accident, and approved ads can be downloaded as full-size PNGs, one at a time or as a zip of the campaign. The agent can't approve anything. That is the marketer's call.
 
