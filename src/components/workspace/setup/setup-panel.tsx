@@ -9,8 +9,9 @@ import type { CampaignDraft, KitDraft, SetupData, SetupMode, SetupProduct } from
 import { NotesList } from "../notes-list";
 import { BrandSection, HEX, type KitErrors } from "./brand-section";
 import { CampaignSection, SetAsideList } from "./campaign-section";
-import type { Badge } from "./fields";
+import { CheckSummary, type Badge } from "./fields";
 
+const KIT_FIELDS: KitField[] = ["logo", "name", "colors", "fonts", "one_liner", "audience", "voice", "imagery_style", "default_cta", "proof_points"];
 const SCRAPED_FIELDS: KitField[] = ["name", "logo", "colors", "fonts", "proof_points"];
 
 /**
@@ -135,6 +136,9 @@ function SetupForm({
     return SCRAPED_FIELDS.includes(field) ? "scraped" : "inferred";
   };
 
+  const toCheck = KIT_FIELDS.filter((f) => badge(f) === "inferred").length;
+  const missing = KIT_FIELDS.filter((f) => badge(f) === "missing").length;
+
   const kitErrors = useMemo(() => validateKit(kit), [kit]);
   const campaignErrors = {
     name: campaign.name.trim() ? undefined : "Give the campaign a name.",
@@ -169,8 +173,10 @@ function SetupForm({
     });
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 sm:p-8">
+    // A container, so the brand fields go two-up when the work panel is wide
+    // (not the window: the chat takes 400 px of it).
+    <div className="@container flex min-h-full flex-col">
+      <div className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 sm:p-8 @4xl:max-w-5xl">
         <div className="space-y-1">
           <h1 className="text-xl font-semibold tracking-tight">{mode === "campaign_only" ? "New campaign" : "Check your brand"}</h1>
           <p className="text-sm text-muted-foreground">
@@ -178,6 +184,7 @@ function SetupForm({
               ? "Pick the products and an offer for this campaign. Nothing is generated until you confirm."
               : "We filled this in from your store. Fix anything that's wrong, then confirm. Nothing is generated until you do."}
           </p>
+          {editingBrand && <CheckSummary toCheck={toCheck} missing={missing} />}
         </div>
 
         <section className="space-y-3">

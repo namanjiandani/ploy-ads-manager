@@ -5,7 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { uploadLogo } from "@/app/brands/[brandId]/setup-actions";
 import { Spinner } from "@/components/ui/spinner";
 import type { KitLogo, LogoCandidate } from "@/lib/brand-kit";
-import { LOGO_MAX_BYTES, LOGO_TYPES, needsSharperLogo } from "@/lib/setup/types";
+import { LOGO_MAX_BYTES, LOGO_MIN_WIDTH, LOGO_TYPES, needsSharperLogo } from "@/lib/setup/types";
 import { cn } from "@/lib/utils";
 import { Field, type Badge } from "./fields";
 
@@ -24,11 +24,14 @@ export function LogoField({
   brandId,
   logo,
   badge,
+  background,
   onChange,
 }: {
   brandId: string;
   logo: KitLogo | null;
   badge: Badge;
+  /** The brand's background colour: each candidate is also shown on it (R6 §3.2). */
+  background: string | null;
   onChange: (logo: KitLogo) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -65,17 +68,29 @@ export function LogoField({
               onClick={() => pick(c)}
               aria-pressed={selected}
               className={cn(
-                "flex w-36 flex-col gap-1.5 rounded-lg border p-2 text-left transition-colors",
+                "flex w-44 flex-col gap-1.5 rounded-lg border bg-card p-2 text-left transition-colors",
                 selected ? "border-foreground ring-1 ring-foreground" : "hover:border-foreground/40",
               )}
             >
-              <span className="flex h-20 items-center justify-center rounded-md bg-[conic-gradient(var(--color-muted)_25%,transparent_0_50%,var(--color-muted)_0_75%,transparent_0)] bg-[length:12px_12px]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- remote store images of any host */}
-                <img src={c.url} alt="" className="max-h-full max-w-full object-contain" />
+              {/* On a checkerboard (shows transparency) and on the brand's background. */}
+              <span className="grid h-20 grid-cols-2 overflow-hidden rounded-md border">
+                <span className="flex items-center justify-center bg-[conic-gradient(var(--color-muted)_25%,transparent_0_50%,var(--color-muted)_0_75%,transparent_0)] bg-[length:12px_12px] p-1.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- remote store images of any host */}
+                  <img src={c.url} alt="" className="max-h-full max-w-full object-contain" />
+                </span>
+                <span
+                  className="flex items-center justify-center bg-muted p-1.5"
+                  style={background ? { backgroundColor: background } : undefined}
+                  title={background ? `On ${background}` : "No background colour yet"}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- remote store images of any host */}
+                  <img src={c.url} alt="" className="max-h-full max-w-full object-contain" />
+                </span>
               </span>
               <span className="text-xs font-medium">{SOURCE_LABEL[c.source]}</span>
-              <span className="text-xs text-muted-foreground">
+              <span className={cn("text-xs", c.width !== null && c.width < LOGO_MIN_WIDTH ? "text-status-missing-foreground" : "text-muted-foreground")}>
                 {c.width && c.height ? `${c.width} × ${c.height}` : "Size unknown"}
+                {c.width !== null && c.width < LOGO_MIN_WIDTH && " · small"}
               </span>
             </button>
           );
@@ -84,7 +99,7 @@ export function LogoField({
           type="button"
           onClick={() => input.current?.click()}
           disabled={pending}
-          className="flex h-[7.5rem] w-36 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed text-sm text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+          className="flex h-[8rem] w-44 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed text-sm text-muted-foreground hover:border-foreground/40 hover:text-foreground"
         >
           {pending ? <Spinner className="size-4" /> : <UploadIcon className="size-4" />}
           {pending ? "Uploading…" : "Upload"}

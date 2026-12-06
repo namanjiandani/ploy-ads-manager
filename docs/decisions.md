@@ -421,3 +421,15 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - The drawer's versions are a horizontal `ScrollArea` of 56×100 thumbnails, each with a kind icon and a tooltip with the change. Clicking one shows it in the big image first ("Viewing v1 · Restore · Back to current"). Restore is no longer a button on every thumbnail.
 - **Why:** R6 §3.4 and §3.5. The old pills wrapped on narrow cards, the headline was printed twice, and Restore was one click with no look first.
 - **Rejected:** a JS animation library for the shimmer. A CSS keyframe does it.
+
+## 2026-12-06: Setup screen reads at a glance (#66)
+- **Decision:**
+  - A summary bar, "6 to check · 1 missing". Each count jumps to the next field with that badge, scrolling the work panel only.
+  - Inferred and missing fields get a 2 px status rule plus their badge, in place of full amber and pink tints.
+  - The brand fields go two-up (look on the left, words on the right) through a container query on the setup panel (`@container`, `@4xl:`), not a viewport breakpoint, because the chat takes 400 px of the window.
+  - Logo candidates show on a checkerboard and on the brand background, with a "small" note under 200 px.
+  - Font names are set in their own face.
+  - "Left out of your brand" shows two items, with the rest behind a `Collapsible`.
+  - Campaign products are compact rows, not tall cards.
+- **Why:** R6 §3.2. Tints on half the fields made everything look urgent, and the form was one long column even on wide screens.
+- **Rejected:** a viewport `lg:` split. At 1024 px the work panel is only about 620 px wide.

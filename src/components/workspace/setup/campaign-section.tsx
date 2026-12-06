@@ -1,8 +1,10 @@
 "use client";
 
-import { ArrowLeftRightIcon, PlusIcon, TagIcon, XIcon } from "lucide-react";
+import { ArrowLeftRightIcon, ChevronDownIcon, PlusIcon, TagIcon, XIcon } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import type { SetAsideItem } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/limits";
@@ -13,6 +15,7 @@ import { Field } from "./fields";
 import { ProductPicker } from "./product-picker";
 
 const { min: MIN_PRODUCTS, max: MAX_PRODUCTS } = LIMITS.productsPerCampaign;
+const SET_ASIDE_SHOWN = 2;
 
 /** "Left out of your brand" (spec §1.4): time-limited promotions research set aside. */
 export function SetAsideList({
@@ -25,6 +28,21 @@ export function SetAsideList({
   onUseAsOffer: (text: string) => void;
 }) {
   if (items.length === 0) return null;
+  const row = (item: SetAsideItem, i: number) => {
+    const used = offerText.trim() === item.text.trim();
+    return (
+      <li key={i} className="flex flex-col gap-2 rounded-md bg-muted/50 p-3 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm">{item.text}</p>
+          {item.reason && <p className="text-xs text-muted-foreground">{item.reason}</p>}
+        </div>
+        <Button type="button" size="sm" variant={used ? "secondary" : "outline"} disabled={used} onClick={() => onUseAsOffer(item.text)}>
+          <TagIcon /> {used ? "Used as offer" : "Use as this campaign's offer"}
+        </Button>
+      </li>
+    );
+  };
+  const rest = items.slice(SET_ASIDE_SHOWN);
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
       <div className="space-y-1">
@@ -34,28 +52,22 @@ export function SetAsideList({
           if it still runs.
         </p>
       </div>
-      <ul className="space-y-2">
-        {items.map((item, i) => {
-          const used = offerText.trim() === item.text.trim();
-          return (
-            <li key={i} className="flex flex-col gap-2 rounded-md bg-muted/50 p-3 sm:flex-row sm:items-center">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm">{item.text}</p>
-                {item.reason && <p className="text-xs text-muted-foreground">{item.reason}</p>}
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                variant={used ? "secondary" : "outline"}
-                disabled={used}
-                onClick={() => onUseAsOffer(item.text)}
-              >
-                <TagIcon /> {used ? "Used as offer" : "Use as this campaign's offer"}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
+      <ul className="space-y-2">{items.slice(0, SET_ASIDE_SHOWN).map(row)}</ul>
+      {/* Two are enough to get the idea; the rest wait behind a toggle (R6 §3.2). */}
+      {rest.length > 0 && (
+        <Collapsible className="group/more space-y-2">
+          <CollapsibleContent>
+            <ul className="space-y-2">{rest.map((item, i) => row(item, i + SET_ASIDE_SHOWN))}</ul>
+          </CollapsibleContent>
+          <CollapsibleTrigger asChild>
+            <Button type="button" size="sm" variant="ghost">
+              <ChevronDownIcon className="transition-transform group-data-[state=open]/more:rotate-180" />
+              <span className="group-data-[state=open]/more:hidden">Show {rest.length} more</span>
+              <span className="hidden group-data-[state=open]/more:inline">Show fewer</span>
+            </Button>
+          </CollapsibleTrigger>
+        </Collapsible>
+      )}
     </section>
   );
 }
@@ -145,53 +157,51 @@ export function CampaignSection({
         error={errors.products}
         hint={`${MIN_PRODUCTS} to ${MAX_PRODUCTS} products. Each gets 3 ad ideas by default.`}
       >
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {/* One row per product (R6 §3.2): photo, title, price and why, then Swap and Remove. */}
+        <ul className="space-y-2">
           {campaign.products.map((cp, i) => {
             const p = products.get(cp.product_id);
             if (!p) return null;
             return (
               <li
                 key={cp.product_id}
-                className={cn("flex flex-col overflow-hidden rounded-xl border bg-card shadow-card", !p.available && "border-destructive/50")}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl border bg-card p-2 pr-3 shadow-card",
+                  !p.available && "border-status-missing-foreground/40",
+                )}
               >
-                <div className="relative aspect-square bg-muted">
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
                   {p.image && (
                     // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN
                     <img src={p.image} alt="" className="size-full object-cover" />
                   )}
-                  {!p.available && (
-                    <span className="absolute top-2 left-2 rounded-full bg-destructive px-2 py-0.5 text-xs font-medium text-white">
-                      Sold out
-                    </span>
-                  )}
                 </div>
-                <div className="flex flex-1 flex-col gap-1 p-3">
-                  <p className="line-clamp-2 text-sm font-medium">{p.title}</p>
-                  <p className="text-sm">{priceText(p.price, p.compareAtPrice, currency) ?? "No price"}</p>
-                  {cp.reason && <p className="text-xs text-muted-foreground">{cp.reason}</p>}
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    <span className="truncate">{p.title}</span>
+                    {!p.available && <Badge variant="missing">Sold out</Badge>}
+                  </p>
+                  <p className="text-sm text-muted-foreground tabular-nums">{priceText(p.price, p.compareAtPrice, currency) ?? "No price"}</p>
+                  {cp.reason && <p className="line-clamp-2 text-xs text-muted-foreground">{cp.reason}</p>}
                   {!p.available && suggestion && (
-                    <button
-                      type="button"
-                      onClick={() => replace(i, suggestion.id)}
-                      className="mt-1 text-left text-xs underline underline-offset-2"
-                    >
+                    <button type="button" onClick={() => replace(i, suggestion.id)} className="text-left text-xs underline underline-offset-2">
                       Sold out since we looked. Swap for {suggestion.title}?
                     </button>
                   )}
-                  <div className="mt-auto flex gap-1 pt-2">
-                    <Button type="button" size="sm" variant="outline" onClick={() => setPicker({ mode: "swap", index: i })}>
-                      <ArrowLeftRightIcon /> Swap
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={campaign.products.length <= MIN_PRODUCTS}
-                      onClick={() => set({ products: campaign.products.filter((_, j) => j !== i) })}
-                    >
-                      <XIcon /> Remove
-                    </Button>
-                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
+                  <Button type="button" size="sm" variant="outline" onClick={() => setPicker({ mode: "swap", index: i })}>
+                    <ArrowLeftRightIcon /> Swap
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={campaign.products.length <= MIN_PRODUCTS}
+                    onClick={() => set({ products: campaign.products.filter((_, j) => j !== i) })}
+                  >
+                    <XIcon /> Remove
+                  </Button>
                 </div>
               </li>
             );
@@ -201,7 +211,7 @@ export function CampaignSection({
               <button
                 type="button"
                 onClick={() => setPicker({ mode: "add" })}
-                className="flex size-full min-h-40 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed text-sm text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                className="flex h-14 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed text-sm text-muted-foreground hover:border-foreground/40 hover:text-foreground"
               >
                 <PlusIcon className="size-4" /> Add product
               </button>
