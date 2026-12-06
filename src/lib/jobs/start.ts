@@ -15,6 +15,8 @@ export type JobInput = {
   brief_snapshot: BriefSnapshot;
   instruction?: string;
   source_version_id?: string | null;
+  /** The `feedback` row behind an edit; the new version points back to it (spec §3.2). */
+  feedback_id?: string | null;
 };
 export type BriefSnapshot = Pick<
   Tables<"briefs">,

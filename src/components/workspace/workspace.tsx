@@ -51,7 +51,6 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   const [confirmed, setConfirmed] = useState<{ campaignId: string; callId: string | null } | null>(null);
   const pauseTwo = usePauseTwo(chat, brand.id);
   // A suggested message for the chat box (Rewrite brief on a failed card).
-  const [draft, setDraft] = useState<{ text: string; n: number } | null>(null);
   // The open campaign is in the URL (`?campaign=<id>`, spec §1.1), so a
   // reload or a shared link opens it. None means the newest.
   const openCampaignId = useSearchParams().get("campaign");
@@ -205,7 +204,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
           aria-label="Chat"
           className={cn("min-h-0 w-full flex-col border-r md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
         >
-          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} pauseTwo={pauseTwo} draft={draft} />
+          <ChatPanel brand={brand} chat={chat} onShowPanel={() => setTab("ads")} pauseTwo={pauseTwo} />
         </section>
         <section
           aria-label="Work panel"
@@ -265,10 +264,6 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               refreshKey={refreshKey}
               busy={chat.busy}
               onAsk={(text) => void chat.sendMessage({ text })}
-              onDraft={(text) => {
-                setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }));
-                setTab("chat");
-              }}
             />
           )}
         </section>

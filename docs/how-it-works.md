@@ -432,8 +432,67 @@ Each card follows its ad's status: "Waiting…" (queued), a shimmer with
 changed), "Checking the text", then the image with its angle and headline,
 plus a warning badge when the text check had a concern. A failed first
 draw shows the reason with **Retry** (a fresh job with a fresh time budget)
-and **Rewrite brief**, which puts a suggested message for the agent in the
-chat box. A failed later job (an edit, from E7 on) keeps the old image with
-an "Edit didn't work" strip, Retry and Dismiss. "More for <product>" asks the
+and **Rewrite brief**, which opens the ad's drawer with a suggested message
+for the agent in its feedback box. A failed edit keeps the old image with
+an "Edit didn't work" strip, Retry and Dismiss. Clicking a card opens its
+drawer (below). **Download approved (.zip)** in the campaign header is
+enabled once an ad is approved. "More for <product>" asks the
 agent for another set of briefs.
 
+
+## Editing and versions
+Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`):
+a side sheet on a computer, full screen on a phone. It shows the image large,
+with a **Show safe area** toggle that shades what Instagram's top bar, bottom
+buttons and side margins cover. Its server actions are in
+`src/app/brands/[brandId]/ad-detail-actions.ts`. None of them goes through the
+agent.
+
+**Headline and CTA.** Changing a field and clicking **Apply** checks the same
+limits as the brief editor (length, CTA words, avoid list), then starts an
+edit (`startEdit`, `src/lib/jobs/edit.ts`, which the agent's `editAd` will
+reuse). `startEdit` refuses an approved ad, an ad with a job running, and the
+daily cap. It saves a `feedback` row (`source: 'field'`, `route: 'edit'`,
+text `Change only the headline to "…"`), moves the ad to "Updating…" with
+the current image still shown, and starts one `edit` job. The job's brief is
+the current version's brief with the new headline, so the text check expects
+the new words.
+
+**The edit job** (`runAdJob`, `editPlan` in `src/lib/jobs/run.ts`) downloads
+the current version's PNG from Storage and sends it to the model that made
+that version (Sunburst, or Nano Banana if the first draw fell back), with an
+"Edit this image. Change only … Keep everything else exactly the same"
+prompt (`editPrompt` in `prompt.ts`) that also lists the exact text the
+result must show and the safe band. An edit never switches models, so the
+look never changes. Then upload, the same text check (one retry on a miss)
+and a new `ad_versions` row of kind `edit`, with the instruction and the
+feedback it came from. The brief takes the new headline or CTA, so the card
+and later edits read what the image shows. If the edit fails (model busy,
+refusal, upload, timeout), the job fails, the old image stays current, and
+the card and drawer show "Edit didn't work: …" with **Retry** (reruns the same
+edit) and **Dismiss** (back to ready).
+
+**Fix text placement.** When an ad has a text warning, the drawer explains it.
+If the check found something specific, **Fix text placement** runs an edit
+whose instruction names it: make the headline (or button) read exactly the
+expected text, and/or move the text into the safe area.
+
+**Versions.** Every image that was ever shown is a version, newest first, with
+its kind and what was asked ("Edit: the headline to "…""). **Restore** makes
+an older version current without drawing anything: the brief's text goes back
+to that version's, and the warning is recomputed from that version's check.
+
+**Approve.** **Approve** (only when the ad is ready) stores the current
+version as the approved one, with the time. Edit fields, Fix text placement
+and Restore lock until **Unapprove**. While a job runs, all of them wait.
+
+**Downloads.** **Download PNG** gives the current version at full size (a
+Storage link with `?download=`, so the browser saves it). **Download approved
+(.zip)** (`GET /api/campaigns/[campaignId]/approved`) collects each approved
+ad's approved version into one zip with `fflate`, named
+`<product>-<angle>-v<n>.png`. It runs as the visitor, so it only sees their
+own ads.
+
+**Feedback box.** "Tell the agent what to change" sends a chat message naming
+the ad (product, angle, headline). Attaching the ad itself to the message,
+and the agent's edit-or-regenerate routing, come with E8.

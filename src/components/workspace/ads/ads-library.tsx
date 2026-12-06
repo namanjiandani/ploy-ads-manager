@@ -1,13 +1,14 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { useState } from "react";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
 import { Button } from "@/components/ui/button";
-import { ANGLE_LABELS } from "@/lib/briefs/rules";
 import type { LibraryAd } from "@/lib/jobs/library-types";
 import { cn } from "@/lib/utils";
 import { useNow } from "../use-now";
 import { AdCard, isRunning } from "./ad-card";
+import { AdDrawer } from "./ad-drawer";
 import { useAdsLibrary } from "./use-ads-library";
 
 type Filter = "all" | "progress" | "ready" | "approved" | "failed";
@@ -39,7 +40,6 @@ export function AdsLibrary({
   refreshKey,
   busy,
   onAsk,
-  onDraft,
 }: {
   brandId: string;
   /** The open campaign; null shows the newest. */
@@ -49,14 +49,16 @@ export function AdsLibrary({
   busy: boolean;
   /** Sends a chat message to the agent. */
   onAsk: (text: string) => void;
-  /** Puts a suggested message in the chat box, unsent. */
-  onDraft: (text: string) => void;
 }) {
   const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
   const [filter, setFilter] = useState<Filter>("all");
   const [pending, setPending] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // The open drawer (spec §1.7) and any feedback prefilled by Rewrite brief.
+  // `shown` stays true until closed; the id stays so the sheet keeps its content while it animates out.
+  const [open, setOpen] = useState<{ id: string; feedback: string; shown: boolean } | null>(null);
   const anyRunning = !!data?.ads.some(isRunning);
+  const openAd = open ? (data?.ads.find((a) => a.id === open.id) ?? null) : null;
   const now = useNow(anyRunning);
 
   if (data === undefined) {
@@ -87,17 +89,32 @@ export function AdsLibrary({
   const active = FILTERS.find((f) => f.key === filter)!;
   const shown = ads.filter(active.test);
   const waiting = products.reduce((n, p) => n + p.proposedBriefs, 0);
+  const approvedCount = ads.filter((a) => a.approved_version_id).length;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
-      <div className="space-y-1">
-        {/* The name is shown by the campaign switcher above. */}
-        <h1 className="sr-only">{campaign.name}</h1>
-        {(campaign.goal || campaign.offer) && (
-          <p className="text-sm text-muted-foreground">
-            {[campaign.goal && `Goal: ${campaign.goal}`, campaign.offer && `Offer: ${campaign.offer}`].filter(Boolean).join(" · ")}
-          </p>
-        )}
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1 space-y-1">
+          {/* The name is shown by the campaign switcher above. */}
+          <h1 className="sr-only">{campaign.name}</h1>
+          {(campaign.goal || campaign.offer) && (
+            <p className="text-sm text-muted-foreground">
+              {[campaign.goal && `Goal: ${campaign.goal}`, campaign.offer && `Offer: ${campaign.offer}`].filter(Boolean).join(" · ")}
+            </p>
+          )}
+        </div>
+        {ads.length > 0 &&
+          (approvedCount > 0 ? (
+            <Button size="sm" variant="outline" asChild>
+              <a href={`/api/campaigns/${campaign.id}/approved`} download>
+                <Download aria-hidden /> Download approved (.zip)
+              </a>
+            </Button>
+          ) : (
+            <Button size="sm" variant="outline" disabled title="Approve an ad first">
+              <Download aria-hidden /> Download approved (.zip)
+            </Button>
+          ))}
       </div>
 
       {ads.length === 0 ? (
@@ -168,10 +185,14 @@ export function AdsLibrary({
                         pending={!!pending[ad.id]}
                         onRetry={() => void act(ad.id, retryAd)}
                         onDismiss={() => void act(ad.id, dismissAdError)}
+                        onOpen={() => setOpen({ id: ad.id, feedback: "", shown: true })}
+                        // Spec §4.4: opens the drawer's feedback with a suggestion.
                         onRewrite={() =>
-                          onDraft(
-                            `Rewrite the ${ad.angle ? ANGLE_LABELS[ad.angle].toLowerCase() : ""} brief for ${p.title} ("${ad.headline ?? ""}"): ${ad.error ?? "it failed"} Try a different scene: `,
-                          )
+                          setOpen({
+                            id: ad.id,
+                            feedback: `${ad.error ?? "It failed."} Rewrite the brief with a different scene: `,
+                            shown: true,
+                          })
                         }
                       />
                       {errors[ad.id] && <p className="mt-1 text-xs text-destructive">{errors[ad.id]}</p>}
@@ -188,6 +209,22 @@ export function AdsLibrary({
           })}
         </>
       )}
+
+      <AdDrawer
+        ad={openAd}
+        open={!!open?.shown && !!openAd}
+        now={now}
+        pending={!!(openAd && pending[openAd.id])}
+        busy={busy}
+        feedbackDraft={open?.feedback ?? ""}
+        onClose={() => setOpen((o) => (o ? { ...o, shown: false } : o))}
+        onRetry={() => openAd && void act(openAd.id, retryAd)}
+        onDismiss={() => openAd && void act(openAd.id, dismissAdError)}
+        onAsk={(text) => {
+          onAsk(text);
+          setOpen((o) => (o ? { ...o, shown: false } : o));
+        }}
+      />
     </div>
   );
 }

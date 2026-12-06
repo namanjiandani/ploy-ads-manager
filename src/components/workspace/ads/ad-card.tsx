@@ -22,6 +22,7 @@ export function AdCard({
   onRetry,
   onRewrite,
   onDismiss,
+  onOpen,
 }: {
   ad: LibraryAd;
   now: number;
@@ -30,6 +31,8 @@ export function AdCard({
   onRetry: () => void;
   onRewrite: () => void;
   onDismiss: () => void;
+  /** Opens the drawer (spec §1.7). */
+  onOpen: () => void;
 }) {
   const approved = !!ad.approved_version_id;
   const running = isRunning(ad);
@@ -44,6 +47,13 @@ export function AdCard({
       aria-busy={running}
     >
       <div className="relative aspect-[9/16] overflow-hidden rounded-lg border bg-muted">
+        {/* Opens the drawer. Under the failed overlays, whose buttons stay clickable. */}
+        <button
+          type="button"
+          onClick={onOpen}
+          className="absolute inset-0 z-[1] cursor-pointer rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          aria-label={`Open ${[angle, ad.headline].filter(Boolean).join(": ") || "ad"}`}
+        />
         {hasImage && (
           // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL, full size
           <img
@@ -69,7 +79,7 @@ export function AdCard({
           </div>
         )}
         {!hasImage && ad.status === "failed" && (
-          <Overlay className="gap-3 p-4 text-center">
+          <Overlay className="z-[2] gap-3 p-4 text-center">
             <AlertTriangle className="size-5 text-destructive" aria-hidden />
             <p className="text-sm">{ad.error ?? "Something went wrong."}</p>
             <div className="flex flex-wrap justify-center gap-2">
@@ -95,7 +105,7 @@ export function AdCard({
           </Overlay>
         )}
         {hasImage && ad.status === "failed" && (
-          <div className="absolute inset-x-0 bottom-0 space-y-2 bg-background/95 p-3 text-sm">
+          <div className="absolute inset-x-0 bottom-0 z-[2] space-y-2 bg-background/95 p-3 text-sm">
             <p>
               <span className="font-medium">Edit didn&apos;t work:</span> {ad.error ?? "something went wrong."}
             </p>
@@ -111,13 +121,13 @@ export function AdCard({
         )}
 
         {approved && (
-          <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">
+          <span className="pointer-events-none absolute top-2 right-2 z-[2] flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">
             <Check className="size-3" aria-hidden /> Approved
           </span>
         )}
         {ad.status === "ready" && ad.warning && (
           <span
-            className="absolute top-2 left-2 flex max-w-[85%] items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"
+            className="pointer-events-none absolute top-2 left-2 z-[2] flex max-w-[85%] items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"
             title={ad.warning}
           >
             <AlertTriangle className="size-3 shrink-0" aria-hidden />
@@ -135,7 +145,7 @@ export function AdCard({
 }
 
 function Overlay({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("absolute inset-0 flex flex-col items-center justify-center", className)}>{children}</div>;
+  return <div className={cn("pointer-events-none absolute inset-0 flex flex-col items-center justify-center [&_button]:pointer-events-auto", className)}>{children}</div>;
 }
 
 function formatElapsed(ms: number): string {

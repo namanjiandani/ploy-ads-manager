@@ -30,7 +30,6 @@ export function ChatPanel({
   chat,
   onShowPanel,
   pauseTwo,
-  draft,
 }: {
   brand: LiveBrand;
   chat: WorkspaceChat;
@@ -38,18 +37,10 @@ export function ChatPanel({
   pauseTwo: PauseTwo;
   /** Phones: switch to the tab that holds the work panel. */
   onShowPanel: () => void;
-  /** A suggested message from the work panel, put in the box unsent; `n` changes per suggestion. */
-  draft: { text: string; n: number } | null;
 }) {
   const { messages, sendMessage, status, error, busy } = chat;
   const researching = brand.research_status === "researching";
   const [input, setInput] = useState("");
-  // Adjusted during render when a new suggestion arrives (no effect needed).
-  const [draftSeen, setDraftSeen] = useState(draft?.n ?? 0);
-  if (draft && draft.n !== draftSeen) {
-    setDraftSeen(draft.n);
-    setInput(draft.text);
-  }
   const now = useNow(researching);
   // A stale run is shown as stopped in the panel, so don't call it running here.
   const researchInBackground =

@@ -18,7 +18,7 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 type JsonValue = NonNullable<Json>;
 import { callImageModel, fetchReference, ImageCallError, type ImageModelId, type ImageResult } from "./image";
 import { checkText, ocrScore, passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "./ocr";
-import { imagePrompt, retryNote, type ImagePromptInput } from "./prompt";
+import { editPrompt, imagePrompt, retryNote, type ImagePromptInput } from "./prompt";
 import type { JobInput } from "./start";
 import { sweepStaleJobs } from "./sweep";
 
@@ -46,6 +46,8 @@ class JobFailure extends Error {}
 export const MESSAGES = {
   busy: "The image model is busy. Try again in a minute.",
   refused: "The image model declined this brief.",
+  refusedEdit: "The image model declined this edit.",
+  noSource: "The image to edit is gone. Restore another version and try again.",
   upload: "Couldn't save the image.",
   noReference: "This product has no photo we can use.",
   tooLong: "This took too long.",
@@ -90,22 +92,22 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const t0 = Date.now();
     // Spec §5.3: the sweep also runs at the start of every job for this owner.
     await sweepStaleJobs(admin, owner);
-    const ctx = await loadJobContext(admin, owner, job.ad_id, job.input as unknown as JobInput);
-    const reference = ctx.referenceUrl ? await fetchReference(ctx.referenceUrl).catch(() => null) : null;
+    const input = job.input as unknown as JobInput;
+    const ctx = await loadJobContext(admin, owner, job.ad_id, input);
+    const plan = job.kind === "edit" ? await editPlan(admin, owner, job.ad_id, input, ctx) : await generatePlan(ctx);
     attempts.push({ phase: "prepare", ms: Date.now() - t0, ok: true });
-    if (!reference) throw new JobFailure(MESSAGES.noReference);
     if (!(await beat("generating"))) return;
 
     // --- image, upload, ocr (first try) -----------------------------------
     const expected = { headline: ctx.promptInput.brief.headline, cta: ctx.promptInput.brief.cta };
     const draw = async (note: string | null, models?: ImageModelId[]): Promise<Drawn> => {
-      const image = await drawWithFallback(ctx.promptInput, note, [reference], remaining, attempts, models);
+      const image = await drawWithFallback(plan, note, remaining, attempts, models);
       if (!(await beat())) throw new SweptError();
       const versionId = randomUUID();
       const path = `${owner}/${job.ad_id}/${versionId}.png`;
       await upload(admin, path, image.png, attempts);
       uploaded.push(path);
-      return { image, prompt: promptFor(ctx.promptInput, image.model, note), path, versionId, ocr: null };
+      return { image, prompt: plan.prompt(image.model, note), path, versionId, ocr: null };
     };
     const check = async (d: Drawn) => {
       if (!(await beat("checking_text"))) throw new SweptError();
@@ -162,7 +164,8 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
       model: best.image.model,
       prompt: best.prompt,
       brief_snapshot: ctx.snapshot as unknown as JsonValue,
-      instruction: (job.input as unknown as JobInput).instruction ?? null,
+      instruction: input.instruction ?? null,
+      feedback_id: input.feedback_id ?? null,
       image_path: best.path,
       image_url: admin.storage.from(BUCKET).getPublicUrl(best.path).data.publicUrl,
       width: best.image.width,
@@ -172,6 +175,16 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
       latency_ms: Date.now() - started,
     });
     if (versionError) throw new Error(`ad_versions insert: ${versionError.message}`);
+
+    // An edit can change the headline or CTA: the brief follows the version
+    // the ad now shows, so the card, a later edit and the agent read the new text.
+    if (job.kind === "edit") {
+      await admin
+        .from("briefs")
+        .update({ headline: ctx.snapshot.headline, cta: ctx.snapshot.cta })
+        .eq("id", ctx.snapshot.id)
+        .eq("owner_id", owner);
+    }
 
     // The image that lost the comparison is never shown; drop its file.
     const losers = uploaded.filter((p) => p !== best.path);
@@ -217,24 +230,74 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
 class SweptError extends Error {}
 
 /**
- * Generate model first; on any failure, the fallback model once (spec §4.4,
- * D2.6), if at least 125 s are left for it. Edits never fall back (D1.5).
+ * What one job draws with: the input pictures, the models to try in order,
+ * and the prompt for a model. A generate (or regenerate) sends the packshot
+ * and may fall back; an edit sends the current image to the model that made
+ * it, and never falls back (spec §4.4, D1.5).
  */
+type DrawPlan = {
+  images: Buffer[];
+  models: ImageModelId[];
+  prompt: (model: ImageModelId, note: string | null) => string;
+  refused: string;
+};
+
+async function generatePlan(ctx: JobContext): Promise<DrawPlan> {
+  const reference = ctx.referenceUrl ? await fetchReference(ctx.referenceUrl).catch(() => null) : null;
+  if (!reference) throw new JobFailure(MESSAGES.noReference);
+  return {
+    images: [reference],
+    models: [MODELS.imageGenerate, MODELS.imageFallback] as ImageModelId[],
+    prompt: (model, note) => withNote(imagePrompt({ ...ctx.promptInput, size: IMAGE_MODELS[model].output }), note),
+    refused: MESSAGES.refused,
+  };
+}
+
+async function editPlan(admin: Admin, owner: string, adId: string, input: JobInput, ctx: JobContext): Promise<DrawPlan> {
+  if (!input.instruction || !input.source_version_id) throw new Error("edit job without an instruction or source version");
+  const { data: source } = await admin
+    .from("ad_versions")
+    .select("model, image_path")
+    .eq("id", input.source_version_id)
+    .eq("ad_id", adId)
+    .eq("owner_id", owner)
+    .maybeSingle();
+  if (!source) throw new JobFailure(MESSAGES.noSource);
+  const { data: file, error } = await admin.storage.from(BUCKET).download(source.image_path);
+  if (error || !file) throw new JobFailure(MESSAGES.noSource);
+  // The model that made the version being edited, so an edit never changes
+  // the look (D1.5). `imageEditCrossModel` stays null until #22 says otherwise.
+  const model = (MODELS.imageEditCrossModel ?? source.model) as ImageModelId;
+  if (!(model in IMAGE_MODELS)) throw new Error(`edit: unknown image model ${model}`);
+  const instruction = input.instruction;
+  return {
+    images: [Buffer.from(await file.arrayBuffer())],
+    models: [model],
+    prompt: (m, note) =>
+      withNote(
+        editPrompt({ instruction, brief: ctx.promptInput.brief, priceText: ctx.promptInput.priceText, size: IMAGE_MODELS[m].output }),
+        note,
+      ),
+    refused: MESSAGES.refusedEdit,
+  };
+}
+
+/** Tries the plan's models in order, each only if at least 125 s are left. */
 async function drawWithFallback(
-  input: PromptBase,
+  plan: DrawPlan,
   note: string | null,
-  images: Buffer[],
   remaining: () => number,
   attempts: Attempt[],
-  models = [MODELS.imageGenerate, MODELS.imageFallback] as ImageModelId[],
+  models = plan.models,
 ): Promise<ImageResult> {
   let lastError: ImageCallError | null = null;
+  const messageFor = (e: ImageCallError) => (e.kind === "refused" ? plan.refused : MESSAGES.busy);
   for (const model of models) {
     if (remaining() < LIMITS.job.minMsForImageCall) {
       throw new JobFailure(lastError ? messageFor(lastError) : MESSAGES.tooLong);
     }
     try {
-      const image = await callImageModel(model, promptFor(input, model, note), images);
+      const image = await callImageModel(model, plan.prompt(model, note), plan.images);
       attempts.push({ phase: "image", model, ms: image.ms, ok: true, warnings: image.warnings.length ? image.warnings : undefined, cost_usd: image.costUsd });
       if (image.warnings.length) console.warn(`[job] ${model} warnings`, image.warnings);
       return image;
@@ -248,13 +311,8 @@ async function drawWithFallback(
   throw new JobFailure(messageFor(lastError!));
 }
 
-function messageFor(e: ImageCallError): string {
-  return e.kind === "refused" ? MESSAGES.refused : MESSAGES.busy;
-}
-
-function promptFor(input: PromptBase, model: ImageModelId, note: string | null): string {
-  const base = imagePrompt({ ...input, size: IMAGE_MODELS[model].output });
-  return note ? `${base}\n\n${note}` : base;
+function withNote(prompt: string, note: string | null): string {
+  return note ? `${prompt}\n\n${note}` : prompt;
 }
 
 /** Upload, retried once (spec §4.4). */
