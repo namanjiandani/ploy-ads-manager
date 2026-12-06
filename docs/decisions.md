@@ -460,3 +460,14 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - The drawer's overlay is one of Off, Safe area and Story preview. Story preview's brand name, logo and default CTA come from `loadAdDetail`.
 - **Why:** As decided. Each place reads the same config, so they can't drift.
 - **Rejected:** a separate `RAIL` constant. Keeping it inside `SAFE_BAND` means every reader of the band sees it.
+
+## 2026-12-06: Pauses pull the eye to the panel; phone tabs are shadcn Tabs (#70)
+- **Decision:**
+  - When a pause opens (setup or briefs), the work panel scrolls to its top and its edge pulses once. This is one Web Animations `animate()` call on an inset box-shadow, skipped under `prefers-reduced-motion`.
+  - The panels carry a "Step n of 3 · Your input" eyebrow.
+  - The chat placeholder becomes "Or tell the agent what to change…".
+  - The chat cards' **Review →** shows on every width and runs the same focus.
+  - On phones, shadcn `Tabs` replace the hand-rolled buttons. Both `TabsContent` panes use `forceMount`, so the chat keeps streaming while hidden. A dot marks Ads while a pause waits there.
+  - The header stays on one line: the back link is an icon, the name truncates, and New campaign is a + icon.
+- **Why:** R6 §2.3. When the agent paused, nothing moved on screen, and on phones the Ads tab gave no hint that it was waiting.
+- **Rejected:** a CSS class toggled for the pulse. Replaying it needs a remount or a class dance; `animate()` replays on every call and needs no stylesheet.

@@ -8,7 +8,8 @@ type SetupPart = Extract<ChatUIMessage["parts"][number], { type: "tool-confirmSe
 
 /**
  * The `confirmSetup` call in the chat (pause 1, spec §2.1). The screen itself
- * is in the work panel; this card says so, and on a phone opens that tab.
+ * is in the work panel; this card says so, and Review takes the eye there
+ * (on a phone, by switching tabs).
  */
 export function SetupToolCard({ part, onShowPanel }: { part: SetupPart; onShowPanel: () => void }) {
   if (part.state === "output-available") {
@@ -34,7 +35,7 @@ export function SetupToolCard({ part, onShowPanel }: { part: SetupPart; onShowPa
             : "Check your brand and products in the panel, then click Confirm."}
         </span>
       </div>
-      <Button size="sm" variant="outline" className="md:hidden" onClick={onShowPanel}>
+      <Button size="sm" variant="outline" onClick={onShowPanel}>
         Review →
       </Button>
     </div>
