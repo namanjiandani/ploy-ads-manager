@@ -746,3 +746,16 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - A server action for the email calls. The browser client already holds the session and the PKCE verifier the link needs.
   - Revealing "no workspace for this email". It would let anyone test which emails have used the app.
+
+## 2026-12-06: Resend as Supabase Auth's SMTP sender (#104)
+- **Decision:** Supabase Auth sends its confirmation and sign-in emails through Resend's SMTP:
+  - host `smtp.resend.com`, port 465, user `resend`, password a Resend API key
+  - the key goes into the Supabase dashboard only, never into the repo
+- **Why:**
+  - Chosen by the owner.
+  - Resend has a free tier that covers a demo.
+  - It works as plain SMTP, so Supabase needs no code or hook.
+- **Constraint:** Resend sends to anyone only from a domain verified with DNS records. The app runs on `ploy-ads-manager-three.vercel.app`, which we can't add records to. So the sender needs a domain the owner controls. Until then, Resend's test sender (`onboarding@resend.dev`) only reaches the Resend account's own email.
+- **Rejected:**
+  - Supabase's built-in sender. It only reaches the project team's addresses and is rate-limited.
+  - Postmark. It was the other option offered; it needs an account approval step before sending to outside addresses.
