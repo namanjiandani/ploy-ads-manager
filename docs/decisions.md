@@ -725,3 +725,24 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - Syncing inside `loadSetup`. A large catalog (up to 10 Shopify pages) would delay the screen.
   - Deleting products the store dropped. Old campaigns, briefs and ads reference them.
+
+## 2026-12-06: R7-9 Save your work, code as built (#104, part)
+- **Decision:**
+  - **Link.** Home's "Save your work" calls `updateUser({ email })` on the anonymous user, so `auth.uid()` stays the same and no data moves (R7 D10).
+  - **Sign in elsewhere.** "Get a sign-in link" calls `signInWithOtp` with `shouldCreateUser: false`. Unknown emails get the same "Check your inbox" message. If this browser owns brands, a dialog names them before sending.
+  - **Signed in.** Linked users see "Signed in as <email>" and Sign out. Sign out starts a fresh anonymous session at once, as on a first visit.
+  - **Shown on the empty Home too**, because a new browser with no brands is where "Get a sign-in link" is needed.
+  - **`/auth/confirm`** accepts both `token_hash` and `type`, and a PKCE `code`. The code works with today's default templates in the same browser. The token-hash form works in any browser once the templates point at the route. A failed link goes to `/?auth=failed`, which Home explains. `next` is limited to same-site paths.
+- **Why:** R7 D10. Checked in the browser:
+  - Home shows both links for an anonymous user.
+  - `/auth/confirm` with no token lands on Home with the failure line.
+  - With brands in this browser, "Send link" first opens the warning naming them. Cancelled; no email was sent.
+- **Not done yet; needs the owner:**
+  - Choose the SMTP provider. Supabase's built-in sender only delivers to the project team's addresses and is rate-limited.
+  - Set Supabase Auth's Site URL and Redirect URLs for localhost, production and previews.
+  - Point the confirm-email-change and magic-link templates at `/auth/confirm?token_hash={{ .TokenHash }}&type=…`.
+  - Check that "Secure email change" fits an anonymous user who has no current email.
+  - So the cross-browser "done when" in #104 isn't verified, and this PR doesn't close it.
+- **Rejected:**
+  - A server action for the email calls. The browser client already holds the session and the PKCE verifier the link needs.
+  - Revealing "no workspace for this email". It would let anyone test which emails have used the app.

@@ -92,6 +92,31 @@ throwaway brands, and lists the brands you can see. A second browser gets a
 different id and sees none of the first one's brands, even when it asks for
 one by id.
 
+**Save your work** (R7 D10, `components/home/save-your-work.tsx`): Home's
+account line, on the empty state and under the brand list.
+- **Anonymous:** "Save your work" and "Already saved your work? Get a sign-in
+  link".
+  - **Save** calls `auth.updateUser({ email })` on the anonymous user, with
+    `emailRedirectTo` set to `/auth/confirm`. Once the link is clicked, the
+    same user is permanent. `auth.uid()` doesn't change, so every row, policy
+    and Storage path stays as it is. An email that already has a workspace
+    gets pointed to "Get a sign-in link".
+  - **Get a sign-in link** calls `signInWithOtp` with
+    `shouldCreateUser: false`. Unknown emails get the same "Check your inbox"
+    message. Only a rate limit is reported as an error.
+    - If this browser's anonymous user owns brands, a dialog names them and
+      says they'll be left behind.
+- **Linked:** "Signed in as <email>" and **Sign out**. Sign out clears the
+  session and starts a fresh anonymous one (`startFreshSession` in
+  `anonymous-sign-in.tsx`).
+- **`/auth/confirm`** (`app/auth/confirm/route.ts`) is where the emails land.
+  - It accepts `token_hash` and `type` (templates that point at it; works in
+    any browser).
+  - Or `code`, from Supabase's default PKCE templates, which work only in the
+    browser that asked.
+  - It sets the session cookies and redirects to `/` (or a same-site `next`).
+  - A bad or used link goes to `/?auth=failed`, and Home says so.
+
 ## Research
 **The workspace** (`/brands/<id>`, `src/app/brands/[brandId]/page.tsx`) has the
 chat on the left (about 400 px) and the work panel on the right. On a phone
