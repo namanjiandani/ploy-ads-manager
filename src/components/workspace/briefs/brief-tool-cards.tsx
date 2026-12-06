@@ -82,7 +82,7 @@ export function GenerateAdsCard({
           <Button size="sm" variant="outline" onClick={onCancel} disabled={busy}>
             Cancel
           </Button>
-          <Button size="sm" variant="ghost" className="md:hidden" onClick={onShowPanel}>
+          <Button size="sm" variant="ghost" onClick={onShowPanel}>
             Review →
           </Button>
         </div>

@@ -289,7 +289,7 @@ export function BriefEditor({
     >
       <div className="mx-auto w-full max-w-5xl flex-1 space-y-8 p-4 sm:p-8">
         <div className="space-y-1">
-          <p className="text-sm text-muted-foreground">{data.campaign.name}</p>
+          <p className="eyebrow">Step 2 of 3 · Your input · {data.campaign.name}</p>
           <h1 className="text-xl font-semibold tracking-tight">Check the briefs, then Generate</h1>
           <p className="text-sm text-muted-foreground">
             One ad per brief. Edits save as you type{data.campaign.offer ? `. Offer: ${data.campaign.offer}` : ""}.

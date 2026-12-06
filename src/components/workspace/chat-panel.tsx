@@ -39,6 +39,7 @@ export function ChatPanel({
   onDetach,
   notes,
   batchDone,
+  pauseWaiting,
 }: {
   brand: LiveBrand;
   chat: WorkspaceChat;
@@ -53,6 +54,8 @@ export function ChatPanel({
   onShowPanel: () => void;
   /** The last batch of renders just settled (R6 §3): one line, not a message. */
   batchDone: { ready: number; failed: number } | null;
+  /** The work panel waits on the user (setup or briefs): the chat is the other way to answer. */
+  pauseWaiting: boolean;
 }) {
   const { messages, sendMessage, addToolOutput, status, error, busy } = chat;
   const lastId = messages.at(-1)?.id;
@@ -177,7 +180,7 @@ export function ChatPanel({
                   onDetach();
                 }
               }}
-              placeholder={attached ? "What should change on this ad?" : "Ask the agent…"}
+              placeholder={attached ? "What should change on this ad?" : pauseWaiting ? "Or tell the agent what to change…" : "Ask the agent…"}
             />
           </PromptInputBody>
           <PromptInputFooter>

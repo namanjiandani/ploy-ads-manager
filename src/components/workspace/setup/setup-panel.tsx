@@ -178,6 +178,7 @@ function SetupForm({
     <div className="@container flex min-h-full flex-col">
       <div className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 sm:p-8 @4xl:max-w-5xl">
         <div className="space-y-1">
+          <p className="eyebrow">Step 1 of 3 · Your input</p>
           <h1 className="text-xl font-semibold tracking-tight">{mode === "campaign_only" ? "New campaign" : "Check your brand"}</h1>
           <p className="text-sm text-muted-foreground">
             {mode === "campaign_only"

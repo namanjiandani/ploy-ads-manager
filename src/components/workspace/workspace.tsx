@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { ArrowLeftIcon, PlusIcon } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ChatUIMessage } from "@/lib/chat/tools";
 import type { SetupMode } from "@/lib/setup/types";
 import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps";
@@ -114,6 +116,26 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
     if (pauseOpen) setTab("ads");
   }
 
+  // A pause opening (R6 §2.3): the work panel goes back to its top and its
+  // edge pulses once, so the eye moves from the chat to where the input is.
+  const panelRef = useRef<HTMLElement>(null);
+  const focusPanel = useCallback(() => {
+    // After the tab switch has rendered on a phone.
+    requestAnimationFrame(() => {
+      const el = panelRef.current;
+      if (!el) return;
+      el.scrollTo({ top: 0 });
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      el.animate(
+        [{ boxShadow: "inset 0 0 0 3px color-mix(in oklch, var(--foreground) 45%, transparent)" }, { boxShadow: "inset 0 0 0 3px transparent" }],
+        { duration: 900, easing: "ease-out" },
+      );
+    });
+  }, []);
+  useEffect(() => {
+    if (pauseOpen) focusPanel();
+  }, [pauseOpen, focusPanel]);
+
   // Pause 2 for another campaign (e.g. "More" asked in chat for it) opens
   // that campaign, so its ads show once the editor closes.
   const pendingCampaignId = pauseTwo.pending?.campaignId ?? null;
@@ -183,10 +205,12 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex h-12 shrink-0 items-center gap-3 border-b bg-card px-4">
-        <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
-          ← Brands
+        {/* One line on a phone too (R6 §2.3): the back link is an icon there and the name truncates. */}
+        <Link href="/" className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" aria-label="All brands">
+          <ArrowLeftIcon className="size-4" aria-hidden />
+          <span className="hidden sm:inline">Brands</span>
         </Link>
-        <span className="truncate font-medium">{brand.name ?? brand.domain}</span>
+        <span className="min-w-0 truncate font-medium">{brand.name ?? brand.domain}</span>
         <a
           href={brand.store_url}
           target="_blank"
@@ -223,132 +247,139 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               setTab("ads");
             }}
           >
-            New campaign
+            <PlusIcon aria-hidden className="sm:hidden" />
+            <span className="sr-only sm:not-sr-only">New campaign</span>
           </Button>
         )}
       </header>
 
-      <nav className="flex shrink-0 border-b bg-card md:hidden" aria-label="Workspace">
-        {(["chat", "ads"] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTab(t)}
-            aria-pressed={tab === t}
-            className={cn(
-              "flex-1 py-2 text-sm font-medium capitalize",
-              tab === t ? "border-b-2 border-foreground" : "text-muted-foreground",
+      {/* Phones: two tabs (spec §1.1). Both panes stay mounted (forceMount) so
+          the chat keeps streaming; from md both show side by side. */}
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="min-h-0 flex-1 gap-0">
+        <TabsList variant="line" className="h-10 w-full shrink-0 rounded-none border-b bg-card px-2 md:hidden">
+          <TabsTrigger value="chat">Chat</TabsTrigger>
+          <TabsTrigger value="ads">
+            Ads
+            {pauseOpen && tab !== "ads" && (
+              <span className="size-1.5 rounded-full bg-status-missing-foreground" aria-label="waiting for your input" />
             )}
-          >
-            {t}
-          </button>
-        ))}
-      </nav>
+          </TabsTrigger>
+        </TabsList>
 
-      <div className="flex min-h-0 flex-1">
-        <section
-          aria-label="Chat"
-          className={cn("min-h-0 w-full flex-col border-r bg-card md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
-        >
-          <ChatPanel
-            brand={brand}
-            chat={chat}
-            onShowPanel={() => setTab("ads")}
-            pauseTwo={pauseTwo}
-            notes={noteApproval}
-            attached={attached}
-            onDetach={() => setAttached(null)}
-            batchDone={batchDone && batchDone.at === chat.messages.length ? batchDone : null}
-          />
-        </section>
-        <section
-          aria-label="Work panel"
-          className={cn("min-h-0 flex-1 flex-col overflow-y-auto md:flex", tab === "ads" ? "flex" : "hidden")}
-        >
-          {(view.kind === "campaign" || view.kind === "briefs" || view.kind === "writing") && (
-            <CampaignSwitcher
-              brandId={brand.id}
-              openId={view.kind === "briefs" ? view.campaignId : openCampaignId}
-              refreshKey={refreshKey}
-              disabled={view.kind !== "campaign"}
-              onSwitch={(id) => openCampaign(id, "push")}
-            />
-          )}
-          {view.kind === "research" && <ResearchPanel brand={brand} />}
-          {view.kind === "setup" && (
-            <SetupPanel
-              // Not keyed by the call: it often arrives after the screen has
-              // opened (the brand row changes first), and edits must survive.
-              key={view.mode}
-              brandId={brand.id}
-              mode={view.mode}
-              chatBusy={chat.busy}
-              onConfirmed={onConfirmed}
-              // Only a screen opened by the header button can be closed; one the
-              // agent opened is a pending tool call that Confirm must answer.
-              onCancel={newCampaign && !open ? () => setNewCampaign(false) : undefined}
-            />
-          )}
-          {view.kind === "briefs" && (
-            <BriefEditor
-              key={pauseTwo.pending?.toolCallId}
-              brandId={brand.id}
-              campaignId={view.campaignId}
-              failed={failedBriefs(chat.messages, view.campaignId)}
-              busy={chat.busy || pauseTwo.answering}
-              error={pauseTwo.error}
-              flushRef={pauseTwo.flushRef}
-              onStatus={pauseTwo.setStatus}
-              onRetried={(productId, retried) =>
-                // The browser's copy too: Generate sends the newest message
-                // back, and it must not undo the server's fix.
-                chat.setMessages((ms) => markProductRetried(ms, view.campaignId, productId, retried).messages)
-              }
-              onGenerate={pauseTwo.generate}
-              onCancel={pauseTwo.cancel}
-            />
-          )}
-          {view.kind === "writing" && (
-            <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8" aria-busy>
-              <p className="text-sm text-muted-foreground">Writing briefs. This takes about 10-30 seconds.</p>
-              <div className="h-48 animate-pulse rounded-lg bg-muted" />
-              <div className="h-48 animate-pulse rounded-lg bg-muted" />
-            </div>
-          )}
-          {view.kind === "notes" && (
-            <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8">
-              <div className="flex items-baseline justify-between gap-2">
-                <div>
-                  <p className="text-xs text-muted-foreground">Brand</p>
-                  <h1 className="text-xl font-semibold tracking-tight">Notes</h1>
+        <div className="flex min-h-0 flex-1">
+          <TabsContent value="chat" forceMount asChild>
+            <section
+              aria-label="Chat"
+              className={cn("min-h-0 w-full flex-none flex-col border-r bg-card text-base md:flex md:w-[400px] md:shrink-0", tab === "chat" ? "flex" : "hidden")}
+            >
+              <ChatPanel
+                brand={brand}
+                chat={chat}
+                onShowPanel={() => {
+                  setTab("ads");
+                  focusPanel();
+                }}
+                pauseWaiting={pauseOpen !== null}
+                pauseTwo={pauseTwo}
+                notes={noteApproval}
+                attached={attached}
+                onDetach={() => setAttached(null)}
+                batchDone={batchDone && batchDone.at === chat.messages.length ? batchDone : null}
+              />
+            </section>
+          </TabsContent>
+          <TabsContent value="ads" forceMount asChild>
+            <section
+              ref={panelRef}
+              aria-label="Work panel"
+              className={cn("min-h-0 flex-1 flex-col overflow-y-auto text-base md:flex", tab === "ads" ? "flex" : "hidden")}
+            >
+              {(view.kind === "campaign" || view.kind === "briefs" || view.kind === "writing") && (
+                <CampaignSwitcher
+                  brandId={brand.id}
+                  openId={view.kind === "briefs" ? view.campaignId : openCampaignId}
+                  refreshKey={refreshKey}
+                  disabled={view.kind !== "campaign"}
+                  onSwitch={(id) => openCampaign(id, "push")}
+                />
+              )}
+              {view.kind === "research" && <ResearchPanel brand={brand} />}
+              {view.kind === "setup" && (
+                <SetupPanel
+                  // Not keyed by the call: it often arrives after the screen has
+                  // opened (the brand row changes first), and edits must survive.
+                  key={view.mode}
+                  brandId={brand.id}
+                  mode={view.mode}
+                  chatBusy={chat.busy}
+                  onConfirmed={onConfirmed}
+                  // Only a screen opened by the header button can be closed; one the
+                  // agent opened is a pending tool call that Confirm must answer.
+                  onCancel={newCampaign && !open ? () => setNewCampaign(false) : undefined}
+                />
+              )}
+              {view.kind === "briefs" && (
+                <BriefEditor
+                  key={pauseTwo.pending?.toolCallId}
+                  brandId={brand.id}
+                  campaignId={view.campaignId}
+                  failed={failedBriefs(chat.messages, view.campaignId)}
+                  busy={chat.busy || pauseTwo.answering}
+                  error={pauseTwo.error}
+                  flushRef={pauseTwo.flushRef}
+                  onStatus={pauseTwo.setStatus}
+                  onRetried={(productId, retried) =>
+                    // The browser's copy too: Generate sends the newest message
+                    // back, and it must not undo the server's fix.
+                    chat.setMessages((ms) => markProductRetried(ms, view.campaignId, productId, retried).messages)
+                  }
+                  onGenerate={pauseTwo.generate}
+                  onCancel={pauseTwo.cancel}
+                />
+              )}
+              {view.kind === "writing" && (
+                <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8" aria-busy>
+                  <p className="text-sm text-muted-foreground">Writing briefs. This takes about 10-30 seconds.</p>
+                  <div className="h-48 animate-pulse rounded-lg bg-muted" />
+                  <div className="h-48 animate-pulse rounded-lg bg-muted" />
                 </div>
-                <Button size="sm" variant="link" onClick={() => setNotesOpen(false)}>
-                  Back to ads
-                </Button>
-              </div>
-              <NotesList brandId={brand.id} refreshKey={refreshKey} />
-            </div>
-          )}
-          {view.kind === "campaign" && (
-            <AdsLibrary
-              brandId={brand.id}
-              campaignId={openCampaignId}
-              refreshKey={refreshKey}
-              busy={chat.busy}
-              onAsk={(text) => void chat.sendMessage({ text })}
-              onSelectAd={setAttached}
-              attachedId={attached?.id ?? null}
-              onBatchDone={(counts) => setBatchDone({ ...counts, at: chat.messages.length })}
-              onFeedback={(ad, text) => {
-                // The drawer's Feedback box (spec §1.7, §2.2): sent with the ad attached.
-                setAttached(null);
-                void chat.sendMessage({ text, metadata: { adId: ad.id, adLabel: ad.label } });
-                setTab("chat");
-              }}
-            />
-          )}
-        </section>
-      </div>
+              )}
+              {view.kind === "notes" && (
+                <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Brand</p>
+                      <h1 className="text-xl font-semibold tracking-tight">Notes</h1>
+                    </div>
+                    <Button size="sm" variant="link" onClick={() => setNotesOpen(false)}>
+                      Back to ads
+                    </Button>
+                  </div>
+                  <NotesList brandId={brand.id} refreshKey={refreshKey} />
+                </div>
+              )}
+              {view.kind === "campaign" && (
+                <AdsLibrary
+                  brandId={brand.id}
+                  campaignId={openCampaignId}
+                  refreshKey={refreshKey}
+                  busy={chat.busy}
+                  onAsk={(text) => void chat.sendMessage({ text })}
+                  onSelectAd={setAttached}
+                  attachedId={attached?.id ?? null}
+                  onBatchDone={(counts) => setBatchDone({ ...counts, at: chat.messages.length })}
+                  onFeedback={(ad, text) => {
+                    // The drawer's Feedback box (spec §1.7, §2.2): sent with the ad attached.
+                    setAttached(null);
+                    void chat.sendMessage({ text, metadata: { adId: ad.id, adLabel: ad.label } });
+                    setTab("chat");
+                  }}
+                />
+              )}
+            </section>
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   );
 }
