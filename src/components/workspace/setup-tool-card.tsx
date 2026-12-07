@@ -25,7 +25,7 @@ export function SetupToolCard({
     return (
       <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
         <CheckIcon className="size-3.5 shrink-0" />
-        <span>Setup confirmed</span>
+        <span>{part.output.cancelled ? "Closed without creating a campaign" : "Setup confirmed"}</span>
       </div>
     );
   }

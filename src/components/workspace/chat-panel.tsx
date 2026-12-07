@@ -22,6 +22,7 @@ import { GenerateAdsCard, WriteBriefsCard } from "./briefs/brief-tool-cards";
 import { latestNoteMessageId } from "@/lib/notes/note-calls";
 import { AdChip, AskUserCard, EditAdCard, NoteCard, RegenerateAdCard } from "./feedback-cards";
 import { ResearchToolCard } from "./research-tool-card";
+import { AddProductsCard } from "./add-products-card";
 import { SetupToolCard } from "./setup-tool-card";
 import type { LiveBrand } from "./use-live-brand";
 import type { AttachedAd } from "./use-workspace-chat";
@@ -89,6 +90,8 @@ export function ChatPanel({
                       return <SetupToolCard key={key} part={part} kitApproved={kitApproved} onShowPanel={onShowPanel} />;
                     case "tool-writeBriefs":
                       return <WriteBriefsCard key={key} part={part} />;
+                    case "tool-addProducts":
+                      return <AddProductsCard key={key} part={part} onShowPanel={onShowPanel} />;
                     case "tool-generateAds":
                       return (
                         <GenerateAdsCard

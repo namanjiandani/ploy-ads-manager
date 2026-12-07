@@ -42,6 +42,8 @@ export function PickerSheet({
   currency,
   onAdd,
   onPutBack,
+  initialPicked = [],
+  initialQuery = "",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -60,6 +62,9 @@ export function PickerSheet({
   currency: string | null;
   onAdd: (productIds: string[]) => void;
   onPutBack?: (productId: string) => void;
+  /** Selected when it opens: products the user named in chat (R9 D10). */
+  initialPicked?: string[];
+  initialQuery?: string;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -78,6 +83,8 @@ export function PickerSheet({
             onCancel={() => onOpenChange(false)}
             onAdd={onAdd}
             onPutBack={onPutBack}
+            initialPicked={initialPicked.slice(0, room)}
+            initialQuery={initialQuery}
           />
         )}
       </DialogContent>
@@ -97,6 +104,8 @@ function SheetBody({
   onCancel,
   onAdd,
   onPutBack,
+  initialPicked,
+  initialQuery,
 }: {
   title: string;
   products: SetupProduct[];
@@ -109,12 +118,14 @@ function SheetBody({
   onCancel: () => void;
   onAdd: (productIds: string[]) => void;
   onPutBack?: (productId: string) => void;
+  initialPicked: string[];
+  initialQuery: string;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [chip, setChip] = useState<Chip | null>(null);
   const [type, setType] = useState(ALL_TYPES);
   const [shown, setShown] = useState(PAGE);
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>(initialPicked);
 
   const recommended = useMemo(() => new Set(recommendedIds), [recommendedIds]);
   const test = useMemo<Record<Chip, (p: SetupProduct) => boolean>>(

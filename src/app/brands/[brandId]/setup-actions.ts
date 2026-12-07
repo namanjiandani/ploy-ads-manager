@@ -16,6 +16,7 @@ import { fallbackReason, rankCandidates } from "@/lib/research/candidates";
 import { imageSize } from "@/lib/research/logo";
 import { LIMITS } from "@/lib/config";
 import { loadAllProducts, toSetupProduct, usedInMap, type ProductRow } from "@/lib/products/catalog";
+import { matchProductNames } from "@/lib/products/match";
 import { isGiftCard } from "@/lib/products/suitability";
 import { FIRECRAWL_SKIPPED } from "@/lib/research/steps";
 import {
@@ -39,8 +40,9 @@ type Fail = { ok: false; error: string };
 
 /**
  * Everything the setup screen shows, read fresh from the database. Products
- * start empty, or with the ones chat named (`preselectIds`), never with our
- * picks (R9 D1: intent first). Our picks wait behind "Suggest products for
+ * start empty, or with the ones chat named (`named`, matched to the catalog;
+ * a name that matched nothing prefills the search), never with our picks
+ * (R9 D1: intent first, D10). Our picks wait behind "Suggest products for
  * me": research's 3 on the first campaign; on a later one (campaign-only
  * mode, spec §2.4), picks that leave out the last campaign's products where
  * the catalog allows. Both vary product types.
@@ -48,7 +50,7 @@ type Fail = { ok: false; error: string };
 export async function loadSetup(
   brandId: string,
   mode: SetupMode = "brand_and_campaign",
-  preselectIds: string[] = [],
+  named: string[] = [],
 ): Promise<{ ok: true; data: SetupData } | Fail> {
   const supabase = await createClient();
   const [{ data: brand }, products, { data: campaigns }] = await Promise.all([
@@ -84,10 +86,9 @@ export async function loadSetup(
   );
   // Newest campaign first, so each product gets the latest one it was in.
   const usedIn = usedInMap(campaigns ?? []);
-  const preselected = [...new Set(preselectIds)]
-    .filter((id) => byId.has(id))
-    .slice(0, LIMITS.productsPerCampaign.max)
-    .map((product_id) => ({ product_id, reason: null }));
+  const pickable = products.filter((p) => !isGiftCard(p));
+  const match = matchProductNames(named.slice(0, LIMITS.productsPerCampaign.max), pickable);
+  const preselected = match.ids.map((product_id) => ({ product_id, reason: null }));
 
   const name = kit?.name?.trim() || brand.domain;
   const month = new Date().toLocaleString("en-US", { month: "long", timeZone: "UTC" });
@@ -118,6 +119,7 @@ export async function loadSetup(
         products: preselected,
         ideasPerProduct: LIMITS.briefsPerProduct.default,
       },
+      searchQuery: match.unmatched[0] ?? "",
       firecrawlSkipped: brand.research_warnings.includes(FIRECRAWL_SKIPPED),
       catalogSyncedAt: brand.catalog_synced_at,
     },
@@ -345,15 +347,30 @@ export async function confirmSetup(raw: ConfirmInput): Promise<{ ok: true; campa
   // Not fatal: the client gives the call its output too, and that message
   // replaces this one when it reaches the chat route.
   try {
-    await closeSetupCalls(supabase, input.brandId, input.campaign.id);
+    await closeSetupCalls(supabase, input.brandId, { campaignId: input.campaign.id });
   } catch (error) {
     console.error("[setup] chat update failed", error);
   }
   return { ok: true, campaignId: input.campaign.id };
 }
 
+/**
+ * Close a new-campaign screen the agent opened without saving anything
+ * (R9 D10: with named products the agent opens it more often, so it needs a
+ * way out). Only once the kit is approved: the first setup has no Cancel.
+ * The client gives the waiting call in its last message the same output.
+ */
+export async function cancelSetupCalls(brandId: string): Promise<void> {
+  const supabase = await createClient();
+  try {
+    await closeSetupCalls(supabase, brandId, { cancelled: true });
+  } catch (error) {
+    console.error("[setup] chat update failed", error);
+  }
+}
+
 /** Give every waiting `confirmSetup` call in the saved chat its output. */
-async function closeSetupCalls(supabase: Supabase, brandId: string, campaignId: string) {
+async function closeSetupCalls(supabase: Supabase, brandId: string, output: { campaignId?: string; cancelled?: boolean }) {
   const chat = await loadChat(supabase, brandId);
   if (!chat) return;
   const changed: ChatUIMessage[] = [];
@@ -363,7 +380,7 @@ async function closeSetupCalls(supabase: Supabase, brandId: string, campaignId: 
       ...m,
       parts: m.parts.map((p) =>
         p.type === "tool-confirmSetup" && p.state === "input-available"
-          ? { ...p, state: "output-available" as const, output: { campaignId } }
+          ? { ...p, state: "output-available" as const, output }
           : p,
       ),
     } as ChatUIMessage);

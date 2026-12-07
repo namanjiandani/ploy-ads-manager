@@ -39,14 +39,41 @@ export function chatTools(supabase: Supabase, brandId: string, source: NoteSourc
     // output with `addToolOutput({ campaignId })`.
     confirmSetup: tool({
       description:
-        "Open the setup screen in the work panel, then wait for the user to click Confirm. Call it right after researchStore succeeds, or when the user asks for a new campaign. The app decides what the screen shows: the brand kit and first campaign while the kit is a draft, only the new campaign once the kit is approved. It returns { campaignId } once the user confirms. Call it at most once per turn.",
+        "Open the setup screen in the work panel, then wait for the user to click Confirm. Call it right after researchStore succeeds, or when the user asks for a new campaign. The app decides what the screen shows: the brand kit and first campaign while the kit is a draft, only the new campaign once the kit is approved. It returns { campaignId } once the user confirms, or { cancelled: true } if they close a new-campaign screen. Call it at most once per turn.",
       // R7 D9: no `mode`. The screen follows brand_kits.kit_status, so the
       // model can't reopen the kit editor on an approved brand. Saved calls
       // from before still carry `mode`; the object strips it when validating.
       inputSchema: z.object({
         brandId: z.string().describe("The brand id from your instructions"),
+        products: z
+          .array(z.string())
+          .max(LIMITS.productsPerCampaign.max)
+          .optional()
+          .describe(
+            "Products the user named for this campaign, in their words (e.g. 'silky scarf'). The screen preselects the matches for the user to confirm. Omit when they named none",
+          ),
       }),
-      outputSchema: z.object({ campaignId: z.string() }),
+      outputSchema: z.object({ campaignId: z.string().optional(), cancelled: z.boolean().optional() }),
+    }),
+
+    // R9 D10: no execute. The work panel opens the picker sheet on the
+    // campaign with the named products selected; the user's Add (or close)
+    // is the output. The agent never adds products without the screen.
+    addProducts: tool({
+      description:
+        "Open the picker sheet to add products to an existing campaign, with the products the user named already selected, and wait for the user to click Add. Returns { productIds, titles } of what was added, or cancelled: true. Then write briefs for just those productIds and call generateAds with the same productIds.",
+      inputSchema: z.object({
+        campaignId: z.string().describe("The campaign to add to, from the current brand state"),
+        products: z
+          .array(z.string())
+          .max(LIMITS.productsPerCampaign.max)
+          .describe("The products the user named, in their words (e.g. 'merino band')"),
+      }),
+      outputSchema: z.object({
+        productIds: z.array(z.string()),
+        titles: z.array(z.string()),
+        cancelled: z.boolean().optional(),
+      }),
     }),
 
     // Spec §4.2, §4.3: per product in parallel; a product that fails comes

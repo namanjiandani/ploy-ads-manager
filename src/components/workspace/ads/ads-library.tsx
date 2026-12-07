@@ -76,6 +76,8 @@ export function AdsLibrary({
   kitUpdatedAt = null,
   onOpenApproved,
   onNewCampaign,
+  agentAdd = null,
+  onAgentAdd,
 }: {
   brandId: string;
   /** The open campaign; null shows the newest. */
@@ -99,6 +101,10 @@ export function AdsLibrary({
   onOpenApproved?: () => void;
   /** The done card's New campaign. */
   onNewCampaign?: () => void;
+  /** A waiting `addProducts` call (R9 D10): opens the picker sheet with its products selected. */
+  agentAdd?: { toolCallId: string; campaignId: string; products: string[] } | null;
+  /** Answers that call: what was added, or cancelled. */
+  onAgentAdd?: (toolCallId: string, output: { productIds: string[]; titles: string[]; cancelled?: boolean }) => void;
 }) {
   const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
   const [filter, setFilter] = useState<Filter>("review");
@@ -108,6 +114,9 @@ export function AdsLibrary({
   const [picker, setPicker] = useState<CampaignPicker | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [loadingPicker, setLoadingPicker] = useState(false);
+  // The addProducts call the open sheet answers, if the agent opened it.
+  const [agentCall, setAgentCall] = useState<string | null>(null);
+  const handledCalls = useRef(new Set<string>());
   // The open drawer (spec §1.7) and any feedback prefilled by Rewrite brief.
   // `shown` stays true until closed; the id stays so the sheet keeps its content while it animates out.
   const [open, setOpen] = useState<{ id: string; feedback: string; shown: boolean } | null>(null);
@@ -139,6 +148,31 @@ export function AdsLibrary({
     // runningIds stands in for data: only a change in what runs matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runningIds, anyRunning]);
+
+  const openPicker = async (campaignId: string, named: string[] = [], callId: string | null = null) => {
+    setLoadingPicker(true);
+    const res = await loadCampaignPicker(brandId, campaignId, named).catch(() => ({
+      ok: false as const,
+      error: "We couldn't load the catalog. Try again.",
+    }));
+    setLoadingPicker(false);
+    if (!res.ok) {
+      if (callId) onAgentAdd?.(callId, { productIds: [], titles: [], cancelled: true });
+      return void toast.error(res.error);
+    }
+    setPicker(res.data);
+    setAgentCall(callId);
+    setPickerOpen(true);
+  };
+  // The agent's addProducts call opens the sheet once it's on this campaign
+  // (above the early returns: hooks run on every render).
+  const agentCallId = agentAdd && data && agentAdd.campaignId === data.campaign.id ? agentAdd.toolCallId : null;
+  useEffect(() => {
+    if (!agentAdd || !agentCallId || handledCalls.current.has(agentCallId)) return;
+    handledCalls.current.add(agentCallId);
+    void openPicker(agentAdd.campaignId, agentAdd.products, agentCallId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per call
+  }, [agentCallId]);
 
   if (data === undefined) {
     return (
@@ -281,18 +315,17 @@ export function AdsLibrary({
   // R9 D8: Add products opens the picker sheet over the catalog. Added
   // products get rows here; the agent then writes briefs for just those,
   // and pause 2 opens as usual. Existing ads aren't touched.
-  const openPicker = async () => {
-    setLoadingPicker(true);
-    const res = await loadCampaignPicker(brandId, campaign.id).catch(() => ({
-      ok: false as const,
-      error: "We couldn't load the catalog. Try again.",
-    }));
-    setLoadingPicker(false);
-    if (!res.ok) return void toast.error(res.error);
-    setPicker(res.data);
-    setPickerOpen(true);
+  // Closing the sheet without adding answers the agent's call as cancelled.
+  const closePicker = (open: boolean) => {
+    setPickerOpen(open);
+    if (!open && agentCall) {
+      onAgentAdd?.(agentCall, { productIds: [], titles: [], cancelled: true });
+      setAgentCall(null);
+    }
   };
   const addProducts = async (ids: string[]) => {
+    const callId = agentCall;
+    setAgentCall(null);
     setPickerOpen(false);
     setSweeping(true);
     const res = await addProductsToCampaign(brandId, campaign.id, ids).catch(() => ({
@@ -301,7 +334,12 @@ export function AdsLibrary({
     }));
     await reload();
     setSweeping(false);
-    if (!res.ok) return void toast.error(res.error);
+    if (!res.ok) {
+      if (callId) onAgentAdd?.(callId, { productIds: [], titles: [], cancelled: true });
+      return void toast.error(res.error);
+    }
+    // Opened by the agent: its call gets the result and it writes the briefs.
+    if (callId) return void onAgentAdd?.(callId, { productIds: ids, titles: res.titles });
     const names = res.titles.length === 1 ? res.titles[0] : `${res.titles.slice(0, -1).join(", ")} and ${res.titles.at(-1)}`;
     onAsk(`I added ${names} to "${campaign.name}". Please write ${res.titles.length === 1 ? "its" : "their"} briefs.`);
   };
@@ -353,7 +391,7 @@ export function AdsLibrary({
           variant="outline"
           disabled={sweeping || busy || loadingPicker || activeProducts >= LIMITS.productsPerCampaign.max}
           title={activeProducts >= LIMITS.productsPerCampaign.max ? `Up to ${LIMITS.productsPerCampaign.max} products` : undefined}
-          onClick={() => void openPicker()}
+          onClick={() => void openPicker(campaign.id)}
         >
           <PlusIcon aria-hidden /> Add products
         </Button>
@@ -526,7 +564,7 @@ export function AdsLibrary({
       {picker && (
         <PickerSheet
           open={pickerOpen}
-          onOpenChange={setPickerOpen}
+          onOpenChange={closePicker}
           products={picker.products}
           recommendedIds={picker.recommendedIds}
           inCampaignIds={picker.inCampaignIds}
@@ -536,9 +574,11 @@ export function AdsLibrary({
           currency={picker.currency}
           onAdd={(ids) => void addProducts(ids)}
           onPutBack={(id) => {
-            setPickerOpen(false);
+            closePicker(false);
             void putBack(id);
           }}
+          initialPicked={picker.preselectIds}
+          initialQuery={picker.searchQuery}
         />
       )}
       <AdDrawer
