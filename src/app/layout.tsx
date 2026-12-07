@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { AnonymousSignIn } from "@/components/auth/anonymous-sign-in";
+import { isSharedWorkspace } from "@/lib/demo-workspace";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
@@ -36,8 +37,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* The shared demo workspace signs visitors in on the server (src/proxy.ts). */}
+        {!isSharedWorkspace() && <AnonymousSignIn />}
         {/* AI Elements components use shadcn tooltips, which need this provider. */}
-        <AnonymousSignIn />
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
       </body>

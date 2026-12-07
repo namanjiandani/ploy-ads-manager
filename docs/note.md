@@ -80,6 +80,8 @@ No tool we studied had an approval state; they stop at download. Here, approving
 ## Every visitor gets their own workspace
 There is no login screen. The first visit quietly creates an anonymous account, so two people trying the demo never see or change each other's brands. Because anyone can generate images, each visitor is capped at 60 images a day.
 
+For now, that is switched off: every visitor is signed in, on the server, as one shared demo user, so any browser opens the same brands and ads. That makes the demo easy to pass around and test from several browsers. The cost is no privacy between visitors, and the 60 images a day is one cap for everyone. Per-visitor workspaces and Save your work come back by removing two settings.
+
 ## Failures end in a button, not a dead end
 Each ad renders on its own, so one failure never blocks the batch. When the main image model refuses a brief or is overloaded, the ad is tried once on a second model, and is checked the same way. If that also fails, the card says why in plain words and offers Retry or Rewrite brief. Edits never switch models, because an edit must still look like the same ad; a failed edit keeps the current image. If research can't read the site's styling, it carries on from Shopify data and asks the user to pick colours. If a job is lost (a crash or a deploy mid-run), the card turns into a failed card with Retry within about five minutes instead of spinning forever.
 

@@ -74,6 +74,8 @@ opens the workspace on its newest campaign [R7 D1].
   empty state) while the user is anonymous, next to "Already saved your work?
   Sign in". Once an email is saved, it shows "Signed in as <email>" and
   "Sign out" [R7 D10, revised 2026-12-06: email and password].
+  - **Hidden while the shared demo workspace is on** (§3.5, #133): every
+    visitor is the same user, so there is nothing to save.
 
 **Submitting a URL** runs the server action `startBrand(url)`. It runs store
 detection before any brand or chat exists, which takes about 1 s [S1]:
@@ -703,6 +705,17 @@ user's own server actions. It doesn't change behind the user's back.
 
 ### 3.5 Auth and RLS [D2.4]
 
+- **Shared demo workspace, for now** [2026-12-06, #133]. When
+  `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` are set (server-only env vars),
+  `proxy.ts` signs every visitor in as that one user with
+  `signInWithPassword`, unless their session already has that email.
+  `/api/jobs` is skipped.
+  - Everyone sees and changes the same brands, campaigns and ads. RLS below is
+    unchanged; every row is the demo user's.
+  - Anonymous sign-in and Save your work below are off while it is set, but
+    kept: unset both vars to bring them back.
+  - Existing data moved over with `scripts/claim-demo-workspace.mjs`.
+  - The daily image cap (§6.4) is shared by every visitor.
 - **Anonymous sign-in.** On the first visit with no session, the app calls
   `supabase.auth.signInAnonymously()`. Anonymous users get the
   `authenticated` role.

@@ -862,6 +862,24 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 ## 2026-12-07: R8 scope (docs/research/campaign-flow-ux.md)
 - **Out for now:** kanban view, ratings or good/poor feedback, multi-reviewer approval, permanent deletion, an agent tool that rejects ads, and Add product to an existing campaign (own issue).
 
+## 2026-12-06: One shared demo workspace, for now (#133)
+- **Decision:**
+  - When `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` are set, `src/proxy.ts` signs every visitor in as that one Supabase user, on the server. A visitor whose session belongs to another email (an old anonymous one) is switched over. `/api/jobs` is skipped: it is called server to server with no cookies.
+  - The password lives only in server env vars (no `NEXT_PUBLIC_` prefix), so it never reaches the browser.
+  - While those are set, `AnonymousSignIn` isn't mounted and Home hides Save your work / Sign in. The code stays, so unsetting the two vars brings back per-browser anonymous workspaces (R7 D10) unchanged.
+  - RLS stays `owner_id = auth.uid()`. Every row is the demo user's.
+  - Existing brands move to the demo user with a one-off script, `scripts/claim-demo-workspace.mjs` (dry run by default, `--apply` to write). Where two owners have the same domain (`brands` is unique on owner and domain), the most recently updated brand moves and the others stay with their old anonymous owner. `--apply` refuses while a moving ad has a queued or running job. Ran 2026-12-06: loopycases.com, allbirds.com and fiadh.ie moved; 26 older duplicate brands stay hidden.
+- **Why:** each browser was its own anonymous user, so a second browser, such as another session's test browser, got a 404 on a brand made in the owner's browser. The owner wants every browser to see the same brands until sign-in comes back.
+- **Accepted:**
+  - Anyone with the URL can see and change everything.
+  - The 60 images a day cap (`imagesPerOwnerPerDay`) is now one cap shared by every visitor.
+  - Each fresh browser costs one Supabase password sign-in, which counts against Auth's sign-in rate limit for the server's IP.
+- **Rejected:**
+  - RLS opened to every signed-in user (`using (true)`), keeping anonymous users. New rows would still get each browser's own `owner_id`, so one campaign would mix owners. Background jobs act only on rows with the job's `owner_id`, so ads started in one browser and edited in another would break.
+  - The secret key in server code for all reads and writes. It bypasses RLS everywhere and touches every query, where this touches one file.
+  - Sharing one session (one refresh token) between browsers. Supabase revokes a refresh token family when a used token comes back, so browsers would sign each other out.
+  - Signing in from the browser. The password would ship to the client.
+
 ## 2026-12-07: R8-1 schema and Reject/Restore actions, as built (#118)
 - **Decision:**
   - **Migration** `20261207025200_r8_review` adds:
