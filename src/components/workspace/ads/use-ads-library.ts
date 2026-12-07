@@ -11,6 +11,7 @@ const AD_KEYS = [
   "status_changed_at",
   "current_version_id",
   "approved_version_id",
+  "rejected_at",
   "warning",
   "error",
 ] as const satisfies readonly (keyof AdRow)[];

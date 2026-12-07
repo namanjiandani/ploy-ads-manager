@@ -30,12 +30,13 @@ export async function startRegenerate(
   const { data: ad } = await supabase
     .from("ads")
     .select(
-      "id, campaign_id, product_id, status, current_version_id, approved_version_id, campaigns(brand_id), briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id)",
+      "id, campaign_id, product_id, status, current_version_id, approved_version_id, rejected_at, campaigns(brand_id), briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id)",
     )
     .eq("id", input.adId)
     .maybeSingle();
   if (!ad || ad.campaigns?.brand_id !== brandId || !ad.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
   if (ad.approved_version_id) return { ok: false, error: EDIT_REFUSALS.approved };
+  if (ad.rejected_at) return { ok: false, error: EDIT_REFUSALS.rejected };
   if (ad.status !== "ready" && ad.status !== "failed") return { ok: false, error: EDIT_REFUSALS.running };
 
   const used = await imagesUsedToday(supabase);
@@ -59,7 +60,8 @@ export async function startRegenerate(
     .update({ status: ad.current_version_id ? "generating" : "queued", error: null })
     .eq("id", ad.id)
     .in("status", ["ready", "failed"])
-    .is("approved_version_id", null);
+    .is("approved_version_id", null)
+    .is("rejected_at", null);
   const { data: moved } = await (ad.current_version_id
     ? claim.eq("current_version_id", ad.current_version_id)
     : claim.is("current_version_id", null)

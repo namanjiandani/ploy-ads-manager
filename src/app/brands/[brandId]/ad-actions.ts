@@ -26,7 +26,7 @@ export async function loadAdsLibrary(brandId: string, campaignId: string | null 
   await sweepStaleJobs(supabase, owner);
 
   const columns =
-    "id, name, goal, offer, campaign_products(position, product_id, products(title, images)), briefs(product_id, status, angle)" as const;
+    "id, name, goal, offer, campaign_products(position, product_id, removed_at, products(title, images)), briefs(product_id, status, angle)" as const;
   // The newest active campaign; an archived one only when all are (R7 D8).
   const latest = () =>
     supabase
@@ -64,6 +64,7 @@ export async function loadAdsLibrary(brandId: string, campaignId: string | null 
         title: cp.products?.title ?? "",
         image: cp.products ? packshotUrl(cp.products.images) : null,
         proposedBriefs: data.briefs.filter((b) => b.product_id === cp.product_id && b.status === "proposed").length,
+        removedAt: cp.removed_at,
       })),
     ads: (ads ?? []).map((a) => ({
       id: a.id,
@@ -72,6 +73,7 @@ export async function loadAdsLibrary(brandId: string, campaignId: string | null 
       status_changed_at: a.status_changed_at,
       current_version_id: a.current_version_id,
       approved_version_id: a.approved_version_id,
+      rejected_at: a.rejected_at,
       warning: a.warning,
       error: a.error,
       angle: a.briefs?.angle ?? null,
@@ -124,7 +126,7 @@ export async function setCampaignArchived(campaignId: string, archived: boolean)
   return { ok: true };
 }
 
-const AD_COLUMNS = "id, product_id, status, status_changed_at, current_version_id, approved_version_id, warning, error" as const;
+const AD_COLUMNS = "id, product_id, status, status_changed_at, current_version_id, approved_version_id, rejected_at, warning, error" as const;
 
 /** One ad's row as the library shows it, e.g. after a Realtime event for an ad this tab hasn't seen. */
 export async function loadLibraryAd(adId: string): Promise<LibraryAd | null> {
@@ -142,6 +144,7 @@ export async function loadLibraryAd(adId: string): Promise<LibraryAd | null> {
     status_changed_at: a.status_changed_at,
     current_version_id: a.current_version_id,
     approved_version_id: a.approved_version_id,
+    rejected_at: a.rejected_at,
     warning: a.warning,
     error: a.error,
     angle: a.briefs?.angle ?? null,
@@ -158,8 +161,9 @@ export async function loadLibraryAd(adId: string): Promise<LibraryAd | null> {
  */
 export async function retryAd(adId: string): Promise<Result> {
   const supabase = await createClient();
-  const { data: ad } = await supabase.from("ads").select("id, status, current_version_id").eq("id", adId).maybeSingle();
+  const { data: ad } = await supabase.from("ads").select("id, status, current_version_id, rejected_at").eq("id", adId).maybeSingle();
   if (!ad) return { ok: false, error: "Ad not found." };
+  if (ad.rejected_at) return { ok: false, error: "This ad is rejected. Restore it first." };
   if (ad.status !== "failed") return { ok: false, error: "This ad isn't failed." };
 
   const used = await imagesUsedToday(supabase);

@@ -12,6 +12,8 @@ export type LibraryAd = {
   status_changed_at: string;
   current_version_id: string | null;
   approved_version_id: string | null;
+  /** R8 D1: set by Reject, cleared by Restore. */
+  rejected_at: string | null;
   warning: string | null;
   error: string | null;
   angle: AdAngle | null;
@@ -23,7 +25,14 @@ export type LibraryAd = {
 
 export type LibraryData = {
   campaign: { id: string; name: string; goal: string | null; offer: string | null };
-  products: { id: string; title: string; image: string | null; proposedBriefs: number }[];
+  products: {
+    id: string;
+    title: string;
+    image: string | null;
+    proposedBriefs: number;
+    /** R8 D5: removed from this campaign (its approved ads stay). */
+    removedAt: string | null;
+  }[];
   ads: LibraryAd[];
 };
 

@@ -861,3 +861,17 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 
 ## 2026-12-07: R8 scope (docs/research/campaign-flow-ux.md)
 - **Out for now:** kanban view, ratings or good/poor feedback, multi-reviewer approval, permanent deletion, an agent tool that rejects ads, and Add product to an existing campaign (own issue).
+
+## 2026-12-07: R8-1 schema and Reject/Restore actions, as built (#118)
+- **Decision:**
+  - **Migration** `20261207025200_r8_review` adds:
+    - `ads.rejected_at`
+    - `campaign_products.removed_at`
+    - the check `ads_not_rejected_and_approved`
+    It was applied to production with the owner's OK.
+  - **Actions.** `rejectAds` and `restoreAds` take arrays (up to 200 ids) and return the ids they changed.
+  - **Guards.** Every path that changes an ad refuses a rejected one: approve, edit, regenerate, restore version and retry. The job claims also filter on `rejected_at is null`.
+  - The older-kit offer skips rejected ads.
+  - **The agent** is told which ads are rejected, and to point to Restore rather than edit them. Removed products leave its campaign summary.
+- **Why:** R8 D1, D5. Batch actions keep "Reject the rest" and its Undo to one request. Guarding in the claim, not only the pre-check, avoids a race with a running edit.
+- **Not tested end to end:** the test workspace has no rendered ads, so reject and restore were only typechecked. They're tested through the UI in #119.
