@@ -1248,3 +1248,13 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Why:** R10 D3 and the card's test "with the tab closed right after submit": if only the workspace started research, a tab closed before the workspace loaded would leave the brand pending until someone opened it.
 - **Rejected:** `startBrand` calling the route over HTTP with the user's cookies (the job route's pattern): it needs the origin and the preview bypass header for nothing, since the Server Action already has the session.
 - **Tested** locally: submitted loopycases.com and left the page 1.5 s later; research ran to the end with no tab open. Reopening mid-run sent the route twice (Strict Mode), both 200 with no second run. A brand set to `research_failed` at Brand voice: Retry answered 202 once (a duplicate 200) and research ran again. The checklist looks as before.
+
+## 2026-12-07: R10-3 as built (#157)
+- **Decision:**
+  - One zod schema for the settings a run and an artifact share (`runSettingsSchema` in `src/lib/artifacts/schema.ts`; an artifact adds `name`). The composer and `saveArtifact` reuse it, so the three entry points can't drift. Rules are capped at 10 of 200 characters; empty ones are dropped.
+  - The form's fields (`settings-fields.tsx`: variations, goal, offer, preferred angles, rules) are separate components the composer reuses. Preferred angles are toggle chips numbered in the order clicked, since order matters.
+  - The offer's end date is a date input (`YYYY-MM-DD`), shown as "ends Dec 24" in the pills.
+  - Brand notes now always show on the Brand kit tab (with their empty state), headed "Brand notes", with no scope label: every note is brand-wide (R10 D6).
+  - The form is inline in the list, not a dialog: it's long, and it keeps the list visible.
+- **Why:** R10 D5, spec §1.8.
+- **Tested** in the running app: created "Holiday 20% off" (Sale, offer + code, Offer and Lifestyle angles, one rule); "holiday 20% OFF " was refused as a duplicate; edited to "Holiday sale" with 5 variations; archived, and the list emptied.
