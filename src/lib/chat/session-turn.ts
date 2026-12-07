@@ -48,8 +48,8 @@ type Kind = {
 export async function findOrCreateAdChat(supabase: Supabase, adId: string): Promise<string | null> {
   const { data: chat } = await supabase.from("chats").select("id").eq("ad_id", adId).maybeSingle();
   if (chat) return chat.id;
-  const { data: ad } = await supabase.from("ads").select("id, brand_id, campaigns(brand_id)").eq("id", adId).maybeSingle();
-  const brandId = ad?.brand_id ?? ad?.campaigns?.brand_id;
+  const { data: ad } = await supabase.from("ads").select("id, brand_id").eq("id", adId).maybeSingle();
+  const brandId = ad?.brand_id;
   if (!ad || !brandId) return null;
   const { data: created, error } = await supabase.from("chats").insert({ brand_id: brandId, ad_id: adId }).select("id").single();
   if (created) return created.id;
@@ -79,14 +79,14 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     if (!ad) return Response.json({ error: "Ad not found" }, { status: 404 });
     kind = {
       instructions: adInstructions(ad, notes),
-      tools: (source) => adTools(supabase, adId, ad.brandId, source && { ...source, adId, adCampaignId: ad.campaignId }),
+      tools: (source) => adTools(supabase, adId, ad.brandId, source && { ...source, adId }),
       waitingNotes: AD_WAITING_NOTES,
       approvals: AD_APPROVALS,
       // Feedback the agent answered with a question is stored with route `clarify` (spec §2.2).
       onSaved: async (lastUser, newUserTurn, response) => {
         if (!lastUser || !newUserTurn || !response.parts.some((p) => p.type === "tool-askUser")) return;
         const text = userText(lastUser);
-        if (text) await recordClarify(supabase, { id: adId, campaignId: ad.campaignId, brandId: ad.brandId }, text);
+        if (text) await recordClarify(supabase, { id: adId, brandId: ad.brandId }, text);
       },
     };
   } else {
@@ -111,7 +111,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
 
   const lastUser = messages.findLast((m) => m.role === "user");
   const newUserTurn = messages.at(-1)?.role === "user";
-  const tools = kind.tools({ userText: lastUser ? userText(lastUser) : null, adId: null, adCampaignId: null, openCampaignId: null });
+  const tools = kind.tools({ userText: lastUser ? userText(lastUser) : null, adId: null });
 
   const result = streamText({
     model: MODELS.chat,

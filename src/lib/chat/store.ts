@@ -1,29 +1,12 @@
-// Chat persistence (spec §3.2, §4.1): a chat per run or per ad (R10 D2),
-// plus the legacy one per brand until R10's contract (#165). One
+// Chat persistence (spec §3.2, §4.1): a chat per run or per ad (R10 D2). One
 // `chat_messages` row per UIMessage. `parts` is a `json` column, so key order
 // survives for prompt caching [R4 §5].
 import "server-only";
 import type { Json } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
 import type { UIMessage } from "ai";
-import type { ChatUIMessage } from "./tools";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-
-export async function loadChat(
-  supabase: Supabase,
-  brandId: string,
-): Promise<{ chatId: string; messages: ChatUIMessage[] } | null> {
-  const { data: chat } = await supabase
-    .from("chats")
-    .select("id")
-    .eq("brand_id", brandId)
-    .is("run_id", null)
-    .is("ad_id", null)
-    .maybeSingle();
-  if (!chat) return null;
-  return { chatId: chat.id, messages: await loadMessages<ChatUIMessage>(supabase, chat.id) };
-}
 
 /** A session (R10 D2): the chat row by id (RLS: only the visitor's) and its subject. */
 export type Session = { chatId: string; brandId: string; runId: string | null; adId: string | null };
@@ -33,7 +16,7 @@ export async function loadSession(supabase: Supabase, chatId: string): Promise<S
   return data ? { chatId: data.id, brandId: data.brand_id, runId: data.run_id, adId: data.ad_id } : null;
 }
 
-export async function loadMessages<M extends UIMessage = ChatUIMessage>(supabase: Supabase, chatId: string): Promise<M[]> {
+export async function loadMessages<M extends UIMessage = UIMessage>(supabase: Supabase, chatId: string): Promise<M[]> {
   const { data: rows, error } = await supabase
     .from("chat_messages")
     .select("message_id, role, parts, metadata")

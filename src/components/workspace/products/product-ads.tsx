@@ -99,7 +99,7 @@ export function ProductAds({
     });
   };
 
-  // Newest run first; ads from before runs (campaigns) last.
+  // Newest run first.
   const order = new Map(runs.map((r, i) => [r.id, i]));
   const groups = new Map<string, BrandAd[]>();
   for (const ad of shown) {

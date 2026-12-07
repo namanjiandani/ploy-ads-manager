@@ -25,5 +25,5 @@ export type KitAudience = { summary: string; segments: string[] };
 export type KitVoice = { adjectives: string[]; sample_lines: string[]; avoid: string[] };
 export type SetAsideItem = { text: string; reason: string };
 
-/** Research's product picks, kept in `brand_kits.sources` until a campaign exists (decisions.md, E3). */
+/** Research's product picks, kept in `brand_kits.sources` for the Products tab's Suggested to start (decisions.md, E3). */
 export type SuggestedProduct = { product_id: string; reason: string };

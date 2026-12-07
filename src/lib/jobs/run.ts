@@ -360,13 +360,12 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const { data: ad } = await admin
     .from("ads")
     .select(
-      "id, current_version_id, campaign_id, brand_id, run_id, products(title, product_type, price, compare_at_price, images), campaigns(brand_id), ad_runs(rules)",
+      "id, current_version_id, brand_id, run_id, products(title, product_type, price, compare_at_price, images), ad_runs(rules)",
     )
     .eq("id", adId)
     .eq("owner_id", owner)
     .maybeSingle();
-  // A run's ad carries brand_id; a campaign ad finds it through its campaign (until R10's contract).
-  const brandId = ad?.brand_id ?? ad?.campaigns?.brand_id;
+  const brandId = ad?.brand_id;
   if (!ad || !ad.products || !brandId) throw new Error(`ad ${adId} not found for its owner`);
 
   const [{ data: brand }, { data: notes }] = await Promise.all([
@@ -378,16 +377,16 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
       .maybeSingle(),
     admin
       .from("standing_notes")
-      .select("text, campaign_id")
+      .select("text")
       .eq("owner_id", owner)
       .eq("brand_id", brandId)
       .eq("kind", "rule")
       .eq("status", "active"),
   ]);
   if (!brand) throw new Error(`brand of ad ${adId} not found for its owner`);
-  // Brand-wide notes, a campaign ad's campaign notes, then a run's own rules (spec §2.3).
+  // The brand's notes, then the run's own rules (spec §2.3).
   const rules = [
-    ...(notes ?? []).filter((n) => n.campaign_id === null || (ad.campaign_id && n.campaign_id === ad.campaign_id)).map((n) => n.text),
+    ...(notes ?? []).map((n) => n.text),
     ...(ad.ad_runs?.rules ?? []),
   ];
 

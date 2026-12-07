@@ -66,7 +66,6 @@ const SAVE_DELAY_MS = 600;
 export function BriefEditor({
   brandId,
   subject,
-  productIds,
   failed: failedInfo,
   busy,
   error,
@@ -75,13 +74,10 @@ export function BriefEditor({
   onRetried,
   onGenerate,
   onCancel,
-  embedded = false,
 }: {
   brandId: string;
-  /** The run (or, until #165, the campaign id) whose briefs these are. */
+  /** The run whose briefs these are. */
   subject: EditorSubject;
-  /** Only these products (just added to the campaign, R9 D8); undefined shows every product with waiting briefs. */
-  productIds?: string[];
   /** Products whose brief writing failed (from the writeBriefs output), and the count it asked for. */
   failed: { ids: string[]; perProduct?: number };
   /** The chat is streaming, or a Generate/Cancel is on its way. */
@@ -96,8 +92,6 @@ export function BriefEditor({
   onGenerate: () => void;
   /** Left out when no approval waits (a run the agent hasn't asked about yet): no Cancel button. */
   onCancel?: () => void;
-  /** On the product page (R10): no heading or page padding, and the totals bar is a card. */
-  embedded?: boolean;
 }) {
   const [data, setData] = useState<EditorData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -113,8 +107,6 @@ export function BriefEditor({
   // Read once per load: a successful Retry removes the product from the
   // failed list, and reloading then would drop the user's unsaved edits.
   const failedAtLoad = useRef(failedInfo.ids);
-  // Fixed per tool call (the editor is keyed by it); a new array each render.
-  const scope = useRef(productIds);
   useEffect(() => {
     let cancelled = false;
     void loadBriefEditor(brandId, subject).then((res) => {
@@ -130,7 +122,6 @@ export function BriefEditor({
       // "More" set only has the one product.
       setShown(
         res.data.products
-          .filter((p) => !scope.current || scope.current.includes(p.id))
           .filter((p) => p.briefs.length > 0 || failedAtLoad.current.includes(p.id))
           .map((p) => p.id),
       );
@@ -375,15 +366,7 @@ export function BriefEditor({
         }
       }}
     >
-      <div className={embedded ? "flex-1 space-y-6" : "mx-auto w-full max-w-5xl flex-1 space-y-8 p-4 sm:p-8"}>
-        {!embedded && <div className="space-y-1">
-          <p className="eyebrow">Step 2 of 3 · Your input · {data.campaign.name}</p>
-          <h1 className="text-xl font-semibold tracking-tight">Check the briefs, then Generate</h1>
-          <p className="text-sm text-muted-foreground">
-            One ad per brief. Edits save as you type{data.campaign.offer ? `. Offer: ${data.campaign.offer}` : ""}.
-          </p>
-        </div>}
-
+      <div className="flex-1 space-y-6">
         {visible.map((p) => (
           <ProductGroup
             key={p.id}
@@ -407,8 +390,8 @@ export function BriefEditor({
         ))}
       </div>
 
-      <div className={embedded ? "sticky bottom-0 mt-4 rounded-xl border bg-card/95 backdrop-blur" : "sticky bottom-0 border-t bg-card/95 backdrop-blur"}>
-        <div className={embedded ? "flex flex-wrap items-center gap-3 p-3" : "mx-auto flex w-full max-w-5xl flex-wrap items-center gap-3 p-3 sm:px-8"}>
+      <div className="sticky bottom-0 mt-4 rounded-xl border bg-card/95 backdrop-blur">
+        <div className="flex flex-wrap items-center gap-3 p-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">
               {count} ad{count === 1 ? "" : "s"} · about {TYPICAL_AD_SECONDS} s · about ${cost.toFixed(2)}
@@ -427,7 +410,7 @@ export function BriefEditor({
             </Button>
           )}
           <Button size="pill" onClick={() => void generate()} disabled={!canGenerate}>
-            {embedded ? `Generate ${count} ad${count === 1 ? "" : "s"}` : "Generate"}
+            Generate {count} ad{count === 1 ? "" : "s"}
             <Kbd className="hidden bg-background/15 text-background sm:inline-flex">⌘↵</Kbd>
           </Button>
         </div>

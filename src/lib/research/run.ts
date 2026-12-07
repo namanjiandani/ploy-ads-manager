@@ -183,7 +183,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     }
   }
   for (const p of candidates) {
-    if (suggested.length >= LIMITS.productsPerCampaign.suggested) break;
+    if (suggested.length >= LIMITS.suggestedProducts) break;
     if (!suggested.some((s) => s.product_id === p.id)) {
       suggested.push({ product_id: p.id, reason: fallbackReason(p, brand.currency) });
     }

@@ -64,23 +64,21 @@ export async function startBrand(
     return { status: "error", reason: "save_failed", url };
   }
 
-  // The chat, plus the store name from /meta.json so the brand card has a name
-  // before research runs. Research fills in the rest of the kit.
+  // The store name from /meta.json, so the brand card has a name before
+  // research runs. Research fills in the rest of the kit. Chats belong to a
+  // run or an ad (R10 D2), so a new brand has none.
   const now = new Date().toISOString();
-  const [chat, kit] = await Promise.all([
-    supabase.from("chats").insert({ brand_id: brand.id }),
-    supabase.from("brand_kits").insert({
-      brand_id: brand.id,
-      name: store.name,
-      provenance: store.name
-        ? { name: { source: "scraped", url: `${store.origin}/meta.json`, at: now } }
-        : {},
-      sources: { meta: store.meta },
-    }),
-  ]);
-  if (chat.error || kit.error) {
-    console.error("startBrand: chat or kit insert failed", chat.error ?? kit.error);
-    // Don't leave a brand without its chat; the cascade removes the kit too.
+  const { error: kitError } = await supabase.from("brand_kits").insert({
+    brand_id: brand.id,
+    name: store.name,
+    provenance: store.name
+      ? { name: { source: "scraped", url: `${store.origin}/meta.json`, at: now } }
+      : {},
+    sources: { meta: store.meta },
+  });
+  if (kitError) {
+    console.error("startBrand: kit insert failed", kitError);
+    // Don't leave a brand without its kit.
     await supabase.from("brands").delete().eq("id", brand.id);
     return { status: "error", reason: "save_failed", url };
   }

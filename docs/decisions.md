@@ -1347,3 +1347,16 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Why:** R10 D1, D2, D12; spec §1.6, §1.7, §1.9.
 - **Tested** in the running app on loopycases.com: the Ads tab defaulted to Approved, cards read "Feature · v1 · Everyday cases"; the drawer from To review showed "1 of 3"; "Make the light warmer, like golden hour." in Agent · this ad → editAd, v2 landed live in the drawer, its versions and the card, without leaving the tab; A approved and moved to 2 of 3, U undid and reopened it; an approved ad's session read "Unapprove to change this ad."; Open product went to Sand Dollar's page, whose drawer showed "1 of 2" and no Open product; Select picked one ad (Download · 1); the Artifact menu listed Everyday cases and Custom. The zip had `sand-dollar-checkered/feature-v2.png` and the CSV columns of §1.6 with "Everyday cases", and with an offer set on the run (reverted after) "20% off, SUMMER". 1 image.
 
+
+## 2026-12-07: R10-11 as built (#165)
+- **Decision:**
+  - Every campaign-era module that nothing reachable imported was deleted (found with a script that walks imports from the app's pages, layouts and routes), then the code still live was cut down to runs: the brief writer, editor actions, generate, rewrite, the ad and run sessions, image jobs and the zip know only `{ runId }` and `ads.brand_id`. `BriefContext.campaign` is now `BriefContext.run`, and the brief prompt's block is "AD SET".
+  - The legacy brand chat goes with it: `POST /api/chat` takes `{ chatId }` or `{ adId }` only; `instructions.ts`, `tools.ts`, the workspace chat hook, the chat-side note and generate cards and their "answer an older approval" server actions are deleted.
+  - Standing notes are brand-wide only: no scope in the note schema, no `campaign_id` reads or writes. Between the prod deploy and the contract migration a still-active campaign note applies to runs too; the migration archives those notes minutes later, and the backfill already copied each into its runs' rules.
+  - The ad drawer always shows the ad session; the Feedback box and Iterate in chat are gone, as is the brief editor's standalone page mode and its product filter.
+  - Found while cutting: the stale-job sweep only ran on job start since R10 unmounted the campaign library, and the brand kit's "ads made with an older kit" offer joined through campaigns, so it missed run ads. The sweep now runs in `loadBrandLive` (product page and Ads tab, as spec §5.3 says) and the offer reads `ads.brand_id`.
+  - `LIMITS.productsPerCampaign` became `suggestedProducts`, as spec §6.4 already had it.
+  - Two lines of the research prompt keep the word "campaigns" in its marketing sense (a store's holiday campaigns to leave out of the kit): R10 D3 keeps research behaving exactly as before, so its prompt is unchanged. `database.types.ts` keeps the old tables until it is regenerated after the contract migration (separate PR).
+  - The contract migration was dry-run against the hosted database inside a transaction that rolled back: every statement applied.
+- **Why:** R10 D1, D2, D6, D8, D11; spec §3.6.
+- **Alternatives rejected:** keeping notes' campaign filter until the migration (it would break the moment the column drops); applying the migration before the deploy (the live campaign app would fail on the dropped tables).

@@ -7,7 +7,7 @@ import { tool, type InferUITools, type SystemModelMessage, type UIMessage } from
 import { z } from "zod";
 import { kitStatusLine } from "@/lib/kit-summary";
 import { startRegenerate } from "@/lib/jobs/regenerate";
-import { brandNoteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
+import { noteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
 import { priceText } from "@/lib/price";
 import { GOAL_PRESET_INFO } from "@/lib/setup/goal-presets";
 import type { createClient } from "@/lib/supabase/server";
@@ -19,7 +19,6 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export type AdState = {
   id: string;
   brandId: string;
-  campaignId: string | null;
   status: string;
   approvedVersionNo: number | null;
   rejected: boolean;
@@ -42,11 +41,11 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
   const { data: ad } = await supabase
     .from("ads")
     .select(
-      "id, brand_id, campaign_id, status, current_version_id, approved_version_id, rejected_at, warning, error, campaigns(brand_id), products(title, price, compare_at_price), briefs(angle, headline, cta, show_price, scene), ad_runs(goal_preset, goal, offer, rules, ad_artifacts(name))",
+      "id, brand_id, status, current_version_id, approved_version_id, rejected_at, warning, error, products(title, price, compare_at_price), briefs(angle, headline, cta, show_price, scene), ad_runs(goal_preset, goal, offer, rules, ad_artifacts(name))",
     )
     .eq("id", adId)
     .maybeSingle();
-  const brandId = ad?.brand_id ?? ad?.campaigns?.brand_id;
+  const brandId = ad?.brand_id;
   if (!ad || !brandId) return null;
   const [{ data: brand }, { data: versions }] = await Promise.all([
     supabase
@@ -67,7 +66,6 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
   return {
     id: ad.id,
     brandId,
-    campaignId: ad.campaign_id,
     status: ad.status,
     approvedVersionNo: versions?.find((v) => v.id === ad.approved_version_id)?.version_no ?? (ad.approved_version_id ? 0 : null),
     rejected: !!ad.rejected_at,
@@ -124,7 +122,7 @@ Route every piece of feedback with these rules:
 - You can't approve, reject or restore ads, restore an older version, edit the brand kit or change the run's settings: those are buttons for the user. Say so in one sentence if asked.`;
 
 export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessage[] {
-  const active = notes.filter((n) => n.status === "active" && !n.campaignId);
+  const active = notes.filter((n) => n.status === "active");
   const b = ad.brief;
   const review =
     ad.approvedVersionNo !== null
@@ -234,10 +232,10 @@ export function adTools(supabase: Supabase, adId: string, brandId: string, sourc
     proposeStandingNote: tool({
       description:
         "Propose a brand note: a rule for every future ad of this brand (\"never say grip\", \"no dark backgrounds\"). The chat shows a card with Save and Don't save. It changes new briefs and images only, never existing ads.",
-      inputSchema: brandNoteInputSchema,
+      inputSchema: noteInputSchema,
       async execute(input) {
         try {
-          return await saveStandingNote(supabase, brandId, { ...input, scope: "brand" }, source);
+          return await saveStandingNote(supabase, brandId, input, source);
         } catch (error) {
           console.error("[ad] proposeStandingNote failed", error);
           return { ok: false as const, error: "Saving the note failed on our side." };
@@ -257,7 +255,7 @@ export function adTools(supabase: Supabase, adId: string, brandId: string, sourc
   };
 }
 
-const NO_SOURCE: NoteSource = { userText: null, adId: null, adCampaignId: null, openCampaignId: null };
+const NO_SOURCE: NoteSource = { userText: null, adId: null };
 
 export type AdTools = ReturnType<typeof adTools>;
 export type AdUIMessage = UIMessage<never, never, InferUITools<AdTools>>;

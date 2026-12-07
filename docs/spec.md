@@ -1,7 +1,7 @@
 # Spec: source of truth for what we build
 
 Issue #4 (D2). Written 2026-12-05 from the D1 decisions (#10), R1-R4 and S1-S3.
-- Explainer: [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) (Claude artifact, 2026-12-05; needs claude.ai sign-in). Low-fidelity wireframes of every screen and state below, plus the system, job-state, routing and data-model diagrams. This file stays the source of truth; if the two disagree, fix this file and republish the wireframes.
+- Explainer (superseded by R10): [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) (Claude artifact, 2026-12-05; needs claude.ai sign-in). Low-fidelity wireframes of the pre-R10 campaign screens. They no longer match this file: for the R10 screens see the mocks linked from `docs/research/brand-product-ad.md`. This file stays the source of truth.
 Code follows this file. If code has to diverge, update this file and log a
 decision in `docs/decisions.md` in the same PR.
 
@@ -845,8 +845,9 @@ prod app (campaigns) and R10 previews share it until the merge.
   then fill `brand_id`/`run_id` on its briefs and ads and `brand_id` on
   feedback. It is called once by the migration.
 
-**Contract** (last migration, after `r10/brand-product-ad` merges to
-`main`):
+**Contract** (`20261207173520_r10_contract.sql`, applied after
+`r10/brand-product-ad` merges to `main` and that code is deployed, so nothing
+live still reads what it drops):
 - Call `r10_backfill()` again for rows prod made meanwhile.
 - Archive campaign-scoped notes, then drop `standing_notes.campaign_id`.
 - `brand_id`/`run_id` become `not null`. Delete legacy brand chats, then

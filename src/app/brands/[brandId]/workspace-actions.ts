@@ -3,6 +3,7 @@
 // Reads for the workspace shell (spec §1.1, §3.4). They run as the visitor,
 // so RLS applies.
 import type { BrandAd, BrandRun } from "@/lib/brand-live/types";
+import { sweepStaleJobs } from "@/lib/jobs/sweep";
 import { createClient } from "@/lib/supabase/server";
 
 const AD_COLUMNS =
@@ -36,9 +37,15 @@ function toBrandAd(a: AdRow): BrandAd {
   };
 }
 
-/** Every ad and run of the brand, oldest first. */
+/**
+ * Every ad and run of the brand, oldest first. Runs the stale sweep first
+ * (spec §5.3), so a job lost to a crash shows as failed with Retry instead
+ * of drawing forever.
+ */
 export async function loadBrandLive(brandId: string): Promise<{ ads: BrandAd[]; runs: BrandRun[] }> {
   const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (claims?.claims.sub) await sweepStaleJobs(supabase, claims.claims.sub);
   const [ads, runs] = await Promise.all([
     supabase.from("ads").select(AD_COLUMNS).eq("brand_id", brandId).order("created_at").order("id").range(0, 4999),
     supabase

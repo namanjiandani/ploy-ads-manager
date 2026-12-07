@@ -12,7 +12,7 @@ import { ANGLES, type Angle } from "@/lib/briefs/rules";
 import { writeBriefs } from "@/lib/briefs/write";
 import { kitStatusLine } from "@/lib/kit-summary";
 import { LIMITS } from "@/lib/limits";
-import { brandNoteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
+import { noteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
 import { priceText } from "@/lib/price";
 import { GOAL_PRESETS, GOAL_PRESET_INFO } from "@/lib/setup/goal-presets";
 import type { Json, Tables } from "@/lib/supabase/database.types";
@@ -143,7 +143,7 @@ How you work:
 
 export function runInstructions(run: RunState, notes: NoteRow[]): SystemModelMessage[] {
   const s = run.settings;
-  const active = notes.filter((n) => n.status === "active" && !n.campaignId);
+  const active = notes.filter((n) => n.status === "active");
   const proposed = run.briefs.filter((b) => b.status === "proposed");
   const approved = run.briefs.filter((b) => b.status === "approved");
   const state = [
@@ -242,7 +242,7 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
         const now = await status();
         if (!now || !OPEN.includes(now)) return { briefIds: [], angles: [], error: CLOSED_ERROR[now ?? "cancelled"] };
         try {
-          const r = await writeBriefs(supabase, brandId, { campaignId: { runId }, perProduct: count, excludeAngles, direction: direction?.trim() || undefined });
+          const r = await writeBriefs(supabase, brandId, { runId, perProduct: count, excludeAngles, direction: direction?.trim() || undefined });
           const product = r.perProduct[0];
           // A failed write still leaves `review`: the cards show Retry (spec §2.4).
           await setStatus("review", ["briefing"]);
@@ -375,10 +375,10 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
     proposeStandingNote: tool({
       description:
         "Propose a brand note: a rule for every future ad of this brand (\"never say grip\", \"no dark backgrounds\"). The chat shows a card with Save and Don't save. It changes new briefs and images only.",
-      inputSchema: brandNoteInputSchema,
+      inputSchema: noteInputSchema,
       async execute(input) {
         try {
-          return await saveStandingNote(supabase, brandId, { ...input, scope: "brand" }, source);
+          return await saveStandingNote(supabase, brandId, input, source);
         } catch (error) {
           console.error("[run] proposeStandingNote failed", error);
           return { ok: false as const, error: "Saving the note failed on our side." };
@@ -398,7 +398,7 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
   };
 }
 
-const NO_SOURCE: NoteSource = { userText: null, adId: null, adCampaignId: null, openCampaignId: null };
+const NO_SOURCE: NoteSource = { userText: null, adId: null };
 
 export type RunTools = ReturnType<typeof runTools>;
 export type RunUIMessage = UIMessage<never, never, InferUITools<RunTools>>;
