@@ -93,7 +93,7 @@ export async function loadCampaignList(brandId: string): Promise<CampaignSummary
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("campaigns")
-    .select("id, name, created_at, archived_at, ads(status, approved_version_id)")
+    .select("id, name, created_at, archived_at, ads(status, approved_version_id, rejected_at), briefs(status)")
     .eq("brand_id", brandId)
     .order("created_at", { ascending: false });
   if (error) console.error("[ads] campaign list failed", error);
@@ -103,6 +103,8 @@ export async function loadCampaignList(brandId: string): Promise<CampaignSummary
     ads: c.ads.length,
     approved: c.ads.filter((a) => a.approved_version_id).length,
     running: c.ads.filter((a) => a.status === "queued" || a.status === "generating" || a.status === "checking_text").length,
+    toReview: c.ads.filter((a) => !a.approved_version_id && !a.rejected_at).length,
+    waiting: c.briefs.filter((b) => b.status === "proposed").length,
     archived: !!c.archived_at,
   }));
 }

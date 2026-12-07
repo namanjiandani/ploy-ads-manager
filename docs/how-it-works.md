@@ -639,6 +639,18 @@ mounted in the root layout):
   the agent "Make one more ad for <product> with an angle not tried yet." The
   agent writes a brief, which waits for Generate like any other (R8 D8).
 
+### When a campaign is done
+`isCampaignDone` (`library-types.ts`, R8 D6) says a campaign is done when
+nothing is left to review and at least one ad is approved. It's worked out
+each time, never stored. The switcher then says "Done · 4 approved" instead
+of "3 to review · 2 approved". The campaign page shows a card with the
+approved ads per product, and three buttons: **Download (n)**, **Open in
+Approved** and **New campaign**.
+
+Briefs still waiting for Generate (for example after a cancelled Generate)
+don't block Done; the card says how many are waiting. Restore, or new ads
+from More, make the campaign not done again by themselves.
+
 ### Reject the rest
 Once a product, or the campaign, has an approved ad, **Reject the rest (n)**
 appears (R8 D4):

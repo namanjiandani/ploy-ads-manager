@@ -43,6 +43,10 @@ export type CampaignSummary = {
   ads: number;
   approved: number;
   running: number;
+  /** R8 D2: no decision yet, running and failed included. */
+  toReview: number;
+  /** Briefs written and waiting for Generate (pause 2). */
+  waiting: number;
   /** R7 D8: archived campaigns sit in the switcher's "Archived" group. */
   archived: boolean;
 };
@@ -54,3 +58,13 @@ export type ApprovedAd = LibraryAd & {
   campaign: { id: string; name: string; archived: boolean };
   product_title: string;
 };
+
+/**
+ * R8 D6: a campaign is done when nothing is left to review and at least one
+ * ad is approved. Derived, never stored, so Restore or new ads from More make
+ * it not done again by themselves. Briefs waiting for Generate don't block
+ * it: a cancelled Generate can leave them for good. The done card mentions them.
+ */
+export function isCampaignDone(c: { toReview: number; approved: number }): boolean {
+  return c.toReview === 0 && c.approved > 0;
+}
