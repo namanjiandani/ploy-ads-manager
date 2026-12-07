@@ -265,7 +265,7 @@ suggestions). The form then has:
     products on a later campaign, and taking one per product type on a first
     pass so the 3 aren't all scarves. It reads "Suggestions added" once
     they're all in.
-  - **Browse all** opens the searchable catalog dialog.
+  - **Browse all** opens the picker sheet (below).
   Rows have Swap and Remove (down to none) and stop at 10. Sold-out
   products, products already in the campaign and products with no photo
   can't be picked; a photo under 800 px is pickable with "Small photo: the
@@ -275,6 +275,25 @@ suggestions). The form then has:
 - **Ideas per product** (1–6, default 3) is saved as
   `campaigns.ideas_per_product`, and `writeBriefs` writes that many per
   product.
+
+**The picker sheet** (`src/components/workspace/products/picker-sheet.tsx`,
+spec §1.4b): a large dialog with the whole catalog as cards, one per product
+(gift cards are already gone). Each card has the packshot, title, price and
+one badge: "In <campaign>" (the newest other campaign that used it, from
+`loadSetup`), Bestseller, New (tagged new or published in the last 30 days,
+`src/lib/products/labels.ts`, shared with research's ranking) or On sale.
+- Search matches title, type and tags. Filter chips (Recommended = research's
+  ranking, On sale, New, Bestsellers) show a count and hide when they'd match
+  every product or none; the Type menu shows only with 2+ types. On Fiadh's
+  35 untagged products only Recommended shows.
+- Pickable products come first; sold out, no photo, already in the campaign
+  and removed ones follow, disabled with the reason. Small photos are
+  pickable with a warning.
+- Clicking cards toggles them; the footer says "3 selected · 9 ad ideas" and
+  stops at 10 products in all, after which the rest read "Up to 10
+  products". 60 cards show at first, with Show more.
+- **Add n products** appends them as rows. Swap still uses the one-pick
+  search dialog.
 
 **Checks while it's open.**
 - When it opens, `refreshAvailability` asks Shopify (`/products/<handle>.js`)

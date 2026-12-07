@@ -135,7 +135,8 @@ function SetupForm({
       .then((res) => {
         if (cancelled) return;
         if (res.status === "synced") {
-          setProducts(new Map(res.products.map((p) => [p.id, p])));
+          // The re-read doesn't know campaigns: keep each product's "In <campaign>".
+          setProducts((prev) => new Map(res.products.map((p) => [p.id, { ...p, usedIn: prev.get(p.id)?.usedIn ?? null }])));
           setChanged(new Map(res.changed.map((c) => [c.id, c])));
         }
         setCatalog({ status: res.status === "failed" ? "failed" : "done", syncedAt: res.syncedAt });

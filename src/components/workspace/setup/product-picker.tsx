@@ -13,7 +13,8 @@ import { priceText } from "@/lib/price";
 import type { SetupProduct } from "@/lib/setup/types";
 
 /**
- * The searchable catalog picker (spec §1.4) for Swap and Add product.
+ * The searchable catalog picker (spec §1.4) for Swap: one product replaces
+ * one row. Adding several goes through the Browse all sheet (§1.4b).
  * Products already in the campaign, sold out, or without a photo to build
  * an ad from can't be picked.
  */

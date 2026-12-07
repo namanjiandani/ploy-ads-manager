@@ -14,6 +14,7 @@ import { GOAL_PRESET_INFO, GOAL_PRESETS, isPresetGoal, type GoalPreset } from "@
 import type { CampaignDraft, SetupProduct } from "@/lib/setup/types";
 import { cn } from "@/lib/utils";
 import { Field } from "./fields";
+import { PickerSheet } from "../products/picker-sheet";
 import { ProductPicker } from "./product-picker";
 import { ProductSearch } from "./product-search";
 
@@ -110,8 +111,9 @@ export function CampaignSection({
   /** Chat named a product the catalog didn't match: the search starts with it (R9 D10). */
   searchQuery?: string;
 }) {
-  // Which card the picker replaces; "add" appends.
-  const [picker, setPicker] = useState<{ mode: "swap"; index: number } | { mode: "add" } | null>(null);
+  // Which card Swap replaces.
+  const [picker, setPicker] = useState<{ mode: "swap"; index: number } | null>(null);
+  const [browsing, setBrowsing] = useState(false);
   const selectedIds = campaign.products.map((p) => p.product_id);
   // Products start empty (R9 D1), so "Pick at least one" waits until the
   // user has touched the list; the footer says it meanwhile.
@@ -237,7 +239,7 @@ export function CampaignSection({
           >
             <SparklesIcon /> {count && !freshSuggestions.length ? "Suggestions added" : "Suggest products for me"}
           </Button>
-          <Button type="button" size="sm" variant="ghost" disabled={full} onClick={() => setPicker({ mode: "add" })}>
+          <Button type="button" size="sm" variant="ghost" disabled={full} onClick={() => setBrowsing(true)}>
             <LayoutGridIcon /> Browse all
           </Button>
         </div>
@@ -324,14 +326,27 @@ export function CampaignSection({
       <ProductPicker
         open={picker !== null}
         onOpenChange={(open) => !open && setPicker(null)}
-        title={picker?.mode === "swap" ? "Swap product" : "Add product"}
+        title="Swap product"
         products={[...products.values()]}
         selectedIds={selectedIds}
         currency={currency}
         onPick={(id) => {
-          if (picker?.mode === "swap") replace(picker.index, id);
-          else if (picker?.mode === "add") add([{ product_id: id, reason: null }]);
+          if (picker) replace(picker.index, id);
           setPicker(null);
+        }}
+      />
+      <PickerSheet
+        open={browsing}
+        onOpenChange={setBrowsing}
+        products={[...products.values()]}
+        recommendedIds={rankedIds}
+        inCampaignIds={selectedIds}
+        room={MAX_PRODUCTS - count}
+        ideasPerProduct={campaign.ideasPerProduct}
+        currency={currency}
+        onAdd={(ids) => {
+          add(ids.map((product_id) => ({ product_id, reason: null })));
+          setBrowsing(false);
         }}
       />
     </div>
