@@ -1227,3 +1227,14 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 ## 2026-12-07: R10 D12, the ad drawer
 - **Decision:** the drawer widens to about 500 px. It keeps every v1 control (Off · Safe area · Story preview, headline and CTA fields, versions with Restore, Approve/Unapprove, Reject/Restore, keys, Download PNG) and adds **Open product** when opened from the Ads tab. The ad session sits under them. On an approved ad the session explains that changes need Unapprove; the agent's edit tools refuse as today.
 - **Why:** the 9:16 preview, fields, versions and a chat were cramped at 400 px.
+
+## 2026-12-07: R10-1 as built (#155)
+- **Decision:**
+  - Migration `20261207073310_r10_expand` as in spec §3.6 Expand. `ad_artifacts` names are unique per brand among active rows, ignoring case and outer spaces (a partial unique index on `lower(btrim(name))`).
+  - The dropped `chats_brand_id_key` is replaced by a partial unique index on `brand_id` where `run_id` and `ad_id` are null, so the deployed app still has at most one legacy chat per brand. The contract migration drops it with the legacy chats.
+  - `r10_backfill()` needs no mapping column: a (campaign, product) group already has a run when any of its briefs carries `run_id`, and later briefs the campaign app writes join that run. A run backfilled as `review` becomes `generated` once its ads exist. The run's `created_at` is its first brief's. The function is `security definer` and revoked from `anon`/`authenticated`.
+  - The updated_at triggers on `briefs` and `ads` are off while the migration backfills (not user activity).
+  - Applied 2026-12-07: 84 runs for 84 groups, 57 `generated`, 3 with campaign-note rules; no brief, ad or feedback row left without `brand_id`/`run_id`. A second call changed nothing (same hash of every run, brief, ad and feedback row including `updated_at`).
+  - Code that still reads `campaign_id` now gets `string | null`; the campaign paths assert non-null (`!`) until R10 replaces them, since every row they touch was written with a campaign.
+- **Why:** R10 D11: additive only, so the deployed campaign app keeps working on the shared database.
+- **Known transition cost:** the deployed app reads a brand's chat with `.eq("brand_id").maybeSingle()`. Once an R10 preview creates run or ad chats for a brand, that read sees several rows and the deployed app shows that brand's chat empty. Only brands used on R10 previews are affected, until the merge.

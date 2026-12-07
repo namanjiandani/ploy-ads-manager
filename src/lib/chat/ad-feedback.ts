@@ -37,7 +37,7 @@ export async function loadAttachedAd(supabase: Supabase, brandId: string, adId: 
   const v = ad.ad_versions;
   return {
     id: ad.id,
-    campaignId: ad.campaign_id,
+    campaignId: ad.campaign_id!,
     campaignName: ad.campaigns.name,
     product: ad.products?.title ?? "",
     status: ad.status,
@@ -74,7 +74,7 @@ export async function editAdForAgent(
   if (input.headline?.trim()) patch.headline = input.headline.trim();
   if (input.cta?.trim()) patch.cta = input.cta.trim();
   if (patch.headline || patch.cta) {
-    const ctx = await loadBriefContext(supabase, ad.campaign_id);
+    const ctx = await loadBriefContext(supabase, ad.campaign_id!);
     const errors = checkBriefFields({ ...ad.briefs, ...patch }, ctx?.avoid ?? []);
     const problem = (patch.headline && errors.headline && `Headline: ${errors.headline}`) || (patch.cta && errors.cta && `Button text: ${errors.cta}`);
     if (problem) return { ok: false, error: problem };

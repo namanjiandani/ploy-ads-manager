@@ -46,7 +46,7 @@ export async function startRegenerate(
 
   const current = ad.briefs;
   const rewrite = await rewriteBrief(supabase, {
-    campaignId: ad.campaign_id,
+    campaignId: ad.campaign_id!,
     productId: ad.product_id,
     current,
     feedback: input.feedbackText,
