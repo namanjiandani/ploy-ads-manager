@@ -965,3 +965,102 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - **Toasts sit 76 px up,** so they don't cover the ad drawer's footer (its key hints and Approve).
   - **Decisions wait for the reload** before clearing the pending state and showing a toast. Before, the toast appeared about a second before the card left To review, and U briefly reopened an ad showing its old state.
 - **Why:** found by clicking through R8 on the owner's Fiadh Woven campaign in the browser pane.
+
+## 2026-12-07: R9 D1, intent-first product selection (docs/research/campaign-products.md)
+- **Decision:**
+  - Products named in chat are passed to the setup screen and preselected, with no others added.
+  - Otherwise the Products field **starts empty**, with two equal options:
+    - **"What are you promoting?"**, a search box with focus already in it;
+    - **"Suggest products for me"**, which fills 3 picks, each with a reason.
+  - The suggestion keeps today's ranking (in stock, has a packshot, bestseller/new tags, on sale, newest) and the "not in the last campaign" rule. It adds **variety**: no two picks share a `product_type` when the store has more than one.
+- **Why:** the owner pointed out that someone promoting a specific product had to undo our 3 picks. No research supports 3 over 1. The 3 came from D2.1's judgement, and tools either take what the user names (Meta, Google) or offer a best-sellers mode next to hand-picking (Klaviyo). Intent first serves the intentional user with no undo, and costs the "just make ads" user one click.
+- **Supersedes:** D2.1's "research picks 3 products" as the default on the setup screen. Research still stores its picks; they now feed "Suggest products for me".
+- **Rejected:**
+  - 3 suggested with a search on top: the intentional user removes 3.
+  - A choice screen first: an extra step for everyone.
+  - 1 preselected: reads like a decision already made.
+
+## 2026-12-07: R9 D2, picker: inline search plus a Browse sheet
+- **Decision:**
+  - The form's search adds products as rows.
+  - **Browse all** opens a sheet over the work panel:
+    - a grid of cards (packshot, title, price with compare-at, a badge: Bestseller, New, On sale or "In <campaign>");
+    - search, and filter chips (Recommended, On sale, New, Bestsellers, plus a Type menu from `product_type`);
+    - multi-select, with a footer "3 selected · 9 ad ideas" and the button "Add 3 products".
+  - Chips hide when they'd match everything or nothing. Large catalogs page at 60.
+  - **One card per product, not per variant.** The first packshot is the default reference image. Each brief can change its photo in the brief editor (`briefs.reference_image_url`).
+- **Why:** search serves the user who knows what they want; the grid serves browsing a store you don't know well. Klaviyo, Shopify, Meta and Google all pick or group at product level.
+- **Rejected:** search only (hard to browse); grid only (heavy for the intentional user); one entry per variant (near-duplicates); a collections filter (not stored, needs new store reads; cut for v1).
+
+## 2026-12-07: R9 D3, unsuitable products
+- **Decision:**
+  - **Hidden:** gift cards (`product_type` or a tag matching "gift card"), and products the store no longer lists.
+  - **Shown, disabled, with the reason:** sold out, no photo.
+  - **Pickable, with a warning:** largest image under 800 px on its long side ("Small photo: the ad may look soft").
+- **Why:** a missing sold-out product reads as a sync bug; a labelled one doesn't. Klaviyo and Meta drop unavailable items by rule.
+- **Rejected:** hide everything unsuitable; warn only.
+
+## 2026-12-07: R9 D4, fan-out and cost
+- **Decision:**
+  - Briefs stay text first (pause 2).
+  - Max products per campaign goes from **5 to 10** (amends D2.1).
+  - The existing Generate line ("9 ads · about 30 s · about $0.53") stays. Above **12 ads**, or when the batch would pass what's left of today's cap, Generate asks first: "This makes 30 ads, about $1.80, and uses 30 of 41 left today." Over the cap, it offers to generate what fits.
+  - The progress line adds "N drawing" while a batch runs.
+- **Why:** 10 products is 30 ads, about $1.80, and half the shared 60-a-day cap. Briefs cost about $0.03 per product, so the brief pause is a cheap gate before the costly step.
+- **Rejected:** no product cap (the daily cap becomes the only limit, and one campaign can spend it all); rendering every brief automatically.
+
+## 2026-12-07: R9 D5, briefs and hooks
+- **Decision:**
+  - 3 briefs per product by default, each on a different angle (unchanged).
+  - **Ideas per product** (1–6) is set per campaign on the setup screen. Changes for one product happen in the brief editor.
+  - New brief-editor controls:
+    - **Rewrite** (one brief, the same path as the chat regenerate);
+    - **Change photo**;
+    - **Write my own** (an empty brief with an angle picker, checked by the same rules).
+  - A new check: the scenes for one product must differ in setting (worn, in-hand, flat-lay; indoor or outdoor). `findProblems` flags near-identical scenes with a word-overlap test.
+- **Why:** Shopify Magic uses 3 and Adobe 4. 3 keeps a 3-product campaign to one screen. Angle labels alone can still produce lookalike images.
+- **Rejected:** no new controls; 4 by default (a third more cost per product).
+
+## 2026-12-07: R9 D6, goal presets
+- **Decision:**
+  - Optional chips above the goal: **Launch · Sale · Seasonal · Evergreen**. A chip fills an editable goal line, and Sale opens the offer fields.
+  - The goal stays optional. It is stored as `campaigns.goal_preset` plus the goal text.
+  - Presets steering angle choice (Sale → offer first) is cut from v1.
+- **Rejected:** free text only; a required goal.
+
+## 2026-12-07: R9 D7, organisation inside a campaign
+- **Decision:**
+  - The R8 layout stays: product sections, with a brief and its ad as one card and versions in the drawer.
+  - From 4 products up, a **jump bar** sits under the filters: product chips with a thumbnail and "approved/total", which scroll to that product.
+- **Rejected:** no jump bar (a long scroll at 10 products); one product at a time (hides the whole campaign).
+
+## 2026-12-07: R9 D8, changing products later (#125)
+- **Decision:**
+  - **Add products** on the campaign page opens the same search and Browse picker:
+    - products already in the campaign are disabled;
+    - removed products are offered as Put back.
+  - The agent writes briefs only for the new products, and the brief editor opens with just those. Generate works as usual.
+  - Removing a product stays as R8 D5.
+  - Products can be reused across campaigns. The picker badges "In <campaign>", and suggestions prefer products not used last time.
+- **Rejected:** generate straight away on add (skips the cost gate); chat only (hard to discover).
+
+## 2026-12-07: R9 D9, data model
+- **Decision:**
+  - No new tables. One migration adds:
+    - `campaigns.ideas_per_product smallint not null default 3` (1–6);
+    - `campaigns.goal_preset text` (launch, sale, seasonal or evergreen; nullable);
+    - `campaign_products.added_at timestamptz not null default now()`, backfilled from `created_at`.
+  - `LIMITS.productsPerCampaign.max` becomes 10, and every hard-coded 3 reads `LIMITS`.
+  - Gift card and small photo are derived, not stored.
+  - Product reads page with `.range()`, so stores over 1000 products aren't truncated.
+- **Rejected:** skipping `added_at` (Put back couldn't be told apart from the first add).
+
+## 2026-12-07: R9 D10, agent behaviour
+- **Decision:**
+  - The picker lives in the work panel, not inline in the 400 px chat.
+  - `confirmSetup` (new campaign) and a new `addProducts` tool (existing campaign) take product names. The server matches them to the catalog, and the screen preselects them for the user to confirm.
+  - The agent never adds products without the screen.
+  - Pauses stay at setup and at briefs.
+  - "Apply this note to the other briefs" is cut from v1.
+- **Why:** it keeps D1's "say it in chat" path, and the user always confirms the matched products.
+- **Rejected:** the screen only, with no preselect from chat (it loses the intentional path from chat).

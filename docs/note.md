@@ -110,3 +110,12 @@ Research: [campaign-flow-ux.md](research/campaign-flow-ux.md).
 - **Saying no can lead to a better one.** Rejecting offers "Make another", which goes through the same brief check as everything else, so nothing is paid for without a click.
 - **What we left out:** kanban boards, ratings, multi-person approval and permanent delete.
 
+
+## Campaign products (R9)
+Research: [campaign-products.md](research/campaign-products.md).
+- **Say what you're promoting, or let us pick.** If you name a product in chat, the new campaign starts with exactly that product. Otherwise the products start empty, with "What are you promoting?" and a "Suggest products for me" button that picks three with reasons. We used to preselect three. That suited someone who wanted ads for anything, but made someone launching one product undo our picks, and no research said three was right.
+- **Find products your way.** Search when you know the name; browse a grid with filters (on sale, new, bestsellers, type) when you don't. One card per product, never one per colour or size.
+- **Products that can't make a good ad are handled, not hidden.** Gift cards don't appear. Sold-out and photo-less products show why they can't be picked, and a small photo gets a warning.
+- **Big campaigns ask first.** Up to 10 products. Briefs are cheap text, so they always come first. Above 12 ads, Generate says how many, what it costs and how much of today's limit it uses.
+- **Three ideas per product, really different.** Each on its own angle, with scenes in different settings. You can rewrite one, change its photo or write your own.
+- **Add a product later.** Adding a product writes briefs for just that product and adds its ads to the campaign; nothing else changes.
