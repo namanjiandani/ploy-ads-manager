@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { markProductRetried } from "@/lib/briefs/chat-patch";
 import { failedBriefs, writingBriefs } from "./briefs/brief-calls";
 import { BriefEditor } from "./briefs/brief-editor";
+import { BrandKitPanel } from "./brand-kit-panel";
+import { BrandTabs, KitChip } from "./brand-tabs";
 import { usePauseTwo } from "./briefs/pause-two";
 import { AdsLibrary } from "./ads/ads-library";
 import { CampaignSwitcher } from "./campaign-switcher";
@@ -70,7 +72,14 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   // A suggested message for the chat box (Rewrite brief on a failed card).
   // The open campaign is in the URL (`?campaign=<id>`, spec §1.1), so a
   // reload or a shared link opens it. None means the newest.
-  const openCampaignId = useSearchParams().get("campaign");
+  const searchParams = useSearchParams();
+  const openCampaignId = searchParams.get("campaign");
+  // R7 D1: the brand-level tab is in the URL too (`?view=approved|kit`).
+  const viewParam = searchParams.get("view");
+  const brandTab: BrandTab = viewParam === "approved" || viewParam === "kit" ? viewParam : "campaigns";
+  // The kit opened from the new-campaign screen's kit line: shown over it,
+  // with the screen kept mounted so its edits survive (spec §1.4a).
+  const [kitOverSetup, setKitOverSetup] = useState(false);
   // The last finished batch of renders, shown as a line at the end of the
   // chat until the next message (R6 §3). Tied to the message count so it
   // disappears without an effect once anything is sent.
@@ -99,6 +108,8 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
     | { kind: "briefs"; campaignId: string }
     | { kind: "writing" }
     | { kind: "notes" }
+    | { kind: "kit" }
+    | { kind: "approved" }
     | { kind: "campaign" };
   const view: View =
     status === "researching" || status === "research_failed"
@@ -115,7 +126,17 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               ? { kind: "writing" }
               : notesOpen
                 ? { kind: "notes" }
-                : { kind: "campaign" };
+                : kitApproved && brandTab !== "campaigns"
+                  ? { kind: brandTab === "kit" ? "kit" : "approved" }
+                  : { kind: "campaign" };
+  // The brand-level tabs show whenever no pause or agent step holds the panel.
+  const showBrandTabs =
+    kitApproved && (view.kind === "campaign" || view.kind === "notes" || view.kind === "kit" || view.kind === "approved");
+  const goToTab = (next: BrandTab) => {
+    setNotesOpen(false);
+    setTab("ads");
+    setBrandTab(next);
+  };
 
   // A pause switches phones to the tab that holds it (spec §1.1).
   // Adjusted during render when a pause opens (no effect needed).
@@ -226,7 +247,17 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
           <ArrowLeftIcon className="size-4" aria-hidden />
           <span className="hidden sm:inline">Brands</span>
         </Link>
-        <span className="min-w-0 truncate font-medium">{brand.name ?? brand.domain}</span>
+        {kitApproved ? (
+          <KitChip
+            kit={kit}
+            fallbackName={brand.name ?? brand.domain}
+            active={view.kind === "kit" || kitOverSetup}
+            disabled={view.kind === "briefs" || view.kind === "writing"}
+            onClick={() => (view.kind === "setup" ? setKitOverSetup(true) : goToTab("kit"))}
+          />
+        ) : (
+          <span className="min-w-0 truncate font-medium">{brand.name ?? brand.domain}</span>
+        )}
         <a
           href={brand.store_url}
           target="_blank"
@@ -241,8 +272,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
             variant={view.kind === "notes" ? "secondary" : "ghost"}
             className="ml-auto shrink-0"
             aria-pressed={view.kind === "notes"}
-            disabled={view.kind !== "campaign" && view.kind !== "notes"}
+            disabled={!showBrandTabs && view.kind !== "campaign"}
             onClick={() => {
+              setBrandTab("campaigns");
               setNotesOpen((o) => !o);
               setTab("ads");
             }}
@@ -256,9 +288,10 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
             variant="outline"
             className="shrink-0"
             // Opens the setup screen in campaign-only mode at once (spec §2.4).
-            disabled={view.kind !== "campaign" && view.kind !== "notes"}
+            disabled={!showBrandTabs && view.kind !== "campaign"}
             onClick={() => {
               setNewCampaign(true);
+              setKitOverSetup(false);
               setNotesOpen(false);
               setTab("ads");
             }}
@@ -311,6 +344,9 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               aria-label="Work panel"
               className={cn("min-h-0 flex-1 flex-col overflow-y-auto text-base md:flex", tab === "ads" ? "flex" : "hidden")}
             >
+              {showBrandTabs && (
+                <BrandTabs value={view.kind === "kit" ? "kit" : view.kind === "approved" ? "approved" : "campaigns"} onChange={goToTab} />
+              )}
               {(view.kind === "campaign" || view.kind === "briefs" || view.kind === "writing") && (
                 <CampaignSwitcher
                   brandId={brand.id}
@@ -321,7 +357,11 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                 />
               )}
               {view.kind === "research" && <ResearchPanel brand={brand} />}
+              {view.kind === "setup" && kitOverSetup && (
+                <BrandKitPanel brandId={brand.id} onSaved={setKit} onBack={() => setKitOverSetup(false)} />
+              )}
               {view.kind === "setup" && (
+                <div className={kitOverSetup ? "hidden" : "contents"}>
                 <SetupPanel
                   // Not keyed by the call: it often arrives after the screen has
                   // opened (the brand row changes first), and edits must survive.
@@ -329,12 +369,23 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                   brandId={brand.id}
                   mode={view.mode}
                   kit={kit}
+                  onEditKit={() => setKitOverSetup(true)}
                   chatBusy={chat.busy}
-                  onConfirmed={onConfirmed}
+                  onConfirmed={(id, name) => {
+                    setKitOverSetup(false);
+                    onConfirmed(id, name);
+                  }}
                   // Only a screen opened by the header button can be closed; one the
                   // agent opened is a pending tool call that Confirm must answer.
                   onCancel={newCampaign && !open ? () => setNewCampaign(false) : undefined}
                 />
+                </div>
+              )}
+              {view.kind === "kit" && <BrandKitPanel brandId={brand.id} onSaved={setKit} />}
+              {view.kind === "approved" && (
+                <div className="mx-auto w-full max-w-2xl p-4 text-sm text-muted-foreground sm:p-8">
+                  Approved ads from every campaign will show here.
+                </div>
               )}
               {view.kind === "briefs" && (
                 <BriefEditor
@@ -420,8 +471,23 @@ function openSetupCalls(messages: ChatUIMessage[]): { toolCallId: string }[] {
  */
 function openCampaign(campaignId: string, how: "push" | "replace") {
   const params = new URLSearchParams(window.location.search);
-  if (params.get("campaign") === campaignId) return;
+  if (params.get("campaign") === campaignId && !params.has("view")) return;
   params.set("campaign", campaignId);
+  // A campaign shows on the Campaigns tab (R7 D1).
+  params.delete("view");
   if (how === "push") window.history.pushState(null, "", `?${params}`);
   else window.history.replaceState(null, "", `?${params}`);
+}
+
+/** The work panel's brand-level tabs (spec §1.1, R7 D1). */
+type BrandTab = "campaigns" | "approved" | "kit";
+
+/** Switch the brand-level tab through the URL, like `openCampaign`. */
+function setBrandTab(next: BrandTab) {
+  const params = new URLSearchParams(window.location.search);
+  if ((params.get("view") ?? "campaigns") === next) return;
+  if (next === "campaigns") params.delete("view");
+  else params.set("view", next);
+  const query = params.toString();
+  window.history.pushState(null, "", query ? `?${query}` : window.location.pathname);
 }

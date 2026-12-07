@@ -1,20 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { confirmSetup, loadSetup, refreshAvailability } from "@/app/brands/[brandId]/setup-actions";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import type { KitField } from "@/lib/brand-kit";
 import { kitDate, type KitSummary } from "@/lib/kit-summary";
-import type { CampaignDraft, KitDraft, SetupData, SetupMode, SetupProduct } from "@/lib/setup/types";
+import type { CampaignDraft, SetupData, SetupMode, SetupProduct } from "@/lib/setup/types";
 import { NotesList } from "../notes-list";
-import { BrandSection, HEX, type KitErrors } from "./brand-section";
+import { BrandSection } from "./brand-section";
 import { CampaignSection, SetAsideList } from "./campaign-section";
-import { CheckSummary, type Badge } from "./fields";
+import { CheckSummary } from "./fields";
+import { cleanKit, useKitForm } from "./use-kit-form";
 
-const KIT_FIELDS: KitField[] = ["logo", "name", "colors", "fonts", "one_liner", "audience", "voice", "imagery_style", "default_cta", "proof_points"];
-const SCRAPED_FIELDS: KitField[] = ["name", "logo", "colors", "fonts", "proof_points"];
 
 /**
  * The setup screen (spec §1.4, pause 1). Loads the saved kit and research's
@@ -26,6 +23,7 @@ export function SetupPanel({
   brandId,
   mode,
   kit,
+  onEditKit,
   chatBusy,
   onConfirmed,
   onCancel,
@@ -35,6 +33,8 @@ export function SetupPanel({
   mode: SetupMode;
   /** For the "Using <name> kit" line on a new campaign. */
   kit: KitSummary;
+  /** The kit line's Edit: opens the Brand kit tab over this screen (spec §1.4a). */
+  onEditKit: () => void;
   /** The agent is mid-reply; Confirm waits so its answer can resume the chat. */
   chatBusy: boolean;
   onConfirmed: (campaignId: string, campaignName: string) => void;
@@ -83,13 +83,14 @@ export function SetupPanel({
       </div>
     );
   }
-  return <SetupForm data={data} mode={mode} kitSummary={kit} chatBusy={chatBusy} onConfirmed={onConfirmed} onCancel={onCancel} />;
+  return <SetupForm data={data} mode={mode} kitSummary={kit} onEditKit={onEditKit} chatBusy={chatBusy} onConfirmed={onConfirmed} onCancel={onCancel} />;
 }
 
 function SetupForm({
   data,
   mode,
   kitSummary,
+  onEditKit,
   chatBusy,
   onConfirmed,
   onCancel,
@@ -97,18 +98,17 @@ function SetupForm({
   data: SetupData;
   mode: SetupMode;
   kitSummary: KitSummary;
+  onEditKit: () => void;
   chatBusy: boolean;
   onConfirmed: (campaignId: string, campaignName: string) => void;
   onCancel?: () => void;
 }) {
-  const [kit, setKit] = useState<KitDraft>(data.kit);
-  const [edited, setEdited] = useState<Set<KitField>>(new Set());
+  const { kit, edited, update, badge, errors: kitErrors, toCheck, missing } = useKitForm(data.kit, data.provenance);
   const [campaign, setCampaign] = useState<CampaignDraft>(data.campaign);
   const [products, setProducts] = useState(() => new Map(data.products.map((p) => [p.id, p])));
   // R7 D2: the brand is checked once, on the first campaign. A later one
   // never shows the kit's fields.
   const editingBrand = mode === "brand_and_campaign";
-  const [kitOpen, setKitOpen] = useState(false);
   const [saving, startSaving] = useTransition();
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -134,23 +134,6 @@ function SetupForm({
     };
   }, [data.brandId, data.campaign.products]);
 
-  const update = <K extends keyof KitDraft>(field: K, value: KitDraft[K], markEdited = true) => {
-    setKit((k) => ({ ...k, [field]: value }));
-    if (markEdited) setEdited((e) => (e.has(field) ? e : new Set(e).add(field)));
-  };
-
-  const badge = (field: KitField): Badge => {
-    if (isEmpty(kit, field)) return "missing";
-    if (edited.has(field)) return "user";
-    const source = data.provenance[field]?.source;
-    if (source === "user" || source === "inferred" || source === "scraped") return source;
-    return SCRAPED_FIELDS.includes(field) ? "scraped" : "inferred";
-  };
-
-  const toCheck = KIT_FIELDS.filter((f) => badge(f) === "inferred").length;
-  const missing = KIT_FIELDS.filter((f) => badge(f) === "missing").length;
-
-  const kitErrors = useMemo(() => validateKit(kit), [kit]);
   const campaignErrors = {
     name: campaign.name.trim() ? undefined : "Give the campaign a name.",
     products: campaign.products.length ? undefined : "Pick at least one product.",
@@ -213,7 +196,7 @@ function SetupForm({
                 Pick the products and an offer. Nothing is generated until you confirm.
               </p>
             </div>
-            <KitLine summary={kitSummary} onEdit={() => setKitOpen(true)} />
+            <KitLine summary={kitSummary} onEdit={onEditKit} />
           </div>
         )}
 
@@ -260,19 +243,6 @@ function SetupForm({
           </Button>
         </div>
       </div>
-
-      {!editingBrand && (
-        <Dialog open={kitOpen} onOpenChange={setKitOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Brand kit</DialogTitle>
-              <DialogDescription>Every campaign of this brand uses it.</DialogDescription>
-            </DialogHeader>
-            <BrandSummary kit={kit} />
-            <NotesList brandId={data.brandId} hideWhenEmpty heading={<h3 className="text-sm font-medium">Notes</h3>} />
-          </DialogContent>
-        </Dialog>
-      )}
     </div>
   );
 }
@@ -299,82 +269,8 @@ function KitLine({ summary, onEdit }: { summary: KitSummary; onEdit: () => void 
         {approved && <> · approved {approved}</>}
       </p>
       <Button type="button" size="sm" variant="link" className="h-auto shrink-0 p-0" onClick={onEdit}>
-        View
+        Edit
       </Button>
     </div>
   );
-}
-
-/** Campaign-only mode (spec §2.4): the kit, read-only, behind "Edit brand". */
-function BrandSummary({ kit }: { kit: KitDraft }) {
-  const colors = Object.values(kit.colors).filter((c): c is string => !!c);
-  return (
-    <div className="flex gap-4 rounded-xl border bg-card p-4 shadow-card">
-      {kit.logo && (
-        // eslint-disable-next-line @next/next/no-img-element -- remote store image
-        <img src={kit.logo.url} alt="" className="size-14 shrink-0 rounded-md border object-contain" />
-      )}
-      <div className="min-w-0 space-y-1.5 text-sm">
-        <p className="font-medium">{kit.name}</p>
-        <p className="text-muted-foreground">{kit.one_liner}</p>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {colors.map((c, i) => (
-            // Two roles can share a colour (Loopy's primary and accent).
-            <span key={i} className="size-4 rounded-full border" style={{ backgroundColor: c }} title={c} />
-          ))}
-          {kit.voice.adjectives.filter(Boolean).join(" · ")}
-          {kit.default_cta && <span>· CTA “{kit.default_cta}”</span>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// --- validation -------------------------------------------------------------
-
-function isEmpty(kit: KitDraft, field: KitField): boolean {
-  switch (field) {
-    case "name":
-    case "one_liner":
-    case "imagery_style":
-    case "default_cta":
-      return !kit[field].trim();
-    case "logo":
-      return !kit.logo;
-    case "colors":
-      return Object.values(kit.colors).every((c) => !c);
-    case "fonts":
-      return !kit.fonts.heading && !kit.fonts.body;
-    case "audience":
-      return !kit.audience.summary.trim() && kit.audience.segments.length === 0;
-    case "voice":
-      return kit.voice.adjectives.every((a) => !a.trim());
-    case "proof_points":
-      return kit.proof_points.length === 0;
-  }
-}
-
-/** Required fields (spec §1.4: name, one-liner) and anything the server would reject. */
-function validateKit(kit: KitDraft): KitErrors {
-  const errors: KitErrors = {};
-  if (!kit.name.trim()) errors.name = "Add the brand's name.";
-  if (!kit.one_liner.trim()) errors.one_liner = "Add a one-liner.";
-  if (Object.values(kit.colors).some((c) => c !== null && !HEX.test(c))) {
-    errors.colors = "Colours need to be hex codes like #1a2b3c.";
-  }
-  if (kit.proof_points.some((p) => !p.text.trim())) errors.proof_points = "Fill in or remove the empty proof point.";
-  return errors;
-}
-
-function cleanKit(kit: KitDraft): KitDraft {
-  return {
-    ...kit,
-    name: kit.name.trim(),
-    one_liner: kit.one_liner.trim(),
-    imagery_style: kit.imagery_style.trim(),
-    default_cta: kit.default_cta.trim(),
-    audience: { summary: kit.audience.summary.trim(), segments: kit.audience.segments },
-    voice: { ...kit.voice, adjectives: kit.voice.adjectives.map((a) => a.trim()).filter(Boolean) },
-    proof_points: kit.proof_points.map((p) => ({ ...p, text: p.text.trim() })),
-  };
 }

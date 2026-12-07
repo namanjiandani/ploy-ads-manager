@@ -133,6 +133,14 @@ export const ConfirmInput = z.object({
 });
 export type ConfirmInput = z.infer<typeof ConfirmInput>;
 
+/** The Brand kit tab's Save (spec §1.8, R7 D3): the whole kit and the fields the user changed. */
+export const SaveKitInput = z.object({
+  brandId: z.uuid(),
+  kit: KitInput,
+  edited: z.array(z.enum(EDITABLE)),
+});
+export type SaveKitInput = z.infer<typeof SaveKitInput>;
+
 /** The output the client gives the `confirmSetup` tool call (spec §4.2). */
 export type ConfirmSetupOutput = { campaignId: string };
 
