@@ -67,7 +67,18 @@ export function AdsTab({
   const now = useNow(ads.some(isRunning));
 
   // Names for the cards and menus: read again when a product or artifact shows up that isn't known yet.
-  const missing = ads.some((a) => !(a.product_id in names.products) || (a.run_id && artifactOf.get(a.run_id) && !(artifactOf.get(a.run_id)! in names.artifacts)));
+  // Keyed on the unknown ids, not a boolean: an ad for another new product
+  // that lands while a read is in flight still gets its own read.
+  const missing = [
+    ...new Set(
+      ads.flatMap((a) => {
+        const art = a.run_id ? artifactOf.get(a.run_id) : null;
+        return [...(a.product_id in names.products ? [] : [a.product_id]), ...(art && !(art in names.artifacts) ? [art] : [])];
+      }),
+    ),
+  ]
+    .sort()
+    .join(",");
   useEffect(() => {
     if (!missing) return;
     let cancelled = false;
@@ -188,7 +199,8 @@ export function AdsTab({
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {shown.map((ad) => {
             const art = artifactKey(ad);
-            const line = [ad.angle ? ANGLE_LABELS[ad.angle] : null, ad.version_no ? `v${ad.version_no}` : null, art !== CUSTOM ? names.artifacts[art] : null]
+            // The angle is already a badge on the card: here only the version and a saved artifact.
+            const line = [ad.version_no ? `v${ad.version_no}` : null, art !== CUSTOM ? names.artifacts[art] : null]
               .filter(Boolean)
               .join(" · ");
             const isSelected = selected.has(ad.id);

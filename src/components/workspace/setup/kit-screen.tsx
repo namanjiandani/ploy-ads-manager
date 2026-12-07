@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { createBrandArtifact } from "@/app/brands/[brandId]/artifact-actions";
 import { confirmKit, loadKitScreen } from "@/app/brands/[brandId]/setup-actions";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Spinner } from "@/components/ui/spinner";
 import { ARTIFACT_NAME_MAX } from "@/lib/artifacts/schema";
@@ -170,15 +171,17 @@ function SetAsideList({ brandId, items }: { brandId: string; items: SetAsideItem
 
 function SetAsideRow({ brandId, item }: { brandId: string; item: SetAsideItem }) {
   const [state, setState] = useState<{ saved: string } | { error: string } | null>(null);
+  // null: not naming; a string: the inline name field, prefilled with a short title.
+  const [naming, setNaming] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const save = () =>
+  const save = (name: string) =>
     start(async () => {
-      const name = artifactName(item.text);
       const res = await createBrandArtifact(brandId, { name, offer: { text: item.text.slice(0, 300) } }).catch(() => ({
         ok: false as const,
         error: "We couldn't reach the server. Try again.",
       }));
       setState(res.ok ? { saved: res.artifact.name } : { error: res.error });
+      if (res.ok) setNaming(null);
     });
   const saved = state && "saved" in state;
   return (
@@ -189,18 +192,56 @@ function SetAsideRow({ brandId, item }: { brandId: string; item: SetAsideItem })
         {state && "error" in state && <p className="text-xs text-destructive">{state.error}</p>}
         {saved && <p className="text-xs text-muted-foreground">Saved as &ldquo;{state.saved}&rdquo; under Brand kit → Saved artifacts.</p>}
       </div>
-      <Button type="button" size="sm" variant={saved ? "secondary" : "outline"} disabled={pending || !!saved} onClick={save}>
-        {pending ? <Spinner /> : saved ? <CheckIcon /> : <BookmarkPlusIcon />}
-        {saved ? "Saved" : "Save as artifact"}
-      </Button>
+      {naming === null ? (
+        <Button type="button" size="sm" variant={saved ? "secondary" : "outline"} disabled={pending || !!saved} onClick={() => setNaming(suggestTitle(item.text))}>
+          {saved ? <CheckIcon /> : <BookmarkPlusIcon />}
+          {saved ? "Saved" : "Save as artifact"}
+        </Button>
+      ) : (
+        <form
+          className="flex shrink-0 items-center gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (naming.trim()) save(naming.trim());
+          }}
+        >
+          <Input
+            autoFocus
+            aria-label="Artifact name"
+            className="h-8 w-48 bg-background"
+            placeholder="Name"
+            maxLength={ARTIFACT_NAME_MAX}
+            value={naming}
+            onChange={(e) => setNaming(e.currentTarget.value)}
+            onKeyDown={(e) => e.key === "Escape" && setNaming(null)}
+          />
+          <Button size="sm" type="submit" disabled={pending || !naming.trim()}>
+            {pending && <Spinner />} Save
+          </Button>
+          <Button size="sm" variant="ghost" type="button" onClick={() => setNaming(null)}>
+            Cancel
+          </Button>
+        </form>
+      )}
     </li>
   );
 }
 
-/** The artifact's name from the item: its text, cut at a word to fit. */
-function artifactName(text: string): string {
-  const t = text.trim().replace(/\s+/g, " ");
-  if (t.length <= ARTIFACT_NAME_MAX) return t;
-  const cut = t.slice(0, ARTIFACT_NAME_MAX - 1);
-  return `${cut.slice(0, cut.lastIndexOf(" ") > 20 ? cut.lastIndexOf(" ") : cut.length).replace(/[\s,;:(–-]+$/, "")}…`;
+const TITLE_MAX = 35;
+
+/**
+ * A short artifact name from a set-aside sentence: the part before any
+ * bracket or sentence break, without filler like "is here!", cut at a word
+ * to fit 35 characters. The user can edit it before saving.
+ */
+function suggestTitle(text: string): string {
+  let t = text.trim().replace(/\s+/g, " ");
+  t = t.split(/\s*[([]|[.!?:;](?:\s|$)|\s[–—-]\s/)[0] || t;
+  t = t.replace(/\s+(?:is|are)\s+(?:here|back|live|on|now on)\b.*$/i, "");
+  t = t.replace(/^limited[- ]time\s+(?=\S{3})/i, "");
+  t = t.replace(/[\s,;:!.–-]+$/, "").trim();
+  if (t.length <= TITLE_MAX) return t;
+  const cut = t.slice(0, TITLE_MAX - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > 12 ? cut.slice(0, space) : cut).replace(/[\s,;:(–-]+$/, "")}…`;
 }

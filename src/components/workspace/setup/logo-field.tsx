@@ -38,6 +38,7 @@ export function LogoField({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const candidates = logo?.candidates ?? [];
+  const darkBackground = isDark(background);
 
   const pick = (c: LogoCandidate) => onChange({ ...c, candidates });
 
@@ -72,9 +73,20 @@ export function LogoField({
                 selected ? "border-foreground ring-1 ring-foreground" : "hover:border-foreground/40",
               )}
             >
-              {/* On a checkerboard (shows transparency) and on the brand's background. */}
+              {/*
+                On a checkerboard (shows transparency) and on the brand's background.
+                The checkerboard is dark when the background is light (or unset) and
+                light when it is dark, so a white logo and a dark one each read on one tile.
+              */}
               <span className="grid h-20 grid-cols-2 overflow-hidden rounded-md border">
-                <span className="flex items-center justify-center bg-[conic-gradient(var(--color-muted)_25%,transparent_0_50%,var(--color-muted)_0_75%,transparent_0)] bg-[length:12px_12px] p-1.5">
+                <span
+                  className={cn(
+                    "flex items-center justify-center bg-[length:12px_12px] p-1.5",
+                    darkBackground
+                      ? "bg-[#e5e5e5] bg-[conic-gradient(#d4d4d4_25%,transparent_0_50%,#d4d4d4_0_75%,transparent_0)]"
+                      : "bg-[#525252] bg-[conic-gradient(#404040_25%,transparent_0_50%,#404040_0_75%,transparent_0)]",
+                  )}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote store images of any host */}
                   <img src={c.url} alt="" className="max-h-full max-w-full object-contain" />
                 </span>
@@ -125,4 +137,16 @@ export function LogoField({
       )}
     </Field>
   );
+}
+
+/** True for a #rgb / #rrggbb colour whose relative luminance is under 0.4. */
+function isDark(hex: string | null): boolean {
+  const m = hex?.trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return false;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4;
 }
