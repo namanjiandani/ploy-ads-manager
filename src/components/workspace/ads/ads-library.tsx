@@ -51,6 +51,9 @@ const FILTERS: { key: Filter; label: string; test: (a: LibraryAd) => boolean }[]
   { key: "all", label: "All", test: (a) => !a.rejected_at },
 ];
 
+/** The jump bar shows from this many product sections (R9 D7). */
+const JUMP_BAR_FROM = 4;
+
 const EMPTY: Record<Filter, string> = {
   review: "Nothing left to review.",
   approved: "Nothing approved yet. Click ✓ on an ad, or open it and click Approve.",
@@ -232,6 +235,10 @@ export function AdsLibrary({
   const titleOf = (ad: LibraryAd) => products.find((p) => p.id === ad.product_id)?.title ?? "Ad";
 
   // The drawer walks the grid in the order it's drawn: by product, then as listed.
+  // Products with a section under this filter: ads in it, or (All) any ads.
+  const sections = products.filter(
+    (p) => shown.some((a) => a.product_id === p.id) || (filter === "all" && ads.some((a) => a.product_id === p.id)),
+  );
   const inOrder = (list: LibraryAd[]) => products.flatMap((p) => list.filter((a) => a.product_id === p.id));
   const visible = inOrder(shown);
   const openInDrawer = (ad: LibraryAd) => {
@@ -475,14 +482,47 @@ export function AdsLibrary({
             </ToggleGroup>
           </div>
 
+          {/* R9 D7: from 4 products up, one chip per product section shown
+              under this filter; a click scrolls to it. */}
+          {sections.length >= JUMP_BAR_FROM && (
+            <nav aria-label="Jump to a product" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+              <ul className="flex gap-1.5">
+                {sections.map((p) => {
+                  const all = ads.filter((a) => a.product_id === p.id);
+                  const approved = all.filter((a) => a.approved_version_id).length;
+                  return (
+                    <li key={p.id} className="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => document.getElementById(`product-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                        className="flex max-w-48 items-center gap-1.5 rounded-full border bg-card py-0.5 pr-2.5 pl-0.5 text-xs hover:bg-muted"
+                        title={`${p.title}: ${approved} of ${all.length} ads approved`}
+                      >
+                        {p.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail
+                          <img src={p.image} alt="" className="size-6 rounded-full object-cover" />
+                        ) : (
+                          <span className="size-6 rounded-full bg-muted" />
+                        )}
+                        <span className="truncate">{p.title}</span>
+                        <span className="tabular-nums text-muted-foreground">
+                          {approved}/{all.length}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+
           {shown.length === 0 && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{EMPTY[filter]}</p>}
 
-          {products.map((p) => {
+          {sections.map((p) => {
             const productAds = shown.filter((a) => a.product_id === p.id);
             const all = ads.filter((a) => a.product_id === p.id);
-            if (!productAds.length && (filter !== "all" || !all.length)) return null;
             return (
-              <section key={p.id} className="space-y-3" aria-label={p.title}>
+              <section key={p.id} id={`product-${p.id}`} className="scroll-mt-2 space-y-3" aria-label={p.title}>
                 {/* Sticks under the campaign bar while this product's ads scroll by. */}
                 <div className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-background/95 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8">
                   {p.image && (
