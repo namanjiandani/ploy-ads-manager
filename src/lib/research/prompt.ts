@@ -47,8 +47,8 @@ export const ResearchOutput = z.object({
         reason: z.string().describe("One short line on why this product makes a good first ad. No prices"),
       }),
     )
-    .length(3)
-    .describe("Exactly 3 different products to make the first ads for"),
+    .length(LIMITS.productsPerCampaign.suggested)
+    .describe(`Exactly ${LIMITS.productsPerCampaign.suggested} different products to make the first ads for`),
 });
 export type ResearchOutput = z.infer<typeof ResearchOutput>;
 

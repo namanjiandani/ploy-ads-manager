@@ -14,6 +14,7 @@ import { loadChat, saveMessages } from "@/lib/chat/store";
 import type { ChatUIMessage } from "@/lib/chat/tools";
 import { fallbackReason, rankCandidates } from "@/lib/research/candidates";
 import { imageSize } from "@/lib/research/logo";
+import { LIMITS } from "@/lib/config";
 import { FIRECRAWL_SKIPPED } from "@/lib/research/steps";
 import {
   ConfirmInput,
@@ -80,7 +81,7 @@ export async function loadSetup(brandId: string, mode: SetupMode = "brand_and_ca
       ? freshPicks(suggested, rankedRows, new Set(lastCampaign.campaign_products.map((cp) => cp.product_id)), brand.currency)
       : suggested.length
         ? suggested.map((s) => ({ product_id: s.product_id, reason: s.reason }))
-        : ranked.slice(0, 3).map((id) => ({ product_id: id, reason: null }));
+        : ranked.slice(0, LIMITS.productsPerCampaign.suggested).map((id) => ({ product_id: id, reason: null }));
 
   const name = kit?.name?.trim() || brand.domain;
   const month = new Date().toLocaleString("en-US", { month: "long", timeZone: "UTC" });
@@ -374,7 +375,7 @@ function freshPicks(
 ): CampaignDraft["products"] {
   const out: CampaignDraft["products"] = [];
   const add = (product_id: string, reason: string | null) => {
-    if (out.length < 3 && !out.some((p) => p.product_id === product_id)) out.push({ product_id, reason });
+    if (out.length < LIMITS.productsPerCampaign.suggested && !out.some((p) => p.product_id === product_id)) out.push({ product_id, reason });
   };
   const available = new Set(ranked.map((p) => p.id));
   for (const s of suggested) if (!last.has(s.product_id) && available.has(s.product_id)) add(s.product_id, s.reason);

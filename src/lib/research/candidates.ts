@@ -3,6 +3,7 @@
 // then on sale, then newest.
 import "server-only";
 import { priceText } from "@/lib/price";
+import { isGiftCard } from "@/lib/products/suitability";
 import type { Tables } from "@/lib/supabase/database.types";
 
 export type CandidateProduct = Pick<
@@ -26,7 +27,7 @@ export function rankCandidates(products: CandidateProduct[]): CandidateProduct[]
     return tagged * 2 + onSale;
   };
   return products
-    .filter((p) => p.available && hasPackshot(p))
+    .filter((p) => p.available && hasPackshot(p) && !isGiftCard(p))
     .sort(
       (a, b) =>
         score(b) - score(a) ||

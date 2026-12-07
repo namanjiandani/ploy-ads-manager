@@ -161,7 +161,7 @@ export function CampaignSection({
       <Field
         label="Products"
         error={errors.products}
-        hint={`${MIN_PRODUCTS} to ${MAX_PRODUCTS} products. Each gets 3 ad ideas by default.${catalogNote ? ` ${catalogNote}.` : ""}`}
+        hint={`${MIN_PRODUCTS} to ${MAX_PRODUCTS} products. Each gets ${LIMITS.briefsPerProduct.default} ad ideas by default.${catalogNote ? ` ${catalogNote}.` : ""}`}
       >
         {/* One row per product (R6 §3.2): photo, title, price and why, then Swap and Remove. */}
         <ul className="space-y-2">

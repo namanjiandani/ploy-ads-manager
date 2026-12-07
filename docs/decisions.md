@@ -1064,3 +1064,13 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - "Apply this note to the other briefs" is cut from v1.
 - **Why:** it keeps D1's "say it in chat" path, and the user always confirms the matched products.
 - **Rejected:** the screen only, with no preselect from chat (it loses the intentional path from chat).
+
+## 2026-12-07: R9-1 as built (#136)
+- **Decision:**
+  - Migration `20261207043601_r9_campaign_products.sql` applied to the hosted project as D9 described.
+  - `LIMITS` gains `confirmAdsAbove: 12` and `smallPhotoPx: 800`; `productsPerCampaign.max` is 10. The four hard-coded 3s (setup suggestions, fresh picks, research fill-in, research schema) read `LIMITS.productsPerCampaign.suggested`.
+  - `src/lib/products/suitability.ts` holds `isGiftCard`, `isSmallPhoto`, `largestImagePx` and `unpickableReason`, without `server-only` so the picker can use them. Research candidates now skip gift cards.
+  - `writeBriefs` uses `campaigns.ideas_per_product` when the call gives no count; the `writeBriefs` tool's `perProduct` became optional instead of defaulting to 3.
+  - `brand-read.ts` pages products with `.range()`.
+- **Why:** later R9 issues build on these; one place for each number.
+- **Rejected:** a stored `is_gift_card` column (derived from type and tags is enough).
