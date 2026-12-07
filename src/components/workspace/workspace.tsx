@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
 import type { KitSummary } from "@/lib/kit-summary";
 import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps";
@@ -61,6 +61,13 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
   const toReview = live.ads?.filter(isToReview).length ?? 0;
   const status = brand.research_status;
 
+  // Each screen (Pause 1, Products, a product, Ads, Brand kit) opens at the
+  // top: the work panel is one scroll container shared by all of them.
+  const mainRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [approved, url.view, url.product]);
+
   const onKitConfirmed = () => {
     // Approved at once; then the saved kit (logo, colours) for the chip.
     const now = new Date().toISOString();
@@ -84,9 +91,9 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
                 fallbackName={brand.name ?? brand.domain}
                 active={url.view === "kit"}
                 disabled={false}
-                onClick={() => url.go({ view: "kit", product: null, create: false, filter: null })}
+                onClick={() => url.go({ view: "kit", product: null, create: false, filter: null, ad: null })}
               />
-              <HeaderTabs view={url.view} toReview={toReview} onChange={(view) => url.go({ view, product: null, create: false, filter: null })} />
+              <HeaderTabs view={url.view} toReview={toReview} onChange={(view) => url.go({ view, product: null, create: false, filter: null, ad: null })} />
             </>
           ) : (
             <span className="min-w-0 truncate font-medium">{brand.name ?? brand.domain}</span>
@@ -96,7 +103,7 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
           </a>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto bg-muted/30 text-base">
+        <main ref={mainRef} className="min-h-0 flex-1 overflow-y-auto bg-muted/30 text-base">
           {!approved && (status === "researching" || status === "research_failed") && <ResearchPanel brand={brand} />}
           {!approved && status !== "researching" && status !== "research_failed" && (
             // Pause 1 (spec §1.4, R10 D7).
@@ -117,9 +124,9 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
               filter={url.filter}
               onFilter={(filter) => url.go({ filter }, "replace")}
               onCreate={(create) => url.go({ create }, create ? "push" : "replace")}
-              onBack={() => url.go({ product: null, create: false, filter: null })}
+              onBack={() => url.go({ product: null, create: false, filter: null, ad: null })}
               onOpenAd={openAd}
-              onManage={() => url.go({ view: "kit", product: null, create: false, filter: null })}
+              onManage={() => url.go({ view: "kit", product: null, create: false, filter: null, ad: null })}
             />
           )}
           {approved && url.view === "ads" && (
@@ -128,7 +135,7 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
               filter={url.filter}
               onFilter={(filter) => url.go({ filter }, "replace")}
               onOpenAd={openAd}
-              onCreate={(id) => url.go({ view: "products", product: id, create: true, filter: null })}
+              onCreate={(id) => url.go({ view: "products", product: id, create: true, filter: null, ad: null })}
               onRunStarted={toProduct}
             />
           )}

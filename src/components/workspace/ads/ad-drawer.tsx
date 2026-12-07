@@ -127,7 +127,8 @@ export function AdDrawer({
         "md:left-auto md:w-[500px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)]",
       )}
     >
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-full bg-background/90 pl-1 backdrop-blur">
+      {/* Its own row above the scrolling body, opaque, so nothing scrolls under it. */}
+      <div className="z-10 flex shrink-0 items-center justify-end gap-1 border-b bg-background px-3 py-2">
         {review && (
           <>
             {review.position && <span className="px-1 text-xs text-muted-foreground tabular-nums">{review.position}</span>}
@@ -218,7 +219,7 @@ function DrawerBody({
 
   return (
     <>
-      <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 pt-12 sm:p-6 sm:pt-12 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         {/* Image */}
         <div className="space-y-3">
           <div className="relative mx-auto aspect-[9/16] max-h-[70dvh] overflow-hidden rounded-lg border bg-muted">

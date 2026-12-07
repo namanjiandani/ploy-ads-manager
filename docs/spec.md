@@ -150,8 +150,9 @@ Editing a field sets its provenance to `user`.
 **Left out of your brand** (only shown if research flagged anything): a list of
 what the research model set aside as time-limited, for example "Toys for Tots
 holiday donation campaign (Dec 1-16)". Each item has **Save as artifact**,
-which creates a saved artifact (§1.8) named after it with the item as its
-offer text, ready to apply on any product [R10 D5, D7].
+which opens an inline name field prefilled with a short title (at most 35
+characters, editable) and creates a saved artifact (§1.8) with that name and
+the item as its offer text, ready to apply on any product [R10 D5, D7].
 
 | Case | Behaviour |
 |---|---|

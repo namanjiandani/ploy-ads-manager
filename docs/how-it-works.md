@@ -266,7 +266,10 @@ while the kit is a draft.
 **What it shows** (`src/components/workspace/setup/kit-screen.tsx`).
 `loadKitScreen` in `src/app/brands/[brandId]/setup-actions.ts` reads the
 saved kit, its provenance and research's set-aside items. The screen has:
-- **Brand**: logo candidates side by side plus Upload, name, colours (swatch
+- **Brand**: logo candidates side by side plus Upload (each shown on a
+  checkerboard and on the brand's background; the checkerboard is dark when
+  that background is light and light when it is dark, so white and dark
+  logos both read), name, colours (swatch
   plus hex), fonts (read-only), one-liner (max 120), audience (summary and
   segment chips), voice (3 adjectives, quoted sample lines), imagery style,
   default CTA (max 20), proof points (max 5, with a link to their source) and
@@ -277,9 +280,12 @@ saved kit, its provenance and research's set-aside items. The screen has:
 - **Left out of your brand**: the time-limited promotions research set aside
   (two shown, the rest behind Show more). Each has **Save as artifact**,
   which saves a brand artifact (R10 D5, `createBrandArtifact`) with the item
-  as its offer, named from the item's text cut at a word to fit 60
-  characters. It then reads Saved, with where to find it (Brand kit → Saved
-  artifacts). This saves at once, before Confirm, like the logo upload.
+  as its offer. Clicking it opens a small name field prefilled with a short
+  title (`suggestTitle`: the text before any bracket or sentence break,
+  minus filler like "are here!", cut at a word to fit 35 characters); Save
+  keeps the name as edited, Cancel or Escape closes it. It then reads Saved,
+  with where to find it (Brand kit → Saved artifacts). This saves at once,
+  before Confirm, like the logo upload.
 - A sticky footer with **Confirm brand kit**.
 
 **Checks while it's open.**
