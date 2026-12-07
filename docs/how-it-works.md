@@ -639,6 +639,16 @@ mounted in the root layout):
   the agent "Make one more ad for <product> with an angle not tried yet." The
   agent writes a brief, which waits for Generate like any other (R8 D8).
 
+### Reject the rest
+Once a product, or the campaign, has an approved ad, **Reject the rest (n)**
+appears (R8 D4):
+- for the campaign, on the campaign bar;
+- for one product, in its header's ⋯ menu.
+
+It rejects every ready or failed ad there with no decision yet, in one
+`rejectAds` call. Ads still drawing are left alone. The toast's Undo
+restores exactly those ads.
+
 ### Deciding in the drawer
 In a campaign, the drawer's footer has **Reject** and **Approve**, with
 their keys shown on the buttons (R8 D3):

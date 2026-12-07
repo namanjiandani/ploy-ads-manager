@@ -1,12 +1,18 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, MoreHorizontal, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
 import { approveAd, unapproveAd } from "@/app/brands/[brandId]/ad-detail-actions";
 import { rejectAds, restoreAds } from "@/app/brands/[brandId]/review-actions";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
 import type { LibraryAd } from "@/lib/jobs/library-types";
@@ -80,6 +86,7 @@ export function AdsLibrary({
   // `shown` stays true until closed; the id stays so the sheet keeps its content while it animates out.
   const [open, setOpen] = useState<{ id: string; feedback: string; shown: boolean } | null>(null);
   // The drawer's U key takes this back (R8 D3).
+  const [sweeping, setSweeping] = useState(false);
   const [lastDecision, setLastDecision] = useState<{ id: string; kind: "approve" | "reject" } | null>(null);
   const anyRunning = !!data?.ads.some(isRunning);
   const openAd = open ? (data?.ads.find((a) => a.id === open.id) ?? null) : null;
@@ -195,6 +202,38 @@ export function AdsLibrary({
     const ad = ads.find((a) => a.id === last.id);
     if (ok && ad) openInDrawer(ad);
   };
+  /**
+   * R8 D4: once something is approved, reject every other ad still to review
+   * in the scope (a product or the campaign). Running ads are left alone.
+   * One toast, whose Undo restores exactly the ads it changed.
+   */
+  const leftOver = (scope: LibraryAd[]) =>
+    scope.some((a) => a.approved_version_id)
+      ? scope.filter((a) => toReview(a) && (a.status === "ready" || a.status === "failed"))
+      : [];
+  const rejectRest = async (scope: LibraryAd[]) => {
+    const ids = leftOver(scope).map((a) => a.id);
+    if (!ids.length) return;
+    setSweeping(true);
+    const res = await rejectAds(ids);
+    setSweeping(false);
+    void reload();
+    if (!res.ok) return void toast.error(res.error);
+    const n = res.ids.length;
+    toast(`Rejected ${n} ad${n === 1 ? "" : "s"}`, {
+      description: "They're kept under Rejected.",
+      action: {
+        label: "Undo",
+        onClick: async () => {
+          const back = await restoreAds(res.ids);
+          void reload();
+          if (!back.ok) toast.error(back.error);
+        },
+      },
+    });
+  };
+  const campaignRest = leftOver(ads).length;
+
   const drawerReview = (): DrawerReview | undefined => {
     if (!openAd) return undefined;
     const i = visible.findIndex((a) => a.id === openAd.id);
@@ -227,6 +266,11 @@ export function AdsLibrary({
             </p>
           )}
         </div>
+        {campaignRest > 0 && (
+          <Button size="sm" variant="outline" disabled={sweeping} onClick={() => void rejectRest(ads)}>
+            <XCircle aria-hidden /> Reject the rest ({campaignRest})
+          </Button>
+        )}
         {ads.length > 0 &&
           (approvedCount > 0 ? (
             <Button size="sm" variant="outline" asChild>
@@ -314,6 +358,12 @@ export function AdsLibrary({
                       More<span className="sr-only"> for {p.title}</span>
                     </Button>
                   )}
+                  <ProductMenu
+                    title={p.title}
+                    rest={leftOver(all).length}
+                    disabled={sweeping}
+                    onRejectRest={() => void rejectRest(all)}
+                  />
                 </div>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
                   {productAds.map((ad) => (
@@ -370,6 +420,36 @@ export function AdsLibrary({
         }}
       />
     </div>
+  );
+}
+
+/** A product header's ⋯ menu (R8 D4, D5). Hidden when it has nothing to offer. */
+function ProductMenu({
+  title,
+  rest,
+  disabled,
+  onRejectRest,
+}: {
+  title: string;
+  /** Ads Reject the rest would reject; 0 until one of the product's ads is approved. */
+  rest: number;
+  disabled: boolean;
+  onRejectRest: () => void;
+}) {
+  if (rest === 0) return null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="icon-sm" variant="ghost" className="shrink-0" aria-label={`More actions for ${title}`}>
+          <MoreHorizontal aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={disabled} onSelect={onRejectRest}>
+          <XCircle aria-hidden /> Reject the rest ({rest})
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
