@@ -471,3 +471,127 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - The header stays on one line: the back link is an icon, the name truncates, and New campaign is a + icon.
 - **Why:** R6 §2.3. When the agent paused, nothing moved on screen, and on phones the Ads tab gave no hint that it was waiting.
 - **Rejected:** a CSS class toggled for the pulse. Replaying it needs a remount or a class dance; `animate()` replays on every call and needs no stylesheet.
+
+## 2026-12-06: R7 D1, navigation: brand-level tabs and New campaign on Home (docs/research/organization-ux.md)
+- **Decision:**
+  - Each brand card on Home gets a **New campaign** button and links to its 3 latest campaigns.
+  - In the brand workspace, the work panel gets three tabs: **Campaigns** (today's switcher), **Approved** (approved ads from every campaign) and **Brand kit** (view and edit).
+  - The chat stays on the left, and there is still one chat per brand.
+  - No new routes: the tab goes in the URL (`?view=approved|kit`), the way `?campaign=` does.
+  - A returning user lands on Home, and one click opens the newest campaign.
+- **Why:** R7 §1.4. Today approved ads can only be found campaign by campaign, and the kit can only be opened from inside a new campaign. Comparable tools put the kit and the outputs inside the brand (Pencil, AdCreative.ai).
+- **Rejected:**
+  - Approved ads and the kit as header buttons, like Notes. That would mean fewer layers, but two more toggles that each hide the campaign.
+  - Separate routes per view. They would lose the chat beside the work.
+
+## 2026-12-06: R7 D2, new-campaign flow skips the brand once the kit is approved (docs/research/organization-ux.md)
+- **Decision:**
+  - **First-ever brand:** URL → research → brand check and first campaign together, as today. Confirm approves the kit.
+  - **Approved kit:** New campaign (on the Home card or in the workspace header) opens a screen with **no Brand section**. It shows a "New campaign" heading, one line "Using <name> kit · approved <date> · Edit", then name, goal, offer and products.
+    - There is no "Step 1 of 3" eyebrow on this screen.
+    - Edit opens the Brand kit tab.
+  - **Kit never approved:** the Home card shows **Finish setup**, which opens the brand check and first campaign without re-running research. New campaign leads there too, with "Approve your brand kit first. You'll only do this once."
+  - Which screen opens is decided on the server from the kit's state, never from the mode the agent passes to `confirmSetup`.
+- **Why:** R7 §1.3. The campaign-only screen reused the first-run eyebrow and put the Brand section first, so it read as the brand step again. Separately, the agent's chosen mode could open the full kit editor on a ready brand.
+- **Rejected:** keeping the read-only summary card at the top of the new-campaign screen. It is the main reason the screen looks like the brand step. The header chip (D3) keeps the kit visible instead.
+
+## 2026-12-06: R7 D3, the kit is a header chip and a Brand kit tab (docs/research/organization-ux.md)
+- **Decision:**
+  - The workspace header always shows a kit chip: logo, name and 3 swatches. On phones it is just the logo.
+  - Clicking the chip opens the Brand kit tab (D1), where the kit is viewed and edited.
+  - The new-campaign screen carries only the one "Using <name> kit · approved <date> · Edit" line (D2).
+  - In chat, the agent doesn't bring up the kit unless the user asks.
+- **Why:** R7 Step 2. Tools that apply the kit automatically show that it is on, without making people re-pick or re-read it (Pencil). A chip keeps the kit one click away on every screen.
+- **Rejected:**
+  - The collapsed summary card at the top of the setup screen: it reads as a step (R7 §1.3 cause 1).
+  - A persistent third column: it doesn't fit next to the 400 px chat at 1280 px, or on phones.
+
+## 2026-12-06: R7 D4, kit edits apply to future work, a timestamp instead of versions (docs/research/organization-ux.md)
+- **Decision:**
+  - A saved kit edit applies to future briefs, renders, edits and regenerations. The kit is already read live, so no generation code changes for this.
+  - Approved ads never change. They stay locked, and `ad_versions.prompt` records exactly what made them.
+  - After a save, one line offers "N ready ads were made with the old kit. Regenerate them?" as an explicit button. It skips approved ads.
+  - Ready ad cards made before the edit get a small "older kit" label.
+  - New column `brand_kits.kit_updated_at`. An ad version is "older kit" when its `created_at` is before that time. There is no kit versioning table.
+- **Why:** R7 Step 2. Old work stays as made, and the user decides whether to bring it up to date. Canva's manual re-apply and Adobe's partial auto-apply are the patterns to avoid. The stored prompt already answers "what made this ad".
+- **Rejected:**
+  - Regenerating existing ads automatically. It spends image calls without asking and changes ads the user may have liked.
+  - A `kit_snapshot jsonb` per version, or a versions table. It would allow a "what changed" diff and kit rollback, but neither is needed now.
+
+## 2026-12-06: R7 D5, no campaign-level kit overrides for now (docs/research/organization-ux.md)
+- **Decision:**
+  - No per-campaign tone or colour override.
+  - A campaign that needs a different tone uses a campaign-scoped standing note (spec §2.3). The kit stays as it is.
+- **Why:**
+  - Notes already change every brief and image in one campaign without touching the kit.
+  - Kit colours are guidance to the image model, not exact paint, so a per-campaign accent wouldn't reliably show.
+  - Override fields would put brand fields back on the new-campaign screen, which D2 removed.
+- **Rejected:** `campaigns.overrides jsonb`, merged into brief writing and the image job. It is the usual seasonal-campaign need; reconsider if notes prove too hidden.
+
+## 2026-12-06: R7 D6, staleness: auto catalog sync, brand refresh only on request (docs/research/organization-ux.md)
+- **Decision:**
+  - **Catalog** (Shopify `products.json`, no Firecrawl, no model):
+    - When the new-campaign screen opens and `brands.catalog_synced_at` is over 24 h old, the catalog is re-read in the background.
+    - The products section shows "Catalog checked <time>". New products join the picker.
+    - Products already picked stay picked. A price change or sell-out is flagged, not swapped.
+  - **Brand details** (Firecrawl plus the research model) are never refreshed automatically.
+    - They refresh only from Brand kit → **Refresh from site**, which shows a per-field diff to accept.
+    - Fields with provenance `user` are never overwritten.
+- **Why:** R7 §1.5. Today the catalog is read once and only the 3 picks get a stock check, so prices and new products go stale. Brand research is expensive and rarely changes. Silent overwrite on re-scan is a pattern to avoid (Canva's Brand Kit Builder).
+- **Rejected:**
+  - A manual-only catalog refresh. It is more predictable but easy to forget, and the sync is free.
+  - Re-running full research per campaign. It costs Firecrawl and the flagship model for details that rarely change.
+
+## 2026-12-06: R7 D7, approved ads: per-campaign filter plus a brand-wide Approved tab (docs/research/organization-ux.md)
+- **Decision:**
+  - The per-campaign Approved filter and the per-campaign zip stay.
+  - A new brand-wide **Approved** tab (D1):
+    - filters by campaign, product and angle
+    - cards show ✓, the campaign and the approved version
+    - downloads one ad, a selection, or all as a zip
+    - clicking a card opens the existing drawer
+    - **Iterate in chat** opens the ad's campaign with the ad attached to the chat box
+  - Approved ads stay locked. Iterating means "Make a variation" (a new ad from the same brief) or Unapprove first.
+  - There is no library across brands.
+- **Why:** R7 §1.4. Today an approved ad can only be found by knowing its campaign. Approval lives on the asset, and one library with filters beats copying into folders (Pencil, Canva stars).
+- **Rejected:**
+  - Brand-wide only, with the per-campaign filter dropped. It is simpler, but it removes a filter used mid-review and the natural per-campaign export.
+  - A library across brands. Ads from different brands are almost never wanted together.
+
+## 2026-12-06: R7 D8, status model: an explicit kit state and a campaign archive (docs/research/organization-ux.md)
+- **Decision:**
+  - **Brand kit:** new enum `kit_status` (`draft`, `approved`).
+    - draft → approved on the first Confirm.
+    - An edit keeps it approved and bumps `kit_updated_at`.
+    - It never returns to draft. `confirmed_at` stays as the time of first approval.
+  - **Campaign:** `archived_at` (null = active), active ↔ archived. Archiving only hides it from the switcher and the Home links; its ads stay in the Approved tab.
+  - **Brand research status, brief, ad, ad approval and versions:** unchanged. `research_status` now means only "where research is".
+- **Why:** R7 §1.1 and §1.3 cause 4. "Kit approved" was inferred from a research status, and `confirmed_at` was never read. One explicit state lets the server, the Home card and the agent all ask the same question.
+- **Rejected:** treating `confirmed_at is not null` as approved. It means one column fewer, but an enum leaves room for a later `needs_review` (after Refresh from site) without reusing a timestamp as a flag.
+
+## 2026-12-06: R7 D9, the server decides the setup mode; the agent sees the kit's status (docs/research/organization-ux.md)
+- **Decision:**
+  - The brand state block gets one line: "Brand kit: <approved|draft> <date>, last edited <date>".
+  - `confirmSetup` drops its `mode` input. The server and the work panel open the brand check while `kit_status = 'draft'`, and the campaign-only screen once it is `approved`. The prompt rule about modes is removed.
+  - No extra kit text goes into the chat prompt. `writeBriefs` and the jobs read the kit from the database.
+  - Pauses stay:
+    - campaign setup (products, offer), without a brand section
+    - briefs (pause 2)
+    - standing-note approval
+  - The agent never edits the kit. Kit change requests in chat point to the Brand kit tab.
+- **Why:** R7 §1.3 cause 3. The rule was only in the prompt, and the client trusted the model's mode, so the full kit editor could reopen on a ready brand.
+- **Rejected:** a compact kit summary (voice, CTA, colours) in every turn's state. It costs about 80 tokens a turn. It is a cheap add-on if the agent needs to answer kit questions later.
+
+## 2026-12-06: R7 D10, multiple brands stay; "Save your work" email linking replaces the research cache (docs/research/organization-ux.md)
+- **Decision:**
+  - **Multiple brands per user stay** (already supported: unique owner plus domain). Home is the brand switcher. Cut: a switcher inside the workspace, teams, shared workspaces.
+  - **"Save your work":** the anonymous user can link an email address, so the same workspace opens on any browser.
+    - Linking uses Supabase `updateUser({ email })` on the anonymous user, then the confirmation link. The `auth.uid()` doesn't change, so every row and RLS policy keeps working with no data migration.
+    - Signing in on another browser uses a magic link (`signInWithOtp`, `shouldCreateUser: false`). The anonymous session that browser had is replaced. If it owns brands, the user is warned first.
+    - This moves "linking an email to the anonymous user" out of spec §7.
+  - **No shared research cache now.** A new user for the same store still runs research. A follow-up issue holds the idea.
+- **Why:** R7 §1.3 cause 2. With anonymous auth, "set up once" lasted only as long as the cookie. A new browser meant a new user, so research and the brand check ran again. Only a lasting identity fixes the repeated step; a cache only fixes the spend.
+- **Rejected:**
+  - A 7-day research cache by domain shared across users. It saves Firecrawl and model spend but not the repeated approval, and it would be the app's first data path between users.
+  - Password accounts. Magic links need no password UI and fit "no login screen".
+- **Needs:** email delivery. Supabase's built-in SMTP is rate-limited and meant for testing, so production needs a custom SMTP provider set in Supabase Auth. The eng issue picks the provider and logs it here.

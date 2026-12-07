@@ -82,3 +82,17 @@ There is no login screen. The first visit quietly creates an anonymous account, 
 
 ## Failures end in a button, not a dead end
 Each ad renders on its own, so one failure never blocks the batch. When the main image model refuses a brief or is overloaded, the ad is tried once on a second model, and is checked the same way. If that also fails, the card says why in plain words and offers Retry or Rewrite brief. Edits never switch models, because an edit must still look like the same ad; a failed edit keeps the current image. If research can't read the site's styling, it carries on from Shopify data and asks the user to pick colours. If a job is lost (a crash or a deploy mid-run), the card turns into a failed card with Retry within about five minutes instead of spinning forever.
+
+## Brands, campaigns and approved ads (R7)
+Research: [organization-ux.md](research/organization-ux.md).
+- **The brand is the home of everything.** Its card on Home starts a new campaign. Inside a brand, three tabs sit next to the chat: Campaigns, Approved (approved ads from every campaign) and Brand kit. Approved ads and the kit used to be reachable only from inside a campaign.
+- **The brand kit is approved once.** After that, a new campaign goes straight to products and offer. One line says which kit it uses, with an Edit link. Before this, the new-campaign screen led with the brand summary, so it felt like redoing the brand step every time.
+- **The kit stays in view without getting in the way.** A chip in the brand header (logo, name, colours) opens the kit. The new-campaign screen just says which kit it uses.
+- **Editing the kit never rewrites history.** Approved ads stay exactly as approved. Ready ads made with the old kit get a label and a one-click offer to regenerate. A timestamp is enough to tell old from new, because every image already stores the prompt that made it.
+- **No per-campaign overrides yet.** A campaign that needs a different tone gets a note scoped to that campaign ("for this campaign, more playful"), so the brand kit stays one thing.
+- **Prices stay current, research stays a one-off.** Starting a campaign quietly re-reads the Shopify catalog if it's more than a day old, which is free. Re-reading the brand from the website costs real money, so it only happens when you ask, and you approve each change.
+- **One place for everything approved.** The Approved tab collects approved ads from every campaign of a brand, with filters, zip download and a way back into chat to iterate. Each campaign still has its own Approved filter.
+- **"Approved" means one thing per object.** The brand kit is draft or approved. An ad is approved when a version is locked. A campaign can be archived to tidy the list. Before, "kit approved" was guessed from whether research had finished.
+- **The code decides when to show the brand step, not the AI.** The agent knows whether the kit is approved. Whether setup shows the brand step comes from the kit's saved state, so a misread chat message can't reopen it. The agent never changes the kit itself.
+- **Your workspace can follow you.** The app still opens with no login screen. "Save your work" links an email, and a magic link then opens the same brands, kits and ads in any browser. Without it, a new browser was a new anonymous visitor who had to research and approve the brand all over again.
+- **What we cut:** per-campaign overrides, kit version history, a library across brands, teams, and a research cache shared between visitors.
