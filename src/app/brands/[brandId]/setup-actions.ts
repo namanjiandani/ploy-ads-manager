@@ -15,6 +15,7 @@ import type { ChatUIMessage } from "@/lib/chat/tools";
 import { fallbackReason, rankCandidates } from "@/lib/research/candidates";
 import { imageSize } from "@/lib/research/logo";
 import { LIMITS } from "@/lib/config";
+import { isBestseller, isNewProduct } from "@/lib/products/labels";
 import { isGiftCard, isSmallPhoto } from "@/lib/products/suitability";
 import { FIRECRAWL_SKIPPED } from "@/lib/research/steps";
 import {
@@ -87,6 +88,9 @@ export async function loadSetup(
     new Set(lastCampaign?.campaign_products.map((cp) => cp.product_id) ?? []),
     brand.currency,
   );
+  // Newest campaign first, so each product gets the latest one it was in.
+  const usedIn = new Map<string, string>();
+  for (const c of campaigns ?? []) for (const cp of c.campaign_products) if (!usedIn.has(cp.product_id)) usedIn.set(cp.product_id, c.name);
   const preselected = [...new Set(preselectIds)]
     .filter((id) => byId.has(id))
     .slice(0, LIMITS.productsPerCampaign.max)
@@ -109,7 +113,7 @@ export async function loadSetup(
       provenance: (isObject(kit?.provenance) ? kit.provenance : {}) as Provenance,
       setAside: (Array.isArray(kit?.set_aside) ? kit.set_aside : []) as SetAsideItem[],
       // Gift cards never reach the screen (R9 D3).
-      products: products.filter((p) => !isGiftCard(p)).map(toSetupProduct),
+      products: products.filter((p) => !isGiftCard(p)).map((p) => toSetupProduct(p, usedIn.get(p.id) ?? null)),
       rankedIds: ranked,
       suggestions,
       campaign: {
@@ -160,7 +164,7 @@ export async function syncCatalogIfStale(brandId: string, pickedIds: string[]): 
     if (!p || (p.price === b.price && p.available === b.available)) return [];
     return [{ id: b.id, oldPrice: b.price, wasAvailable: b.available }];
   });
-  return { status: "synced", syncedAt, products: products.map(toSetupProduct), changed };
+  return { status: "synced", syncedAt, products: products.filter((p) => !isGiftCard(p)).map((p) => toSetupProduct(p)), changed };
 }
 
 /**
@@ -434,7 +438,7 @@ async function loadAllProducts(supabase: Supabase, brandId: string): Promise<Pro
   }
 }
 
-function toSetupProduct(p: ProductRow): SetupProduct {
+function toSetupProduct(p: ProductRow, usedIn: string | null = null): SetupProduct {
   return {
     id: p.id,
     title: p.title,
@@ -444,6 +448,10 @@ function toSetupProduct(p: ProductRow): SetupProduct {
     available: p.available,
     image: packshotUrl(p.images),
     smallPhoto: isSmallPhoto(p),
+    tags: p.tags,
+    bestseller: isBestseller(p),
+    isNew: isNewProduct(p, Date.now()),
+    usedIn,
   };
 }
 

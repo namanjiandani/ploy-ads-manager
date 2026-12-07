@@ -1094,3 +1094,14 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - Briefs read only the goal text; `goal_preset` is stored for later use (angle steering stays cut).
 - **Why:** R9 D6. Overwriting a typed goal would lose the user's words.
 - **Rejected:** a preset that also prefills an offer (we'd invent a discount).
+
+## 2026-12-07: R9-4 as built (#139)
+- **Decision:**
+  - The "sheet" is the existing shadcn `Dialog`, sized up (max 4xl, 90vh, scrolling grid), not a new Sheet primitive: no new component to add, and it covers the work panel on a phone too.
+  - It lives in `src/components/workspace/products/` so the campaign page's Add products (#125) reuses it, including its Put back slot for removed products.
+  - Filtering and paging are in the browser over the catalog `loadSetup` already reads in full (in pages of 1000). 60 cards render at first.
+  - Bestseller and new rules moved from `research/candidates.ts` to `src/lib/products/labels.ts`, so the picker's badges and research's ranking agree. "New" also counts products published in the last 30 days.
+  - `SetupProduct` gains `tags`, `bestseller`, `isNew` and `usedIn`. The catalog re-read keeps `usedIn` from the first load.
+  - Pickable products sort first; unpickable ones stay visible, disabled, with the reason.
+- **Why:** R9 D2, D3. On Fiadh, sold-out products filled the first row in catalog order.
+- **Rejected:** server-side search and paging (catalogs here are small enough; it'd add a round trip per keystroke).

@@ -44,6 +44,12 @@ export type SetupProduct = {
   image: string | null;
   /** Largest photo under `LIMITS.smallPhotoPx`: pickable, with a warning (R9 D3). */
   smallPhoto: boolean;
+  /** For the picker's search, badges and chips (spec §1.4b). */
+  tags: string[];
+  bestseller: boolean;
+  isNew: boolean;
+  /** The newest other campaign this product is in, for the "In <campaign>" badge. */
+  usedIn: string | null;
 };
 
 export type CampaignDraft = {

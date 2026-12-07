@@ -3,6 +3,7 @@
 // then on sale, then newest.
 import "server-only";
 import { priceText } from "@/lib/price";
+import { isBestseller, isNewProduct } from "@/lib/products/labels";
 import { isGiftCard } from "@/lib/products/suitability";
 import type { Tables } from "@/lib/supabase/database.types";
 
@@ -13,16 +14,13 @@ export type CandidateProduct = Pick<
 
 export const MAX_CANDIDATES = 60;
 
-const BESTSELLER = /best.?sell|top.?sell|popular|fan.?fav/i;
-const NEW = /^new\b|new.?arrival|new.?release|just.?dropped/i;
-
 export function hasPackshot(p: Pick<CandidateProduct, "images">): boolean {
   return Array.isArray(p.images) && p.images.some((img) => (img as { kind?: string })?.kind === "packshot");
 }
 
 export function rankCandidates(products: CandidateProduct[]): CandidateProduct[] {
   const score = (p: CandidateProduct) => {
-    const tagged = p.tags.some((t) => BESTSELLER.test(t) || NEW.test(t)) ? 1 : 0;
+    const tagged = isBestseller(p) || isNewProduct(p) ? 1 : 0;
     const onSale = p.compare_at_price !== null ? 1 : 0;
     return tagged * 2 + onSale;
   };
@@ -46,8 +44,8 @@ export function candidateLine(p: CandidateProduct, currency: string | null): str
 
 /** A reason written in code, for when the model's pick is unusable. */
 export function fallbackReason(p: CandidateProduct, currency: string | null): string {
-  if (p.tags.some((t) => BESTSELLER.test(t))) return "Tagged as a bestseller";
+  if (isBestseller(p)) return "Tagged as a bestseller";
   if (p.compare_at_price !== null) return `On sale: ${priceText(p.price, p.compare_at_price, currency)}`;
-  if (p.tags.some((t) => NEW.test(t))) return "New arrival";
+  if (isNewProduct(p)) return "New arrival";
   return "One of the newest products in the store";
 }
