@@ -119,3 +119,12 @@ Research: [campaign-products.md](research/campaign-products.md).
 - **Big campaigns ask first.** Up to 10 products. Briefs are cheap text, so they always come first. Above 12 ads, Generate says how many, what it costs and how much of today's limit it uses.
 - **Three ideas per product, really different.** Each on its own angle, with scenes in different settings. You can rewrite one, change its photo or write your own.
 - **Add a product later.** Adding a product writes briefs for just that product and adds its ads to the campaign; nothing else changes.
+
+## Brand → Product → Ad (R10)
+Design: [brand-product-ad.md](research/brand-product-ad.md). This replaces the campaign model described in R7–R9 above.
+- **Campaigns got in the way of the actual job.** Making on-brand ads for a product meant going brand → campaign → products → ads, and naming, switching and finishing campaigns. Now you approve the brand kit once, land on your products, open one and click Create ad.
+- **The agent sits where the work is, not in a side pane.** The screens already walk you through each step, so a chat that tried to do everything was rarely used. Now each Create ad has its own agent session beside the briefs ("make the gift one punchier"), and each ad has its own in its detail view ("warmer light"). The agent still writes the briefs, routes feedback to an edit or a new image, and pauses for your Generate.
+- **Reuse a setup instead of a campaign.** Anything you set up for one product (an offer, a goal, angles, extra direction) can be saved as an artifact and applied to any other product in one click. That's the reusable part of a campaign; the brief's "persist campaigns" is met by saved artifacts plus a record of every run and its settings.
+- **Several products at once still works.** Select products in the grid and create ads for all of them; each gets its own run and its own brief review, so one waiting doesn't block another.
+- **Rules are brand-wide; direction for one batch lives on its artifact.** "Never say wild" applies everywhere; "warmer, festive" belongs to the holiday artifact.
+- **What we cut:** the campaign switcher, archiving, the "done" summary, adding or removing products from a campaign, and asking one message to change many ads.
