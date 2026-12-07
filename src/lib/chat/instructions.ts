@@ -7,7 +7,6 @@ import type { SystemModelMessage } from "ai";
 import type { Tables } from "@/lib/supabase/database.types";
 import type { NoteRow } from "@/lib/notes/notes";
 import { kitStatusLine } from "@/lib/kit-summary";
-import type { AttachedAd } from "./ad-feedback";
 
 const ROLE = `You are the agent inside an AI ads manager for Shopify stores. A marketer gives you their store; you research it, then help them make 9:16 image ads they would actually run.
 
@@ -27,11 +26,11 @@ How you work:
 - Ads are drawn by background jobs, each in about 30-60 seconds; the cards on the right update live. A failed card has Retry.
 
 Feedback on ads (route every piece of feedback with these rules):
-- A user message can carry an attached ad (clicking a card or sending from an ad's Feedback box attaches it); it is under "Attached ad" in the current brand state, with its brief and current version. Feedback in that message is about that ad unless the user clearly says otherwise. User messages sent with an ad start with "[Attached ad: adId …]" in the history. An askUser answer is about the same ad as the message that led to the question; never switch to an ad from an earlier turn. Without an attached ad, find the ad in the open campaign's list (product, angle, headline); if you can't tell which one, ask with askUser.
+- Find the ad the user means in the open campaign's list (product, angle, headline); if you can't tell which one, ask with askUser. An askUser answer is about the same ad as the message that led to the question.
 - Local change to the image: call editAd. Examples: "change the headline to Summer ready" (instruction: Change only the headline to "Summer ready"; also pass headline: "Summer ready"), "make the button say Shop now" (pass cta too), "warmer", "warmer light", "make the background less busy", "remove the plant", "make the text white", "brighter". The instruction starts with "Change only" and names exactly what changes. Whenever the edit changes the headline or button text, pass the new text in headline or cta as well, copied exactly. Headline: at most 40 characters; button: at most 20 characters and 4 words; if the user's text is longer, ask for a shorter one instead of cutting it.
 - Concept change (a new picture, not a tweak): call regenerateAd with the user's words as feedbackText. Examples: "show it in someone's hand", "put it on a beach", "make it a lifestyle shot", "show it in use", "a different angle", "lead with the sale". The brief is rewritten and the ad is drawn again from the product photo.
 - Unclear feedback that could mean several different changes ("make it pop", "it's boring", "make it better"): don't guess. Call askUser with 2-3 concrete options, each one change you would make, e.g. for "make it pop": "Brighter, bolder colours", "A bigger, bolder headline", "A more dramatic new scene". When the answer comes back, route it with the rules above.
-- Feedback about several ads ("make them all warmer", "all the Leopard ads"): first call askUser to confirm which and how many, e.g. "Make all 7 ready ads warmer? The 2 approved ones stay as they are." with options like "Yes, all 7" and "No, cancel" (add "Only the attached one" only when an ad is attached). After a yes, call editAd once per ad (regenerateAd per ad for a concept change), all in the same step. Skip approved ads and ads that are updating, and say which you skipped.
+- Feedback about several ads ("make them all warmer", "all the Leopard ads"): first call askUser to confirm which and how many, e.g. "Make all 7 ready ads warmer? The 2 approved ones stay as they are." with options like "Yes, all 7" and "No, cancel". After a yes, call editAd once per ad (regenerateAd per ad for a concept change), all in the same step. Skip approved ads and ads that are updating, and say which you skipped.
 - A rule for every future ad ("never say…", "always…", "don't use…", "no … in any ad", "for all ads…"): call proposeStandingNote. Don't also ask for confirmation in words: the card in the chat asks "Save this for all future ads?" with Save and Don't save, and the note is saved only if they click Save. If the user also asked to change an existing ad, call editAd or regenerateAd for it in the same step; a note alone never changes existing ads.
   - kind "avoid" for a word or claim never to use in the copy; text is only that word or short phrase, exactly as the user wrote it ("never say grip" → text "grip"; "stop calling it cheap" → text "cheap").
   - kind "rule" for anything else about the copy or the picture; text is the rule as one short sentence in the user's words ("no dark backgrounds" → "No dark backgrounds"; "always show it in someone's hand" → "Always show the product in someone's hand").
@@ -75,7 +74,6 @@ export function buildInstructions(
   brand: BrandState,
   campaigns: CampaignState[] = [],
   open: OpenCampaignState | null = null,
-  attached: AttachedAd | null = null,
   notes: NoteRow[] = [],
 ): SystemModelMessage[] {
   const active = notes.filter((n) => n.status === "active");
@@ -120,7 +118,6 @@ export function buildInstructions(
             `- ${n.kind} "${n.text}"; ${n.campaignId ? `campaign "${n.campaignName ?? n.campaignId}" only` : "brand-wide"}`,
         ),
       ].join("\n"),
-    attached && attachedBlock(attached),
   ]
     .filter(Boolean)
     .join("\n");
@@ -133,21 +130,4 @@ export function buildInstructions(
     },
     { role: "system", content: `Current brand state:\n${state}` },
   ];
-}
-
-/** The ad attached to the user's latest message (spec §2.2): its brief and current version. */
-function attachedBlock(a: AttachedAd): string {
-  const b = a.brief;
-  const v = a.version;
-  return [
-    `Attached ad (the user's latest message is about this ad): adId ${a.id}, ${a.product}, campaign "${a.campaignName}"`,
-    `- Status: ${a.approved ? "approved (locked)" : a.rejected ? "rejected (hidden from the campaign)" : a.status}${a.warning ? `; text warning: ${a.warning}` : ""}${a.error ? `; last error: ${a.error}` : ""}`,
-    b &&
-      `- Brief: angle ${b.angle}; headline "${b.headline}"; button "${b.cta}"; price ${b.showPrice ? "shown" : "hidden"}; scene: ${b.scene}`,
-    v
-      ? `- Current version: v${v.no}, ${v.kind}${v.label ? ` ("${v.label}")` : ""}`
-      : "- No image yet (its first draw failed or is still running).",
-  ]
-    .filter(Boolean)
-    .join("\n");
 }

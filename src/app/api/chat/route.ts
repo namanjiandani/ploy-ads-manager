@@ -2,7 +2,9 @@
 // tool progress as a UI message stream, and saves the conversation to
 // `chat_messages`, even if the tab closes mid-stream.
 //
-// `{ chatId, message }` is a session turn (R10 D2, `sessionTurn`).
+// `{ chatId, message }` is a session turn (R10 D2, `sessionTurn`);
+// `{ adId, message }` is a turn of that ad's session, whose chat is created
+// on its first message.
 // `{ brandId, message, campaignId? }` is the legacy brand chat, until R10's
 // contract (#165) removes it.
 import {
@@ -15,9 +17,8 @@ import {
   validateUIMessages,
 } from "ai";
 import { after } from "next/server";
-import { loadAttachedAd, recordClarify } from "@/lib/chat/ad-feedback";
 import { buildInstructions, type CampaignState, type OpenCampaignState } from "@/lib/chat/instructions";
-import { sessionTurn } from "@/lib/chat/session-turn";
+import { findOrCreateAdChat, sessionTurn } from "@/lib/chat/session-turn";
 import { loadChat, saveMessages } from "@/lib/chat/store";
 import { approvalSecret, drain, userText } from "@/lib/chat/stream";
 import { chatMetadataSchema, chatTools, type ChatUIMessage } from "@/lib/chat/tools";
@@ -30,12 +31,17 @@ export const maxDuration = 300;
 const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => null)) as { brandId?: unknown; chatId?: unknown; message?: unknown; campaignId?: unknown } | null;
-  if (typeof body?.chatId === "string" && body.message) {
+  const body = (await req.json().catch(() => null)) as { brandId?: unknown; chatId?: unknown; adId?: unknown; message?: unknown; campaignId?: unknown } | null;
+  if ((typeof body?.chatId === "string" || typeof body?.adId === "string") && body.message) {
     const supabase = await createClient();
     const { data: claims } = await supabase.auth.getClaims();
     if (!claims?.claims.sub) return Response.json({ error: "Not signed in" }, { status: 401 });
-    return sessionTurn(supabase, body.chatId, body.message);
+    if (typeof body.chatId === "string") return sessionTurn(supabase, body.chatId, body.message);
+    const adId = String(body.adId);
+    if (!/^[0-9a-f-]{36}$/i.test(adId)) return Response.json({ error: "Invalid ad" }, { status: 400 });
+    const chatId = await findOrCreateAdChat(supabase, adId);
+    if (!chatId) return Response.json({ error: "Ad not found" }, { status: 404 });
+    return sessionTurn(supabase, chatId, body.message);
   }
   const brandId = typeof body?.brandId === "string" ? body.brandId : null;
   const openCampaignId = typeof body?.campaignId === "string" ? body.campaignId : null;
@@ -84,26 +90,21 @@ export async function POST(req: Request) {
   // workspace doesn't start research a second time.
   await saveMessages(supabase, chat.chatId, [messages.at(-1)!]);
 
-  // The ad attached to the user's latest message (spec §2.2). Also on a
-  // resumed turn (an askUser answer), which continues that message.
   const lastUser = messages.findLast((m) => m.role === "user");
-  const attachedId = lastUser?.metadata?.adId;
-  const attached = attachedId ? await loadAttachedAd(supabase, brandId, attachedId) : null;
-  const newUserTurn = messages.at(-1)?.role === "user";
 
   // A standing note approved on this turn records the user's words it came
   // from (spec §2.3): the latest user message, which led to the proposal.
   const tools = chatTools(supabase, brandId, {
     userText: lastUser ? userText(lastUser) : null,
-    adId: attached?.id ?? null,
-    adCampaignId: attached?.campaignId ?? null,
+    adId: null,
+    adCampaignId: null,
     openCampaignId: openCampaign?.id ?? null,
   });
 
   const result = streamText({
     model: MODELS.chat,
-    instructions: buildInstructions(brand, campaigns, openCampaign, attached, notes),
-    messages: await convertToModelMessages(markAttachedAds(closeWaitingCalls(messages)), { tools }),
+    instructions: buildInstructions(brand, campaigns, openCampaign, notes),
+    messages: await convertToModelMessages(closeWaitingCalls(messages), { tools }),
     tools,
     stopWhen: isStepCount(12),
     // Pause 2 (spec §2.1): Generate is a signed tool approval, so a client
@@ -130,12 +131,6 @@ export async function POST(req: Request) {
         await saveMessages(supabase, chat.chatId, [responseMessage]);
       } catch (error) {
         console.error("[chat] save failed", error);
-      }
-      // Feedback on the attached ad that the agent answered with a question
-      // is stored with route `clarify` (spec §2.2).
-      if (attached && newUserTurn && lastUser && responseMessage.parts.some((p) => p.type === "tool-askUser")) {
-        const text = userText(lastUser);
-        if (text) await recordClarify(supabase, attached, text);
       }
     },
   });
@@ -175,20 +170,6 @@ function closeWaitingCalls(messages: ChatUIMessage[]): ChatUIMessage[] {
         return { ...p, approval: undefined, state: "output-available", output: { status: "waiting", note } } as unknown as typeof p;
       }),
     };
-  });
-}
-
-/**
- * The model's view only: a user message sent with an ad attached starts with
- * a note naming that ad (spec §2.2), so every turn of the history says which
- * ad it was about, including after an `askUser` answer resumes the agent.
- */
-function markAttachedAds(messages: ChatUIMessage[]): ChatUIMessage[] {
-  return messages.map((m) => {
-    const adId = m.role === "user" ? m.metadata?.adId : undefined;
-    if (!adId) return m;
-    const note = `[Attached ad: adId ${adId}${m.metadata?.adLabel ? ` (${m.metadata.adLabel})` : ""}]`;
-    return { ...m, parts: [{ type: "text", text: note }, ...m.parts] };
   });
 }
 

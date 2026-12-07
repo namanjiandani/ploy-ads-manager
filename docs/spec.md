@@ -858,7 +858,10 @@ prod app (campaigns) and R10 previews share it until the merge.
 
 There are two kinds of chat, each a row in `chats` (§3.2):
 - **Run session**: `chats.run_id` set. Created by `startRun` with the run.
-- **Ad session**: `chats.ad_id` set. Created on the ad's first message.
+- **Ad session**: `chats.ad_id` set. Created on the ad's first message: the
+  drawer posts `{ adId, message }`, and the route finds the ad's chat or
+  creates it (`chats.ad_id` is unique), then runs the turn as for
+  `{ chatId, message }`.
 
 **`startRun(input)`** (server action): `{ brandId, productId, artifactId?,
 parentRunId?, settings?, referenceImageUrl?, excludeAngles? }`, where

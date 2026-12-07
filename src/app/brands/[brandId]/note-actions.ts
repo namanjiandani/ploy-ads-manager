@@ -4,7 +4,6 @@
 // card answered after the user chatted past it. They run as the visitor, so
 // RLS applies.
 import { z } from "zod";
-import { loadAttachedAd } from "@/lib/chat/ad-feedback";
 import { loadChat, saveMessages } from "@/lib/chat/store";
 import type { ChatUIMessage } from "@/lib/chat/tools";
 import {
@@ -59,11 +58,10 @@ export async function answerNoteFromChat(
     if (!input.success) return { ok: false, error: "This note can't be saved." };
     // The user's message the proposal answered: the last one before it.
     const user = chat.messages.slice(0, at).findLast((m) => m.role === "user");
-    const ad = user?.metadata?.adId ? await loadAttachedAd(supabase, brandId, user.metadata.adId) : null;
     output = await saveStandingNote(supabase, brandId, input.data, {
       userText: user ? user.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n").trim() : null,
-      adId: ad?.id ?? null,
-      adCampaignId: ad?.campaignId ?? null,
+      adId: null,
+      adCampaignId: null,
       openCampaignId: openCampaignId && id.safeParse(openCampaignId).success ? openCampaignId : null,
     });
     if (!output.ok) return { ok: false, error: output.error };

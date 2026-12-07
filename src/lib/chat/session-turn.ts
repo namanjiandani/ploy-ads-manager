@@ -1,6 +1,7 @@
 // One turn of a session (spec §4.1, R10 D2): `POST /api/chat` with
-// `{ chatId, message }`. The chat's subject (a run; an ad from #160) picks
-// the instructions and the tools, which are bound to that subject.
+// `{ chatId, message }` (or `{ adId, message }`, which finds or creates the
+// ad's chat). The chat's subject, a run or an ad, picks the instructions and
+// the tools, which are bound to that subject.
 import "server-only";
 import {
   convertToModelMessages,
@@ -10,12 +11,17 @@ import {
   streamText,
   toUIMessageStream,
   validateUIMessages,
+  type SystemModelMessage,
+  type ToolSet,
+  type UIMessage,
 } from "ai";
 import { after } from "next/server";
 import { MODELS } from "@/lib/config";
-import { listStandingNotes } from "@/lib/notes/notes";
+import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
-import { RUN_APPROVALS, RUN_WAITING_NOTES, loadRunState, runInstructions, runTools, type RunUIMessage } from "./run-session";
+import { recordClarify } from "./ad-feedback";
+import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, loadAdState } from "./ad-session";
+import { RUN_APPROVALS, RUN_WAITING_NOTES, loadRunState, runInstructions, runTools } from "./run-session";
 import { loadMessages, loadSession, saveMessages } from "./store";
 import { approvalSecret, closeWaitingCalls, drain, userText } from "./stream";
 
@@ -23,29 +29,80 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 
+/** What differs between a run session and an ad session. */
+type Kind = {
+  instructions: SystemModelMessage[];
+  /** `source` empty: schemas only, to validate the history. */
+  tools: (source?: NoteSource) => ToolSet;
+  waitingNotes: Record<string, string>;
+  approvals: Record<string, "user-approval">;
+  /** After the reply is saved: the ad session records `clarify` feedback. */
+  onSaved?: (lastUser: UIMessage | undefined, newUserTurn: boolean, response: UIMessage) => Promise<void>;
+};
+
+/**
+ * The ad's chat (spec §4.1: created on the ad's first message). RLS: only
+ * the visitor's ad. Two first messages at once both end up on the one chat
+ * (`chats.ad_id` is unique).
+ */
+export async function findOrCreateAdChat(supabase: Supabase, adId: string): Promise<string | null> {
+  const { data: chat } = await supabase.from("chats").select("id").eq("ad_id", adId).maybeSingle();
+  if (chat) return chat.id;
+  const { data: ad } = await supabase.from("ads").select("id, brand_id, campaigns(brand_id)").eq("id", adId).maybeSingle();
+  const brandId = ad?.brand_id ?? ad?.campaigns?.brand_id;
+  if (!ad || !brandId) return null;
+  const { data: created, error } = await supabase.from("chats").insert({ brand_id: brandId, ad_id: adId }).select("id").single();
+  if (created) return created.id;
+  if (error?.code !== "23505") console.error("[session] ad chat insert failed", error);
+  return (await supabase.from("chats").select("id").eq("ad_id", adId).maybeSingle()).data?.id ?? null;
+}
+
 export async function sessionTurn(supabase: Supabase, chatId: string, incoming: unknown): Promise<Response> {
   const session = await loadSession(supabase, chatId);
   if (!session) return Response.json({ error: "Chat not found" }, { status: 404 });
-  if (!session.runId) return Response.json({ error: "This chat has no run" }, { status: 400 });
-  const runId = session.runId;
+  const [notes, history] = await Promise.all([listStandingNotes(supabase, session.brandId), loadMessages<UIMessage>(supabase, chatId)]);
 
-  const [run, notes, history] = await Promise.all([
-    loadRunState(supabase, runId),
-    listStandingNotes(supabase, session.brandId),
-    loadMessages<RunUIMessage>(supabase, chatId),
-  ]);
-  if (!run) return Response.json({ error: "Run not found" }, { status: 404 });
+  let kind: Kind;
+  if (session.runId) {
+    const runId = session.runId;
+    const run = await loadRunState(supabase, runId);
+    if (!run) return Response.json({ error: "Run not found" }, { status: 404 });
+    kind = {
+      instructions: runInstructions(run, notes),
+      tools: (source) => runTools(supabase, runId, run.brandId, source),
+      waitingNotes: RUN_WAITING_NOTES,
+      approvals: RUN_APPROVALS,
+    };
+  } else if (session.adId) {
+    const adId = session.adId;
+    const ad = await loadAdState(supabase, adId);
+    if (!ad) return Response.json({ error: "Ad not found" }, { status: 404 });
+    kind = {
+      instructions: adInstructions(ad, notes),
+      tools: (source) => adTools(supabase, adId, ad.brandId, source && { ...source, adId, adCampaignId: ad.campaignId }),
+      waitingNotes: AD_WAITING_NOTES,
+      approvals: AD_APPROVALS,
+      // Feedback the agent answered with a question is stored with route `clarify` (spec §2.2).
+      onSaved: async (lastUser, newUserTurn, response) => {
+        if (!lastUser || !newUserTurn || !response.parts.some((p) => p.type === "tool-askUser")) return;
+        const text = userText(lastUser);
+        if (text) await recordClarify(supabase, { id: adId, campaignId: ad.campaignId, brandId: ad.brandId }, text);
+      },
+    };
+  } else {
+    return Response.json({ error: "This chat has no run or ad" }, { status: 400 });
+  }
 
   // The client sends only its newest message. A known id replaces the
   // stored one (an approval or tool output answered on the client); a new
   // id is appended.
-  const message = incoming as RunUIMessage;
+  const message = incoming as UIMessage;
   const known = history.findIndex((m) => m.id === message.id);
   const merged = known >= 0 ? history.with(known, message) : [...history, message];
 
-  let messages: RunUIMessage[];
+  let messages: UIMessage[];
   try {
-    messages = await validateUIMessages<RunUIMessage>({ messages: merged, tools: runTools(supabase, runId, run.brandId) });
+    messages = await validateUIMessages({ messages: merged, tools: kind.tools() as never });
   } catch (error) {
     console.error("[session] invalid messages", error);
     return Response.json({ error: "Invalid message" }, { status: 400 });
@@ -53,21 +110,17 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   await saveMessages(supabase, chatId, [messages.at(-1)!]);
 
   const lastUser = messages.findLast((m) => m.role === "user");
-  const tools = runTools(supabase, runId, run.brandId, {
-    userText: lastUser ? userText(lastUser) : null,
-    adId: null,
-    adCampaignId: null,
-    openCampaignId: null,
-  });
+  const newUserTurn = messages.at(-1)?.role === "user";
+  const tools = kind.tools({ userText: lastUser ? userText(lastUser) : null, adId: null, adCampaignId: null, openCampaignId: null });
 
   const result = streamText({
     model: MODELS.chat,
-    instructions: runInstructions(run, notes),
-    messages: await convertToModelMessages(closeWaitingCalls(messages, RUN_WAITING_NOTES), { tools }),
+    instructions: kind.instructions,
+    messages: await convertToModelMessages(closeWaitingCalls(messages, kind.waitingNotes), { tools }),
     tools,
     stopWhen: isStepCount(12),
-    // Pause 2 and the two cards (spec §2.1): signed, so a client can't forge an approval [R4 §5].
-    toolApproval: RUN_APPROVALS,
+    // Pause 2 and the cards (spec §2.1): signed, so a client can't forge an approval [R4 §5].
+    toolApproval: kind.approvals,
     experimental_toolApprovalSecret: approvalSecret(),
   });
 
@@ -75,7 +128,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   // first messages and doesn't read the streams) [R4 §5].
   void result.consumeStream();
 
-  const uiStream = toUIMessageStream<typeof tools, RunUIMessage>({
+  const uiStream = toUIMessageStream({
     stream: result.stream,
     tools,
     originalMessages: messages,
@@ -87,6 +140,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     onEnd: async ({ responseMessage }) => {
       try {
         await saveMessages(supabase, chatId, [responseMessage]);
+        await kind.onSaved?.(lastUser, newUserTurn, responseMessage);
       } catch (error) {
         console.error("[session] save failed", error);
       }
