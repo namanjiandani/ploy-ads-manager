@@ -96,3 +96,15 @@ Research: [organization-ux.md](research/organization-ux.md).
 - **The code decides when to show the brand step, not the AI.** The agent knows whether the kit is approved. Whether setup shows the brand step comes from the kit's saved state, so a misread chat message can't reopen it. The agent never changes the kit itself.
 - **Your workspace can follow you.** The app still opens with no login screen. "Save your work" adds an email and password, and signing in with them opens the same brands, kits and ads in any browser. It's a password, not an emailed link, because sending email needs a mail provider and a domain, which a demo doesn't need. The trade-off: the email isn't verified and there's no password reset yet. Without it, a new browser was a new anonymous visitor who had to research and approve the brand all over again.
 - **What we cut:** per-campaign overrides, kit version history, a library across brands, teams, and a research cache shared between visitors.
+
+## Reviewing a campaign (R8)
+Research: [campaign-flow-ux.md](research/campaign-flow-ux.md).
+- **Every ad gets a yes or a no.** Approve and Reject sit on each card. Rejected ads disappear from the campaign and the downloads but can be restored at any time. Before, an ad you didn't want looked the same as one you hadn't seen.
+- **The campaign opens on what's left.** "To review" is the default view, with "4 of 9 reviewed" at the top. Reviewing many images works like culling photos: a key approves or rejects and jumps to the next one.
+- **One click for the leftovers.** Once you've approved what you want, "Reject the rest" clears the remainder, with Undo instead of an "are you sure?".
+- **Products can leave a campaign.** Removing one keeps its approved ads and rejects the others, and it can be undone.
+- **Campaigns finish.** A campaign is done when nothing is left to review and something is approved. It then shows a summary with the download.
+- **The download is ready to hand off.** One folder per product and a spreadsheet with each ad's headline, button text, offer and product link.
+- **Saying no can lead to a better one.** Rejecting offers "Make another", which goes through the same brief check as everything else, so nothing is paid for without a click.
+- **What we left out:** kanban boards, ratings, multi-person approval and permanent delete.
+
