@@ -174,7 +174,11 @@ ends, and the AI SDK waits for the browser to supply the result. The work
 panel (`src/components/workspace/workspace.tsx`) shows the setup screen
 whenever the brand is `needs_confirmation` (this also covers "Fill it in
 myself", where the agent never called the tool) or whenever a `confirmSetup`
-call is still waiting (a later campaign in `campaign_only` mode). On a phone
+call is still waiting. Which version of the screen opens comes from the
+kit's own state (`brand_kits.kit_status`, R7 D2 and D9), never from the agent:
+the full brand check while the kit is `draft`, only the new campaign once it
+is `approved`. The tool has no `mode` input, so no chat message can reopen
+the kit editor on an approved brand. On a phone
 the app switches to the Ads tab when the screen opens. The chat and the work
 panel share one `useChat` state (`use-workspace-chat.ts`), so the panel can
 see the waiting call and answer it.
@@ -245,9 +249,12 @@ Confirm, so a reload reopens the screen from the saved kit and research's
 picks. The waiting tool call is in the saved chat, so the agent's turn picks
 up where it was.
 
-**Campaign-only mode** (for later campaigns, spec §2.4): the brand shows as a
-read-only summary with "Edit brand", which opens the full brand form; only
-then is the kit saved too. "Left out of your brand" isn't shown. The
+**Campaign-only mode** (for later campaigns, spec §1.4a): there is no Brand
+section. One line says "Using <name> kit · approved <date>", with the logo
+and swatches. The kit summary comes from `src/lib/kit-summary.ts` and is
+reloaded right after the first Confirm. `confirmSetup` reads `kit_status` on
+the server and never writes the kit once it is approved, whatever the
+browser sends. "Left out of your brand" isn't shown. The
 products start fresh: research's picks that weren't in the last campaign
 (with research's reasons), then the best of research's ranking that wasn't
 either (reason written in code, such as "New arrival"). A product from the
@@ -392,8 +399,8 @@ every job of that visitor.
 
 ## Later campaigns and the campaign switcher
 Once the brand is set up, the workspace header has **New campaign**. It
-sends "Start a new campaign." to the chat, and the agent opens the setup
-screen in campaign-only mode (above). Confirm, briefs and Generate then run
+opens the campaign-only screen at once (above). Confirm sends 'I set up a new
+campaign, "<name>". Please write its briefs.', and briefs and Generate then run
 exactly as for the first campaign. The button is disabled while the agent is
 answering or a pause is open.
 

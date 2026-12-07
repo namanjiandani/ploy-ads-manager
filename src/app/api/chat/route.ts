@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   // RLS: only the visitor's own brand comes back.
   const { data: brand } = await supabase
     .from("brands")
-    .select("id, domain, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(name, one_liner, default_cta)")
+    .select("id, domain, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(name, one_liner, default_cta, kit_status, confirmed_at, kit_updated_at)")
     .eq("id", brandId)
     .maybeSingle();
   const [chat, campaigns, openCampaign, notes] = brand

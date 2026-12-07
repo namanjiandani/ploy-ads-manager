@@ -11,7 +11,16 @@ type SetupPart = Extract<ChatUIMessage["parts"][number], { type: "tool-confirmSe
  * is in the work panel; this card says so, and Review takes the eye there
  * (on a phone, by switching tabs).
  */
-export function SetupToolCard({ part, onShowPanel }: { part: SetupPart; onShowPanel: () => void }) {
+export function SetupToolCard({
+  part,
+  kitApproved,
+  onShowPanel,
+}: {
+  part: SetupPart;
+  /** R7 D2: an approved kit means this call opens only the new campaign. */
+  kitApproved: boolean;
+  onShowPanel: () => void;
+}) {
   if (part.state === "output-available") {
     return (
       <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
@@ -23,10 +32,10 @@ export function SetupToolCard({ part, onShowPanel }: { part: SetupPart; onShowPa
   if (part.state === "output-error") {
     return <p className="text-sm text-muted-foreground">Setup was closed without confirming.</p>;
   }
-  const campaignOnly = part.input?.mode === "campaign_only";
+  const campaignOnly = kitApproved;
   return (
     <div className="space-y-2 rounded-lg border bg-card p-3 text-sm shadow-card">
-      <p className="eyebrow">Step 1 of 3 · Your input</p>
+      <p className="eyebrow">{campaignOnly ? "New campaign · Your input" : "Step 1 of 3 · Your input"}</p>
       <div className="flex items-start gap-2">
         <ClipboardListIcon className="mt-0.5 size-3.5 shrink-0" />
         <span>
