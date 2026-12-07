@@ -390,6 +390,14 @@ as §1.4.
   angles, "N rules"), "Used on N products" (distinct products of its runs),
   **Edit** (same fields as the composer, plus rules as a list) and
   **Archive**. **+ New artifact** opens the same form empty.
+- **Delete brand** (#184): last on the tab, a line saying what goes with it
+  and a destructive **Delete brand** button. The confirm dialog names the
+  brand and says "This deletes N ads (M approved) with their images, and the
+  brand's products, runs, notes and artifacts. This can't be undone."
+  Confirming deletes the `brands` row (every table below it cascades) and the
+  brand's files in `ad-images` (every ad version's image and the uploaded
+  logo), then goes to Home. Refused with "An ad is still being drawn. Try
+  again when it's done." while any of its ads has a queued or running job.
 
 ### 1.9 Ads tab (`?view=ads`) [R10 D1]
 

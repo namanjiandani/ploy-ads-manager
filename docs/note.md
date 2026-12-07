@@ -128,4 +128,5 @@ Design: [brand-product-ad.md](research/brand-product-ad.md). This replaces the c
 - **Several products at once still works.** Select products in the grid and create ads for all of them; each gets its own run and its own brief review, so one waiting doesn't block another.
 - **Rules are brand-wide; direction for one batch lives on its artifact.** "Never say wild" applies everywhere; "warmer, festive" belongs to the holiday artifact.
 - **What we cut:** the campaign switcher, archiving, the "done" summary, adding or removing products from a campaign, and asking one message to change many ads.
+- **A brand can be deleted.** Brand kit tab → Delete brand. The confirm says how many ads (and approved ads) go with it; the images go too, so nothing is left behind in storage. It waits while an ad is still being drawn.
 - **Each visitor gets their own workspace in production.** The shared demo workspace (one login everyone sees) is built and works locally, but production runs without its credentials for now, so a reviewer starts from a clean Home and adds a store.
