@@ -899,3 +899,12 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - **Approved tab:** its drawer gets none of this. It keeps its own Approve and Unapprove.
 - **Why:** R8 D3, following Lightroom's flag-and-advance. The keys are printed rather than hidden, per the research's caution about surprising shortcuts.
 - **Not tested in the browser:** there are no rendered ads in the test workspace.
+
+## 2026-12-07: R8-4 Reject the rest, as built (#121)
+- **Decision:**
+  - **Where it shows:** "Reject the rest (n)" sits on the campaign bar, and in a new ⋯ menu on each product header. It only shows when that scope has an approved ad and something left to reject.
+  - **What it rejects:** ready or failed ads in the scope that have no decision. Running ads are left alone.
+  - **One call, one toast:** a single `rejectAds` call. The toast's Undo restores exactly the ids it returned.
+  - **No confirm dialog:** the action can be undone (NN/g).
+  - **The menu:** the ⋯ menu is hidden when it has nothing in it. #122 adds Remove from campaign to it.
+- **Why:** R8 D4. The count on the button says how many ads will move before you click.
