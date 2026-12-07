@@ -4,7 +4,7 @@
 // left, its session on the right. Generate and Cancel answer the session's
 // waiting `generateAds` approval.
 import type { UIMessage } from "ai";
-import { BookmarkIcon, Trash2Icon } from "lucide-react";
+import { BookmarkIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveRunAsArtifact, type ProductRun } from "@/app/brands/[brandId]/product-actions";
@@ -36,6 +36,9 @@ export function queueFirstMessage(runId: string, text: string): void {
 
 const POLL_MS = 3000;
 
+/** Quick prompts over "Agent · this run". */
+const RUN_PROMPTS = ["Punchier headlines", "Lead with the offer", "More playful", "Shorter copy"];
+
 export function runLabel(run: Pick<ProductRun, "artifactName" | "createdAt"> | undefined, fallbackDate?: string): string {
   const date = new Date(run?.createdAt ?? fallbackDate ?? Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   return `Run · ${run?.artifactName ?? "Custom"} · ${date}`;
@@ -60,6 +63,8 @@ export function RunReview({
 }) {
   const [loaded, setLoaded] = useState<{ chatId: string; messages: UIMessage[] } | null>(null);
   const [missing, setMissing] = useState(false);
+  // The header's spot for the editor's Add angle and Write my own.
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,7 +80,7 @@ export function RunReview({
 
   return (
     <section aria-label="Run in review" className="space-y-3">
-      <RunHeader run={run} runInfo={runInfo} waiting={waiting} onSwitch={onSwitch} />
+      <RunHeader run={run} runInfo={runInfo} waiting={waiting} onSwitch={onSwitch} slotRef={setSlot} />
       {missing ? (
         <p className="text-sm text-destructive">This run&apos;s chat wasn&apos;t found.</p>
       ) : !loaded ? (
@@ -84,7 +89,7 @@ export function RunReview({
           <Skeleton className="h-80 rounded-xl" />
         </div>
       ) : (
-        <Loaded key={run.id} brandId={brandId} productId={productId} run={run} chatId={loaded.chatId} initial={loaded.messages} />
+        <Loaded key={run.id} brandId={brandId} productId={productId} run={run} chatId={loaded.chatId} initial={loaded.messages} actionsSlot={slot} />
       )}
     </section>
   );
@@ -95,11 +100,13 @@ function RunHeader({
   runInfo,
   waiting,
   onSwitch,
+  slotRef,
 }: {
   run: BrandRun;
   runInfo: ProductRun[];
   waiting: BrandRun[];
   onSwitch: (runId: string) => void;
+  slotRef: (el: HTMLDivElement | null) => void;
 }) {
   const info = runInfo.find((r) => r.id === run.id);
   const [naming, setNaming] = useState<string | null>(null);
@@ -111,13 +118,6 @@ function RunHeader({
       if (!res.ok) return void toast.error(res.error);
       setNaming(null);
       toast(`Saved artifact “${res.name}”`, { description: "It's under Brand kit → Saved artifacts." });
-    });
-
-  const discard = () =>
-    start(async () => {
-      const res = await discardRun(run.id);
-      if (!res.ok) toast.error(res.error);
-      else toast("Run discarded", { description: "Its briefs were dropped. Nothing was drawn." });
     });
 
   return (
@@ -141,7 +141,8 @@ function RunHeader({
           </Select>
         )}
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
+        <div ref={slotRef} className="contents" />
         {naming === null ? (
           <Button variant="ghost" size="sm" onClick={() => setNaming("")} disabled={run.status !== "review"}>
             <BookmarkIcon aria-hidden /> Save as artifact
@@ -172,9 +173,6 @@ function RunHeader({
             </Button>
           </form>
         )}
-        <Button variant="ghost" size="sm" onClick={discard} disabled={busy}>
-          <Trash2Icon aria-hidden /> Discard run
-        </Button>
       </div>
     </div>
   );
@@ -186,14 +184,24 @@ function Loaded({
   run,
   chatId,
   initial,
+  actionsSlot,
 }: {
   brandId: string;
   productId: string;
   run: BrandRun;
   chatId: string;
   initial: UIMessage[];
+  actionsSlot: HTMLElement | null;
 }) {
   const session = useSession(chatId, { chatId }, initial);
+  const [discarding, startDiscard] = useTransition();
+  // Discard run (spec §2.4): the run's one way out; the page drops it once it's cancelled.
+  const discard = () =>
+    startDiscard(async () => {
+      const res = await discardRun(run.id);
+      if (!res.ok) toast.error(res.error);
+      else toast("Run discarded", { description: "Its briefs were dropped. Nothing was drawn." });
+    });
   const { sendMessage, setMessages, busy } = session;
 
   // A run started here: its first turn streams into this panel. Sent a tick
@@ -249,7 +257,9 @@ function Loaded({
             onStatus={pause.setStatus}
             onRetried={() => {}}
             onGenerate={pause.generate}
-            onCancel={pause.pending ? pause.cancel : undefined}
+            onDiscard={discard}
+            discarding={discarding}
+            actionsSlot={actionsSlot}
           />
         )}
         <GenerateConfirm pauseTwo={pause} />
@@ -259,6 +269,7 @@ function Loaded({
         title="Agent · this run"
         subtitle="Ask for changes to the briefs, e.g. “make the gift one punchier”."
         placeholder="Tell the agent what to change…"
+        suggestions={RUN_PROMPTS}
         className="h-[70vh] lg:sticky lg:top-4"
       />
     </div>
@@ -367,6 +378,5 @@ function useRunPauseTwo(session: Session, runId: string) {
       setConfirming(false);
       void answer(true, onlyFit ? status?.fitIds : undefined);
     },
-    cancel: () => void answer(false),
   };
 }

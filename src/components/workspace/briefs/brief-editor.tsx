@@ -2,6 +2,7 @@
 
 import { ImageIcon, PencilIcon, PenLineIcon, PlusIcon, RotateCwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import {
   addAngle,
   loadBriefEditor,
@@ -73,7 +74,9 @@ export function BriefEditor({
   onStatus,
   onRetried,
   onGenerate,
-  onCancel,
+  onDiscard,
+  discarding = false,
+  actionsSlot = null,
 }: {
   brandId: string;
   /** The run whose briefs these are. */
@@ -90,8 +93,15 @@ export function BriefEditor({
   /** A Retry wrote briefs for a product that had failed. */
   onRetried: (productId: string, retried: { angles: Angle[]; briefIds: string[] }) => void;
   onGenerate: () => void;
-  /** Left out when no approval waits (a run the agent hasn't asked about yet): no Cancel button. */
-  onCancel?: () => void;
+  /** Discard run (spec §2.4): the editor's one way out, beside Generate. */
+  onDiscard?: () => void;
+  discarding?: boolean;
+  /**
+   * The run header's action area. With one product (a run), Add angle and
+   * Write my own go there and the product's own header row is left out: the
+   * page header already names the product.
+   */
+  actionsSlot?: HTMLElement | null;
 }) {
   const [data, setData] = useState<EditorData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -386,13 +396,15 @@ export function BriefEditor({
             onPhoto={(brief, url) => void changePhoto(p.id, brief, url)}
             onRewrite={(briefId) => void rewrite(p.id, briefId)}
             onWriteOwn={(angle) => void writeOwn(p.id, angle)}
+            actionsSlot={visible.length === 1 ? actionsSlot : null}
           />
         ))}
       </div>
 
       <div className="sticky bottom-0 mt-4 rounded-xl border bg-card/95 backdrop-blur">
-        <div className="flex flex-wrap items-center gap-3 p-3">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-end gap-3 p-3">
+          {/* A phone: the cost on its own line, the buttons under it. */}
+          <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
             <p className="text-sm font-medium">
               {count} ad{count === 1 ? "" : "s"} · about {TYPICAL_AD_SECONDS} s · about ${cost.toFixed(2)}
             </p>
@@ -404,9 +416,10 @@ export function BriefEditor({
               </p>
             ) : null}
           </div>
-          {onCancel && (
-            <Button variant="outline" onClick={onCancel} disabled={busy}>
-              Cancel
+          {onDiscard && (
+            <Button variant="ghost" onClick={onDiscard} disabled={busy || discarding} title="Drop these briefs. Nothing is drawn.">
+              {discarding ? <Spinner className="size-3.5" /> : <Trash2Icon className="size-3.5" />}
+              Discard run
             </Button>
           )}
           <Button size="pill" onClick={() => void generate()} disabled={!canGenerate}>
@@ -436,6 +449,7 @@ function ProductGroup({
   onPhoto,
   onRewrite,
   onWriteOwn,
+  actionsSlot,
 }: {
   product: EditorProduct;
   allowed: Angle[];
@@ -453,62 +467,69 @@ function ProductGroup({
   onPhoto: (brief: EditorBrief, url: string) => void;
   onRewrite: (briefId: string) => void;
   onWriteOwn: (angle: Angle) => void;
+  actionsSlot: HTMLElement | null;
 }) {
   const used = new Set([...product.briefs.map((b) => b.angle), ...product.approvedAngles]);
   const options = allowed.filter((a) => !used.has(a));
   const full = product.briefs.length >= LIMITS.briefsPerProduct.max;
+  const disabled = full || options.length === 0 || !!adding;
+  const actions = (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="sm" disabled={disabled}>
+            {adding ? <Spinner className="size-3.5" /> : <PlusIcon className="size-3.5" />}
+            Add angle
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {options.map((a) => (
+            <DropdownMenuItem key={a} onSelect={() => onAdd(a)}>
+              {ANGLE_LABELS[a]}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" disabled={disabled}>
+            <PenLineIcon className="size-3.5" />
+            Write my own
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {options.map((a) => (
+            <DropdownMenuItem key={a} onSelect={() => onWriteOwn(a)}>
+              {ANGLE_LABELS[a]}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
 
   return (
     <section className="space-y-3" aria-label={product.title}>
-      <div className="flex items-center gap-3">
-        <div className="size-12 shrink-0 overflow-hidden rounded-md border bg-muted">
-          {product.image && (
-            // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN, sizes vary
-            <img src={product.image} alt="" className="size-full object-cover" />
-          )}
+      {actionsSlot ? (
+        !failed && createPortal(actions, actionsSlot)
+      ) : (
+        <div className="flex items-center gap-3">
+          <div className="size-12 shrink-0 overflow-hidden rounded-md border bg-muted">
+            {product.image && (
+              // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN, sizes vary
+              <img src={product.image} alt="" className="size-full object-cover" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-sm font-semibold">{product.title}</h2>
+            <p className="text-xs text-muted-foreground">
+              {failed ? "No briefs" : `${product.briefs.length} brief${product.briefs.length === 1 ? "" : "s"}`}
+              {product.priceLine ? ` · ${product.priceLine}` : ""}
+            </p>
+          </div>
+          {!failed && actions}
         </div>
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold">{product.title}</h2>
-          <p className="text-xs text-muted-foreground">
-            {failed ? "No briefs" : `${product.briefs.length} brief${product.briefs.length === 1 ? "" : "s"}`}
-            {product.priceLine ? ` · ${product.priceLine}` : ""}
-          </p>
-        </div>
-        {!failed && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" disabled={full || options.length === 0 || !!adding}>
-                {adding ? <Spinner className="size-3.5" /> : <PlusIcon className="size-3.5" />}
-                Add angle
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {options.map((a) => (
-                <DropdownMenuItem key={a} onSelect={() => onAdd(a)}>
-                  {ANGLE_LABELS[a]}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-        {!failed && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" disabled={full || options.length === 0 || !!adding}>
-                <PenLineIcon className="size-3.5" />
-                Write my own
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {options.map((a) => (
-                <DropdownMenuItem key={a} onSelect={() => onWriteOwn(a)}>
-                  {ANGLE_LABELS[a]}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
+      )}
 
       {failed && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-4 text-sm">
@@ -521,7 +542,8 @@ function ProductGroup({
       )}
 
       {/* One product's angles side by side (R6 §3.3). */}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
+      {/* Two wide columns at most, so the angle, Rewrite and Remove always fit on a card's top row. */}
+      <div className="grid gap-4 md:grid-cols-2">
         {product.briefs.map((b) => (
           <BriefCard
             key={b.id}
@@ -598,7 +620,9 @@ function BriefCard({
       aria-busy={rewriting}
     >
       <div className="flex items-center justify-between gap-2">
-        <Badge variant="quiet">{ANGLE_LABELS[brief.angle]}</Badge>
+        <Badge variant="quiet" className="min-w-0 shrink truncate">
+          {ANGLE_LABELS[brief.angle]}
+        </Badge>
         <span className="flex-1" />
         <Button variant="ghost" size="sm" onClick={onRewrite} disabled={rewriting} title="Write a new version of this brief, same angle">
           {rewriting ? <Spinner className="size-3.5" /> : <SparklesIcon className="size-3.5" />}

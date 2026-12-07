@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   applyFieldEdit,
   approveAd,
@@ -53,9 +53,27 @@ function isTyping(target: EventTarget): boolean {
   return target instanceof HTMLElement && !!target.closest("input, textarea, select, [contenteditable=true]");
 }
 
+/** Tailwind's `lg`: from here the drawer is the two-column studio. */
+const WIDE = "(min-width: 64rem)";
+
+function useWide(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const m = window.matchMedia(WIDE);
+      m.addEventListener("change", onChange);
+      return () => m.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
+}
+
 /**
- * The ad drawer (spec §1.7): about 500 px at the right, full screen on a
- * phone, with "Agent · this ad" inside it. Esc closes it. `ad` is the live row (Realtime), so status, current
+ * The ad drawer (spec §1.7). From `lg` it is a ~920 px studio: the 9:16
+ * preview pinned on the left with its overlays and versions, and on the
+ * right the title bar, Headline and CTA, "Agent · this ad" and the decision
+ * footer. Narrower it is one column (about 500 px from md, full screen on a
+ * phone). Esc closes it. `ad` is the live row (Realtime), so status, current
  * version and approval update here as they change; the rest is loaded and
  * reloaded whenever one of those moves.
  */
@@ -123,33 +141,17 @@ export function AdDrawer({
       className={cn(
         "@container fixed inset-0 z-40 flex flex-col bg-background outline-none",
         "animate-in duration-200 fade-in-0 slide-in-from-right-8",
-        // R10 (spec §1.7): about 500 px at the right from md; full screen on a phone.
-        "md:left-auto md:w-[500px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)]",
+        // About 500 px at the right from md, the 920 px studio from lg; full screen on a phone.
+        "md:left-auto md:w-[500px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)] lg:w-[920px]",
       )}
     >
-      {/* Its own row above the scrolling body, opaque, so nothing scrolls under it. */}
-      <div className="z-10 flex shrink-0 items-center justify-end gap-1 border-b bg-background px-3 py-2">
-        {review && (
-          <>
-            {review.position && <span className="px-1 text-xs text-muted-foreground tabular-nums">{review.position}</span>}
-            <Button size="icon-sm" variant="ghost" disabled={!review.onPrev} onClick={() => review.onPrev?.()} aria-label="Previous ad" title="Previous ad (←)">
-              <ChevronLeft aria-hidden />
-            </Button>
-            <Button size="icon-sm" variant="ghost" disabled={!review.onNext} onClick={() => review.onNext?.()} aria-label="Next ad" title="Next ad (→)">
-              <ChevronRight aria-hidden />
-            </Button>
-          </>
-        )}
-        <Button size="icon-sm" variant="ghost" onClick={onClose} aria-label="Close">
-          <X aria-hidden />
-        </Button>
-      </div>
       {ad && (
         <DrawerBody
           key={ad.id}
           ad={ad}
           now={now}
           pending={pending}
+          onClose={onClose}
           onRetry={onRetry}
           onDismiss={onDismiss}
           review={review}
@@ -165,6 +167,7 @@ function DrawerBody({
   ad,
   now,
   pending,
+  onClose,
   onRetry,
   onDismiss,
   review,
@@ -174,12 +177,14 @@ function DrawerBody({
   ad: LibraryAd;
   now: number;
   pending: boolean;
+  onClose: () => void;
   onRetry: () => void;
   onDismiss: () => void;
   review?: DrawerReview;
   session: (ad: LibraryAd) => React.ReactNode;
   onOpenProduct?: () => void;
 }) {
+  const wide = useWide();
   const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
   // What's drawn over the image (R6 §3.5). A placement warning opens on the band.
   const [overlay, setOverlay] = useState<Overlay>(ad.status === "ready" && ad.warning ? "band" : "off");
@@ -206,6 +211,12 @@ function DrawerBody({
   const current = detail?.versions.find((v) => v.id === ad.current_version_id) ?? null;
   const preview = previewId && previewId !== ad.current_version_id ? (detail?.versions.find((v) => v.id === previewId) ?? null) : null;
   const imageUrl = preview?.image_url ?? ad.image_url ?? current?.image_url ?? null;
+  // The version just before the one in the big image, for hold-to-compare.
+  const shownNo = (preview ?? current)?.version_no;
+  const previous =
+    shownNo === undefined
+      ? null
+      : (detail?.versions.filter((v) => v.version_no < shownNo).sort((a, b) => b.version_no - a.version_no)[0] ?? null);
   const approvedNo = detail?.versions.find((v) => v.id === ad.approved_version_id)?.version_no;
   const title = [detail?.productTitle, ad.angle && ANGLE_LABELS[ad.angle]].filter(Boolean).join(" · ") || "Ad";
 
@@ -217,248 +228,365 @@ function DrawerBody({
     if (!res.ok) setError(res.error);
   };
 
-  return (
-    <>
-      <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-4 sm:p-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-        {/* Image */}
-        <div className="space-y-3">
-          <div className="relative mx-auto aspect-[9/16] max-h-[70dvh] overflow-hidden rounded-lg border bg-muted">
-            {imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL, full size
-              <img
-                src={imageUrl}
-                alt={ad.headline ?? ""}
-                className={cn("size-full object-cover transition-opacity", running && "opacity-50")}
-              />
-            ) : (
-              <div className="flex size-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-                {running ? `Drawing the ad · ${elapsed}` : (ad.error ?? "No image yet.")}
-              </div>
-            )}
-            {overlay === "band" && detail && <SafeBand band={detail.safeBand} />}
-            {overlay === "story" && detail && <StoryPreview brand={detail.brand} />}
-            {imageUrl && running && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-medium">
-                  {ad.status === "checking_text" ? "Checking the text" : "Updating…"} {elapsed}
-                </span>
-              </div>
-            )}
-          </div>
-          {preview && (
-            <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm shadow-card">
-              <span className="font-medium">Viewing v{preview.version_no}</span>
-              <Button
-                size="xs"
-                disabled={locked}
-                onClick={() =>
-                  void act(`restore:${preview.id}`, async () => {
-                    const res = await restoreVersion(ad.id, preview.id);
-                    if (res.ok) setPreviewId(null);
-                    return res;
-                  })
-                }
-              >
-                {acting === `restore:${preview.id}` ? "Restoring…" : "Restore"}
-              </Button>
-              <Button size="xs" variant="ghost" onClick={() => setPreviewId(null)}>
-                Back to current
-              </Button>
-            </div>
+  // Opaque, with a border, so nothing scrolls under it.
+  const topBar = (
+    <div className="z-10 flex shrink-0 items-center gap-1 border-b bg-background py-2 pr-3 pl-4">
+      <h2 id="ad-drawer-title" className="min-w-0 flex-1 truncate text-sm font-semibold">
+        {detail === undefined ? "Loading…" : title}
+      </h2>
+      {review && (
+        <>
+          {review.position && <span className="px-1 text-xs text-muted-foreground tabular-nums">{review.position}</span>}
+          <Button size="icon-sm" variant="ghost" disabled={!review.onPrev} onClick={() => review.onPrev?.()} aria-label="Previous ad" title="Previous ad (←)">
+            <ChevronLeft aria-hidden />
+          </Button>
+          <Button size="icon-sm" variant="ghost" disabled={!review.onNext} onClick={() => review.onNext?.()} aria-label="Next ad" title="Next ad (→)">
+            <ChevronRight aria-hidden />
+          </Button>
+        </>
+      )}
+      <Button size="icon-sm" variant="ghost" onClick={onClose} aria-label="Close" title="Close (Esc)">
+        <X aria-hidden />
+      </Button>
+    </div>
+  );
+
+  const previewPane = (
+    <div className={cn("flex flex-col gap-3", wide && "min-h-0 flex-1")}>
+      {/* Wide: the image takes the column's height (a size container), capped by its width. */}
+      <div className={cn(wide && "flex min-h-0 flex-1 items-center justify-center [container-type:size]")}>
+        <div
+          className={cn(
+            "relative overflow-hidden rounded-lg border bg-muted",
+            wide ? "aspect-[9/16] h-[min(100cqh,calc(100cqw*16/9))]" : "mx-auto aspect-[9/16] max-h-[70dvh]",
           )}
-          {/* A review aid, kept quiet; Download sits with Approve. */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-            <OverlayPicker value={overlay} onChange={setOverlay} disabled={!imageUrl} />
-            {!(ad.status === "ready" && ad.warning) && <SafeAreaHelp />}
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="flex flex-col gap-5">
-          <div className="space-y-1 pr-8">
-            <h2 id="ad-drawer-title" className="text-base font-semibold">
-              {title}
-            </h2>
-            {approved && (
-              <Badge variant="ok">
-                <Check aria-hidden /> Approved{approvedNo ? ` v${approvedNo}` : ""}
-              </Badge>
-            )}
-            {rejected && <Badge variant="outline">Rejected</Badge>}
-            {onOpenProduct && (
-              <Button variant="link" size="sm" className="h-auto px-0" onClick={onOpenProduct}>
-                Open product <ArrowRight aria-hidden />
-              </Button>
-            )}
-            <p className="text-sm text-muted-foreground">
-              {detail === undefined
-                ? "Loading…"
-                : current
-                  ? `Version ${current.version_no} of ${detail?.versions.length ?? 1}`
-                  : "Not drawn yet"}
-            </p>
-          </div>
-
-          {/* Status banners */}
-          {ad.status === "failed" && !rejected && (
-            <div role="alert" className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-              <p>
-                {imageUrl ? <span className="font-medium">Edit didn&apos;t work: </span> : null}
-                {ad.error ?? "Something went wrong."}
-                {imageUrl ? " The current image is unchanged." : ""}
-              </p>
-              <div className="flex gap-2">
-                <Button size="sm" onClick={onRetry} disabled={pending}>
-                  Retry
-                </Button>
-                {imageUrl && (
-                  <Button size="sm" variant="outline" onClick={onDismiss} disabled={pending}>
-                    Dismiss
-                  </Button>
-                )}
-              </div>
-            </div>
-          )}
-          {ad.status === "ready" && ad.warning && (
-            <div className="space-y-2 rounded-lg bg-status-check/60 p-3 text-sm text-status-check-foreground">
-              <p className="flex gap-2">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span>{ad.warning}</span>
-              </p>
-              {/* The problem, the fix and the check sit together (the image's own toggle stays for any ad). */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-6">
-                {detail?.canFixText && (
-                  <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("fix", () => fixTextPlacement(ad.id))}>
-                    Fix text placement
-                  </Button>
-                )}
-                {imageUrl && (
-                  <button
-                    type="button"
-                    aria-pressed={overlay === "band"}
-                    onClick={() => setOverlay((o) => (o === "band" ? "off" : "band"))}
-                    className="text-sm font-medium underline underline-offset-3 hover:no-underline"
-                  >
-                    {overlay === "band" ? "Hide safe area" : "Show safe area"}
-                  </button>
-                )}
-                <SafeAreaHelp />
-              </div>
-            </div>
-          )}
-
-          {/* Direct edits */}
-          {detail && current && (
-            <div className="space-y-4">
-              <FieldEdit
-                key={`headline:${detail.headline}`}
-                label="Headline"
-                field="headline"
-                initial={detail.headline}
-                detail={detail}
-                disabled={locked}
-                readOnly={approved || rejected}
-                applying={acting === "headline"}
-                onApply={(v) => void act("headline", () => applyFieldEdit(ad.id, "headline", v))}
-              />
-              <FieldEdit
-                key={`cta:${detail.cta}`}
-                label="CTA"
-                field="cta"
-                initial={detail.cta}
-                detail={detail}
-                disabled={locked}
-                readOnly={approved || rejected}
-                applying={acting === "cta"}
-                onApply={(v) => void act("cta", () => applyFieldEdit(ad.id, "cta", v))}
-              />
-            </div>
-          )}
-
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-
-          {rejected && <p className="text-sm text-muted-foreground">Rejected. Restore it to make changes.</p>}
-
-          {/* Versions: click one to look at it in the big image, then Restore (R6 §3.5). */}
-        {detail && detail.versions.length > 0 && (
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Versions</h3>
-            <ScrollArea className="w-full">
-              <ul className="flex gap-2 pb-3">
-                {detail.versions.map((v) => (
-                  <VersionThumb
-                    key={v.id}
-                    v={v}
-                    current={v.id === ad.current_version_id}
-                    approved={v.id === ad.approved_version_id}
-                    viewing={v.id === (preview?.id ?? ad.current_version_id)}
-                    onView={() => setPreviewId(v.id === ad.current_version_id ? null : v.id)}
-                  />
-                ))}
-              </ul>
-              <ScrollBar orientation="horizontal" />
-            </ScrollArea>
-          </div>
-        )}
-        {detail === undefined && <div className="h-40 animate-pulse rounded-lg bg-muted" />}
-        {session(ad)}
+        >
+          <AdImage
+            ad={ad}
+            imageUrl={imageUrl}
+            previous={previous}
+            running={running}
+            elapsed={elapsed}
+            overlay={overlay}
+            detail={detail}
+          />
         </div>
       </div>
+      {preview && (
+        <div className="flex flex-wrap items-center justify-center gap-2 self-center rounded-full border bg-card px-3 py-1.5 text-sm shadow-card">
+          <span className="font-medium">Viewing v{preview.version_no}</span>
+          <Button
+            size="xs"
+            disabled={locked}
+            onClick={() =>
+              void act(`restore:${preview.id}`, async () => {
+                const res = await restoreVersion(ad.id, preview.id);
+                if (res.ok) setPreviewId(null);
+                return res;
+              })
+            }
+          >
+            {acting === `restore:${preview.id}` ? "Restoring…" : "Restore"}
+          </Button>
+          <Button size="xs" variant="ghost" onClick={() => setPreviewId(null)}>
+            Back to current
+          </Button>
+        </div>
+      )}
+      {/* A review aid, kept quiet; Download sits with Approve. */}
+      <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
+        <OverlayPicker value={overlay} onChange={setOverlay} disabled={!imageUrl} />
+        {!(ad.status === "ready" && ad.warning) && <SafeAreaHelp />}
+      </div>
+    </div>
+  );
 
-      {/* Approve sits in a footer that never scrolls away (R6 §2.4). */}
-      {/* A failed first draw has no file, but can still be rejected from here. */}
-      {(current || (review && (can.reject || can.restore))) && (
-        // One row at any width: the note gives way (two lines at most), the buttons never wrap under it.
-        // In the ~500 px drawer the note takes its own line; wider, it sits left of the buttons.
-        <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
-          {(running || approved || review) && (
-            <p className={cn("line-clamp-2 min-w-0 basis-full text-xs text-muted-foreground @xl:basis-0 @xl:flex-1", !running && !approved && "hidden @xl:block")}>
-              {running ? (
-                "Updating… Approve waits until it's done."
-              ) : approved ? (
-                "Ready to run. Unapprove to change it."
-              ) : (
-                <>
-                  <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo
-                </>
-              )}
-            </p>
-          )}
-          {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
-          {current && detail && (
-            <Button variant="outline" className="shrink-0" asChild>
-              <a href={downloadUrl(current.image_url, pngName(detail, current))} download>
-                <Download aria-hidden /> <span className="sr-only sm:not-sr-only">Download </span>PNG
-              </a>
+  // Versions: click one to look at it in the big image, then Restore (R6 §3.5).
+  const versions =
+    detail && detail.versions.length > 0 ? (
+      <div className="shrink-0 space-y-2">
+        <h3 className="text-sm font-medium">Versions</h3>
+        <ScrollArea className="w-full">
+          <ul className="flex gap-2 p-1 pb-3">
+            {detail.versions.map((v) => (
+              <VersionThumb
+                key={v.id}
+                v={v}
+                current={v.id === ad.current_version_id}
+                approved={v.id === ad.approved_version_id}
+                viewing={v.id === (preview?.id ?? ad.current_version_id)}
+                onView={() => setPreviewId(v.id === ad.current_version_id ? null : v.id)}
+              />
+            ))}
+          </ul>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
+      </div>
+    ) : detail === undefined ? (
+      <div className="h-28 shrink-0 animate-pulse rounded-lg bg-muted" />
+    ) : null;
+
+  const info = (
+    <>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        {approved && (
+          <Badge variant="ok">
+            <Check aria-hidden /> Approved{approvedNo ? ` v${approvedNo}` : ""}
+          </Badge>
+        )}
+        {rejected && <Badge variant="outline">Rejected</Badge>}
+        <span>
+          {detail === undefined ? "Loading…" : current ? `Version ${current.version_no} of ${detail?.versions.length ?? 1}` : "Not drawn yet"}
+        </span>
+        {onOpenProduct && (
+          <Button variant="link" size="sm" className="h-auto px-0" onClick={onOpenProduct}>
+            Open product <ArrowRight aria-hidden />
+          </Button>
+        )}
+      </div>
+
+      {/* Status banners */}
+      {ad.status === "failed" && !rejected && (
+        <div role="alert" className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+          <p>
+            {imageUrl ? <span className="font-medium">Edit didn&apos;t work: </span> : null}
+            {ad.error ?? "Something went wrong."}
+            {imageUrl ? " The current image is unchanged." : ""}
+          </p>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={onRetry} disabled={pending}>
+              Retry
             </Button>
-          )}
-          {review && rejected ? (
-            <Button variant="outline" className="shrink-0" disabled={pending} onClick={review.onRestore}>
-              <RotateCcw aria-hidden /> Restore
-            </Button>
-          ) : review && !approved ? (
-            <>
-              <Button variant="outline" className="shrink-0" disabled={pending || !can.reject} onClick={review.onReject}>
-                <X aria-hidden /> Reject <Kbd className="hidden sm:inline-flex">X</Kbd>
+            {imageUrl && (
+              <Button size="sm" variant="outline" onClick={onDismiss} disabled={pending}>
+                Dismiss
               </Button>
-              <Button size="pill" className="shrink-0" disabled={pending || locked || !can.approve} onClick={review.onApprove}>
-                <Check aria-hidden /> Approve <Kbd className="hidden bg-background/20 text-background sm:inline-flex">A</Kbd>
+            )}
+          </div>
+        </div>
+      )}
+      {ad.status === "ready" && ad.warning && (
+        <div className="space-y-2 rounded-lg bg-status-check/60 p-3 text-sm text-status-check-foreground">
+          <p className="flex gap-2">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>{ad.warning}</span>
+          </p>
+          {/* The problem, the fix and the check sit together (the image's own toggle stays for any ad). */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-6">
+            {detail?.canFixText && (
+              <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("fix", () => fixTextPlacement(ad.id))}>
+                Fix text placement
               </Button>
-            </>
+            )}
+            {imageUrl && (
+              <button
+                type="button"
+                aria-pressed={overlay === "band"}
+                onClick={() => setOverlay((o) => (o === "band" ? "off" : "band"))}
+                className="text-sm font-medium underline underline-offset-3 hover:no-underline"
+              >
+                {overlay === "band" ? "Hide safe area" : "Show safe area"}
+              </button>
+            )}
+            <SafeAreaHelp />
+          </div>
+        </div>
+      )}
+
+      {/* Direct edits */}
+      {detail && current && (
+        <div className="space-y-2">
+          <FieldEdit
+            key={`headline:${detail.headline}`}
+            label="Headline"
+            field="headline"
+            initial={detail.headline}
+            detail={detail}
+            disabled={locked}
+            readOnly={approved || rejected}
+            applying={acting === "headline"}
+            onApply={(v) => void act("headline", () => applyFieldEdit(ad.id, "headline", v))}
+          />
+          <FieldEdit
+            key={`cta:${detail.cta}`}
+            label="CTA"
+            field="cta"
+            initial={detail.cta}
+            detail={detail}
+            disabled={locked}
+            readOnly={approved || rejected}
+            applying={acting === "cta"}
+            onApply={(v) => void act("cta", () => applyFieldEdit(ad.id, "cta", v))}
+          />
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      {rejected && <p className="text-sm text-muted-foreground">Rejected. Restore it to make changes.</p>}
+    </>
+  );
+
+  // Approve sits in a footer that never scrolls away (R6 §2.4).
+  // A failed first draw has no file, but can still be rejected from here.
+  const footer = (current || (review && (can.reject || can.restore))) && (
+    // One row at any width: the note gives way (two lines at most), the buttons never wrap under it.
+    // In the ~500 px drawer the note takes its own line; wider, it sits left of the buttons.
+    <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-card px-4 py-3 sm:px-5">
+      {(running || approved || review) && (
+        <p className={cn("line-clamp-2 min-w-0 basis-full text-xs text-muted-foreground @xl:basis-0 @xl:flex-1", !running && !approved && "hidden @xl:block")}>
+          {running ? (
+            "Updating… Approve waits until it's done."
           ) : approved ? (
-            <Button variant="outline" className="shrink-0" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
-              <Lock aria-hidden /> Unapprove to edit
-            </Button>
+            "Ready to run. Unapprove to change it."
           ) : (
-            <Button size="pill" className="shrink-0" disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
-              <Check aria-hidden /> Approve
-            </Button>
+            <>
+              <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo
+            </>
           )}
-        </footer>
+        </p>
+      )}
+      {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
+      {current && detail && (
+        <Button variant="outline" className="shrink-0" asChild>
+          <a href={downloadUrl(current.image_url, pngName(detail, current))} download>
+            <Download aria-hidden /> <span className="sr-only sm:not-sr-only">Download </span>PNG
+          </a>
+        </Button>
+      )}
+      {review && rejected ? (
+        <Button variant="outline" className="shrink-0" disabled={pending} onClick={review.onRestore}>
+          <RotateCcw aria-hidden /> Restore
+        </Button>
+      ) : review && !approved ? (
+        <>
+          <Button variant="outline" className="shrink-0" disabled={pending || !can.reject} onClick={review.onReject}>
+            <X aria-hidden /> Reject <Kbd className="hidden sm:inline-flex">X</Kbd>
+          </Button>
+          <Button size="pill" className="shrink-0" disabled={pending || locked || !can.approve} onClick={review.onApprove}>
+            <Check aria-hidden /> Approve <Kbd className="hidden bg-background/20 text-background sm:inline-flex">A</Kbd>
+          </Button>
+        </>
+      ) : approved ? (
+        <Button variant="outline" className="shrink-0" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
+          <Lock aria-hidden /> Unapprove to edit
+        </Button>
+      ) : (
+        <Button size="pill" className="shrink-0" disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
+          <Check aria-hidden /> Approve
+        </Button>
+      )}
+    </footer>
+  );
+
+  if (wide) {
+    return (
+      <div className="grid min-h-0 flex-1 grid-cols-[400px_minmax(0,1fr)]">
+        {/* Pinned: the preview stays in view while editing or chatting. */}
+        <aside aria-label="Preview" className="flex min-h-0 flex-col gap-4 border-r bg-muted/40 p-5">
+          {previewPane}
+          {versions}
+        </aside>
+        {/* Its own container: the footer's note fits by this column's width, not the drawer's. */}
+        <div className="@container flex min-h-0 flex-col">
+          {topBar}
+          {/* Only the chat scrolls when everything fits; the rest scrolls only if it must. */}
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+            {info}
+            <div className="flex min-h-[280px] flex-1 flex-col">{session(ad)}</div>
+          </div>
+          {footer}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <>
+      {topBar}
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
+        {previewPane}
+        {info}
+        {versions}
+        {session(ad)}
+      </div>
+      {footer}
+    </>
+  );
+}
+
+/**
+ * The big image with its overlays. With an earlier version, "Hold to
+ * compare" shows that version while pressed (pointer, or Space / Enter on
+ * the focused button), to check an edit before approving.
+ */
+function AdImage({
+  ad,
+  imageUrl,
+  previous,
+  running,
+  elapsed,
+  overlay,
+  detail,
+}: {
+  ad: LibraryAd;
+  imageUrl: string | null;
+  previous: AdVersionItem | null;
+  running: boolean;
+  elapsed: string;
+  overlay: Overlay;
+  detail: AdDetail | null | undefined;
+}) {
+  const [comparing, setComparing] = useState(false);
+  const shown = comparing && previous ? previous.image_url : imageUrl;
+  const hold = (on: boolean) => () => setComparing(on);
+  return (
+    <>
+      {shown ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL, full size
+        <img src={shown} alt={ad.headline ?? ""} className={cn("size-full object-cover transition-opacity", running && !comparing && "opacity-50")} />
+      ) : (
+        <div className="flex size-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+          {running ? `Drawing the ad · ${elapsed}` : (ad.error ?? "No image yet.")}
+        </div>
+      )}
+      {!comparing && overlay === "band" && detail && <SafeBand band={detail.safeBand} />}
+      {!comparing && overlay === "story" && detail && <StoryPreview brand={detail.brand} />}
+      {imageUrl && running && !comparing && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-medium">
+            {ad.status === "checking_text" ? "Checking the text" : "Updating…"} {elapsed}
+          </span>
+        </div>
+      )}
+      {comparing && previous && (
+        <span className="absolute top-2 left-2 rounded-full bg-black/65 px-2 py-0.5 text-xs font-semibold text-white">v{previous.version_no} · before</span>
+      )}
+      {previous && imageUrl && (
+        <button
+          type="button"
+          aria-pressed={comparing}
+          aria-label={`Hold to compare with v${previous.version_no}`}
+          title={`Hold to see v${previous.version_no}`}
+          onPointerDown={hold(true)}
+          onPointerUp={hold(false)}
+          onPointerLeave={hold(false)}
+          onPointerCancel={hold(false)}
+          onBlur={hold(false)}
+          onKeyDown={(e) => {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              setComparing(true);
+            }
+          }}
+          onKeyUp={(e) => (e.key === " " || e.key === "Enter") && setComparing(false)}
+          className="absolute right-2 bottom-2 inline-flex touch-none items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 text-xs font-medium shadow-card select-none hover:bg-background aria-pressed:bg-foreground aria-pressed:text-background"
+        >
+          <Columns2 className="size-3.5" aria-hidden /> Hold to compare
+        </button>
       )}
     </>
   );
@@ -488,35 +616,36 @@ function FieldEdit({
   const changed = value.trim() !== initial;
   const problem = changed ? checkBriefFields({ headline: detail.headline, cta: detail.cta, scene: "-", [field]: value }, detail.avoid)[field] : undefined;
   const id = `ad-${field}`;
+  // One compact row: label, field, Apply.
   return (
     <form
-      className="space-y-1"
+      className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1"
       onSubmit={(e) => {
         e.preventDefault();
         if (changed && !problem) onApply(value);
       }}
     >
-      <label htmlFor={id} className="flex items-center gap-1.5 text-sm font-medium">
+      <label htmlFor={id} className="flex items-center gap-1 text-sm font-medium">
         {label}
         {readOnly && <Lock className="size-3 text-muted-foreground" aria-label="Locked while approved" />}
       </label>
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          readOnly={readOnly}
-          disabled={disabled && !readOnly}
-          className={cn(readOnly && "bg-muted text-muted-foreground")}
-          aria-invalid={!!problem}
-        />
-        {!readOnly && (
-          <Button type="submit" size="sm" disabled={disabled || !changed || !!problem}>
-            {applying ? "Starting…" : "Apply"}
-          </Button>
-        )}
-      </div>
-      {problem && <p className="text-xs text-destructive">{problem}</p>}
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        readOnly={readOnly}
+        disabled={disabled && !readOnly}
+        className={cn("h-8", readOnly && "bg-muted text-muted-foreground")}
+        aria-invalid={!!problem}
+      />
+      {readOnly ? (
+        <span />
+      ) : (
+        <Button type="submit" size="sm" variant={changed && !problem ? "default" : "outline"} disabled={disabled || !changed || !!problem}>
+          {applying ? "Starting…" : "Apply"}
+        </Button>
+      )}
+      {problem && <p className="col-span-2 col-start-2 text-xs text-destructive">{problem}</p>}
     </form>
   );
 }

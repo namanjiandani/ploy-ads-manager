@@ -140,7 +140,8 @@ export function ProductPage({
               )}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          {/* Its own row on a phone, so the title keeps the width. */}
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             {approved.length > 0 ? (
               <Button variant="outline" asChild>
                 <a href={zip} download>
@@ -152,7 +153,8 @@ export function ProductPage({
                 <DownloadIcon aria-hidden /> Download approved (0)
               </Button>
             )}
-            {!composerOpen && (
+            {/* One run at a time on screen: no Create ad while one waits in review. */}
+            {!loading && !composerOpen && !current && (
               <Button onClick={() => onCreate(true)}>
                 <PlusIcon aria-hidden /> Create ad
               </Button>
