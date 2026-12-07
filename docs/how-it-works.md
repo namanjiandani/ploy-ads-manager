@@ -254,7 +254,14 @@ suggestions). The form then has:
   offer. Confirm saves `campaigns.goal_preset` and the goal text; briefs read
   only the text, as before.
 - **Products start empty** (R9 D1, intent first), unless chat named some
-  (`loadSetup`'s `preselectIds`). Three ways to fill them:
+  (R9 D10): the agent passes the user's words as `confirmSetup`'s
+  `products`, and `loadSetup` matches them to the catalog with
+  `matchProductNames` (`src/lib/products/match.ts`). Matches start picked; a
+  name that matched nothing starts the search box with it. The matcher drops
+  small words, stems plurals, and lets a word match the start or end of a
+  title word ("band" in "Headbands"); a title needs every word (all but one
+  for three or more), ties go to the shortest title, and an exact title wins.
+  Three ways to fill them:
   - **What are you promoting?** (`product-search.tsx`): type, and up to 8
     matches show (every word in the title or product type). Enter or a click
     adds a row; the box clears and keeps focus for the next one. It's
@@ -330,6 +337,13 @@ never opened the screen), the browser closes any older call and adds a
 twice. Either way the agent resumes from the tool's result `{ campaignId }`,
 not from a chat message, so it goes straight on to the briefs (next section)
 instead of opening the setup screen again.
+
+**Cancel** (R9 D10). Once the kit is approved, a new-campaign screen the
+agent opened has Cancel, like the header button's. It gives every waiting
+`confirmSetup` call `{ cancelled: true }` (the `cancelSetupCalls` server
+action in the saved chat, and in the browser). A call in the newest message
+resumes the agent, which says in a sentence that nothing was created. The
+first setup has no Cancel: the brand needs it.
 
 **Chatting while it's open.** The saved call stays without a result, which
 the model provider would reject. So for the model only, the chat route gives
@@ -787,6 +801,17 @@ at 10 products and while the agent is answering.
   products stay waiting and aren't swept into this Generate.
 - Existing ads aren't touched. The new ads land in To review, so a Done
   campaign stops being Done until they're decided.
+
+**From chat** (R9 D10, #142). "Add the baby blanket to this campaign" makes
+the agent call `addProducts` with the campaign id and the names. The tool has
+no `execute`: the workspace opens that campaign, and the ads library opens
+the same sheet with the matches selected (`loadCampaignPicker`'s
+`preselectIds`, matched only among products that can be added) and the
+first unmatched name in the search. The chat card says to check the panel.
+**Add** saves the rows as above, but answers the call with
+`{ productIds, titles }` instead of sending a message; closing the sheet
+answers `{ cancelled: true }`. The agent then calls `writeBriefs` and
+`generateAds` with those `productIds`. It can't add products any other way.
 
 ### Removing a product from a campaign
 A product header's ⋯ menu has **Remove from campaign** (R8 D5). It's off for

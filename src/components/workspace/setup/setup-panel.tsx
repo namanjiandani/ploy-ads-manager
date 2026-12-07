@@ -29,6 +29,7 @@ export function SetupPanel({
   chatBusy,
   onConfirmed,
   onCancel,
+  named,
 }: {
   brandId: string;
   /** From the kit's state (R7 D2): brand check while draft, campaign only once approved. */
@@ -42,14 +43,19 @@ export function SetupPanel({
   onConfirmed: (campaignId: string, campaignName: string) => void;
   /** Closes the screen without saving (New campaign opened from the header). */
   onCancel?: () => void;
+  /** Products the user named in chat (confirmSetup's `products`, R9 D10). */
+  named?: string[];
 }) {
   const [data, setData] = useState<SetupData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
+  // The call can arrive after the screen opened (first research), so names
+  // reload the screen once; a key keeps a new array from reloading it again.
+  const namedKey = (named ?? []).join("\n");
   useEffect(() => {
     let cancelled = false;
-    void loadSetup(brandId, mode)
+    void loadSetup(brandId, mode, namedKey ? namedKey.split("\n") : [])
       .then((res) => {
         if (cancelled) return;
         if (res.ok) setData(res.data);
@@ -59,7 +65,7 @@ export function SetupPanel({
     return () => {
       cancelled = true;
     };
-  }, [brandId, mode, attempt]);
+  }, [brandId, mode, attempt, namedKey]);
 
   if (loadError) {
     return (
@@ -85,7 +91,7 @@ export function SetupPanel({
       </div>
     );
   }
-  return <SetupForm data={data} mode={mode} kitSummary={kit} onEditKit={onEditKit} chatBusy={chatBusy} onConfirmed={onConfirmed} onCancel={onCancel} />;
+  return <SetupForm key={namedKey} data={data} mode={mode} kitSummary={kit} onEditKit={onEditKit} chatBusy={chatBusy} onConfirmed={onConfirmed} onCancel={onCancel} />;
 }
 
 function SetupForm({
@@ -256,6 +262,7 @@ function SetupForm({
             products={products}
             rankedIds={data.rankedIds}
             suggestions={data.suggestions}
+            searchQuery={data.searchQuery}
             focusSearch={!editingBrand}
             currency={data.currency}
             errors={campaignErrors}

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeftIcon, PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
+import { cancelSetupCalls } from "@/app/brands/[brandId]/setup-actions";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ChatUIMessage } from "@/lib/chat/tools";
@@ -102,6 +103,12 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   // agent never called confirmSetup), or while a confirmSetup call waits for
   // its output (a later campaign, spec §2.4).
   const openCalls = openSetupCalls(chat.messages);
+  // R9 D10: a waiting addProducts call opens the picker sheet on its campaign.
+  const pendingAdd = openAddProductsCall(chat.messages);
+  const pendingAddCampaign = pendingAdd?.campaignId ?? null;
+  useEffect(() => {
+    if (pendingAddCampaign) openCampaign(pendingAddCampaign, "push");
+  }, [pendingAddCampaign]);
   const open = openCalls.at(-1) ?? null;
   const status = brand.research_status;
   // After setup: the brief editor while a generateAds approval waits
@@ -257,6 +264,32 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
     void chat.addToolOutput({ tool: "confirmSetup", toolCallId, output: { campaignId } });
   };
 
+  /**
+   * Cancel on a new-campaign screen the agent opened: every waiting call
+   * gets { cancelled: true } (saved by the server action too). A call in the
+   * last message resumes the agent; an older one just closes.
+   */
+  const cancelSetup = () => {
+    const last = chat.messages.at(-1);
+    const inLast =
+      last?.role === "assistant" ? openCalls.find((c) => last.parts.some((p) => "toolCallId" in p && p.toolCallId === c.toolCallId)) : undefined;
+    const older = openCalls.map((c) => c.toolCallId).filter((id) => id !== inLast?.toolCallId);
+    void cancelSetupCalls(brand.id);
+    if (older.length) {
+      chat.setMessages(
+        chat.messages.map((m) => ({
+          ...m,
+          parts: m.parts.map((p) =>
+            p.type === "tool-confirmSetup" && older.includes(p.toolCallId)
+              ? ({ ...p, state: "output-available", output: { cancelled: true } } as typeof p)
+              : p,
+          ),
+        })),
+      );
+    }
+    if (inLast) void chat.addToolOutput({ tool: "confirmSetup", toolCallId: inLast.toolCallId, output: { cancelled: true } });
+  };
+
   const refreshKey = `${confirmed?.campaignId ?? ""}:${chat.messages.length}:${chat.status}`;
 
   return (
@@ -383,6 +416,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                   key={view.mode}
                   brandId={brand.id}
                   mode={view.mode}
+                  named={open?.products}
                   kit={kit}
                   onEditKit={() => setKitOverSetup(true)}
                   chatBusy={chat.busy}
@@ -390,9 +424,10 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                     setKitOverSetup(false);
                     onConfirmed(id, name);
                   }}
-                  // Only a screen opened by the header button can be closed; one the
-                  // agent opened is a pending tool call that Confirm must answer.
-                  onCancel={newCampaign && !open ? () => setNewCampaign(false) : undefined}
+                  // The header button's screen just closes. One the agent opened is a
+                  // waiting call: Cancel answers it (R9 D10), but only for a new
+                  // campaign; the first setup (kit not approved) has no way out.
+                  onCancel={newCampaign && !open ? () => setNewCampaign(false) : open && kitApproved ? cancelSetup : undefined}
                 />
                 </div>
               )}
@@ -463,6 +498,8 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                   onBatchDone={(counts) => setBatchDone({ ...counts, at: chat.messages.length })}
                   onOpenApproved={() => goToTab("approved")}
                   onNewCampaign={startNewCampaign}
+                  agentAdd={pendingAdd}
+                  onAgentAdd={(toolCallId, output) => void chat.addToolOutput({ tool: "addProducts", toolCallId, output })}
                   onFeedback={(ad, text) => {
                     // The drawer's Feedback box (spec §1.7, §2.2): sent with the ad attached.
                     setAttached(null);
@@ -480,14 +517,28 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
 }
 
 /** confirmSetup calls still waiting for the user, oldest first. */
-function openSetupCalls(messages: ChatUIMessage[]): { toolCallId: string }[] {
-  const out: { toolCallId: string }[] = [];
+function openSetupCalls(messages: ChatUIMessage[]): { toolCallId: string; products?: string[] }[] {
+  const out: { toolCallId: string; products?: string[] }[] = [];
   for (const m of messages) {
     for (const p of m.parts) {
-      if (p.type === "tool-confirmSetup" && p.state === "input-available") out.push({ toolCallId: p.toolCallId });
+      if (p.type === "tool-confirmSetup" && p.state === "input-available") {
+        out.push({ toolCallId: p.toolCallId, products: p.input.products });
+      }
     }
   }
   return out;
+}
+
+/** The newest addProducts call still waiting for the user's Add (R9 D10). */
+function openAddProductsCall(messages: ChatUIMessage[]): { toolCallId: string; campaignId: string; products: string[] } | null {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    for (const p of messages[i].parts) {
+      if (p.type === "tool-addProducts" && p.state === "input-available") {
+        return { toolCallId: p.toolCallId, campaignId: p.input.campaignId, products: p.input.products };
+      }
+    }
+  }
+  return null;
 }
 
 /**

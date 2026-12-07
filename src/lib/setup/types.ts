@@ -78,6 +78,8 @@ export type SetupData = {
   /** What "Suggest products for me" fills in (R9 D1): picks with a reason, varied by product type. */
   suggestions: { product_id: string; reason: string | null }[];
   campaign: CampaignDraft;
+  /** A product name chat gave that matched nothing: the search starts with it (R9 D10). */
+  searchQuery: string;
   firecrawlSkipped: boolean;
   /** When the catalog was last read from the store (R7 D6). */
   catalogSyncedAt: string | null;

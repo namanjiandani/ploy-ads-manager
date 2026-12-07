@@ -1133,3 +1133,12 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - Put back in the sheet closes it and runs the R8 restore.
 - **Why:** R9 D8: "briefs for the new products only".
 - **Rejected:** discarding other products' waiting briefs on add (the user may still want them).
+
+## 2026-12-07: R9-8 as built (#142)
+- **Decision:**
+  - Name matching is plain code (`src/lib/products/match.ts`), shared by both paths: small words dropped, a crude plural stem, a word may match the start or end of a title word from 4 letters, every word needed (all but one for 3+ words), shortest title wins a tie, exact title wins outright. Checked on Fiadh: "the merino band" → Silky Merino Headbands, "mittens" → Handwarmers/mittens, "tweedy jacket" → Tweedy weave - jacket, "cream scarf" → nothing (search starts with it).
+  - `confirmSetup` takes optional `products` (the user's words); the screen matches them. The agent never passes ids, so it can't pick something the catalog doesn't have.
+  - `addProducts` is a tool without `execute`, like `confirmSetup`: the screen is the only way products get added, and the call's output is what the user actually added.
+  - Added along the way: Cancel on a new-campaign screen the agent opened (`confirmSetup` output `{ cancelled: true }`). Before, the only way out was Confirm, and named products make the agent open that screen more often. The first setup still has no Cancel.
+- **Why:** R9 D10.
+- **Rejected:** the model picking product ids from the brand state (it can pick a near miss silently; the screen shows the user what matched); fuzzy matching with a library (titles are short, a few rules cover it, and a miss just starts the search).

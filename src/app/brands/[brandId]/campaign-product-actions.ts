@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { LIMITS } from "@/lib/config";
 import { loadAllProducts, toSetupProduct, usedInMap } from "@/lib/products/catalog";
+import { matchProductNames } from "@/lib/products/match";
 import { isGiftCard } from "@/lib/products/suitability";
 import { rankCandidates } from "@/lib/research/candidates";
 import type { SetupProduct } from "@/lib/setup/types";
@@ -23,9 +24,17 @@ export type CampaignPicker = {
   removedIds: string[];
   ideasPerProduct: number;
   currency: string | null;
+  /** Products chat named that matched (R9 D10): selected when the sheet opens. */
+  preselectIds: string[];
+  /** A name that matched nothing: the sheet's search starts with it. */
+  searchQuery: string;
 };
 
-export async function loadCampaignPicker(brandId: string, campaignId: string): Promise<{ ok: true; data: CampaignPicker } | Fail> {
+export async function loadCampaignPicker(
+  brandId: string,
+  campaignId: string,
+  named: string[] = [],
+): Promise<{ ok: true; data: CampaignPicker } | Fail> {
   const supabase = await createClient();
   const [{ data: campaign }, { data: brand }, products, { data: campaigns }] = await Promise.all([
     supabase
@@ -45,6 +54,9 @@ export async function loadCampaignPicker(brandId: string, campaignId: string): P
   if (!products) return { ok: false, error: "We couldn't load the product catalog. Try again." };
   // "In <campaign>" means another campaign: this one says "In this campaign".
   const usedIn = usedInMap(campaigns ?? [], campaign.name);
+  const taken = new Set(campaign.campaign_products.map((cp) => cp.product_id));
+  const pickable = products.filter((p) => !isGiftCard(p) && !taken.has(p.id) && p.available);
+  const match = matchProductNames(named.slice(0, LIMITS.productsPerCampaign.max), pickable);
   return {
     ok: true,
     data: {
@@ -54,6 +66,8 @@ export async function loadCampaignPicker(brandId: string, campaignId: string): P
       removedIds: campaign.campaign_products.filter((cp) => cp.removed_at).map((cp) => cp.product_id),
       ideasPerProduct: campaign.ideas_per_product,
       currency: brand?.currency ?? null,
+      preselectIds: match.ids,
+      searchQuery: match.unmatched[0] ?? "",
     },
   };
 }
