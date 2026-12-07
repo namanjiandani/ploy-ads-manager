@@ -1,8 +1,18 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { deleteBrand } from "@/app/brands/[brandId]/brand-actions";
 import { listOlderKitAds, loadKit, refreshKitFromSite, regenerateOlderKitAds, saveKit } from "@/app/brands/[brandId]/kit-actions";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import type { Provenance } from "@/lib/brand-kit";
 import { kitStatusLine, type KitSummary } from "@/lib/kit-summary";
@@ -10,6 +20,7 @@ import type { KitDraft } from "@/lib/setup/types";
 import type { RefreshResult } from "@/lib/research/refresh";
 import { KitRefreshDiff } from "./kit-refresh";
 import { SavedArtifacts } from "./artifacts/saved-artifacts";
+import { useBrandLive } from "./use-brand-live";
 import { NotesList } from "./notes-list";
 import { BrandSection } from "./setup/brand-section";
 import { cleanKit, useKitForm } from "./setup/use-kit-form";
@@ -20,9 +31,11 @@ import { cleanKit, useKitForm } from "./setup/use-kit-form";
  */
 export function BrandKitPanel({
   brandId,
+  brandName,
   onSaved,
 }: {
   brandId: string;
+  brandName: string;
   onSaved: (summary: KitSummary) => void;
 }) {
   const [loaded, setLoaded] = useState<{ kit: KitDraft; provenance: Provenance; summary: KitSummary } | null>(null);
@@ -74,6 +87,7 @@ export function BrandKitPanel({
       // A fresh form after each save, so edits start from what was saved.
       key={loaded.summary.updatedAt ?? ""}
       brandId={brandId}
+      brandName={brandName}
       initial={loaded}
       onSaved={(summary, kit) => {
         setLoaded((l) => (l ? { ...l, kit, summary } : l));
@@ -87,11 +101,13 @@ export function BrandKitPanel({
 
 function KitForm({
   brandId,
+  brandName,
   initial,
   onSaved,
   after,
 }: {
   brandId: string;
+  brandName: string;
   initial: { kit: KitDraft; provenance: Provenance; summary: KitSummary };
   onSaved: (summary: KitSummary, kit: KitDraft) => void;
   after?: ReactNode;
@@ -184,6 +200,7 @@ function KitForm({
 
         <NotesList brandId={brandId} heading={<h2 className="font-semibold">Brand notes</h2>} />
         <SavedArtifacts brandId={brandId} />
+        <DeleteBrand brandId={brandId} brandName={brandName} />
       </div>
 
       {editing && (
@@ -263,5 +280,72 @@ function OlderKitOffer({ brandId, count, onDone }: { brandId: string; count: num
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * Spec §1.8, #184: the last section of the Brand kit tab. A confirm dialog says what goes with the brand;
+ * on success the visitor lands on Home.
+ */
+function DeleteBrand({ brandId, brandName }: { brandId: string; brandName: string }) {
+  const router = useRouter();
+  const { ads } = useBrandLive();
+  const [open, setOpen] = useState(false);
+  const [deleting, startDeleting] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const total = ads?.length ?? 0;
+  const approved = ads?.filter((a) => a.approved_version_id).length ?? 0;
+
+  const confirm = () =>
+    startDeleting(async () => {
+      setError(null);
+      const res = await deleteBrand(brandId).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
+      if (!res.ok) return setError(res.error);
+      router.push("/");
+      router.refresh();
+    });
+
+  return (
+    <section className="space-y-2 border-t pt-6">
+      <h2 className="font-semibold">Delete brand</h2>
+      <p className="text-sm text-muted-foreground">
+        Removes {brandName} with its products, ads, runs, notes and artifacts. This can&apos;t be undone.
+      </p>
+      <Button type="button" variant="destructive" size="sm" onClick={() => setOpen(true)}>
+        Delete brand
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (deleting) return;
+          setOpen(next);
+          setError(null);
+        }}
+      >
+        <DialogContent showCloseButton={!deleting}>
+          <DialogHeader>
+            <DialogTitle>Delete {brandName}?</DialogTitle>
+            <DialogDescription>
+              {total === 0
+                ? "This deletes its products, runs, notes and artifacts. It has no ads yet."
+                : `This deletes ${total} ad${total === 1 ? "" : "s"}${approved ? ` (${approved} approved)` : ""} with ${
+                    total === 1 ? "its image" : "their images"
+                  }, and the brand's products, runs, notes and artifacts.`}{" "}
+              This can&apos;t be undone.
+            </DialogDescription>
+          </DialogHeader>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <DialogFooter>
+            <Button variant="outline" disabled={deleting} onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" disabled={deleting} onClick={confirm}>
+              {deleting && <Spinner />}
+              Delete brand
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 }

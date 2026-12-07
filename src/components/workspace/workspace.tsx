@@ -132,7 +132,7 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
               onRunStarted={toProduct}
             />
           )}
-          {approved && url.view === "kit" && <BrandKitPanel brandId={brand.id} onSaved={setKit} />}
+          {approved && url.view === "kit" && <BrandKitPanel brandId={brand.id} brandName={brand.name ?? brand.domain} onSaved={setKit} />}
         </main>
         {approved && url.ad && (
           <AdDrawerHost

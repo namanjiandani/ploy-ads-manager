@@ -323,7 +323,18 @@ shows a **kit chip** (`brand-tabs.tsx`: logo, name, up to 3 swatches; on a
 phone just the logo and name). It opens the Brand kit tab.
 
 **The Brand kit tab** (`brand-kit-panel.tsx`) also lists Brand notes (see
-"Standing notes") and Saved artifacts (below).
+"Standing notes") and Saved artifacts (below), and ends with Delete brand.
+- **Delete brand** (#184) opens a confirm dialog whose counts come from the
+  brand's live ads. Confirming calls `deleteBrand` (`brand-actions.ts`),
+  which runs as the visitor, so RLS limits it to their own brand. It refuses
+  while one of the brand's ads has a queued or running job (that job would
+  write into a brand that is gone). Otherwise it reads every ad version's
+  `image_path`, deletes the `brands` row (kit, products, runs, briefs, ads,
+  versions, jobs, feedback, notes, artifacts and chats all cascade), then
+  removes those images and the uploaded logo folder
+  (`<owner>/brands/<brandId>/`) from Storage with the admin client, keeping
+  only paths under the visitor's own folder. A Storage failure is logged,
+  not shown: the brand is already gone. The browser then goes to Home.
 - It loads the kit with `loadKit` (`kit-actions.ts`) and shows the same
   fields and provenance badges as the setup screen. Both use `useKitForm`
   (`setup/use-kit-form.ts`) and `kitDraftFrom`/`kitUpdate`
