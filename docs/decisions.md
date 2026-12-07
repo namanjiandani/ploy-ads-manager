@@ -778,3 +778,13 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - A magic link through the built-in sender. It doesn't reach outside addresses.
   - A secret "restore link" without an account. It means custom token handling, with weaker security than a password.
+
+## 2026-12-07: Save your work checked across browsers (#104)
+- **Decision:** #104 is done. Email and password with "Confirm email" off is how the demo keeps a workspace across browsers.
+- **Why:** the owner checked it by hand on localhost:
+  1. Saved an email and password in one browser.
+  2. Started research on loopycases.com.
+  3. Signed in from an incognito window: the brand appeared there (still "Researching").
+  4. Once research finished and the brand kit was confirmed in the first browser, New campaign in the incognito window went straight to "What's this campaign for?", with no brand step and no new research.
+  This closes R7 audit cause 2 (a new browser meant a new anonymous user).
+- **Still open:** what was accepted in the switch to email and password: the email isn't verified, and there's no password reset.
