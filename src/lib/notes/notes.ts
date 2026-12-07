@@ -33,6 +33,9 @@ export const noteInputSchema = z.object({
 });
 export type NoteInput = z.infer<typeof noteInputSchema>;
 
+/** A session's note (R10 D6): always brand-wide, so no scope. */
+export const brandNoteInputSchema = noteInputSchema.pick({ text: true, kind: true });
+
 /** Where the note came from: the user's message, and the ad attached to it if any. */
 export type NoteSource = {
   userText: string | null;
@@ -177,8 +180,8 @@ async function loadCampaign(supabase: Supabase, brandId: string, id: string) {
 
 /**
  * The user's words, stored as feedback with route `standing_note` (spec
- * §2.2, §3.2). `feedback.campaign_id` is required: the note's campaign, else
- * the attached ad's, else the open one. With none of those, nothing is stored.
+ * §2.2, §3.2): with the note's campaign, else the attached ad's, else the
+ * open one; from a session (R10 D2), with the brand and the session's ad.
  */
 async function recordNoteFeedback(
   supabase: Supabase,
@@ -190,11 +193,10 @@ async function recordNoteFeedback(
   if (!text) return null;
   let campaignId = noteCampaignId ?? source.adCampaignId;
   if (!campaignId && source.openCampaignId) campaignId = (await loadCampaign(supabase, brandId, source.openCampaignId))?.id ?? null;
-  if (!campaignId) return null;
-  const adId = source.adId && source.adCampaignId === campaignId ? source.adId : null;
+  const adId = source.adId && (!campaignId || source.adCampaignId === campaignId) ? source.adId : null;
   const { data, error } = await supabase
     .from("feedback")
-    .insert({ ad_id: adId, campaign_id: campaignId, text: text.slice(0, 2000), route: "standing_note", source: "chat" })
+    .insert({ ad_id: adId, campaign_id: campaignId, brand_id: brandId, text: text.slice(0, 2000), route: "standing_note", source: "chat" })
     .select("id")
     .single();
   if (error) console.error("[notes] feedback insert failed", error);

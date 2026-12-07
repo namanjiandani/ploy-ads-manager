@@ -80,7 +80,7 @@ export type BriefPromptInput = {
     defaultCta: string | null;
     proofPoints: string[];
   };
-  campaign: { name: string; goal: string | null; offer: string | null };
+  campaign: { name: string | null; goal: string | null; offer: string | null };
   product: {
     title: string;
     type: string | null;
@@ -92,6 +92,10 @@ export type BriefPromptInput = {
     thin: boolean;
   };
   allowedAngles: Angle[];
+  /** Angles the user prefers: use them first, in this order (spec §4.3). */
+  preferredAngles?: Angle[];
+  /** The marketer's own words about what they want, if any. */
+  direction?: string;
   count: number;
   avoid: string[];
   rules: string[];
@@ -116,7 +120,7 @@ export function briefPrompt(i: BriefPromptInput): string {
     ["PROOF POINTS", ...(b.proofPoints.length ? b.proofPoints.map((x) => `- ${x}`) : ["(none)"])],
     [
       "CAMPAIGN",
-      `Name: ${i.campaign.name}`,
+      i.campaign.name && `Name: ${i.campaign.name}`,
       `Goal: ${i.campaign.goal ?? "(none)"}`,
       `OFFER: ${i.campaign.offer ?? "(none: do not mention discounts or codes)"}`,
     ],
@@ -133,9 +137,14 @@ export function briefPrompt(i: BriefPromptInput): string {
       p.benefits.length && `Benefits from the product page:\n${p.benefits.map((x) => `- ${x}`).join("\n")}`,
       p.imageAlts.length && `Product photo descriptions: ${p.imageAlts.slice(0, 8).join(" | ")}`,
     ],
+    i.direction ? ["DIRECTION FROM THE MARKETER (follow it unless it breaks AVOID or a RULE)", `"${i.direction}"`] : [],
     ["AVOID", i.avoid.length ? i.avoid.join(", ") : "(none)"],
     ["RULES", ...(i.rules.length ? i.rules.map((r) => `- ${r}`) : ["(none)"])],
-    ["ALLOWED ANGLES", i.allowedAngles.join(", ")],
+    [
+      "ALLOWED ANGLES",
+      i.allowedAngles.join(", "),
+      i.preferredAngles?.length && `Use these first, in this order: ${i.preferredAngles.join(", ")}`,
+    ],
   ];
   return `${blocks
     .map((lines) => lines.filter(Boolean).join("\n"))

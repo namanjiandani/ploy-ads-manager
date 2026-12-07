@@ -1258,3 +1258,18 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - The form is inline in the list, not a dialog: it's long, and it keeps the list visible.
 - **Why:** R10 D5, spec §1.8.
 - **Tested** in the running app: created "Holiday 20% off" (Sale, offer + code, Offer and Lifestyle angles, one rule); "holiday 20% OFF " was refused as a duplicate; edited to "Holiday sale" with 5 variations; archived, and the list emptied.
+
+## 2026-12-07: R10-5 as built (#159)
+- **Decision:**
+  - Brief writing, generation and the brief rewrite take a subject: a campaign id (until #165) or `{ runId }`. A run's context is its settings snapshot, its one product, brand-wide notes only (R10 D6) and the run's own rules. The image job reads the brand from `ads.brand_id` and adds the run's rules. One code path, so the campaign app keeps working on this branch until #165 deletes it.
+  - Preferred angles: the prompt says "use these first, in this order", and a missing one is a code-check problem, so the one rewrite fixes it. Excluded angles are the run's plus the call's.
+  - A run's `set_no` is one more than the product's highest across runs; a rewrite of a run's waiting set keeps its number.
+  - `writeBriefs` takes an optional `direction`: the user's own words from the first message (the composer's "Tell the agent what you want"). Without it, those words never reached the brief model. Spec §4.2 updated.
+  - `startRun` takes `settings` as one object (the shared run settings schema from #157), not flattened fields. Without settings it copies the parent run's, else the artifact's. No `message` argument: the browser sends it.
+  - `startRunsForProducts` is two inserts (runs, then chats), with the runs deleted if the chats fail. supabase-js has no transactions, and an RPC for this one insert pair isn't worth it.
+  - `POST /api/chat` keeps the legacy `{ brandId }` body next to `{ chatId }` until #165, so the campaign UI still works on this branch while the new screens are built.
+  - `saveArtifact` links the new artifact to the run when the run had none, so the run's ads show under that artifact in the Ads tab filter and its "Used on N products" counts.
+  - Generate or Cancel from the cards after newer messages (`generateRunFromEditor`, `cancelRunFromEditor`) closes the old call and adds a one-line assistant message ("Started 3 ads…" / "Cancelled…"), as spec §4.2 says. `discardRun` sets `cancelled` and discards the waiting briefs.
+  - A standing note's feedback row is stored with `brand_id` even with no campaign, so notes from sessions keep the user's words (E9).
+- **Why:** R10 D1, D2, D4; spec §2.4, §4.1, §4.2.
+- **Tested** with a throwaway page (not committed) on loopycases.com: startRun + "Write the briefs." wrote 3 briefs and waited on Generate; a revision changed two briefs in place; startRunsForProducts on two products fired both first messages without reading the streams and both turns finished and saved, so three runs waited at once; Floral Burst's session refused a Sand Dollar brief ("That brief isn't one of this run's waiting briefs.") and left it unchanged; Approve started 3 jobs and 3 ads rendered with run_id and brand_id, run `generated`; cancelFromEditor on a stale approval and discardRun worked; saveArtifact and a brand note saved on approval.

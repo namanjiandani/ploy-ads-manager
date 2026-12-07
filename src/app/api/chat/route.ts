@@ -1,6 +1,10 @@
 // POST /api/chat (spec §4.1): the agent. Streams the chat model's reply and
 // tool progress as a UI message stream, and saves the conversation to
 // `chat_messages`, even if the tab closes mid-stream.
+//
+// `{ chatId, message }` is a session turn (R10 D2, `sessionTurn`).
+// `{ brandId, message, campaignId? }` is the legacy brand chat, until R10's
+// contract (#165) removes it.
 import {
   convertToModelMessages,
   createIdGenerator,
@@ -13,7 +17,9 @@ import {
 import { after } from "next/server";
 import { loadAttachedAd, recordClarify } from "@/lib/chat/ad-feedback";
 import { buildInstructions, type CampaignState, type OpenCampaignState } from "@/lib/chat/instructions";
+import { sessionTurn } from "@/lib/chat/session-turn";
 import { loadChat, saveMessages } from "@/lib/chat/store";
+import { approvalSecret, drain, userText } from "@/lib/chat/stream";
 import { chatMetadataSchema, chatTools, type ChatUIMessage } from "@/lib/chat/tools";
 import { MODELS } from "@/lib/config";
 import { listStandingNotes } from "@/lib/notes/notes";
@@ -24,7 +30,13 @@ export const maxDuration = 300;
 const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => null)) as { brandId?: unknown; message?: unknown; campaignId?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { brandId?: unknown; chatId?: unknown; message?: unknown; campaignId?: unknown } | null;
+  if (typeof body?.chatId === "string" && body.message) {
+    const supabase = await createClient();
+    const { data: claims } = await supabase.auth.getClaims();
+    if (!claims?.claims.sub) return Response.json({ error: "Not signed in" }, { status: 401 });
+    return sessionTurn(supabase, body.chatId, body.message);
+  }
   const brandId = typeof body?.brandId === "string" ? body.brandId : null;
   const openCampaignId = typeof body?.campaignId === "string" ? body.campaignId : null;
   if (!brandId || !body?.message) return Response.json({ error: "brandId and message are required" }, { status: 400 });
@@ -182,10 +194,6 @@ function markAttachedAds(messages: ChatUIMessage[]): ChatUIMessage[] {
   });
 }
 
-function userText(m: ChatUIMessage): string {
-  return m.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n").trim();
-}
-
 function isWaiting(p: ChatUIMessage["parts"][number]): boolean {
   return (
     (p.type === "tool-confirmSetup" && p.state === "input-available") ||
@@ -193,16 +201,6 @@ function isWaiting(p: ChatUIMessage["parts"][number]): boolean {
     (p.type === "tool-askUser" && p.state === "input-available") ||
     (p.type === "tool-proposeStandingNote" && p.state === "approval-requested")
   );
-}
-
-let warnedNoSecret = false;
-function approvalSecret(): string | undefined {
-  const secret = process.env.AI_APPROVAL_SECRET;
-  if (!secret && !warnedNoSecret) {
-    warnedNoSecret = true;
-    console.warn("[chat] AI_APPROVAL_SECRET is not set: tool approvals are not signed");
-  }
-  return secret || undefined;
 }
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -266,15 +264,4 @@ async function loadOpenCampaign(supabase: Supabase, brandId: string, campaignId:
         rejected: !!a.rejected_at,
       })),
   };
-}
-
-async function drain(stream: ReadableStream<unknown>) {
-  const reader = stream.getReader();
-  try {
-    while (!(await reader.read()).done) {
-      // discard
-    }
-  } catch (error) {
-    console.error("[chat] drain failed", error);
-  }
 }
