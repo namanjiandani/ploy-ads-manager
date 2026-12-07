@@ -94,11 +94,18 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
             // Pause 1 (spec §1.4, R10 D7).
             <KitScreen brandId={brand.id} onConfirmed={onKitConfirmed} />
           )}
-          {approved && url.view === "products" && !url.product && <ProductsTab brandId={brand.id} onOpen={(id) => url.go({ product: id })} />}
+          {approved && url.view === "products" && (
+            // Kept mounted under a product page, so ← Products keeps search, filters and selection.
+            <div hidden={!!url.product}>
+              <ProductsTab brandId={brand.id} onOpen={(id) => url.go({ product: id })} onCreate={(id) => url.go({ product: id, create: true })} />
+            </div>
+          )}
           {approved && url.view === "products" && url.product && (
             <ProductPage productId={url.product} onBack={() => url.go({ product: null, create: false, filter: null })} onOpenAd={(ad) => url.go({ ad })} />
           )}
-          {approved && url.view === "ads" && <AdsTab onOpenAd={(ad) => url.go({ ad })} />}
+          {approved && url.view === "ads" && (
+            <AdsTab brandId={brand.id} onOpenAd={(ad) => url.go({ ad })} onCreate={(id) => url.go({ view: "products", product: id, create: true, filter: null })} />
+          )}
           {approved && url.view === "kit" && <BrandKitPanel brandId={brand.id} onSaved={setKit} />}
         </main>
         {approved && url.ad && <AdDrawerShell adId={url.ad} onClose={() => url.go({ ad: null })} />}

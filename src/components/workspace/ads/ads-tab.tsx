@@ -2,16 +2,34 @@
 
 // Ads tab (spec §1.9). A live grid for the workspace shell (R10-7); R10-10
 // (#164) builds the filters, decisions, select and downloads.
-import { XIcon } from "lucide-react";
+import { PlusIcon, XIcon } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { BrandAd } from "@/lib/brand-live/types";
+import { PickProductSheet } from "../products/pick-product-sheet";
 import { useBrandLive } from "../use-brand-live";
 
-export function AdsTab({ onOpenAd }: { onOpenAd: (adId: string) => void }) {
+export function AdsTab({
+  brandId,
+  onOpenAd,
+  onCreate,
+}: {
+  brandId: string;
+  onOpenAd: (adId: string) => void;
+  /** A product was picked in the sheet (spec §1.4b). */
+  onCreate: (productId: string) => void;
+}) {
   const { ads } = useBrandLive();
+  const [picking, setPicking] = useState(false);
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Ads</h1>
+      <div className="flex items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Ads</h1>
+        <Button className="ml-auto" onClick={() => setPicking(true)}>
+          <PlusIcon /> Create ad
+        </Button>
+      </div>
+      <PickProductSheet brandId={brandId} open={picking} onOpenChange={setPicking} onPick={(id) => onCreate(id)} />
       {ads?.length === 0 && <p className="text-sm text-muted-foreground">No ads yet.</p>}
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {[...(ads ?? [])].reverse().map((a) => (

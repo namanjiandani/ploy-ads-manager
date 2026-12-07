@@ -389,6 +389,49 @@ header holds the kit chip and three tabs: **Products** (the default), **Ads**
   (re)connects, so missed events can't leave a card stale.
 - **Home** shows each brand as "N approved ads · M products with ads".
 
+## The Products tab (R10 D4, D9)
+`src/components/workspace/products/products-tab.tsx`, spec §1.4a.
+
+- **Loading.** `loadCatalog` (`src/app/brands/[brandId]/catalog-actions.ts`)
+  reads the whole catalog in pages of 1000 (light fields only, gift cards
+  left out), research's picks from `brand_kits.sources.suggested_products`
+  and `catalog_synced_at`. `useCatalog` keeps one copy per brand for the
+  page, shared with the pick-a-product sheet. The first time, it also calls
+  `syncCatalogIfStale`: a catalog over 24 h old is re-read from Shopify's
+  `products.json` (no Firecrawl, no model) and the list reloads. The header
+  says "Checking the catalog…" meanwhile, then "Checked 3 hours ago".
+- **Status lines** come from the live ads and runs (`productActivity` in
+  `src/lib/products/catalog-types.ts`): a run in `briefing` reads "Writing
+  briefs…", one in `review` "Briefs waiting for you", ads being drawn "3
+  drawing…", otherwise "2 approved · 1 to review". Rejected ads don't count.
+  A product with none reads "No ads yet" and gets a **+ Create ad** footer.
+  They change live, since they read the workspace's Realtime copy.
+- **Order and paging.** Products with ads or runs come first, newest
+  activity first, then the rest by title. The grid shows 60 at a time with
+  **Show more**. Search (title, type, tags), the chips (Has ads · N, Needs
+  review · N, On sale, New, Bestsellers) and the Type menu filter in the
+  browser, over the whole catalog. A chip that would match every product or
+  none hides; the Type menu shows with 2+ types. One badge per card:
+  Bestseller, else New, else On sale.
+- **Unusable products.** Sold out or no photo: the card is muted, says why,
+  and can't be selected or start a run (R9 D3).
+- **Suggested to start.** Research's picks with a reason and **Create ad**.
+  Open while the brand has no ads, then one collapsed line.
+- **Multi-select.** Each card has a checkbox, up to 10. The bar shows "N
+  selected", **Use saved artifact** (when the brand has any) and **Create ads
+  for N products**, which calls `startRunsForProducts` and then posts each
+  run's first message ("Write the briefs.") without waiting on the replies
+  (`sendFirstMessage`, `src/lib/chat/first-message.ts`). The cards move to
+  the top and change from "Writing briefs…" to "Briefs waiting for you" as
+  the sessions finish.
+- **Product page.** Clicking a card opens `?product=<id>`; Create ad opens
+  `?product=<id>&create=1`. The tab stays mounted (hidden) under the product
+  page, so ← Products keeps the search, filters and selection.
+- **Pick a product** (`pick-product-sheet.tsx`, spec §1.4b): Create ad on
+  the Ads tab opens a dialog with search, research's picks, products with
+  ads (with their status), then the rest. Picking one goes to
+  `?product=<id>&create=1`.
+
 ## Runs and the run session (R10 D1, D2, D4)
 A **run** (`ad_runs`) is one Create ad on one product. It has its own chat,
 so each run is its own conversation with the agent, and any number of runs

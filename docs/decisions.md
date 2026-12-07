@@ -1305,3 +1305,16 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - The legacy brand chat loses `metadata.adId` attaching and `markAttachedAds`; the campaign UI that set them is no longer mounted (#161), and #165 deletes the rest.
 - **Why:** R10 D2, D6; spec §2.2, §4.1, §4.2.
 - **Tested** against the dev server by posting `{ adId, message }` from the app's own tab on loopycases.com run ads: "make it pop" → askUser, chat created, `clarify` row with `brand_id`; "Brighter, bolder colours" → editAd, v2 (edit) with its feedback row; "show it in someone's hand on a sunny beach" → regenerateAd, rewritten brief, v2 (regenerate); "never say matte in any ad" → proposeStandingNote card waiting; "make all the other ads warmer too" → this-ad-only reply; an ad approved via SQL → "Click Unapprove first", and when pushed to call editAd the tool refused with the Unapprove message (approval reverted after). A run session turn still answered as before. 2 images.
+
+## 2026-12-07: R10-8 as built (#162)
+- **Decision:**
+  - The tab loads the whole light catalog once (paged reads of 1000, as `loadAllProducts` already did) and filters, orders and pages it in the browser. The card suggested a view or RPC for "products with ads first"; ordering in the browser from the live ads and runs keeps the order and the status lines current over Realtime with no extra query, and search and chip counts cover every product. Catalogs here are hundreds of products; a store with tens of thousands would need the server-side version (no issue opened until one shows up).
+  - "Catalog order" is title order, as before: `products` has no position column.
+  - Status line precedence: Writing briefs… > Briefs waiting for you > N drawing… > "N approved · N to review". Has ads counts ads that aren't rejected; a product with only a run in progress sorts first but isn't "Has ads".
+  - The catalog and its 24 h freshness check are loaded once per brand per page (`useCatalog`) and shared with the pick-a-product sheet.
+  - The first message of each new run goes out with `fetch(..., { keepalive: true })` and the reply is not read: the server finishes and saves the turn on its own (#159).
+  - The Products tab stays mounted (hidden) under a product page, so ← Products keeps search, filters and selection without putting them in the URL.
+  - The pick-a-product sheet is a list, not a card grid: it's a single choice and the dialog is narrow.
+  - The old picker sheet and product search stay until #165 deletes them with the campaign code.
+- **Why:** R10 D4, D9; spec §1.4a, §1.4b.
+- **Tested** in the running app: loopycases shows Sand Dollar "3 to review" first and White Opal "Briefs waiting for you"; allbirds (no ads) shows Suggested to start open with its 2 saved picks; selecting 2 socks with the "Holiday Sale…" artifact created 2 runs with the artifact's offer, both cards moved to the top with "Writing briefs…" and then "Briefs waiting for you" (3 briefs each); the Ads tab's Create ad sheet searched "slipper" and landed on `?product=…&create=1`; a search survived opening a product and Back; the header read "Checked 8 hours ago". No images generated.

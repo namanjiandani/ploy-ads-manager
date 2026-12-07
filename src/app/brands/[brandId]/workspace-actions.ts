@@ -58,23 +58,3 @@ export async function loadBrandAd(adId: string): Promise<BrandAd | null> {
   const { data } = await supabase.from("ads").select(AD_COLUMNS).eq("id", adId).maybeSingle();
   return data ? toBrandAd(data as AdRow) : null;
 }
-
-export type ProductLite = { id: string; title: string; image: string | null; price: number | null };
-
-/** The first products of the brand for the Products tab, and the total. */
-export async function loadProductList(brandId: string): Promise<{ products: ProductLite[]; total: number }> {
-  const supabase = await createClient();
-  const { data, count } = await supabase
-    .from("products")
-    .select("id, title, images, price", { count: "exact" })
-    .eq("brand_id", brandId)
-    .order("title")
-    .range(0, 47);
-  return {
-    total: count ?? 0,
-    products: (data ?? []).map((p) => {
-      const images = Array.isArray(p.images) ? (p.images as { url?: string }[]) : [];
-      return { id: p.id, title: p.title, image: images[0]?.url ?? null, price: p.price };
-    }),
-  };
-}
