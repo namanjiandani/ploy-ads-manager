@@ -639,6 +639,18 @@ mounted in the root layout):
   the agent "Make one more ad for <product> with an angle not tried yet." The
   agent writes a brief, which waits for Generate like any other (R8 D8).
 
+### Deciding in the drawer
+In a campaign, the drawer's footer has **Reject** and **Approve**, with
+their keys shown on the buttons (R8 D3):
+- **A** approves, **X** rejects, **U** undoes the last decision, **←/→**
+  move through the ads in the current filter ("3 of 9" in the header).
+- Keys are ignored while you type in a field, or with Cmd, Ctrl or Alt held.
+- After a decision, the drawer opens the next ready ad still to review, or
+  closes when none is left.
+- A rejected ad shows Restore, and its edits are locked.
+
+The Approved tab's drawer doesn't get these. It keeps Approve and Unapprove.
+
 ## Editing and versions
 Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`):
 a panel over the work panel on a computer (the chat stays live beside it), full screen on a phone. It shows the image large,
