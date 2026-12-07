@@ -12,7 +12,10 @@ const briefs = (n: number) => `${n} brief${n === 1 ? "" : "s"}`;
  * states the count, cost and what it uses of today's limit. Over the limit
  * it offers the ones that fit; the rest stay waiting.
  */
-export function GenerateConfirm({ pauseTwo }: { pauseTwo: PauseTwo }) {
+/** What the confirm needs: the legacy chat's pause two, or a run's (R10). */
+export type ConfirmState = Pick<PauseTwo, "status" | "confirming" | "closeConfirm" | "confirmGenerate">;
+
+export function GenerateConfirm({ pauseTwo }: { pauseTwo: ConfirmState }) {
   const s = pauseTwo.status;
   if (!s) return null;
   const over = s.count > s.left;

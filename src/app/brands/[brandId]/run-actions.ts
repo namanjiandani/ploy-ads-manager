@@ -28,6 +28,8 @@ const startRunSchema = z.object({
   settings: runSettingsSchema.optional(),
   referenceImageUrl: z.url().nullish(),
   excludeAngles: z.array(angle).max(ANGLES.length).optional(),
+  /** Overrides the variations of the settings it starts from: Make another is always 1 (R8 D8). */
+  ideasCount: z.number().int().min(LIMITS.briefsPerProduct.min).max(LIMITS.briefsPerProduct.max).optional(),
 });
 export type StartRunInput = z.input<typeof startRunSchema>;
 
@@ -81,7 +83,8 @@ async function createRuns(
 
   const base = await baseSettings(supabase, brandId, opts);
   if (!base.ok) return base;
-  const { settings, artifactId } = base;
+  const { artifactId } = base;
+  const settings = opts.ideasCount ? { ...base.settings, ideasCount: opts.ideasCount } : base.settings;
 
   // A reference photo must be one of the product's own (as Change photo, R9 D2).
   const reference = opts.referenceImageUrl ?? null;
@@ -179,14 +182,16 @@ function fromRow(r: { goal_preset: string | null; goal: string | null; offer: Js
 
 /**
  * Generate for an approval that is no longer the session's newest message
- * (the user chatted while the cards waited), or for only the briefs that
- * fit today's limit (spec §4.2, R9 D4). The SDK resumes only an approval in
- * the newest message, so this does the same work as `generateAds`, closes
- * the old call and adds a short message saying what happened.
+ * (the user chatted while the cards waited), for only the briefs that fit
+ * today's limit (spec §4.2, R9 D4), or with no approval waiting at all
+ * (`toolCallId` null: the agent didn't ask, or the user cancelled and then
+ * edited the cards). The SDK resumes only an approval in the newest message,
+ * so this does the same work as `generateAds`, closes the old call if there
+ * is one and adds a short message saying what happened.
  */
 export async function generateRunFromEditor(
   runId: string,
-  toolCallId: string,
+  toolCallId: string | null,
   scope: { onlyBriefIds?: string[] } = {},
 ): Promise<GenerateResult> {
   const parsed = z.object({ onlyBriefIds: z.array(z.uuid()).max(LIMITS.imagesPerOwnerPerDay).optional() }).safeParse(scope);
@@ -237,13 +242,13 @@ async function openRun(supabase: Supabase, runId: string) {
 
 type GeneratePart = Extract<RunUIMessage["parts"][number], { type: "tool-generateAds" }>;
 
-async function closeApproval(supabase: Supabase, chatId: string, toolCallId: string, output: GenerateOutput | null, note: string) {
+async function closeApproval(supabase: Supabase, chatId: string, toolCallId: string | null, output: GenerateOutput | null, note: string) {
   try {
     const messages = await loadMessages<RunUIMessage>(supabase, chatId);
     const changed = messages
       .filter((m) => m.parts.some((p) => p.type === "tool-generateAds" && p.toolCallId === toolCallId))
       .map((m) => ({ ...m, parts: m.parts.map((p) => (p.type === "tool-generateAds" && p.toolCallId === toolCallId ? closePart(p, output) : p)) }));
-    if (!changed.length) return;
+    if (!changed.length && toolCallId) return;
     const said: RunUIMessage = { id: `msg-${crypto.randomUUID()}`, role: "assistant", parts: [{ type: "text", text: note }] };
     await saveMessages(supabase, chatId, [...changed, said]);
   } catch (error) {

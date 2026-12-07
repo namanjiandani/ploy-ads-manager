@@ -475,6 +475,60 @@ can wait for Generate at once.
 The image job (`src/lib/jobs/run.ts`) reads a run ad's brand from
 `ads.brand_id` and adds the run's rules to the image prompt's Rules.
 
+## The product page (R10 D1, D2, D4)
+`?view=products&product=<id>` (`src/components/workspace/products/product-page.tsx`).
+The page reads the product once (`loadProductPage`: title, price, photos,
+store link, per-image cost) and the product's runs with their artifact names
+(`loadProductRuns`, read again whenever a new run shows up). Its ads and runs
+come from the workspace's live copy (Realtime), so cards and run states move
+without a reload.
+
+1. **Header.** Back keeps the Products tab's search and filters (the tab stays
+   mounted underneath). "N approved · N to review" leaves rejected ads out.
+   **Download approved** links the brand zip with the product's approved ad
+   ids. **Create ad** opens the composer (`?create=1`).
+2. **Composer** (`product-composer.tsx`). Open when the product has no ads
+   and no run waiting, or on `?create=1`. Saved artifact chips fill the
+   fields (click again to clear); Variations shows the estimate from the
+   real per-image price; the Offer stays a "+ Add an offer" link unless Sale
+   or an artifact sets one; the reference photo defaults to the first
+   packshot and only a changed one is stored on the run. **Save as artifact**
+   saves the fields under a name. **Write briefs →** calls `startRun` with
+   the fields, then the page shows the run and its panel sends "Tell the
+   agent" (else "Write the briefs.") as the first message.
+3. **Run in review** (`run-review.tsx`). Shown while a run of this product is
+   `briefing` or `review`; the newest first, and a "N runs waiting" switcher
+   lists the others by artifact and time. The left side is the brief editor
+   (`BriefEditor` with `{ runId }`); the right is the run session
+   (`SessionPanel`, the same AI Elements chat as the ad drawer), loaded from
+   the saved chat (`loadRunSession`). The editor reloads whenever a
+   `writeBriefs` or `reviseBriefs` call finishes, so a "make it punchier"
+   turn shows in the cards.
+   - A run started on this page streams its first turn into the panel. The
+     send waits one tick: `useChat` stops its chat when unmounted, and React's
+     dev double-mount would otherwise abort it.
+   - A run started elsewhere (multi-select) is written by the server alone;
+     when its status changes the panel reads the saved chat again.
+   - **Generate / Cancel.** If the session's newest message is the waiting
+     `generateAds` approval, the buttons answer it in the chat, which resumes
+     the agent. Otherwise (the user chatted since, only the briefs that fit
+     today's limit, or nothing waits after a Cancel) `generateRunFromEditor`
+     or `cancelRunFromEditor` does the work on the server and the panel
+     reads the saved chat back. Cancel is shown only while an approval waits.
+   - **Save as artifact** (`saveRunAsArtifact`) saves the run's settings with
+     the angles now in its briefs as preferred angles and their count.
+     **Discard run** sets the run `cancelled` and drops its waiting briefs.
+4. **Ads.** Filter pills To review · Approved · Rejected · All (default To
+   review while anything is undecided, else Approved; kept in `?filter`).
+   Ads are grouped by run, newest run first, under "Run · <artifact or
+   Custom> · <date>"; ads from before runs sit under "Earlier ads". Approve
+   and Reject act from the card with an Undo toast; Reject's toast also
+   offers **Make another**: a new run from the rejected ad's run with 1
+   variation and every angle this product has used excluded. **Reject the
+   rest** (once something is approved) rejects every undecided ad that isn't
+   running, with one Undo. **More angles** starts a run from the newest run's
+   settings with the used angles excluded.
+
 ## The Approved tab
 The brand's Approved tab (R7 D7, `ads/approved-panel.tsx`) lists every
 approved ad of the brand, across campaigns, archived ones included.
