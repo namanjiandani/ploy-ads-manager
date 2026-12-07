@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { markProductRetried } from "@/lib/briefs/chat-patch";
 import { failedBriefs, writingBriefs } from "./briefs/brief-calls";
 import { BriefEditor } from "./briefs/brief-editor";
+import { ApprovedPanel } from "./ads/approved-panel";
 import { BrandKitPanel } from "./brand-kit-panel";
 import { BrandTabs, KitChip } from "./brand-tabs";
 import { usePauseTwo } from "./briefs/pause-two";
@@ -383,9 +384,15 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
               )}
               {view.kind === "kit" && <BrandKitPanel brandId={brand.id} onSaved={setKit} />}
               {view.kind === "approved" && (
-                <div className="mx-auto w-full max-w-2xl p-4 text-sm text-muted-foreground sm:p-8">
-                  Approved ads from every campaign will show here.
-                </div>
+                <ApprovedPanel
+                  brandId={brand.id}
+                  busy={chat.busy}
+                  onIterate={(campaignId, ad) => {
+                    // Spec §1.9: the ad's campaign, with the ad on the chat box.
+                    openCampaign(campaignId, "push");
+                    setAttached(ad);
+                  }}
+                />
               )}
               {view.kind === "briefs" && (
                 <BriefEditor

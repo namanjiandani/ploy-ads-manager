@@ -29,3 +29,11 @@ export type LibraryData = {
 
 /** One row of the campaign switcher. */
 export type CampaignSummary = { id: string; name: string; ads: number; approved: number; running: number };
+
+/** One card of the Approved tab (spec §1.9): an approved ad with its campaign. */
+export type ApprovedAd = LibraryAd & {
+  approved_at: string | null;
+  approved_version_no: number | null;
+  campaign: { id: string; name: string; archived: boolean };
+  product_title: string;
+};
