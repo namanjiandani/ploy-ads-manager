@@ -1284,3 +1284,12 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - The chat pane's files (chat panel, workspace chat hook, campaign switcher, ads library…) are no longer used. #165 deletes them with the rest of the campaign code.
   - Home cards: "N approved ads · M products with ads", where M counts products with any ad that isn't rejected.
 - **Why:** R10 D1, D2, D10; spec §1.1, §1.2, §3.4.
+
+## 2026-12-07: R10-4 as built (#158)
+- **Decision:**
+  - `kit-screen.tsx` replaces the setup panel: the Brand section, "Left out of your brand" and one Confirm brand kit button. The campaign section, the setup tool card and the setup panel are deleted, and so is the legacy chat's `confirmSetup` tool (no agent opens the screen any more; the kit's `draft` state does).
+  - `confirmKit` only writes a `draft` kit and returns ok when the kit is already approved, so a second Confirm is a no-op. It creates nothing else.
+  - Save as artifact saves at once, before Confirm, with the item's text as the offer and as the name (cut at a word to fit 60 characters). The user can rename it under Saved artifacts.
+  - `syncCatalogIfStale`, `refreshAvailability` and the product picker files stay: the Products tab (#162) decides what of them to keep, and #165 deletes the rest.
+- **Why:** R10 D5, D7; spec §1.4.
+- **Tested** in the running app on allbirds.com after a fresh research: "Holiday Sale Up to 60% off select styles." saved as an artifact (Saved shown, offer text in the row); Confirm brand kit landed on Products; the kit is `approved` with `confirmed_at` and `kit_updated_at`, the brand `ready`, and no campaign was created.

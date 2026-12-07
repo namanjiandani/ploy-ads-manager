@@ -220,28 +220,19 @@ follows Realtime, so it shows the current step. Its call to the research
 route finds the claim and changes nothing.
 
 ## Brand kit and setup
-**When the setup screen opens.** Research ends with the brand at
-`needs_confirmation`, and the agent's instructions tell it to sum up what it
-found and call `confirmSetup` (`src/lib/chat/tools.ts`). That tool has no
-`execute`: the call is saved in the chat with no result, the agent's turn
-ends, and the AI SDK waits for the browser to supply the result. The work
-panel (`src/components/workspace/workspace.tsx`) shows the setup screen
-whenever the brand is `needs_confirmation` (this also covers "Fill it in
-myself", where the agent never called the tool) or whenever a `confirmSetup`
-call is still waiting. Which version of the screen opens comes from the
-kit's own state (`brand_kits.kit_status`, R7 D2 and D9), never from the agent:
-the full brand check while the kit is `draft`, only the new campaign once it
-is `approved`. The tool has no `mode` input, so no chat message can reopen
-the kit editor on an approved brand. On a phone
-the app switches to the Ads tab when the screen opens. The chat and the work
-panel share one `useChat` state (`use-workspace-chat.ts`), so the panel can
-see the waiting call and answer it.
+**When the kit screen opens** (spec §1.4, pause 1, R10 D7). Research ends
+with the brand at `needs_confirmation` and the kit at `draft`. While the kit
+is a draft, the workspace (`src/components/workspace/workspace.tsx`) shows
+the research stepper during research and the kit screen after it (also
+after "Fill it in myself"). Which one comes from the kit's own state
+(`brand_kits.kit_status`, R7 D2 and D9), never from an agent: no chat opens
+it, and an approved kit never shows it again. Nothing (runs, briefs, ads)
+can start before Confirm brand kit: `createRuns` in `run-actions.ts` refuses
+while the kit is a draft.
 
-**What it shows** (`src/components/workspace/setup/`). `loadSetup` in
-`src/app/brands/[brandId]/setup-actions.ts` reads the saved kit, every
-product of the store except gift cards, research's 3 picks
-(`brand_kits.sources`), and research's product ranking (for swap
-suggestions). The form then has:
+**What it shows** (`src/components/workspace/setup/kit-screen.tsx`).
+`loadKitScreen` in `src/app/brands/[brandId]/setup-actions.ts` reads the
+saved kit, its provenance and research's set-aside items. The screen has:
 - **Brand**: logo candidates side by side plus Upload, name, colours (swatch
   plus hex), fonts (read-only), one-liner (max 120), audience (summary and
   segment chips), voice (3 adjectives, quoted sample lines), imagery style,
@@ -250,73 +241,18 @@ suggestions). The form then has:
   Inferred: check this (highlighted), Missing (empty, highlighted) or You
   (after an edit). Editing a field turns its badge to You; the words to avoid
   are always "Asked" and don't change the voice's badge.
-- **Left out of your brand**: the time-limited promotions research set aside,
-  each with "Use as this campaign's offer", which copies it into the offer.
-- **This campaign**: name (prefilled "Brand · Month"), goal, offer (empty;
-  code and end date appear once there's offer text), products and ideas per
-  product.
-- **Goal presets** (R9 D6, `src/lib/setup/goal-presets.ts`): chips Launch ·
-  Sale · Seasonal · Evergreen over the goal line. A chip writes its goal
-  sentence into the line unless the user wrote their own (then only the chip
-  changes); picking it again clears both. Sale also puts the cursor in the
-  offer. Confirm saves `campaigns.goal_preset` and the goal text; briefs read
-  only the text, as before.
-- **Products start empty** (R9 D1, intent first), unless chat named some
-  (R9 D10): the agent passes the user's words as `confirmSetup`'s
-  `products`, and `loadSetup` matches them to the catalog with
-  `matchProductNames` (`src/lib/products/match.ts`). Matches start picked; a
-  name that matched nothing starts the search box with it. The matcher drops
-  small words, stems plurals, and lets a word match the start or end of a
-  title word ("band" in "Headbands"); a title needs every word (all but one
-  for three or more), ties go to the shortest title, and an exact title wins.
-  Three ways to fill them:
-  - **What are you promoting?** (`product-search.tsx`): type, and up to 8
-    matches show (every word in the title or product type). Enter or a click
-    adds a row; the box clears and keeps focus for the next one. It's
-    focused on open on the new-campaign screen, where it's the first
-    question; on the first setup the brand fields come first.
-  - **Suggest products for me** adds 3 picks with reasons (`suggestPicks`):
-    research's picks, then research's ranking, skipping the last campaign's
-    products on a later campaign, and taking one per product type on a first
-    pass so the 3 aren't all scarves. It reads "Suggestions added" once
-    they're all in.
-  - **Browse all** opens the picker sheet (below).
-  Rows have Swap and Remove (down to none) and stop at 10. Sold-out
-  products, products already in the campaign and products with no photo
-  can't be picked; a photo under 800 px is pickable with "Small photo: the
-  ad may look soft". The hint counts "2 of up to 10 · 6 ad ideas", and "Pick
-  at least one product" shows on the field only after the user has changed
-  the list (the footer says it from the start).
-- **Ideas per product** (1–6, default 3) is saved as
-  `campaigns.ideas_per_product`, and `writeBriefs` writes that many per
-  product.
-
-**The picker sheet** (`src/components/workspace/products/picker-sheet.tsx`,
-spec §1.4b): a large dialog with the whole catalog as cards, one per product
-(gift cards are already gone). Each card has the packshot, title, price and
-one badge: "In <campaign>" (the newest other campaign that used it, from
-`loadSetup`), Bestseller, New (tagged new or published in the last 30 days,
-`src/lib/products/labels.ts`, shared with research's ranking) or On sale.
-- Search matches title, type and tags. Filter chips (Recommended = research's
-  ranking, On sale, New, Bestsellers) show a count and hide when they'd match
-  every product or none; the Type menu shows only with 2+ types. On Fiadh's
-  35 untagged products only Recommended shows.
-- Pickable products come first; sold out, no photo, already in the campaign
-  and removed ones follow, disabled with the reason. Small photos are
-  pickable with a warning.
-- Clicking cards toggles them; the footer says "3 selected · 9 ad ideas" and
-  stops at 10 products in all, after which the rest read "Up to 10
-  products". 60 cards show at first, with Show more.
-- **Add n products** appends them as rows. Swap still uses the one-pick
-  search dialog.
+- **Left out of your brand**: the time-limited promotions research set aside
+  (two shown, the rest behind Show more). Each has **Save as artifact**,
+  which saves a brand artifact (R10 D5, `createBrandArtifact`) with the item
+  as its offer, named from the item's text cut at a word to fit 60
+  characters. It then reads Saved, with where to find it (Brand kit → Saved
+  artifacts). This saves at once, before Confirm, like the logo upload.
+- A sticky footer with **Confirm brand kit**.
 
 **Checks while it's open.**
-- When it opens, `refreshAvailability` asks Shopify (`/products/<handle>.js`)
-  whether each preselected or suggested product is still in stock and saves any change. A sold
-  out card shows "Sold out" and offers the best-ranked product that's in stock.
-- Confirm is disabled, with the reason next to it, while the name, the
-  one-liner or the products are empty, a colour isn't a hex code, or a proof
-  point is blank. Missing colours are only a prompt.
+- Confirm is disabled, with the reason next to it, while the name or the
+  one-liner is empty, a colour isn't a hex code, or a proof point is blank.
+  Missing colours are only a prompt.
 - A logo that's missing or narrower than 200 px gets a notice; it isn't
   required (v1 ads don't use the logo).
 - **Upload** sends the file through a server action (PNG, JPEG or WebP, max
@@ -324,73 +260,30 @@ one badge: "In <campaign>" (the newest other campaign that used it, from
   `{owner_id}/brands/{brand_id}/logo.{ext}` in `ad-images` with the secret
   key, and adds it to the kit's candidates at once so it survives a reload.
 
-**Confirm** runs the `confirmSetup` server action as the visitor (RLS
-applies). In order: it writes the campaign (its id comes from the screen, so
-Retry rewrites the same campaign), replaces its `campaign_products` (position
-and reason), updates the kit (provenance `user` for edited fields,
-`confirmed_at`, `kit_status = 'approved'` and `kit_updated_at`), and sets the
-brand to `ready`. `kit_status` is the kit's own approval state (R7 D8):
-`draft` until this first Confirm, then `approved` for good, while
-`research_status` only says where research is. If any step fails it deletes
-the campaign again and the screen shows the error with Retry, keeping the
-edits. Then it gives every waiting `confirmSetup` call in the saved chat the
-output `{ campaignId }`. In the browser, the waiting call in the newest
-message gets the same output with `addToolOutput`, and `useChat` sends it
-straight away (`sendAutomaticallyWhen`), so the agent carries on and names
-the campaign. If the waiting call isn't in the newest message (the user
-chatted meanwhile) or there is none (after "Fill it in myself" the agent
-never opened the screen), the browser closes any older call and adds a
-`confirmSetup` call to the end of the chat, answered the same way with
-`addToolOutput`. Its id comes from the campaign id, so it can't be added
-twice. Either way the agent resumes from the tool's result `{ campaignId }`,
-not from a chat message, so it goes straight on to the briefs (next section)
-instead of opening the setup screen again.
+**Confirm brand kit** runs the `confirmKit` server action as the visitor
+(RLS applies). It updates the kit as the screen left it (provenance `user`
+for edited fields), sets `confirmed_at`, `kit_status = 'approved'` and
+`kit_updated_at`, and sets the brand to `ready`. Nothing else is created.
+The update only matches a `draft` kit, and a kit that is already approved
+returns ok without writing, so a second Confirm (another tab, a double
+click) changes nothing; later edits go through the Brand kit tab (R7 D2).
+`kit_status` is the kit's own approval state (R7 D8): `draft` until this
+Confirm, then `approved` for good, while `research_status` only says where
+research is. On a failure the screen shows the error with Retry and keeps
+the edits. On success the header gets its tabs and the workspace lands on
+Products, with the kit chip reloaded from the saved kit
+(`src/lib/kit-summary.ts`).
 
-**Cancel** (R9 D10). Once the kit is approved, a new-campaign screen the
-agent opened has Cancel, like the header button's. It gives every waiting
-`confirmSetup` call `{ cancelled: true }` (the `cancelSetupCalls` server
-action in the saved chat, and in the browser). A call in the newest message
-resumes the agent, which says in a sentence that nothing was created. The
-first setup has no Cancel: the brand needs it.
+**Leaving and coming back.** Nothing but the logo upload and saved artifacts
+is saved before Confirm, so a reload reopens the screen from the saved kit.
 
-**Chatting while it's open.** The saved call stays without a result, which
-the model provider would reject. So for the model only, the chat route gives
-a waiting call that has later messages after it a placeholder result ("still
-open"); what's saved is unchanged.
-
-**Leaving and coming back.** Nothing but the logo upload is saved before
-Confirm, so a reload reopens the screen from the saved kit and research's
-picks. The waiting tool call is in the saved chat, so the agent's turn picks
-up where it was.
-
-**Campaign-only mode** (for later campaigns, spec §1.4a): there is no Brand
-section. One line says "Using <name> kit · approved <date>", with the logo
-and swatches. The kit summary comes from `src/lib/kit-summary.ts` and is
-reloaded right after the first Confirm. `confirmSetup` reads `kit_status` on
-the server and never writes the kit once it is approved, whatever the
-browser sends. "Left out of your brand" isn't shown. Products start empty
-here too; Suggest leaves out the last campaign's products: research's picks
-that weren't in it (with research's reasons), then the best of research's
-ranking that wasn't either (reason written in code, such as "New arrival").
-A product from the last campaign only comes back if the catalog runs out.
-The name gets a
-number when the month's name is taken ("Loopy · December 2").
-
-**Catalog re-read** (R7 D6): once the campaign-only screen is up, it calls
-`syncCatalogIfStale`, so the screen never waits on the store.
-- If `brands.catalog_synced_at` is under 24 h old, nothing is fetched. The
-  Products hint says "Catalog checked 3 hours ago".
-- Otherwise `syncCatalog` (`lib/store/sync.ts`) re-reads Shopify's
-  `products.json` with the same `fetchCatalog` and upsert as research. It
-  uses no Firecrawl and no model.
-  - A product the store no longer lists is marked unavailable, not deleted.
-  - Then it stamps `catalog_synced_at`.
-- The screen swaps in the fresh catalog, so new products join the picker.
-- Picked products whose price changed get "Price changed since the last
-  check: was …", and sold-out ones get the usual Sold out badge with a Swap
-  suggestion. Nothing is swapped by itself.
-- While it runs, the hint says "Checking the catalog…". If the read fails,
-  the old rows stay and it says "Couldn't check the catalog; last checked …".
+**Still in the code for later cards.** The product picker
+(`src/components/workspace/products/picker-sheet.tsx`, `product-search.tsx`),
+`syncCatalogIfStale` (re-reads Shopify's `products.json` when the catalog is
+over 24 h old, R7 D6) and `refreshAvailability` (asks Shopify's
+`/products/<handle>.js` whether products are still in stock) no longer run
+on this screen. The Products tab (#162) decides what of them to keep; #165
+deletes the rest.
 
 ## Brand-level tabs and the Brand kit tab
 Once the kit is approved, the work panel has three tabs above it: Campaigns,

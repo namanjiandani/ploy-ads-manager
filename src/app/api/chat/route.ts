@@ -151,7 +151,7 @@ export async function POST(req: Request) {
 
 /**
  * The model's view of the history only (what's saved is unchanged): a call
- * that is still waiting for the user (a `confirmSetup` with no output, a
+ * that is still waiting for the user (a
  * `generateAds` or `proposeStandingNote` approval with no answer, an
  * `askUser` nobody clicked), followed by later messages (the
  * user chatted while the screen was open), gets a placeholder result. A tool
@@ -166,9 +166,7 @@ function closeWaitingCalls(messages: ChatUIMessage[]): ChatUIMessage[] {
       parts: m.parts.map((p) => {
         if (!isWaiting(p)) return p;
         const note =
-          p.type === "tool-confirmSetup"
-            ? "The setup screen is still open; the user hasn't confirmed yet."
-            : p.type === "tool-askUser"
+          p.type === "tool-askUser"
               ? "The user didn't pick an option; their next message is the answer."
               : p.type === "tool-proposeStandingNote"
                 ? "The note card is still in the chat; the user hasn't clicked Save or Don't save. Nothing is saved yet."
@@ -196,7 +194,6 @@ function markAttachedAds(messages: ChatUIMessage[]): ChatUIMessage[] {
 
 function isWaiting(p: ChatUIMessage["parts"][number]): boolean {
   return (
-    (p.type === "tool-confirmSetup" && p.state === "input-available") ||
     (p.type === "tool-generateAds" && p.state === "approval-requested") ||
     (p.type === "tool-askUser" && p.state === "input-available") ||
     (p.type === "tool-proposeStandingNote" && p.state === "approval-requested")

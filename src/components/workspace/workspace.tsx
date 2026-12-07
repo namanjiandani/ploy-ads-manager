@@ -14,7 +14,7 @@ import { KitChip } from "./brand-tabs";
 import { ProductPage } from "./products/product-page";
 import { ProductsTab } from "./products/products-tab";
 import { ResearchPanel } from "./research-panel";
-import { SetupPanel } from "./setup/setup-panel";
+import { KitScreen } from "./setup/kit-screen";
 import { BrandLiveProvider, useBrandLiveState } from "./use-brand-live";
 import { useLiveBrand } from "./use-live-brand";
 import { useWorkspaceUrl, type WorkspaceView } from "./use-workspace-url";
@@ -91,15 +91,8 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
         <main className="min-h-0 flex-1 overflow-y-auto bg-muted/30 text-base">
           {!approved && (status === "researching" || status === "research_failed") && <ResearchPanel brand={brand} />}
           {!approved && status !== "researching" && status !== "research_failed" && (
-            // Pause 1 (spec §1.4). R10-4 (#158) makes this the kit-only screen.
-            <SetupPanel
-              brandId={brand.id}
-              mode="brand_and_campaign"
-              kit={kit}
-              onEditKit={() => {}}
-              chatBusy={false}
-              onConfirmed={onKitConfirmed}
-            />
+            // Pause 1 (spec §1.4, R10 D7).
+            <KitScreen brandId={brand.id} onConfirmed={onKitConfirmed} />
           )}
           {approved && url.view === "products" && !url.product && <ProductsTab brandId={brand.id} onOpen={(id) => url.go({ product: id })} />}
           {approved && url.view === "products" && url.product && (

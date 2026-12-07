@@ -1,5 +1,4 @@
 // The agent's tools (spec §4.2). Research runs from its own route (§5.4).
-// E4 has `confirmSetup`,
 // E5 `writeBriefs` and `generateAds`, E8 `editAd`, `regenerateAd` and
 // `askUser`, E9 `proposeStandingNote`.
 import "server-only";
@@ -19,28 +18,6 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 /** `source`: the user's message a standing note comes from (E9); empty when validating saved messages. */
 export function chatTools(supabase: Supabase, brandId: string, source: NoteSource = NO_SOURCE) {
   return {
-    // Pause 1 (spec §2.1): no `execute`. The client shows the setup screen,
-    // saves it with a server action on Confirm, then gives this call its
-    // output with `addToolOutput({ campaignId })`.
-    confirmSetup: tool({
-      description:
-        "Open the setup screen in the work panel, then wait for the user to click Confirm. Call it right after researchStore succeeds, or when the user asks for a new campaign. The app decides what the screen shows: the brand kit and first campaign while the kit is a draft, only the new campaign once the kit is approved. It returns { campaignId } once the user confirms, or { cancelled: true } if they close a new-campaign screen. Call it at most once per turn.",
-      // R7 D9: no `mode`. The screen follows brand_kits.kit_status, so the
-      // model can't reopen the kit editor on an approved brand. Saved calls
-      // from before still carry `mode`; the object strips it when validating.
-      inputSchema: z.object({
-        brandId: z.string().describe("The brand id from your instructions"),
-        products: z
-          .array(z.string())
-          .max(LIMITS.productsPerCampaign.max)
-          .optional()
-          .describe(
-            "Products the user named for this campaign, in their words (e.g. 'silky scarf'). The screen preselects the matches for the user to confirm. Omit when they named none",
-          ),
-      }),
-      outputSchema: z.object({ campaignId: z.string().optional(), cancelled: z.boolean().optional() }),
-    }),
-
     // R9 D10: no execute. The work panel opens the picker sheet on the
     // campaign with the named products selected; the user's Add (or close)
     // is the output. The agent never adds products without the screen.
