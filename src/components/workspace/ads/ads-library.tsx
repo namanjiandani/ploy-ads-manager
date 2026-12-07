@@ -634,7 +634,7 @@ function RemoveProductDialog({
     <Dialog open={!!product} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Remove {product?.title} from this campaign?</DialogTitle>
+          <DialogTitle className="pr-6">Remove {product?.title} from this campaign?</DialogTitle>
           <DialogDescription>
             {[
               approved > 0 && `${plural(approved, "approved ad")} stay${approved === 1 ? "s" : ""} approved and in the download.`,
