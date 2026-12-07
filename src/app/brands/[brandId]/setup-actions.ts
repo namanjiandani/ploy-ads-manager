@@ -309,6 +309,9 @@ export async function confirmSetup(raw: ConfirmInput): Promise<{ ok: true; campa
         proof_points: kit.proof_points as unknown as NonNullable<Json>,
         provenance: provenance as unknown as NonNullable<Json>,
         confirmed_at: now,
+        // R7 D8: the first Confirm approves the kit for good.
+        kit_status: "approved",
+        kit_updated_at: now,
       })
       .eq("brand_id", input.brandId);
     if (kitError) return fail("kit save", kitError);

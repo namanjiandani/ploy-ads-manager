@@ -132,7 +132,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     return;
   }
   finish("catalog", "done", `Catalog: ${productsCount} products${onSale ? `, ${onSale} on sale` : ""}`);
-  await setStep(supabase, brandId, { research_step: "branding" });
+  await setStep(supabase, brandId, { research_step: "branding", catalog_synced_at: new Date().toISOString() });
   yield snapshot({ productsCount });
 
   // --- brand look: Firecrawl + logo candidates, in parallel ---------------
@@ -408,6 +408,8 @@ async function setStep(
     research_status?: "researching" | "needs_confirmation" | "research_failed";
     research_error?: string | null;
     research_warnings?: string[];
+    /** R7 D6: the catalog step's full read of products.json. */
+    catalog_synced_at?: string;
   },
 ) {
   const { error } = await supabase.from("brands").update(patch).eq("id", brandId);
