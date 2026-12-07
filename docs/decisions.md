@@ -1293,3 +1293,15 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - `syncCatalogIfStale`, `refreshAvailability` and the product picker files stay: the Products tab (#162) decides what of them to keep, and #165 deletes the rest.
 - **Why:** R10 D5, D7; spec §1.4.
 - **Tested** in the running app on allbirds.com after a fresh research: "Holiday Sale Up to 60% off select styles." saved as an artifact (Saved shown, offer text in the row); Confirm brand kit landed on Products; the kit is `approved` with `confirmed_at` and `kit_updated_at`, the brand `ready`, and no campaign was created.
+
+## 2026-12-07: R10-6 as built (#160)
+- **Decision:**
+  - The ad's drawer posts `{ adId, message }`; the route finds or creates the ad's chat, then runs the same session turn as a run. The browser never needs a chat id before the first message, and two first messages at once share one chat (`chats.ad_id` is unique). Spec §4.1 updated.
+  - `sessionTurn` handles both kinds with one code path; each kind supplies its instructions, tools, waiting-call notes and approvals. The ad kind also records `clarify` feedback after the reply is saved.
+  - The ad session's tools are bound to the ad: `editAd` and `regenerateAd` take no `adId`. `proposeStandingNote` is brand-wide only (R10 D6).
+  - "Make them all warmer" in an ad session: the agent says this chat changes only this ad and offers a brand note if it reads as a rule (spec §2.2). The legacy chat's "confirm, then edit each ad" path is not carried over.
+  - The approved-ad refusal stays in the tools (E7's `startEdit`, `startRegenerate`), and the instructions show the review state so the agent says "Unapprove first" without calling a tool.
+  - Edit and clarify feedback rows now carry `brand_id` (regenerate and note rows already did).
+  - The legacy brand chat loses `metadata.adId` attaching and `markAttachedAds`; the campaign UI that set them is no longer mounted (#161), and #165 deletes the rest.
+- **Why:** R10 D2, D6; spec §2.2, §4.1, §4.2.
+- **Tested** against the dev server by posting `{ adId, message }` from the app's own tab on loopycases.com run ads: "make it pop" → askUser, chat created, `clarify` row with `brand_id`; "Brighter, bolder colours" → editAd, v2 (edit) with its feedback row; "show it in someone's hand on a sunny beach" → regenerateAd, rewritten brief, v2 (regenerate); "never say matte in any ad" → proposeStandingNote card waiting; "make all the other ads warmer too" → this-ad-only reply; an ad approved via SQL → "Click Unapprove first", and when pushed to call editAd the tool refused with the Unapprove message (approval reverted after). A run session turn still answered as before. 2 images.

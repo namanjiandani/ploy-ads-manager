@@ -889,41 +889,48 @@ own ads.
 with this ad attached (next section).
 
 ## Feedback routing
-**Attaching an ad.** Clicking a card opens its drawer and also attaches the ad
-to the chat input as a chip ("Loopy Leopard · Problem-solution", × to detach).
-The next message carries it in its metadata (`{ adId, adLabel }`), and the
-chip shows on that message in the history. The drawer's Feedback box sends its
-text the same way. The chip clears once a message is sent.
+**The ad session** (R10 D2, `src/lib/chat/ad-session.ts`). Every ad has its
+own chat, so feedback is never "attached": the session is bound to the ad.
+The browser posts `{ adId, message }` to `POST /api/chat`. The route finds
+the ad's chat, or creates it on the first message (`findOrCreateAdChat` in
+`src/lib/chat/session-turn.ts`; `chats.ad_id` is unique, so two first
+messages at once share one chat), then runs the same session turn as a run.
 
-**What the agent sees.** The chat route validates the metadata, reads the ad
-by `adId` (as the visitor, and only if it belongs to this brand) and adds an
-"Attached ad" block to that turn's instructions: product, campaign, status
-(approved, updating, warning), the brief (angle, headline, button, price
-shown, scene) and the current version (number, kind, what it was asked).
-When the agent resumes after a quick reply, it still sees the ad from the
-user's last message.
+**What the agent sees.** Each turn reads the ad again (as the visitor, RLS)
+and puts it in the instructions: the product and price, the review state
+(waiting for review, approved and locked, rejected, failed, updating), any
+text warning or error, the brief (angle, headline, button, price shown,
+scene), every version (number, kind, the words that made it, which one is
+shown), and the run it came from (goal, offer, rules, saved artifact). Brand
+notes and the kit's state are there too.
 
-**Routing.** The rules, with examples, are in the agent's fixed instructions
-(`src/lib/chat/instructions.ts`):
+**Tools bound to the ad.** `editAd`, `regenerateAd`, `proposeStandingNote`
+(always brand-wide) and `askUser`. None takes an ad id, so a session can't
+change another ad.
+
+**Routing.** The rules, with examples, are in the ad session's fixed
+instructions:
 - A local change (headline or button text, colour, light, "warmer", a less
   busy background, removing an object) → `editAd`.
 - A concept change (a new scene, pose, setting or lead message: "show it in
   someone's hand", "lead with the sale") → `regenerateAd`.
 - Unclear ("make it pop") → `askUser` with 2-3 concrete options.
-- Several ads ("make them all warmer") → `askUser` to confirm which and how
-  many, then one `editAd` per ad, skipping approved and updating ones.
+- Other ads ("make them all warmer") → the agent says this chat changes only
+  this ad, and offers a brand note if it reads as a rule.
 - A rule for later ads ("never say…", "no dark backgrounds") →
   `proposeStandingNote` (next section), plus an edit or regenerate if the
   user also asked to fix this ad.
-- An approved ad → the agent says to unapprove it first.
+- An approved ad → the agent says to click Unapprove first; if it calls a
+  tool anyway, the tool refuses with "This ad is approved. Unapprove it to
+  make changes."
 
 **`editAd`** (`editAdForAgent` in `src/lib/chat/ad-feedback.ts`) checks the
-ad is in this brand. If the edit changes the headline or button, the agent
+ad is in this brand (`ads.brand_id`). If the edit changes the headline or button, the agent
 also passes the new text; it is checked like the drawer fields (length,
 words, avoid list) and goes into the edit's brief, so the text check expects
 it. Then it is E7's `startEdit`: refused if approved or a job is running,
 daily cap, a `feedback` row (`source: 'chat'`, `route: 'edit'`, the user's
-words), and one `edit` job on the model that made the current image.
+words, `brand_id`), and one `edit` job on the model that made the current image.
 
 **`regenerateAd`** (`startRegenerate`, `src/lib/jobs/regenerate.ts`) makes the
 same checks, then asks the briefs model (with the text fallback) to rewrite
@@ -944,8 +951,8 @@ regenerate.
 **`askUser`** has no `execute`. The chat shows the question with one button
 per option; a click gives the call its answer, which resumes the agent. If
 the user types instead, the options grey out and the typed message is the
-answer. When the user's message had an ad attached, it is saved in
-`feedback` with `route: 'clarify'`.
+answer. When the agent answers a new message with a question, that message
+is saved in `feedback` with `route: 'clarify'` and the ad's `brand_id`.
 
 **Where it shows.** The chat shows "Edit: Change only …" or "New brief:
 "…"" with the new scene, or the reason a tool refused. The card shows
@@ -977,8 +984,7 @@ resumes the agent, and the tool runs (`saveStandingNote`,
 `src/lib/notes/notes.ts`), as the visitor:
 1. If the same note (kind, text in any case, scope) is already active, it
    returns that one.
-2. When a campaign is known (the note's, else the attached ad's, else the
-   open one), the user's message is stored in `feedback` with route
+2. The user's message (with the ad, in an ad session) is stored in `feedback` with route
    `standing_note`, and the note's `feedback_id` points to it.
 3. The note is saved as `active` in `standing_notes` (`campaign_id` null for
    brand-wide).
