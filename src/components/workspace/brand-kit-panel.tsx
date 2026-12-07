@@ -10,6 +10,7 @@ import { kitStatusLine, type KitSummary } from "@/lib/kit-summary";
 import type { KitDraft } from "@/lib/setup/types";
 import type { RefreshResult } from "@/lib/research/refresh";
 import { KitRefreshDiff } from "./kit-refresh";
+import { SavedArtifacts } from "./artifacts/saved-artifacts";
 import { NotesList } from "./notes-list";
 import { BrandSection } from "./setup/brand-section";
 import { cleanKit, useKitForm } from "./setup/use-kit-form";
@@ -194,7 +195,8 @@ function KitForm({
           <BrandSection brandId={brandId} kit={form.kit} update={form.update} badge={form.badge} errors={form.errors} />
         </fieldset>
 
-        <NotesList brandId={brandId} hideWhenEmpty heading={<h2 className="font-semibold">Notes</h2>} />
+        <NotesList brandId={brandId} heading={<h2 className="font-semibold">Brand notes</h2>} />
+        <SavedArtifacts brandId={brandId} />
       </div>
 
       {editing && (

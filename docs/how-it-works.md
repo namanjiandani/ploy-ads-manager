@@ -455,6 +455,28 @@ From the new-campaign screen, the kit line's **Edit** shows the Brand kit tab
 over the screen. The screen stays mounted (hidden), so campaign edits
 survive **Back to the new campaign**.
 
+### Saved artifacts (R10 D5)
+A saved artifact (`ad_artifacts`) is a reusable Create ad setup: a name, a
+goal preset and goal line, an offer (text, code, end date), the number of
+variations, preferred angles (used first, in order) and rules (extra
+direction for the briefs and images of the runs that use it).
+- **Where they live**: Brand kit tab → Saved artifacts, under Brand notes.
+  Each row shows summary pills and "Used on N products" (distinct products
+  of the runs that used it). **+ New artifact** and **Edit** open the same
+  form; **Archive** sets `archived_at` (soft delete).
+- **Code**: `src/lib/artifacts/schema.ts` holds the zod schema shared by the
+  form, the composer and the agent (`runSettingsSchema`, plus `name` for an
+  artifact), and the pills. `src/lib/artifacts/store.ts` reads and writes
+  them as the visitor (RLS); the server actions are
+  `src/app/brands/[brandId]/artifact-actions.ts`. The form's fields
+  (`src/components/workspace/artifacts/settings-fields.tsx`) are the ones the
+  composer uses too.
+- **Names** are unique among the brand's active artifacts, ignoring case and
+  outer spaces (a partial unique index). A clash comes back as "There's
+  already a saved artifact called …".
+- Runs copy an artifact's settings when they start, so editing or archiving
+  one never changes past runs, briefs or ads.
+
 ## The Approved tab
 The brand's Approved tab (R7 D7, `ads/approved-panel.tsx`) lists every
 approved ad of the brand, across campaigns, archived ones included.
