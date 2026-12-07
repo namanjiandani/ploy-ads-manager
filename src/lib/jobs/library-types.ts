@@ -17,6 +17,8 @@ export type LibraryAd = {
   angle: AdAngle | null;
   headline: string | null;
   image_url: string | null;
+  /** When the current version was made; null for a version seen live in this tab (R7 D4: it can't be older than the kit). */
+  version_created_at: string | null;
 };
 
 export type LibraryData = {

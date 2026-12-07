@@ -46,6 +46,7 @@ export function AdsLibrary({
   onFeedback,
   onBatchDone,
   attachedId,
+  kitUpdatedAt = null,
 }: {
   brandId: string;
   /** The open campaign; null shows the newest. */
@@ -61,6 +62,8 @@ export function AdsLibrary({
   onFeedback: (ad: AttachedAd, text: string) => void;
   /** Every running ad has settled: the chat says so in one line (R6 §3). */
   onBatchDone?: (counts: { ready: number; failed: number }) => void;
+  /** The kit's last approved edit (R7 D4): ready ads made before it say "Older kit". */
+  kitUpdatedAt?: string | null;
   /** The ad attached to the next chat message, ringed in the grid. */
   attachedId: string | null;
 }) {
@@ -233,6 +236,7 @@ export function AdsLibrary({
                         now={now}
                         pending={!!pending[ad.id]}
                         attached={ad.id === attachedId}
+                        olderKit={isOlderKit(ad, kitUpdatedAt)}
                         onRetry={() => void act(ad.id, retryAd)}
                         onDismiss={() => void act(ad.id, dismissAdError)}
                         onOpen={() => {
@@ -303,4 +307,16 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
   const next = { ...record };
   delete next[key];
   return next;
+}
+
+/** R7 D4: a ready, unapproved ad whose current version predates the kit's last edit. */
+function isOlderKit(ad: LibraryAd, kitUpdatedAt: string | null): boolean {
+  return (
+    !!kitUpdatedAt &&
+    ad.status === "ready" &&
+    !ad.approved_version_id &&
+    !!ad.version_created_at &&
+    // Parsed: the database and the browser write ISO strings differently.
+    Date.parse(ad.version_created_at) < Date.parse(kitUpdatedAt)
+  );
 }

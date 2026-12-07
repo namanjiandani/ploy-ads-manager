@@ -651,3 +651,16 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - A separate read-only rendering of every kit field. That is a second copy of the form to keep in sync; the disabled fieldset shows the same fields.
   - Unmounting the setup screen while the kit is open. It would lose the campaign edits.
+
+## 2026-12-06: R7-4 older-kit label and the Regenerate offer, as built (#99)
+- **Decision:**
+  - **Label.** `LibraryAd` gains `version_created_at`, read from the current version. `AdsLibrary` takes the kit's `kit_updated_at`. A card is "Older kit" when it is ready, not approved, and its version predates the edit. Times are compared with `Date.parse`, because the database and the browser format ISO strings differently. A version seen live over Realtime has `version_created_at = null` and never counts as older.
+  - **Offer.** Only after a save in the Brand kit tab, which then calls `listOlderKitAds`, brand-wide across campaigns. If the count is above 0, one line offers "Regenerate N" or "Not now".
+  - **Regenerate.** `regenerateOlderKitAds` calls the existing `startRegenerate` once per ad, in parallel, with fixed feedback: "The brand kit was updated. Bring this ad in line with it (voice, default button text, colours) and keep the same concept and scene." Approved, updating and over-limit ads are refused per ad and reported.
+- **Why:** R7 D4. Reusing the agent's regenerate path means the brief is rewritten against the new kit (`rewriteBrief` reads the kit) with the same guards.
+- **Known gaps:**
+  - The feedback row is stored with `source = 'chat'`. `startRegenerate` hard-codes it, and the check constraint allows only chat or field.
+  - Not exercised with rendered ads in testing: image generation was blocked in this session. The save path and the zero-ads case were checked in the browser.
+- **Rejected:**
+  - Showing the offer every time the tab opens. It nags; the card label already marks the ads.
+  - An `edit` job per ad. Kit changes such as voice or the CTA need the brief rewritten, not a pixel edit.
