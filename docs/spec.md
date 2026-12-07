@@ -148,9 +148,10 @@ offer". This makes the Loopy holiday-leak fix [S1, S3] visible.
 | Field | Control |
 |---|---|
 | Campaign name | Text, prefilled, e.g. "Loopy · December" |
-| Goal | Optional text, e.g. "Holiday gifting" |
+| Goal | Optional. Preset chips **Launch · Sale · Seasonal · Evergreen** fill an editable goal line; Sale opens the offer fields. Stored as `goal_preset` plus `goal` [R9 D6] |
 | Offer | Optional and **empty by default**: text, code, end date [D1.4] |
-| Products | 3 suggested product cards (packshot, title, price with sale price, one-line reason such as "On sale: $27.99, was $39.99"). Each has **Swap**, which opens a searchable catalog picker. **Add product** goes up to 5, and **Remove** goes down to 1 |
+| Products | **Intent first** [R9 D1]. Products named in chat are preselected, with no others. Otherwise the field starts **empty**, with **"What are you promoting?"** (search, focused, adds a row per pick) and **Suggest products for me** (fills 3 picks, each with a one-line reason). A row shows packshot, title, price with sale price and the reason if suggested, with **Swap** and **Remove**. **Browse all** opens the picker sheet (§1.4b). 1 to 10 products [R9 D4] |
+| Ideas per product | 1–6, default 3: how many briefs each product gets [R9 D5] |
 
 The **Confirm** button reads "Looks right: write briefs".
 
@@ -160,6 +161,7 @@ The **Confirm** button reads "Looks right: write briefs".
 | A required field is empty (name, one-liner, at least 1 product) | Confirm is disabled and the field is marked |
 | A colour is missing (Firecrawl skipped) | Highlighted, with a "Pick colours" prompt. Not required |
 | A suggested product sold out since research | Its card shows "Sold out" and a swap suggestion |
+| Chat named a product that doesn't match the catalog | The field starts empty with the search prefilled with that name [R9 D10] |
 | Saving fails | Inline error with Retry. The form keeps the user's edits |
 
 ### 1.4a New-campaign screen (approved kit, pause 1) [R7 D2, D3, D6]
@@ -169,8 +171,10 @@ Opened by **New campaign** (Home card or workspace header) or by the agent's
 - Eyebrow "New campaign". No "Step n of 3".
 - One kit line: "Using **<name>** kit · approved <date> · Edit". Edit opens
   the Brand kit tab (§1.8). Coming back keeps the campaign edits.
-- **This campaign**: the same fields as §1.4 (name, goal, offer, products),
-  prefilled with fresh picks that avoid the last campaign's products.
+- **This campaign**: the same fields as §1.4 (name, goal, offer, products,
+  ideas per product). Products follow intent first (§1.4, R9 D1);
+  **Suggest products for me** avoids the last campaign's products and
+  varies product types.
 - Products show "Catalog checked <relative time>".
   - If `brands.catalog_synced_at` is over 24 h old, the catalog is re-read in
     the background when the screen opens (Shopify `products.json`; no
@@ -182,6 +186,31 @@ Opened by **New campaign** (Home card or workspace header) or by the agent's
   and **Write briefs →**.
 - Clicking New campaign while the kit is `draft` opens §1.4 instead, with the
   line "Approve your brand kit first. You'll only do this once."
+
+### 1.4b Product picker sheet [R9 D2, D3]
+
+Opened by **Browse all** on the setup and new-campaign screens, and by
+**Add products** on the campaign page (§1.6). A sheet over the work panel.
+- **Grid of product cards**, one per product, never per variant: packshot,
+  title, price with compare-at struck, and one badge (Bestseller, New, On
+  sale, or "In <campaign>" if used before). Click toggles; selected cards show
+  a check.
+- **Search** over title, type and tags. **Filter chips**: Recommended · On
+  sale · New · Bestsellers, plus a **Type** menu from `product_type`. A chip
+  hides when it would match everything or nothing, so a 6-product store
+  shows only the grid.
+- Large catalogs page at 60, with **Show more**. Every product read uses
+  `.range()` paging.
+- **Footer:** "3 selected · 9 ad ideas" and **Add 3 products**. At 10, the
+  rest disable with "Up to 10 products".
+- **Unsuitable products** [R9 D3]:
+  - Gift cards (`product_type` or a tag matching "gift card") and products
+    the store dropped are hidden.
+  - Sold out and no photo: shown, disabled, with that reason.
+  - Largest image under 800 px on its long side: pickable, with "Small photo:
+    the ad may look soft".
+  - Products already in the campaign: disabled, "In this campaign".
+    Removed ones show **Put back**.
 
 ### 1.5 Brief editor (pause 2, blocking)
 
@@ -197,11 +226,22 @@ right", with **Generate** and **Cancel**.
   - a price line, read-only and formatted in code from Shopify, with a
     "Show price" toggle
   - the scene, max 700 characters
+  - **Photo**: a thumbnail with **Change**, listing the product's images;
+    writes `briefs.reference_image_url` [R9 D2]
+  - **Rewrite**: one brief rewritten by the model, the same path as the chat
+    regenerate [R9 D5]
   - **Remove**
 - Per product: **Add angle**, a menu of the angles allowed and not yet used,
-  up to 6 [D1.7]. Remove works down to 1.
+  up to 6 [D1.7], and **Write my own**: an empty brief with an angle picker,
+  checked by the same rules [R9 D5]. Remove works down to 1.
+- Opened after **Add products** (§1.6), it shows only the new products'
+  briefs [R9 D8].
 - Totals bar: "9 ads · about 30 s · about $0.53". The cost is per-image price
   × 1.2 [D1.2, S2].
+- Above **12 ads**, or when the batch would pass what's left of today's
+  limit, Generate asks first: "This makes 30 ads, about $1.80, and uses 30
+  of 41 left today." Over the limit it offers to generate what fits
+  [R9 D4].
 - **Generate** approves the tool call. **Cancel** denies it, and the agent asks
   what to change.
 - Edits save as the user types (debounced server action on `briefs`). Approval
@@ -221,8 +261,15 @@ A grid of 9:16 cards for the current campaign, grouped by product. Filters:
 ads. Cards update live through Realtime on `ads` (§3.4).
 
 **Progress** [R8 D2]: the campaign bar says "4 of 9 reviewed · 3 approved"
-(rejected ads count as reviewed). Each product header says "1 approved · 2
-to review".
+(rejected ads count as reviewed), plus "N drawing" while a batch runs
+[R9 D4]. Each product header says "1 approved · 2 to review".
+
+**Jump bar** [R9 D7]: from 4 products up, a row under the filters with one
+chip per product (thumbnail, "approved/total"); clicking scrolls to it.
+
+**Add products** [R9 D8]: on the campaign bar. Opens the picker sheet
+(§1.4b); the agent writes briefs only for the new products (pause 2 with just
+those). Existing ads are untouched.
 
 **Deciding** [R8 D1, D3]:
 - Each ready card has ✓ **Approve** and ✕ **Reject**: always visible on
@@ -457,6 +504,8 @@ route `standing_note`, and the note's `feedback_id` points to it (E9).
 - **Campaign-specific tone or rules** use a campaign-scoped standing note
   (§2.3). There are no per-campaign kit overrides [R7 D5].
 - **Reject, Reject the rest, Remove from campaign, Done** (§1.6) [R8 D1–D6].
+- **Add products** (§1.6) [R9 D8]. Products can be reused across campaigns;
+  the picker badges "In <campaign>".
 - **More for a product**: `writeBriefs` with `excludeAngles` set to the angles
   that product already has in this campaign, then pause 2. If every allowed
   angle has been used, the agent says so and offers to repeat angles with new
@@ -552,13 +601,16 @@ overwritten [D1.4].
 | `brand_id` | uuid | |
 | `name` | text | |
 | `goal` | text null | |
+| `goal_preset` | text null | launch, sale, seasonal or evergreen [R9 D6] |
+| `ideas_per_product` | smallint | Default 3, 1–6 [R9 D5] |
 | `offer` | jsonb null | `{ text, code?, ends_at? }`. The `offer` angle is allowed only when this is set [D1.7] |
 | `archived_at` | timestamptz null | Null = active. Set by Archive (§2.4) [R7 D8] |
 
 **`campaign_products`**: primary key (`campaign_id`, `product_id`); also
 `position` int, `reason` text (the agent's one-line reason; null if the
-user picked the product), and `removed_at` timestamptz null: set by Remove
-from campaign, cleared by Undo [R8 D5].
+user picked the product), `removed_at` timestamptz null: set by Remove
+from campaign, cleared by Undo [R8 D5], and `added_at` timestamptz (when it
+joined or was put back) [R9 D9].
 
 **`briefs`**: one per ad concept. Mutable; ad versions keep a snapshot.
 
@@ -791,7 +843,8 @@ a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
 | Tool | Input | Output | Model | Pause | Failure behaviour |
 |---|---|---|---|---|---|
 | `researchStore` | `{ brandId }` | `{ ok, productsCount, kitFieldsMissing[], suggestedProductIds[], warnings[] }`, streamed as preliminary results, one per step (`async *` execute) | `research` (+ text fallback) | none | See §1.3. Shopify failure after detection: `ok: false` with a reason, and the agent offers Retry. Firecrawl failure: skip and warn. Model failure: fallback, then `ok: false` with a "fill it in myself" option. Never throws to the chat |
-| `confirmSetup` | `{ brandId }` (R7 D9: `mode` dropped. The screen comes from `brand_kits.kit_status`: §1.4 while `draft`, §1.4a once `approved`; the server action saves kit fields only while `draft`) | Client output: `{ campaignId }` | none | **Pause 1** (no `execute`) | If the user leaves, the call stays open. Reopening the workspace shows the setup screen again from the saved state |
+| `confirmSetup` | `{ brandId, products?: string[] }` (R9 D10: names the user said in chat; the server matches them to the catalog and the screen preselects them. R7 D9: `mode` dropped. The screen comes from `brand_kits.kit_status`: §1.4 while `draft`, §1.4a once `approved`; the server action saves kit fields only while `draft`) | Client output: `{ campaignId }` | none | **Pause 1** (no `execute`) | If the user leaves, the call stays open. Reopening the workspace shows the setup screen again from the saved state |
+| `addProducts` | `{ campaignId, products: string[] }` [R9 D10] | Client output: `{ added: productId[] }` | none | Pause (no `execute`): opens the picker sheet (§1.4b) with the matched products selected | Unmatched names leave the search prefilled. The agent never adds products without the sheet |
 | `writeBriefs` | `{ campaignId, productIds?, perProduct = 3, excludeAngles? }` | `{ briefIds[], perProduct: [{ productId, angles[], error? }] }` | `briefs` (+ text fallback) | none | Runs per product in parallel. A product whose call fails twice (primary, then fallback) returns an `error` and the others continue. Code checks (§4.3) reject a bad brief, and the model rewrites it once |
 | `generateAds` | `{ campaignId }` (E5: `briefIds` dropped, see decisions.md) | `{ adIds[], perProduct: [{ title, ads }], summary }`, returned straight away | none (starts jobs) | **Pause 2** (`toolApproval: 'user-approval'`) | Reads the campaign's `proposed` briefs from the database after approval. Checks the daily limit (§6.4) before creating anything. If starting a job fails, that ad is marked `failed` with Retry and the rest go ahead |
 | `editAd` | `{ adId, instruction, feedbackText, headline?, cta? }` (E8: `feedbackText` required; `headline`/`cta` carry the new text when the edit changes it, so the text check expects it; see decisions.md) | `{ jobId }` | The image model that made the current version | none | Refused if the ad is approved ("Unapprove it first") or a job is running. Job failures as in §4.4 |
@@ -1045,7 +1098,9 @@ drawer's overlay and `/safe-area`.
 ```ts
 export const LIMITS = {
   briefsPerProduct: { default: 3, min: 1, max: 6 },        // [D1.7]
-  productsPerCampaign: { suggested: 3, min: 1, max: 5 },   // [D2.1]
+  productsPerCampaign: { suggested: 3, min: 1, max: 10 },  // [D2.1, R9 D4]
+  confirmAdsAbove: 12,                                     // Generate asks first [R9 D4]
+  smallPhotoPx: 800,                                       // warn below, long side [R9 D3]
   headlineMaxChars: 40, ctaMaxChars: 20, ctaMaxWords: 4, sceneMaxChars: 700, // [S3]
   oneLinerMaxChars: 120, proofPointsMax: 5,                // [R3]
   ocrAttempts: 2,                                          // [D1.1]
@@ -1076,7 +1131,9 @@ The existing ones (CLAUDE.md), plus:
 | Teams | Not planned. Email and password accounts are in (§3.5) [R7 D10, revised] |
 | Kanban view, ratings, multi-reviewer approval, permanent delete of ads | Not planned [R8] |
 | An agent tool that rejects ads | Not planned [R8] |
-| Add a product to an existing campaign | Follow-up issue [R8 D5] |
+| Product collections as a picker filter | Not stored; needs `/collections.json` [R9 D2] |
+| "Apply this note to the other briefs" | Cut from v1 [R9 D10] |
+| Goal presets steering angle choice | Cut from v1; presets only fill the goal text [R9 D6] |
 | Per-campaign kit overrides (tone, colours) | Campaign-scoped notes instead [R7 D5] |
 | Kit version history or rollback | A timestamp only [R7 D4] |
 | A library across brands; a brand switcher in the workspace | Not planned [R7 D7, D10] |

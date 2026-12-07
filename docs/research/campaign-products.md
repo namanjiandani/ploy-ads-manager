@@ -11,6 +11,16 @@ product gets, and what happens when products change later (#125)? This
 must fit R7 (brand → kit, campaigns, Approved library) and R8 (review
 states, Remove from campaign).
 
+> **Outcome (2026-12-07):** the owner accepted D2–D10 as recommended. D1
+> changed after the owner asked what evidence supports suggesting 3 products
+> rather than 1. None does: 3 came from our own D2.1 (5 Dec) judgement, and
+> the research shows tools either take what the user names (Meta, Google) or
+> offer a "best sellers" mode next to hand-picking (Klaviyo). D1 is now
+> **intent first**: products named in chat are preselected; otherwise the
+> field starts empty with "What are you promoting?" search and a "Suggest
+> products for me" button that fills 3 with reasons. Logged as R9 D1–D10 in
+> `docs/decisions.md`, `docs/note.md` and `docs/spec.md`.
+
 **Owner's starting position:** starting a campaign opens a product picker,
 add as many products as you like, 3 briefs per product on different hooks,
 and an open question on how many to preselect (0, 1 or 3).
@@ -121,7 +131,10 @@ and an open question on how many to preselect (0, 1 or 3).
    1000 rows. Inferred from code, not tested.
 6. **Gift cards aren't filtered.** A gift card with a packshot can be picked.
 7. **Low-resolution images aren't flagged**, though width and height are stored.
-8. **The ad count and cost aren't shown before Generate.**
+8. **No confirm step for big batches.** The brief editor already shows
+   "9 ads · about 30 s · about $0.53" next to Generate
+   (`brief-editor.tsx:274, 322`), but nothing asks first above some size or
+   says how much of the daily cap it uses.
 
 ---
 
