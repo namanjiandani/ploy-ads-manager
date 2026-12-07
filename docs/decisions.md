@@ -927,3 +927,11 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - **Switcher label:** "Done · 4 approved", or "3 to review · 2 approved · 1 rendering". "2 briefs waiting" shows before any ad exists.
   - **Done card:** sits above the filters. It shows the approved ads as thumbnails per product, with **Download (n)**, **Open in Approved** (switches to the brand's Approved tab) and **New campaign** (the same handler as the header's button, now `startNewCampaign` in `workspace.tsx`).
 - **Why:** R8 D6. Deriving it means nothing has to be kept in sync, and Restore, More or a new failure reopen the campaign by themselves.
+
+## 2026-12-07: R8 review fixes after testing on real ads (#119, #123)
+- **Decision:**
+  - **Waiting briefs no longer block Done.** This replaces "waiting briefs count" in the R8-6 entry. Testing showed a campaign with every ad decided stuck at "0 to review · 2 approved", because a cancelled Generate had left 3 briefs proposed. Nothing on the page said why. Done is now "nothing to review and at least one approved", as D6 says, and the done card mentions waiting briefs.
+  - **Toasts last 8 s** (sonner's default is 4 s). In testing, the Undo toast was gone before it could be clicked.
+  - **Toasts sit 76 px up,** so they don't cover the ad drawer's footer (its key hints and Approve).
+  - **Decisions wait for the reload** before clearing the pending state and showing a toast. Before, the toast appeared about a second before the card left To review, and U briefly reopened an ad showing its old state.
+- **Why:** found by clicking through R8 on the owner's Fiadh Woven campaign in the browser pane.

@@ -238,8 +238,8 @@ export function AdsLibrary({
     if (!ids.length) return;
     setSweeping(true);
     const res = await rejectAds(ids);
+    await reload();
     setSweeping(false);
-    void reload();
     if (!res.ok) return void toast.error(res.error);
     const n = res.ids.length;
     toast(`Rejected ${n} ad${n === 1 ? "" : "s"}`, {
@@ -256,15 +256,15 @@ export function AdsLibrary({
   };
   const campaignRest = leftOver(ads).length;
   const activeProducts = products.filter((p) => !p.removedAt).length;
-  const done = isCampaignDone({ toReview: ads.filter(toReview).length, waiting, approved: approvedCount });
+  const done = isCampaignDone({ toReview: ads.filter(toReview).length, approved: approvedCount });
 
   // R8 D5: approved ads stay; the rest are rejected; Undo puts it all back.
   const removeProduct = async (productId: string, title: string) => {
     setSweeping(true);
     const res = await removeProductFromCampaign(campaign.id, productId);
+    await reload();
     setSweeping(false);
     setRemoving(null);
-    void reload();
     if (!res.ok) return void toast.error(res.error);
     toast(`Removed ${title}`, {
       description: res.rejected ? `${res.rejected} ad${res.rejected === 1 ? "" : "s"} moved to Rejected.` : undefined,
@@ -274,8 +274,8 @@ export function AdsLibrary({
   const putBack = async (productId: string, briefIds: string[] = []) => {
     setSweeping(true);
     const res = await restoreProductToCampaign(campaign.id, productId, briefIds);
+    await reload();
     setSweeping(false);
-    void reload();
     if (!res.ok) toast.error(res.error);
   };
 
@@ -358,6 +358,7 @@ export function AdsLibrary({
               campaignId={campaign.id}
               approved={ads.filter((a) => a.approved_version_id)}
               products={products}
+              waiting={waiting}
               onOpenApproved={onOpenApproved}
               onNewCampaign={onNewCampaign}
             />
@@ -506,12 +507,15 @@ function DoneCard({
   campaignId,
   approved,
   products,
+  waiting,
   onOpenApproved,
   onNewCampaign,
 }: {
   campaignId: string;
   approved: LibraryAd[];
   products: { id: string; title: string }[];
+  /** Briefs still waiting for Generate (pause 2), e.g. after a cancelled Generate. */
+  waiting: number;
   onOpenApproved?: () => void;
   onNewCampaign?: () => void;
 }) {
@@ -543,6 +547,12 @@ function DoneCard({
           </li>
         ))}
       </ul>
+      {waiting > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {waiting} brief{waiting === 1 ? " is" : "s are"} still waiting for Generate. Ask the agent to show{" "}
+          {waiting === 1 ? "it" : "them"} again if you want more ads.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" asChild>
           <a href={`/api/campaigns/${campaignId}/approved`} download>
