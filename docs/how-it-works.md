@@ -16,7 +16,17 @@ upload time appended as a cache-buster so a re-upload is visible.
 shows the headline, the three steps and "Shopify stores only for now"; with
 brands it shows the same input above one card per brand (logo or first letter,
 name, domain, ads ready and approved, last activity). Cards come from one
-query of `brands` with their kit name and logo and their ads' statuses.
+query of `brands` with their kit name, logo and `kit_status`, their campaigns
+and their ads' statuses.
+
+The whole card links to the workspace; its buttons and campaign links sit
+above that link, so no link is nested in another (R7 D1):
+- Kit `approved`: **New campaign** links to `/brands/<id>?new=1`. The
+  workspace reads `new=1` once, opens the new-campaign screen, and removes it
+  from the URL so a reload doesn't open it again. Under it, links to the 3
+  newest campaigns that aren't archived (`?campaign=<id>`).
+- Kit `draft` while the brand needs confirmation: "Brand kit not approved yet"
+  and **Finish setup**, which opens the workspace on the setup screen.
 
 **Submitting a URL** runs the `startBrand` server action (`src/app/actions.ts`):
 1. `parseStoreUrl` turns what was typed into an https origin and a domain
@@ -512,6 +522,15 @@ last campaign's cards, in between). Each chat message also carries the open
 campaign's id, and the agent's per-turn state names it and lists its ads
 (id, product, angle, headline, status), so "these ads" and "More for X"
 mean the campaign the user is looking at.
+
+**Archive** (R7 D8): the switcher's menu ends with Archive (or Unarchive)
+for the open campaign. `setCampaignArchived` sets or clears
+`campaigns.archived_at`. If no campaign was in the URL, the switcher first puts
+the open one there, so the panel doesn't jump to another campaign. Archived
+campaigns move into an "Archived (N)" submenu, and the open one shows an
+"Archived" tag. With no campaign in the URL, the workspace opens the newest
+active campaign. Archived campaigns aren't linked from Home, but their ads
+stay in the library and the Approved tab.
 
 Standing notes are read per campaign: brief writing and image jobs
 take brand-wide notes plus only the notes whose `campaign_id` is the

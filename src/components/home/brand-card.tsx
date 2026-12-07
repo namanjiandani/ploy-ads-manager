@@ -1,4 +1,6 @@
+import { PlusIcon } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type BrandCardData = {
@@ -13,6 +15,10 @@ export type BrandCardData = {
   lastActivity: string;
   /** "5 minutes ago", computed on the server at request time */
   lastActivityLabel: string;
+  /** R7 D1: approved → New campaign; draft → Finish setup. Null before research saves a kit. */
+  kitStatus: Database["public"]["Enums"]["kit_status"] | null;
+  /** The 3 latest active campaigns, newest first. */
+  campaigns: { id: string; name: string }[];
 };
 
 const STATUS_LABEL: Record<BrandCardData["researchStatus"], string | null> = {
@@ -24,28 +30,57 @@ const STATUS_LABEL: Record<BrandCardData["researchStatus"], string | null> = {
 
 export function BrandCard({ brand }: { brand: BrandCardData }) {
   const status = STATUS_LABEL[brand.researchStatus];
+  const href = `/brands/${brand.id}`;
+  const draft = brand.kitStatus === "draft" && brand.researchStatus === "needs_confirmation";
+  const approved = brand.kitStatus === "approved";
   return (
-    <Link
-      href={`/brands/${brand.id}`}
-      className="group flex items-center gap-4 rounded-xl border bg-card p-4 shadow-card transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
-      <BrandLogo name={brand.name} url={brand.logoUrl} />
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <div className="flex items-baseline gap-2">
-          <p className="truncate font-medium">{brand.name}</p>
-          {status && (
-            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-              {status}
-            </span>
-          )}
+    // The whole card opens the workspace (a stretched link); the buttons and
+    // campaign links sit above it, so no link is nested in another.
+    <div className="group relative space-y-3 rounded-xl border bg-card p-4 shadow-card transition-colors has-[>a:hover]:border-foreground/20">
+      <Link
+        href={href}
+        className="absolute inset-0 rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        aria-label={`Open ${brand.name}`}
+      />
+      <div className="flex items-center gap-4">
+        <BrandLogo name={brand.name} url={brand.logoUrl} />
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-baseline gap-2">
+            <p className="truncate font-medium">{brand.name}</p>
+            {status && !draft && (
+              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{status}</span>
+            )}
+          </div>
+          <p className="truncate text-sm text-muted-foreground">{brand.domain}</p>
+          <p className="text-xs text-muted-foreground">
+            {draft ? "Brand kit not approved yet" : `${brand.readyCount} ready · ${brand.approvedCount} approved · ${brand.lastActivityLabel}`}
+          </p>
         </div>
-        <p className="truncate text-sm text-muted-foreground">{brand.domain}</p>
-        <p className="text-xs text-muted-foreground">
-          {brand.readyCount} ready · {brand.approvedCount} approved ·{" "}
-          {brand.lastActivityLabel}
-        </p>
+        {approved && (
+          <Button size="sm" variant="outline" className="relative shrink-0" asChild>
+            <Link href={`${href}?new=1`}>
+              <PlusIcon aria-hidden /> New campaign
+            </Link>
+          </Button>
+        )}
+        {draft && (
+          <Button size="sm" className="relative shrink-0" asChild>
+            <Link href={href}>Finish setup</Link>
+          </Button>
+        )}
       </div>
-    </Link>
+      {approved && brand.campaigns.length > 0 && (
+        <ul className="relative flex flex-wrap gap-x-3 gap-y-1 pl-16 text-sm">
+          {brand.campaigns.map((c) => (
+            <li key={c.id} className="min-w-0">
+              <Link href={`${href}?campaign=${c.id}`} className="block max-w-56 truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                {c.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

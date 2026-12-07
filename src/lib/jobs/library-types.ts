@@ -28,7 +28,15 @@ export type LibraryData = {
 };
 
 /** One row of the campaign switcher. */
-export type CampaignSummary = { id: string; name: string; ads: number; approved: number; running: number };
+export type CampaignSummary = {
+  id: string;
+  name: string;
+  ads: number;
+  approved: number;
+  running: number;
+  /** R7 D8: archived campaigns sit in the switcher's "Archived" group. */
+  archived: boolean;
+};
 
 /** One card of the Approved tab (spec §1.9): an approved ad with its campaign. */
 export type ApprovedAd = LibraryAd & {

@@ -66,7 +66,17 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   const [notesOpen, setNotesOpen] = useState(false);
   // New campaign (spec §2.4) opens the setup screen here, without waiting
   // for the agent; Confirm then resumes the agent with the campaign id.
-  const [newCampaign, setNewCampaign] = useState(false);
+  // Home's New campaign links here with `?new=1` (spec §1.2, R7 D1).
+  const startNew = useSearchParams().get("new") === "1";
+  const [newCampaign, setNewCampaign] = useState(startNew);
+  useEffect(() => {
+    if (!startNew) return;
+    // Once only: a reload or Back shouldn't open the screen again.
+    const params = new URLSearchParams(window.location.search);
+    params.delete("new");
+    const query = params.toString();
+    window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+  }, [startNew]);
   // The ad attached to the next chat message (spec §2.2): set by clicking a
   // card, cleared when a message is sent or the chip is removed.
   const [attached, setAttached] = useState<AttachedAd | null>(null);

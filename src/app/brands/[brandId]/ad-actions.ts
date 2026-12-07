@@ -27,8 +27,16 @@ export async function loadAdsLibrary(brandId: string, campaignId: string | null 
 
   const columns =
     "id, name, goal, offer, campaign_products(position, product_id, products(title, images)), briefs(product_id, status, angle)" as const;
+  // The newest active campaign; an archived one only when all are (R7 D8).
   const latest = () =>
-    supabase.from("campaigns").select(columns).eq("brand_id", brandId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    supabase
+      .from("campaigns")
+      .select(columns)
+      .eq("brand_id", brandId)
+      .order("archived_at", { ascending: false, nullsFirst: true })
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
   const { data: open } = campaignId
     ? await supabase.from("campaigns").select(columns).eq("brand_id", brandId).eq("id", campaignId).maybeSingle()
     : { data: null };
@@ -83,7 +91,7 @@ export async function loadCampaignList(brandId: string): Promise<CampaignSummary
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("campaigns")
-    .select("id, name, created_at, ads(status, approved_version_id)")
+    .select("id, name, created_at, archived_at, ads(status, approved_version_id)")
     .eq("brand_id", brandId)
     .order("created_at", { ascending: false });
   if (error) console.error("[ads] campaign list failed", error);
@@ -93,7 +101,27 @@ export async function loadCampaignList(brandId: string): Promise<CampaignSummary
     ads: c.ads.length,
     approved: c.ads.filter((a) => a.approved_version_id).length,
     running: c.ads.filter((a) => a.status === "queued" || a.status === "generating" || a.status === "checking_text").length,
+    archived: !!c.archived_at,
   }));
+}
+
+/**
+ * Archive or Unarchive a campaign (spec §2.4, R7 D8). Archiving only moves it
+ * out of the switcher's main list and the Home links; its ads, approved ones
+ * included, stay where they are.
+ */
+export async function setCampaignArchived(campaignId: string, archived: boolean): Promise<Result> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("campaigns")
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq("id", campaignId)
+    .select("id");
+  if (error || !data?.length) {
+    if (error) console.error("[campaigns] archive failed", error);
+    return { ok: false, error: "We couldn't change that campaign. Try again." };
+  }
+  return { ok: true };
 }
 
 const AD_COLUMNS = "id, product_id, status, status_changed_at, current_version_id, approved_version_id, warning, error" as const;
