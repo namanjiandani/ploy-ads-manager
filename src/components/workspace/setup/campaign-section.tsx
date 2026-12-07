@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeftRightIcon, ChevronDownIcon, LayoutGridIcon, SparklesIcon, TagIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -10,6 +10,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { SetAsideItem } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/limits";
 import { priceText } from "@/lib/price";
+import { GOAL_PRESET_INFO, GOAL_PRESETS, isPresetGoal, type GoalPreset } from "@/lib/setup/goal-presets";
 import type { CampaignDraft, SetupProduct } from "@/lib/setup/types";
 import { cn } from "@/lib/utils";
 import { Field } from "./fields";
@@ -123,6 +124,14 @@ export function CampaignSection({
   const replace = (index: number, productId: string) =>
     set({ products: campaign.products.map((p, i) => (i === index ? { product_id: productId, reason: null } : p)) });
 
+  const offerRef = useRef<HTMLInputElement>(null);
+  // A chip fills the goal line unless the user wrote their own; picking the
+  // chip again clears it. Sale sends the cursor to the offer (R9 D6).
+  const pickPreset = (preset: GoalPreset | null) => {
+    const keepText = !isPresetGoal(campaign.goal);
+    set({ goalPreset: preset, goal: keepText ? campaign.goal : preset ? GOAL_PRESET_INFO[preset].goal : "" });
+    if (preset === "sale") requestAnimationFrame(() => offerRef.current?.focus());
+  };
   const add = (items: CampaignDraft["products"]) =>
     set({ products: [...campaign.products, ...items.filter((p) => !selectedIds.includes(p.product_id))].slice(0, MAX_PRODUCTS) });
   const freshSuggestions = suggestions.filter((s) => !selectedIds.includes(s.product_id));
@@ -145,7 +154,21 @@ export function CampaignSection({
           onChange={(e) => set({ name: e.currentTarget.value })}
         />
       </Field>
-      <Field label="Goal" htmlFor="campaign-goal" hint="Optional.">
+      <Field label="Goal" htmlFor="campaign-goal" hint="Optional. Every ad idea is written toward it.">
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          value={campaign.goalPreset ?? ""}
+          onValueChange={(v) => pickPreset((v || null) as GoalPreset | null)}
+          aria-label="Goal presets"
+        >
+          {GOAL_PRESETS.map((p) => (
+            <ToggleGroupItem key={p} value={p} className="rounded-full! px-3">
+              {GOAL_PRESET_INFO[p].label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
         <Input
           id="campaign-goal"
           value={campaign.goal}
@@ -160,6 +183,7 @@ export function CampaignSection({
         hint="Optional. Only fill this in if the offer really runs: ads will lead with it."
       >
         <Input
+          ref={offerRef}
           id="campaign-offer"
           value={campaign.offer.text}
           maxLength={300}

@@ -116,6 +116,7 @@ export async function loadSetup(
         id: crypto.randomUUID(),
         name: campaignName,
         goal: "",
+        goalPreset: null,
         offer: { text: "", code: "", ends_at: "" },
         products: preselected,
         ideasPerProduct: LIMITS.briefsPerProduct.default,
@@ -301,6 +302,7 @@ export async function confirmSetup(raw: ConfirmInput): Promise<{ ok: true; campa
     brand_id: input.brandId,
     name: input.campaign.name,
     goal: input.campaign.goal || null,
+    goal_preset: input.campaign.goalPreset,
     ideas_per_product: input.campaign.ideasPerProduct,
     offer: offer.text
       ? ({ text: offer.text, ...(offer.code ? { code: offer.code } : {}), ...(offer.ends_at ? { ends_at: offer.ends_at } : {}) } as Json)
