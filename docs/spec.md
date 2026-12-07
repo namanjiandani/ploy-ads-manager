@@ -1097,9 +1097,11 @@ We accept the loss and make it visible:
 
 ### 5.4 Research runs from its own route [R10 D3]
 
-- `startBrand` creates the brand (`research_status = 'researching'`) and
-  opens the workspace. The workspace, whenever it shows a `researching` brand,
-  sends `POST /api/brands/[brandId]/research` (the visitor's session; RLS
+- `startBrand` creates the brand (`research_status = 'researching'`), claims
+  and starts research itself (the same `claimAndRunResearch` the route uses,
+  so closing the tab right after submitting doesn't stop it), and opens the
+  workspace. The workspace, whenever it shows a `researching` brand, sends
+  `POST /api/brands/[brandId]/research` (the visitor's session; RLS
   applies). Retry resets the brand with `retryResearch` and sends the same
   request. The claim below makes repeats (a reload, two tabs) harmless.
 - The route (`maxDuration = 300`) claims the run with a conditional update:

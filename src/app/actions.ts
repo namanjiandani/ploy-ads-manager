@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { claimAndRunResearch } from "@/lib/research/start";
 import { detectStore, parseStoreUrl, type DetectFailure } from "@/lib/store";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,7 +12,9 @@ export type StartBrandState =
 
 /**
  * Home page URL submit (spec §1.2). Detects the store before any row exists,
- * then creates the brand and its chat and opens the workspace. A domain that
+ * then creates the brand and its chat, starts research (spec §5.4) and opens
+ * the workspace. Research runs in `after()`, so closing the tab right after
+ * submitting doesn't stop it. A domain that
  * is already in this workspace opens the existing brand instead.
  *
  * Runs as the visitor (server.ts), so RLS scopes every read and write.
@@ -82,6 +85,7 @@ export async function startBrand(
     return { status: "error", reason: "save_failed", url };
   }
 
+  await claimAndRunResearch(supabase, brand.id);
   revalidatePath("/");
   redirect(`/brands/${brand.id}`);
 }

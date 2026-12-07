@@ -9,8 +9,6 @@ import {
 import { useEffect, useRef } from "react";
 import { loadMessages } from "@/app/brands/[brandId]/actions";
 import type { ChatUIMessage } from "@/lib/chat/tools";
-import { isResearchPending } from "@/lib/research/steps";
-import { onResearchRestart } from "./research-events";
 import type { LiveBrand } from "./use-live-brand";
 
 /**
@@ -41,27 +39,8 @@ export function useWorkspaceChat(brand: LiveBrand, initialMessages: ChatUIMessag
     sendAutomaticallyWhen: (options) =>
       lastAssistantMessageIsCompleteWithToolCalls(options) || lastAssistantMessageIsCompleteWithApprovalResponses(options),
   });
-  const { messages, sendMessage, setMessages, status } = chat;
+  const { messages, setMessages, status } = chat;
   const busy = status === "submitted" || status === "streaming";
-
-  // Research starts by itself on a new brand (spec §1.2): the workspace sends
-  // the first message, and the server forces the research tool while the
-  // brand is pending. A reload finds the saved message and doesn't resend.
-  // A timeout that cleanup cancels, rather than a "started" ref: in Strict
-  // Mode a send from the first (discarded) mount never reaches the server.
-  useEffect(() => {
-    if (initialMessages.length > 0 || !isResearchPending(brand)) return;
-    const t = setTimeout(() => void sendMessage({ text: `Research my store, ${brand.domain}.` }), 0);
-    return () => clearTimeout(t);
-    // Only on mount: later brand changes must not resend.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Retry in the panel resets the brand, then asks for a new research turn.
-  useEffect(
-    () => onResearchRestart(() => void sendMessage({ text: "Please try the research again." })),
-    [sendMessage],
-  );
 
   // Research that this tab isn't streaming (the tab was reloaded mid-run)
   // ends on the server, which saves the agent's reply a moment after the

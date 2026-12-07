@@ -134,13 +134,23 @@ streaming while the other tab is open. The page loads the brand, its saved
 chat and a product count on the server, then hands them to the client
 `Workspace` (`src/components/workspace/`).
 
-**How research starts.** A new brand is "research pending": status
-`researching`, step `detect`. When the workspace opens with an empty chat and
-a pending brand, it sends the first message itself ("Research my store,
-loopycases.com."). The chat route saves that message before it answers, so a
-reload doesn't send it twice. While the brand is pending, the route makes the
-model call the `researchStore` tool on its first step, whatever the message
-says.
+**How research starts** (R10 D3, spec §5.4). A new brand is "research
+pending": status `researching`, step `detect`. Research doesn't run in a chat
+turn; it has its own starter, `claimAndRunResearch`
+(`src/lib/research/start.ts`):
+1. **Claim**: a conditional update sets `brands.research_claimed_at` only if
+   the brand is `researching` and has no claim, or a claim older than 5
+   minutes (the instance running it died). A repeat claims nothing.
+2. **Run**: it drains `runResearch` inside `after()`, so the work carries on
+   after the response is sent, even if the tab closes.
+
+Two places call it. `startBrand` calls it right after it creates the brand,
+before it redirects, so research starts even if the tab closes straight after
+submitting (Home's page sets `maxDuration = 300` for that server action). The
+workspace's research panel sends `POST /api/brands/<id>/research` whenever it
+shows a `researching` brand, and after Retry; that route calls the same
+function and answers 202 (claimed) or 200 (already running). So a reload or a
+second tab doesn't start a second run.
 
 **The chat route** (`POST /api/chat`, `src/app/api/chat/route.ts`):
 1. The browser sends only its newest message plus the brand id. The route
@@ -158,12 +168,12 @@ says.
    `consumeStream()` keeps the model running, and a second copy of the reply
    stream is read to the end inside `after()`, so the save still happens.
 
-**The research tool** (`researchStore`, `src/lib/research/run.ts`) is an
-async generator. Each `yield` is a progress snapshot that streams into the
-chat as one line per finished step, and each step is also written to
-`brands.research_step`, which the work panel follows over Supabase Realtime.
-1. **Claim**: it moves the brand from `detect` to `catalog` with a
-   conditional update, so two requests can't run research twice.
+**The research run** (`runResearch`, `src/lib/research/run.ts`) is an
+async generator. Each `yield` is a progress snapshot, which the starter
+discards; each step is written to `brands.research_step`, which the
+checklist follows over Supabase Realtime.
+1. **Step claim**: it moves the brand from `detect` to `catalog` with a
+   conditional update, a second guard against running twice.
 2. **Catalog**: `fetchCatalog` reads every product from Shopify and upserts
    them into `products`, then stamps `brands.catalog_synced_at` (how fresh
    the catalog is, R7 D6). If Shopify fails here, research stops with "We
@@ -198,18 +208,16 @@ chat as one line per finished step, and each step is also written to
 
 **When things fail.** If both models fail, the Brand voice row shows "We
 couldn't write your brand profile." with **Retry** and **Fill it in myself**.
-What was scraped is kept and the inferred fields are emptied. Retry puts the
-brand back to pending and the chat sends "Please try the research again.",
-which starts research again. Fill it in myself marks the brand ready for the
+What was scraped is kept and the inferred fields are emptied. Retry (`retryResearch`) puts the
+brand back to pending, clears its claim, and the panel calls the research
+route again. Fill it in myself marks the brand ready for the
 setup screen with those fields empty. If the server dies mid-research, the
 brand stays `researching` without updates; after 5 minutes the panel shows
 "This took too long" with Retry.
 
 **Reloading mid-research.** The panel reads the brand row on load and then
-follows Realtime, so it shows the current step. The chat shows the saved
-first message and "Research is still running". When the brand leaves
-`researching`, the chat fetches the saved conversation a few times until
-the agent's reply is there.
+follows Realtime, so it shows the current step. Its call to the research
+route finds the claim and changes nothing.
 
 ## Brand kit and setup
 **When the setup screen opens.** Research ends with the brand at

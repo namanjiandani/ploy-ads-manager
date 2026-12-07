@@ -1,4 +1,5 @@
-// The agent's tools (spec §4.2). E3 has `researchStore`, E4 `confirmSetup`,
+// The agent's tools (spec §4.2). Research runs from its own route (§5.4).
+// E4 has `confirmSetup`,
 // E5 `writeBriefs` and `generateAds`, E8 `editAd`, `regenerateAd` and
 // `askUser`, E9 `proposeStandingNote`.
 import "server-only";
@@ -10,7 +11,6 @@ import { writeBriefs } from "@/lib/briefs/write";
 import { startRegenerate } from "@/lib/jobs/regenerate";
 import { LIMITS } from "@/lib/limits";
 import { noteInputSchema, saveStandingNote, type NoteSource } from "@/lib/notes/notes";
-import { runResearch } from "@/lib/research/run";
 import type { createClient } from "@/lib/supabase/server";
 import { editAdForAgent } from "./ad-feedback";
 
@@ -19,21 +19,6 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 /** `source`: the user's message a standing note comes from (E9); empty when validating saved messages. */
 export function chatTools(supabase: Supabase, brandId: string, source: NoteSource = NO_SOURCE) {
   return {
-    researchStore: tool({
-      description:
-        "Research the brand's store: read the Shopify catalog, the site's colours and fonts, write the brand kit and pick 3 products. Takes about a minute and streams progress. Call it once, when the brand hasn't been researched yet or the user asks to retry.",
-      inputSchema: z.object({ brandId: z.string().describe("The brand id from your instructions") }),
-      // A chat belongs to one brand, so the tool only ever researches that
-      // one, whatever id the model passes.
-      async *execute(input) {
-        if (input.brandId !== brandId) {
-          yield { status: "failed" as const, lines: [], steps: [], ok: false, reason: `Use brandId ${brandId}.` };
-          return;
-        }
-        yield* runResearch(supabase, brandId);
-      },
-    }),
-
     // Pause 1 (spec §2.1): no `execute`. The client shows the setup screen,
     // saves it with a server action on Confirm, then gives this call its
     // output with `addToolOutput({ campaignId })`.

@@ -17,10 +17,8 @@ import { loadChat, saveMessages } from "@/lib/chat/store";
 import { chatMetadataSchema, chatTools, type ChatUIMessage } from "@/lib/chat/tools";
 import { MODELS } from "@/lib/config";
 import { listStandingNotes } from "@/lib/notes/notes";
-import { isResearchPending } from "@/lib/research/steps";
 import { createClient } from "@/lib/supabase/server";
 
-// Research runs inside a tool call here (about 60-90 s, spec §5.4).
 export const maxDuration = 300;
 
 const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
@@ -90,7 +88,6 @@ export async function POST(req: Request) {
     openCampaignId: openCampaign?.id ?? null,
   });
 
-  const researchPending = isResearchPending(brand);
   const result = streamText({
     model: MODELS.chat,
     instructions: buildInstructions(brand, campaigns, openCampaign, attached, notes),
@@ -101,11 +98,6 @@ export async function POST(req: Request) {
     // can't forge one [R4 §5]. A standing note is saved only on Save (§2.3).
     toolApproval: { generateAds: "user-approval", proposeStandingNote: "user-approval" },
     experimental_toolApprovalSecret: approvalSecret(),
-    // A brand that hasn't been researched yet gets research on the first
-    // step, whatever the message says (spec §1.2: research starts
-    // automatically).
-    prepareStep: ({ stepNumber }) =>
-      researchPending && stepNumber === 0 ? { toolChoice: { type: "tool", toolName: "researchStore" } } : undefined,
   });
 
   // Read the model stream to the end even if the browser goes away
