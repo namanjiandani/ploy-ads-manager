@@ -3,41 +3,6 @@
 import type { KitSummary } from "@/lib/kit-summary";
 import { cn } from "@/lib/utils";
 
-type BrandTab = "campaigns" | "approved" | "kit";
-
-const TABS: { value: BrandTab; label: string }[] = [
-  { value: "campaigns", label: "Campaigns" },
-  { value: "approved", label: "Approved" },
-  { value: "kit", label: "Brand kit" },
-];
-
-/**
- * The work panel's brand-level tabs (spec §1.1, R7 D1): Campaigns, Approved
- * and Brand kit. Links in the URL, so Back and a reload keep the tab.
- */
-export function BrandTabs({ value, onChange }: { value: BrandTab; onChange: (next: BrandTab) => void }) {
-  return (
-    <nav aria-label="Brand" className="flex shrink-0 gap-1 border-b bg-card px-2 sm:px-6">
-      {TABS.map((t) => (
-        <button
-          key={t.value}
-          type="button"
-          aria-current={value === t.value ? "page" : undefined}
-          onClick={() => onChange(t.value)}
-          className={cn(
-            "-mb-px border-b-2 px-3 py-2.5 text-sm transition-colors",
-            value === t.value
-              ? "border-foreground font-medium text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {t.label}
-        </button>
-      ))}
-    </nav>
-  );
-}
-
 /**
  * The kit chip in the workspace header (spec §1.1, R7 D3): logo, name and
  * up to 3 swatches, always visible, opening the Brand kit tab. On a phone

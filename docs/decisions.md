@@ -1273,3 +1273,14 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - A standing note's feedback row is stored with `brand_id` even with no campaign, so notes from sessions keep the user's words (E9).
 - **Why:** R10 D1, D2, D4; spec §2.4, §4.1, §4.2.
 - **Tested** with a throwaway page (not committed) on loopycases.com: startRun + "Write the briefs." wrote 3 briefs and waited on Generate; a revision changed two briefs in place; startRunsForProducts on two products fired both first messages without reading the streams and both turns finished and saved, so three runs waited at once; Floral Burst's session refused a Sand Dollar brief ("That brief isn't one of this run's waiting briefs.") and left it unchanged; Approve started 3 jobs and 3 ads rendered with run_id and brand_id, run `generated`; cancelFromEditor on a stale approval and discardRun worked; saveArtifact and a brand note saved on approval.
+
+## 2026-12-07: R10-7 as built (#161)
+- **Decision:**
+  - The workspace is one full-width panel. The tabs sit in the header next to the kit chip, as pills (the active one filled), like the mocks. "· N to review" counts the brand's ads with no decision (R8 D2), live.
+  - The brand's ads and runs load once per workspace into a context (`useBrandLiveState` / `BrandLiveProvider`), with one Realtime channel for `ads` and `ad_runs` filtered by `brand_id`. Tabs, the product page and the drawer read from it, so switching never refetches. An ad whose `current_version_id` changes is fetched again for its image and brief (R10 D10).
+  - URL state goes through `history.pushState` (`useWorkspaceUrl`), which Next.js turns into a router update with no server request. Checked: the header DOM node stays the same across tab switches, `?product=` and `?ad=`, and no `_rsc` request is made.
+  - The Products tab, product page, Ads tab and drawer are thin placeholders on the live data, so this card can be checked end to end; #162, #163 and #164 replace them.
+  - While the kit is a draft, the workspace still shows the current kit + campaign screen; #158 makes it kit-only.
+  - The chat pane's files (chat panel, workspace chat hook, campaign switcher, ads library…) are no longer used. #165 deletes them with the rest of the campaign code.
+  - Home cards: "N approved ads · M products with ads", where M counts products with any ad that isn't rejected.
+- **Why:** R10 D1, D2, D10; spec §1.1, §1.2, §3.4.

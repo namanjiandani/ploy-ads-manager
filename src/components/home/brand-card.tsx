@@ -1,4 +1,3 @@
-import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Database } from "@/lib/supabase/database.types";
@@ -9,16 +8,15 @@ export type BrandCardData = {
   domain: string;
   logoUrl: string | null;
   researchStatus: Database["public"]["Enums"]["brand_status"];
-  readyCount: number;
   approvedCount: number;
+  /** Distinct products with at least one ad that isn't rejected. */
+  productsWithAds: number;
   /** ISO timestamp, for sorting */
   lastActivity: string;
   /** "5 minutes ago", computed on the server at request time */
   lastActivityLabel: string;
-  /** R7 D1: approved → New campaign; draft → Finish setup. Null before research saves a kit. */
+  /** Draft → Finish setup. Null before research saves a kit. */
   kitStatus: Database["public"]["Enums"]["kit_status"] | null;
-  /** The 3 latest active campaigns, newest first. */
-  campaigns: { id: string; name: string }[];
 };
 
 const STATUS_LABEL: Record<BrandCardData["researchStatus"], string | null> = {
@@ -32,10 +30,9 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
   const status = STATUS_LABEL[brand.researchStatus];
   const href = `/brands/${brand.id}`;
   const draft = brand.kitStatus === "draft" && brand.researchStatus === "needs_confirmation";
-  const approved = brand.kitStatus === "approved";
   return (
-    // The whole card opens the workspace (a stretched link); the buttons and
-    // campaign links sit above it, so no link is nested in another.
+    // The whole card opens the workspace on Products (a stretched link); Finish
+    // setup sits above it, so no link is nested in another.
     <div className="group relative space-y-3 rounded-xl border bg-card p-4 shadow-card transition-colors has-[>a:hover]:border-foreground/20">
       <Link
         href={href}
@@ -53,33 +50,15 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
           </div>
           <p className="truncate text-sm text-muted-foreground">{brand.domain}</p>
           <p className="text-xs text-muted-foreground">
-            {draft ? "Brand kit not approved yet" : `${brand.readyCount} ready · ${brand.approvedCount} approved · ${brand.lastActivityLabel}`}
+            {draft ? "Brand kit not approved yet" : `${brand.approvedCount} approved ad${brand.approvedCount === 1 ? "" : "s"} · ${brand.productsWithAds} product${brand.productsWithAds === 1 ? "" : "s"} with ads · ${brand.lastActivityLabel}`}
           </p>
         </div>
-        {approved && (
-          <Button size="sm" variant="outline" className="relative shrink-0" asChild>
-            <Link href={`${href}?new=1`}>
-              <PlusIcon aria-hidden /> New campaign
-            </Link>
-          </Button>
-        )}
         {draft && (
           <Button size="sm" className="relative shrink-0" asChild>
             <Link href={href}>Finish setup</Link>
           </Button>
         )}
       </div>
-      {approved && brand.campaigns.length > 0 && (
-        <ul className="relative flex flex-wrap gap-x-3 gap-y-1 pl-16 text-sm">
-          {brand.campaigns.map((c) => (
-            <li key={c.id} className="min-w-0">
-              <Link href={`${href}?campaign=${c.id}`} className="block max-w-56 truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
