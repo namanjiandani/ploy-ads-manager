@@ -734,6 +734,11 @@ filters are To review · Approved · Rejected · All:
 - The header counts progress: "4 of 9 reviewed · 3 approved", plus "· 5
   drawing" while any ad is queued, drawing or checking (R9 D4). Each product's
   header says how many are approved, to review, drawing, failed and rejected.
+- **Jump bar** (R9 D7): from 4 product sections under the current filter, a
+  row of chips under the filters, one per product: thumbnail, title and
+  "approved/total" (total counts every ad, rejected too). A click scrolls that
+  product's section to the top. On a phone the row scrolls sideways, like
+  the filters.
 
 Each card has ✕ Reject and ✓ Approve in its bottom corner (`ad-card.tsx`).
 On a phone they're always there. With a mouse they appear on hover or when

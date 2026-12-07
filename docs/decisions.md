@@ -1142,3 +1142,12 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - Added along the way: Cancel on a new-campaign screen the agent opened (`confirmSetup` output `{ cancelled: true }`). Before, the only way out was Confirm, and named products make the agent open that screen more often. The first setup still has no Cancel.
 - **Why:** R9 D10.
 - **Rejected:** the model picking product ids from the brand state (it can pick a near miss silently; the screen shows the user what matched); fuzzy matching with a library (titles are short, a few rules cover it, and a miss just starts the search).
+
+## 2026-12-07: R9-9 as built (#143)
+- **Decision:**
+  - The jump bar counts the product sections shown under the current filter, not the campaign's products, so it lists only places it can jump to. It shows from 4.
+  - "approved/total" counts every ad of the product, rejected ones too. Leaving rejected out made a product whose only ad was rejected read "0/0".
+  - It isn't sticky: the product headers already stick to the top, and two sticky rows would cover a quarter of a phone screen.
+- **Why:** R9 D7.
+- **Rejected:** a sticky bar (see above); a dropdown (two clicks, and it hides the progress counts).
+- **Tested** with the threshold temporarily set to 2 on a 3-product campaign (no campaign here has ads on 4 products, and nothing was generated); reverted before commit.
