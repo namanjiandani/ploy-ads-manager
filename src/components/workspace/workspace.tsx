@@ -14,6 +14,7 @@ import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps"
 import { cn } from "@/lib/utils";
 import { markProductRetried } from "@/lib/briefs/chat-patch";
 import { failedBriefs, writingBriefs } from "./briefs/brief-calls";
+import { GenerateConfirm } from "./briefs/generate-confirm";
 import { BriefEditor } from "./briefs/brief-editor";
 import { ApprovedPanel } from "./ads/approved-panel";
 import { BrandKitPanel } from "./brand-kit-panel";
@@ -426,6 +427,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                   onCancel={pauseTwo.cancel}
                 />
               )}
+              <GenerateConfirm pauseTwo={pauseTwo} />
               {view.kind === "writing" && (
                 <div className="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-8" aria-busy>
                   <p className="text-sm text-muted-foreground">Writing briefs. This takes about 10-30 seconds.</p>

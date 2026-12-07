@@ -39,8 +39,19 @@ import {
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 
-/** What the chat card's Generate button needs to know (spec §1.5). */
-export type EditorStatus = { count: number; canGenerate: boolean; reason: string | null };
+/** What the chat card's Generate button and the confirm step need to know (spec §1.5, R9 D4). */
+export type EditorStatus = {
+  count: number;
+  canGenerate: boolean;
+  reason: string | null;
+  /** Estimated cost of the whole batch. */
+  cost: number;
+  /** Images left in today's demo limit. */
+  left: number;
+  dailyLimit: number;
+  /** The briefs that fit in `left`, in editor order: "Generate the ones that fit". */
+  fitIds: string[];
+};
 
 type Patch = Partial<Pick<EditorBrief, "headline" | "cta" | "scene" | "show_price">>;
 
@@ -278,16 +289,17 @@ export function BriefEditor({
   const working =
     Object.values(adding).some(Boolean) || Object.values(retrying).some(Boolean) || Object.values(rewriting).some(Boolean);
   const saveFailed = Object.keys(saveErrors).length > 0;
-  const overLimit = data ? data.usedToday + count > data.dailyLimit : false;
+  // Over today's limit with some room left isn't a block: Generate's
+  // confirm offers the ones that fit (R9 D4). With none left it is.
+  const left = data ? Math.max(0, data.dailyLimit - data.usedToday) : 0;
+  const overLimit = data ? left === 0 : false;
 
   const reason = !data
     ? "Loading the briefs…"
     : count === 0
       ? "There are no briefs to generate."
       : overLimit
-        ? data.usedToday >= data.dailyLimit
-          ? `You've hit today's demo limit of ${data.dailyLimit} images.`
-          : `That's ${count} images; only ${data.dailyLimit - data.usedToday} are left in today's demo limit of ${data.dailyLimit}.`
+        ? `You've hit today's demo limit of ${data.dailyLimit} images.`
         : invalid
           ? `Fix ${invalid === 1 ? "the brief" : `${invalid} briefs`} marked in red first.`
           : saveFailed
@@ -297,9 +309,19 @@ export function BriefEditor({
               : null;
   const canGenerate = reason === null && !busy;
 
+  const cost = count * (data?.costPerAd ?? 0);
+  const fitKey = visible.flatMap((p) => p.briefs.map((b) => b.id)).slice(0, left).join(",");
   useEffect(() => {
-    onStatus({ count, canGenerate, reason });
-  }, [count, canGenerate, reason, onStatus]);
+    onStatus({
+      count,
+      canGenerate,
+      reason,
+      cost,
+      left,
+      dailyLimit: data?.dailyLimit ?? LIMITS.imagesPerOwnerPerDay,
+      fitIds: fitKey ? fitKey.split(",") : [],
+    });
+  }, [count, canGenerate, reason, cost, left, data?.dailyLimit, fitKey, onStatus]);
 
   if (loadError) {
     return (
@@ -321,7 +343,6 @@ export function BriefEditor({
     );
   }
 
-  const cost = count * data.costPerAd;
   const generate = async () => {
     if (!canGenerate || !(await flush())) return;
     onGenerate();
@@ -375,7 +396,13 @@ export function BriefEditor({
             <p className="text-sm font-medium">
               {count} ad{count === 1 ? "" : "s"} · about {TYPICAL_AD_SECONDS} s · about ${cost.toFixed(2)}
             </p>
-            {(error || (reason && count > 0)) && <p className="text-xs text-destructive">{error ?? reason}</p>}
+            {error || (reason && count > 0) ? (
+              <p className="text-xs text-destructive">{error ?? reason}</p>
+            ) : count > left ? (
+              <p className="text-xs text-muted-foreground">
+                {left} left in today&apos;s demo limit: Generate offers the ones that fit.
+              </p>
+            ) : null}
           </div>
           <Button variant="outline" onClick={onCancel} disabled={busy}>
             Cancel

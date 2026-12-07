@@ -524,8 +524,19 @@ Per brief and per product (R9 D2, D5):
 
 The bar at the
 bottom shows "9 ads · about 30 s · about $0.53" (per-image price × 1.2).
-Generate is disabled while a field is red, an edit didn't save, or the
-batch would go over the 60-images-a-day demo limit.
+Generate is disabled while a field is red, an edit didn't save, or none of
+today's 60 demo images are left.
+
+**Big batches and the daily limit** (R9 D4, `generate-confirm.tsx`). Both
+Generate buttons (editor bar and chat card) go through `usePauseTwo`.
+Above 12 ads (`LIMITS.confirmAdsAbove`), or when the batch is bigger than
+what's left today, a dialog asks first: "This makes 30 ads, about $1.80, and
+uses 30 of the 41 left today." Over the limit it offers **Generate the 12
+that fit**: the first briefs in editor order (`fitIds` in the editor's
+status). That subset can't ride on the tool approval, so it goes through the
+`generateFromEditor` server action with `onlyBriefIds`, which closes the
+approval in the saved chat and tells the agent the rest are still waiting.
+The other briefs stay `proposed`, which the library counts as waiting.
 
 **Generate** first saves any pending edits, then answers the approval. The
 tool runs on the server (`startGeneration`, `generate.ts`): it reads the
@@ -706,7 +717,8 @@ filters are To review · Approved · Rejected · All:
 - **To review** is every ad without a decision, including ones still drawing
   or failed, since they still need you.
 - **All** leaves out rejected ads. Rejected ads only show under Rejected.
-- The header counts progress: "4 of 9 reviewed · 3 approved". Each product's
+- The header counts progress: "4 of 9 reviewed · 3 approved", plus "· 5
+  drawing" while any ad is queued, drawing or checking (R9 D4). Each product's
   header says how many are approved, to review, drawing, failed and rejected.
 
 Each card has ✕ Reject and ✓ Approve in its bottom corner (`ad-card.tsx`).
