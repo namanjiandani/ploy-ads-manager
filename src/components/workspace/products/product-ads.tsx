@@ -6,34 +6,32 @@
 import { LayersIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
-import { approveAd, unapproveAd } from "@/app/brands/[brandId]/ad-detail-actions";
 import type { ProductRun } from "@/app/brands/[brandId]/product-actions";
 import { rejectAds, restoreAds } from "@/app/brands/[brandId]/review-actions";
 import { Button } from "@/components/ui/button";
 import { isToReview, type BrandAd } from "@/lib/brand-live/types";
-import type { AdAngle } from "@/lib/jobs/library-types";
 import { cn } from "@/lib/utils";
 import { AdCard, isRunning } from "../ads/ad-card";
+import { useDecide } from "../ads/use-decide";
 import type { AdFilter } from "../use-workspace-url";
 import { useNow } from "../use-now";
 import { runLabel } from "./run-review";
 
-const FILTERS: { id: AdFilter; label: string }[] = [
+export const FILTERS: { id: AdFilter; label: string }[] = [
   { id: "to_review", label: "To review" },
   { id: "approved", label: "Approved" },
   { id: "rejected", label: "Rejected" },
   { id: "all", label: "All" },
 ];
 
-const EMPTY: Record<AdFilter, string> = {
+export const EMPTY: Record<AdFilter, string> = {
   to_review: "Nothing left to review.",
   approved: "Nothing approved yet. Open an ad and click Approve when it's ready to run.",
   rejected: "Nothing rejected.",
   all: "No ads yet.",
 };
 
-function matches(ad: BrandAd, f: AdFilter): boolean {
+export function matches(ad: BrandAd, f: AdFilter): boolean {
   if (f === "rejected") return !!ad.rejected_at;
   if (ad.rejected_at) return false;
   if (f === "approved") return !!ad.approved_version_id;
@@ -61,7 +59,8 @@ export function ProductAds({
   runs: ProductRun[];
   filter: AdFilter;
   onFilter: (f: AdFilter) => void;
-  onOpenAd: (adId: string) => void;
+  /** Opens the drawer; `list` is the grid's order, for ← / →. */
+  onOpenAd: (adId: string, list: string[]) => void;
   reload: () => Promise<void>;
   /** A new run with the same settings and every angle used so far excluded. */
   onMoreAngles: () => void;
@@ -70,31 +69,10 @@ export function ProductAds({
   /** A More angles or Make another run is being created. */
   starting: boolean;
 }) {
-  const [pending, setPending] = useState<Record<string, boolean>>({});
   const [sweeping, setSweeping] = useState(false);
   const now = useNow(ads.some(isRunning));
-
-  const act = async (adId: string, fn: (id: string) => Promise<{ ok: true } | { ok: false; error: string }>) => {
-    setPending((p) => ({ ...p, [adId]: true }));
-    const res = await fn(adId).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
-    if (!res.ok) toast.error(res.error);
-    // Wait for fresh rows, so a decided card leaves before its toast shows.
-    await reload();
-    setPending((p) => Object.fromEntries(Object.entries(p).filter(([id]) => id !== adId)));
-    return res.ok;
-  };
-
-  const approve = async (ad: BrandAd) => {
-    if (await act(ad.id, approveAd)) toast("Approved", { action: { label: "Undo", onClick: () => void act(ad.id, unapproveAd) } });
-  };
-  const reject = async (ad: BrandAd) => {
-    if (!(await act(ad.id, (id) => rejectAds([id])))) return;
-    toast("Rejected", {
-      description: "It's kept under Rejected.",
-      action: { label: "Undo", onClick: () => void act(ad.id, (id) => restoreAds([id])) },
-      cancel: { label: "Make another", onClick: () => onMakeAnother(ad) },
-    });
-  };
+  const decide = useDecide(reload, onMakeAnother);
+  const { pending } = decide;
 
   const counts = Object.fromEntries(FILTERS.map((f) => [f.id, ads.filter((a) => matches(a, f.id)).length])) as Record<AdFilter, number>;
   const shown = ads.filter((a) => matches(a, filter));
@@ -129,6 +107,7 @@ export function ProductAds({
     groups.set(key, [...(groups.get(key) ?? []), ad]);
   }
   const sorted = [...groups.entries()].sort(([a], [b]) => (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity));
+  const list = sorted.flatMap(([, g]) => g.map((a) => a.id));
 
   return (
     <section aria-label="Ads" className="space-y-4">
@@ -177,15 +156,15 @@ export function ProductAds({
                       ad={ad}
                       now={now}
                       pending={!!pending[ad.id]}
-                      onRetry={() => void act(ad.id, retryAd)}
-                      onDismiss={() => void act(ad.id, dismissAdError)}
-                      onRewrite={() => onOpenAd(ad.id)}
-                      onOpen={() => onOpenAd(ad.id)}
+                      onRetry={() => void decide.retry(ad)}
+                      onDismiss={() => void decide.dismiss(ad)}
+                      onRewrite={() => onOpenAd(ad.id, list)}
+                      onOpen={() => onOpenAd(ad.id, list)}
                       review={{
                         busy: !!pending[ad.id],
-                        onApprove: () => void approve(ad),
-                        onReject: () => void reject(ad),
-                        onRestore: () => void act(ad.id, (id) => restoreAds([id])),
+                        onApprove: () => void decide.approve(ad),
+                        onReject: () => void decide.reject(ad),
+                        onRestore: () => void decide.restore(ad),
                       }}
                     />
                   </li>
@@ -197,9 +176,4 @@ export function ProductAds({
       )}
     </section>
   );
-}
-
-/** Every angle this product's ads have used, for More angles and Make another. */
-export function anglesUsed(ads: BrandAd[]): AdAngle[] {
-  return [...new Set(ads.flatMap((a) => (a.angle ? [a.angle] : [])))];
 }

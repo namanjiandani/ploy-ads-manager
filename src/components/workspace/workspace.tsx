@@ -8,7 +8,8 @@ import type { KitSummary } from "@/lib/kit-summary";
 import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps";
 import { isToReview } from "@/lib/brand-live/types";
 import { cn } from "@/lib/utils";
-import { AdDrawerShell, AdsTab } from "./ads/ads-tab";
+import { AdDrawerHost } from "./ads/ad-drawer-host";
+import { AdsTab } from "./ads/ads-tab";
 import { BrandKitPanel } from "./brand-kit-panel";
 import { KitChip } from "./brand-tabs";
 import { ProductPage } from "./products/product-page";
@@ -50,6 +51,13 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
   const approved = kit.status === "approved";
   const live = useBrandLiveState(brand.id, approved);
   const url = useWorkspaceUrl();
+  // The grid the drawer was opened from, for ← / → (spec §1.7).
+  const [adList, setAdList] = useState<string[] | null>(null);
+  const openAd = (ad: string, list: string[]) => {
+    setAdList(list);
+    url.go({ ad });
+  };
+  const toProduct = (product: string) => url.go({ view: "products", product, create: false, filter: null, ad: null });
   const toReview = live.ads?.filter(isToReview).length ?? 0;
   const status = brand.research_status;
 
@@ -110,16 +118,33 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
               onFilter={(filter) => url.go({ filter }, "replace")}
               onCreate={(create) => url.go({ create }, create ? "push" : "replace")}
               onBack={() => url.go({ product: null, create: false, filter: null })}
-              onOpenAd={(ad) => url.go({ ad })}
+              onOpenAd={openAd}
               onManage={() => url.go({ view: "kit", product: null, create: false, filter: null })}
             />
           )}
           {approved && url.view === "ads" && (
-            <AdsTab brandId={brand.id} onOpenAd={(ad) => url.go({ ad })} onCreate={(id) => url.go({ view: "products", product: id, create: true, filter: null })} />
+            <AdsTab
+              brandId={brand.id}
+              filter={url.filter}
+              onFilter={(filter) => url.go({ filter }, "replace")}
+              onOpenAd={openAd}
+              onCreate={(id) => url.go({ view: "products", product: id, create: true, filter: null })}
+              onRunStarted={toProduct}
+            />
           )}
           {approved && url.view === "kit" && <BrandKitPanel brandId={brand.id} onSaved={setKit} />}
         </main>
-        {approved && url.ad && <AdDrawerShell adId={url.ad} onClose={() => url.go({ ad: null })} />}
+        {approved && url.ad && (
+          <AdDrawerHost
+            brandId={brand.id}
+            adId={url.ad}
+            list={adList}
+            onMove={(ad) => url.go({ ad }, "replace")}
+            onClose={() => url.go({ ad: null })}
+            onOpenProduct={url.view === "ads" ? toProduct : undefined}
+            onRunStarted={toProduct}
+          />
+        )}
       </div>
     </BrandLiveProvider>
   );

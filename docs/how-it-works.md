@@ -529,29 +529,40 @@ without a reload.
    running, with one Undo. **More angles** starts a run from the newest run's
    settings with the used angles excluded.
 
-## The Approved tab
-The brand's Approved tab (R7 D7, `ads/approved-panel.tsx`) lists every
-approved ad of the brand, across campaigns, archived ones included.
-- `loadApprovedAds` (`approved-actions.ts`) reads ads with an
-  `approved_version_id`, joined to their campaign, product, brief and both
-  versions, newest `approved_at` first. The card shows the approved version's
-  image, the ✓ badge, the campaign name and `v<n>`.
-- Filters (campaign, product, angle) run in the browser over that list.
-- **Select** turns clicks into selection. **Download** gets a .zip from
-  `/api/brands/:brandId/approved`:
-  - with a selection, the selected ids
-  - otherwise, with a filter on, the ids shown
-  - otherwise no ids, which means every approved ad of the brand
-  The route puts each campaign in its own folder and caps a request at 300
-  ids, about 11 KB of URL. The per-campaign route still exists; both use
-  `lib/approved-zip.ts`.
-- Clicking a card opens the usual ad drawer. Instead of the Feedback box it
-  shows **Iterate in chat**: the workspace opens the ad's campaign
-  (`?campaign=`, which clears `view`) and attaches the ad to the chat box. The
-  ad stays approved, so the user asks for a variation or unapproves first.
-- The tab listens to Realtime updates for the ads it shows, so an Unapprove
-  in the drawer shows at once. The ad leaves the list when the drawer closes
-  and the list reloads.
+## The Ads tab and the ad drawer (R10 D1, D2, D12)
+**Ads tab** (`?view=ads`, `ads/ads-tab.tsx`): every ad of the brand, newest
+first, from the workspace's live copy (Realtime), so cards change as jobs run.
+- Status pills Approved · To review · Rejected · All (default Approved when
+  anything is approved, else To review; kept in `?filter`), and menus for
+  Product, Angle and Artifact ("Custom" is a run with no artifact). Product
+  titles and artifact names come from `loadAdsTabNames`, read again when an
+  ad shows up whose product or artifact isn't known yet.
+- Each card is the usual card (§1.6) with Approve and Reject, plus the
+  product name and "<angle> · v<n> · <artifact>". Deciding, Undo toasts,
+  Retry and Dismiss are one hook (`ads/use-decide.ts`) shared with the product
+  page and the drawer. Reject's toast offers **Make another**: a 1-variation
+  run on that product (angles used excluded), then the product page shows it.
+- **Select** turns clicks into selection. **Download (.zip)** takes the
+  selection, else the approved ads shown; with no filter narrowing the list it
+  sends no ids, which means every approved ad of the brand.
+- **Create ad** opens the pick-a-product sheet.
+
+**Ad drawer** (`?ad=<id>`, `ads/ad-drawer-host.tsx` around the v1
+`ads/ad-drawer.tsx`): about 500 px at the right, full screen on a phone, over
+whatever screen opened it, so iterating from the Ads tab never leaves it.
+- The v1 controls stay: Off · Safe area · Story preview, Headline and CTA
+  with Apply, Versions with Restore, Approve / Unapprove, Reject / Restore,
+  Download PNG. Their server actions read a run ad's brief context from its
+  run and its brand from `ads.brand_id`.
+- **Keys**: A, X, U and ← / → move through the grid it was opened from (the
+  grid passes its order when it opens the drawer); from a pasted link, every
+  ad of the brand, newest first. After Approve or Reject the drawer moves to
+  the next ad in that order still to review.
+- **Open product** shows only when opened from the Ads tab.
+- **Agent · this ad** replaces the feedback box: the ad's saved chat
+  (`loadAdSession`), then the session (`SessionPanel`), which posts
+  `{ adId, message }` so the chat is created on the first message. Approved:
+  "Unapprove to change this ad." and no input; rejected: no input.
 
 ## Briefs
 **Writing them.** When Confirm resumes the agent, it calls `writeBriefs`
@@ -835,17 +846,20 @@ mounted in the root layout):
   agent writes a brief, which waits for Generate like any other (R8 D8).
 
 ### The handoff zip
-Both Download buttons (the campaign's and the Approved tab's) build the zip
-in `lib/approved-zip.ts` (R8 D7):
-- one folder per product, with each approved ad as `<angle>-v<n>.png`;
-- the brand zip puts those inside one folder per campaign;
-- `ads.csv` at the top, with one row per image: its path, campaign, product,
-  product URL, angle, headline, CTA, offer, offer code and approval time.
+Download approved on the product page and Download (.zip) on the Ads tab both
+call `/api/brands/:brandId/approved` (ads by `ads.brand_id`; up to 300 ids,
+about 11 KB of URL), which builds the zip in `lib/approved-zip.ts` (R8 D7,
+R10 D1):
+- one folder per product, `<product-handle>/<angle>-v<n>.png`;
+- `ads.csv` at the top, with one row per image: its path, product, product
+  URL, angle, headline, CTA, artifact name, offer, offer code and approval
+  time. The artifact and offer come from the ad's run (its settings snapshot),
+  not from today's artifact.
 
 The headline and CTA come from the approved version's own snapshot, so they
 match the picture. The CSV quotes commas, quotes and line breaks. It puts a
 `'` before a field starting with `=`, `+` or `@` so a spreadsheet shows it
-as text.
+as text. The per-campaign zip route is gone (R10-10).
 
 ### When a campaign is done
 `isCampaignDone` (`library-types.ts`, R8 D6) says a campaign is done when
