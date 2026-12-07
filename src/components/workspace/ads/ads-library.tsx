@@ -122,9 +122,10 @@ export function AdsLibrary({
     setPending((p) => ({ ...p, [adId]: true }));
     setErrors((e) => without(e, adId));
     const res = await action(adId);
-    setPending((p) => without(p, adId));
     if (!res.ok) setErrors((e) => ({ ...e, [adId]: res.error }));
-    void reload();
+    // Wait for fresh rows, so a decided card leaves before its toast shows.
+    await reload();
+    setPending((p) => without(p, adId));
     return res.ok;
   };
 
