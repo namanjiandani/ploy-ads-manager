@@ -927,3 +927,15 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - **Switcher label:** "Done · 4 approved", or "3 to review · 2 approved · 1 rendering". "2 briefs waiting" shows before any ad exists.
   - **Done card:** sits above the filters. It shows the approved ads as thumbnails per product, with **Download (n)**, **Open in Approved** (switches to the brand's Approved tab) and **New campaign** (the same handler as the header's button, now `startNewCampaign` in `workspace.tsx`).
 - **Why:** R8 D6. Deriving it means nothing has to be kept in sync, and Restore, More or a new failure reopen the campaign by themselves.
+
+## 2026-12-07: R8-7 handoff zip, as built (#124)
+- **Decision:**
+  - **Layout:** `<product>/<angle>-v<n>.png` in a campaign's zip. The brand zip adds a campaign folder: `<campaign>/<product>/…`.
+  - **`ads.csv`** at the top, one row per image: file (its path in the zip), campaign, product, product URL, angle, headline, CTA, offer, offer code, approved at.
+  - **Text source:** headline, CTA and angle come from the approved version's `brief_snapshot`, so they match the image even if the brief changed later. The brief is the fallback.
+  - **Shared code:** both routes share one select (`ZIP_AD_SELECT`) and one mapper (`zipAdFrom`) in `lib/approved-zip.ts`.
+  - **CSV format:** RFC 4180 quoting, CRLF line ends and a UTF-8 BOM, so Excel opens it with the right characters.
+  - **Formula guard:** a field starting with `=`, `+` or `@` gets a leading `'`, so a spreadsheet doesn't run it as a formula. `-` is left alone so "-20%" headlines stay as written.
+  - **Columns:** campaign was added to the list in D7, so the brand zip's single CSV says which campaign each row is from.
+- **Why:** R8 D7. The CSV is what someone uploading to Meta needs next to the images.
+- **Not tested with a real download:** no approved ads in the test workspace. The CSV escaping was checked with a script (commas, quotes, line breaks, a formula, "-20% off").

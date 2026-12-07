@@ -639,6 +639,19 @@ mounted in the root layout):
   the agent "Make one more ad for <product> with an angle not tried yet." The
   agent writes a brief, which waits for Generate like any other (R8 D8).
 
+### The handoff zip
+Both Download buttons (the campaign's and the Approved tab's) build the zip
+in `lib/approved-zip.ts` (R8 D7):
+- one folder per product, with each approved ad as `<angle>-v<n>.png`;
+- the brand zip puts those inside one folder per campaign;
+- `ads.csv` at the top, with one row per image: its path, campaign, product,
+  product URL, angle, headline, CTA, offer, offer code and approval time.
+
+The headline and CTA come from the approved version's own snapshot, so they
+match the picture. The CSV quotes commas, quotes and line breaks. It puts a
+`'` before a field starting with `=`, `+` or `@` so a spreadsheet shows it
+as text.
+
 ### When a campaign is done
 `isCampaignDone` (`library-types.ts`, R8 D6) says a campaign is done when:
 - nothing is left to review;
