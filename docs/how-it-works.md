@@ -55,6 +55,17 @@ On a first visit the form waits for the anonymous sign-in to finish before it
 submits, so a brand is never created without an owner.
 
 ## Data and auth
+**For now, one shared workspace** (#133). When the server has
+`DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` set, `src/proxy.ts` checks every
+request (except `/api/jobs`): if the visitor's session isn't that email, it
+signs them in as that user with `signInWithPassword` and writes the session
+cookies onto the response. The password stays on the server. So every browser
+is the same Supabase user and sees the same brands, campaigns and ads, and the
+anonymous sign-in and Save your work described below are switched off
+(`src/lib/demo-workspace.ts`). Unset the two vars and they come back as they
+were. `scripts/claim-demo-workspace.mjs` moved older brands, made by anonymous
+users, to the demo user.
+
 **Who you are.** There is no login screen. The first time a browser opens the
 app, `AnonymousSignIn` (in the root layout) sees there is no Supabase session
 and calls `signInAnonymously()`. Supabase creates a real user with no email and

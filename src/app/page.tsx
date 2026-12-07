@@ -3,6 +3,7 @@ import { BrandCard, type BrandCardData } from "@/components/home/brand-card";
 import { relativeTime } from "@/lib/relative-time";
 import { SaveYourWork, type Account } from "@/components/home/save-your-work";
 import { StartBrandForm } from "@/components/home/start-brand-form";
+import { isSharedWorkspace } from "@/lib/demo-workspace";
 import { createClient } from "@/lib/supabase/server";
 
 // Home (spec §1.2): the URL input, and the visitor's brands once they have any.
@@ -18,8 +19,9 @@ export default function Home() {
 
 async function HomeContent() {
   const [brands, email] = await Promise.all([loadBrands(), loadEmail()]);
-  // R7 D10: an empty Home in a new browser is where "Get a sign-in link" matters most.
-  const account: Account = { email, brandNames: brands.map((b) => b.name) };
+  // R7 D10: an empty Home in a new browser is where "Save your work" matters most.
+  // Hidden while everyone shares the demo workspace (#133); null hides it.
+  const account: Account | null = isSharedWorkspace() ? null : { email, brandNames: brands.map((b) => b.name) };
   if (brands.length === 0) return <EmptyState account={account} />;
 
   return (
@@ -38,12 +40,12 @@ async function HomeContent() {
           ))}
         </ul>
       </section>
-      <SaveYourWork account={account} />
+      {account && <SaveYourWork account={account} />}
     </div>
   );
 }
 
-function EmptyState({ account }: { account: Account }) {
+function EmptyState({ account }: { account: Account | null }) {
   const steps = [
     ["Read", "We read your store"],
     ["Check", "You check the brand"],
@@ -62,7 +64,7 @@ function EmptyState({ account }: { account: Account }) {
         ))}
       </ol>
       <p className="text-sm text-muted-foreground">Shopify stores only for now.</p>
-      <SaveYourWork account={account} />
+      {account && <SaveYourWork account={account} />}
     </div>
   );
 }
