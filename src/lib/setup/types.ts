@@ -138,8 +138,10 @@ export const SaveKitInput = z.object({
   brandId: z.uuid(),
   kit: KitInput,
   edited: z.array(z.enum(EDITABLE)),
+  /** Fields accepted from Refresh from site (R7 D6): never one the user edited. */
+  refreshed: z.array(z.enum(EDITABLE)).default([]),
 });
-export type SaveKitInput = z.infer<typeof SaveKitInput>;
+export type SaveKitInput = z.input<typeof SaveKitInput>;
 
 /** The output the client gives the `confirmSetup` tool call (spec §4.2). */
 export type ConfirmSetupOutput = { campaignId: string };

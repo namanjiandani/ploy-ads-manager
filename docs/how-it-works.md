@@ -295,6 +295,31 @@ and keep the concept. So approved or updating ads and the daily limit are
 refused per ad, and the result line says how many started. Nothing
 regenerates on its own.
 
+**Refresh from site** (R7 D6): reads the store again the way research does,
+without the catalog, and lets the user pick what to take.
+- `refreshKitFromSite` (`kit-actions.ts`) calls `proposeKitRefresh`
+  (`lib/research/refresh.ts`). It runs the same two steps as research, now
+  shared in `lib/research/brand-read.ts`:
+  - `readBrandLook`: Firecrawl's homepage scrape and the logo candidates.
+  - `inferBrandVoice`: the `research` model with the same timeouts and
+    fallback, and the same check that proof points and sample lines are
+    quoted from the merchant's own text.
+- It compares the result with the saved kit and returns one row per field
+  that changed. A field the site gave nothing for is left out, so a failed
+  read never proposes emptying a field. If Firecrawl or the model fails, the
+  other half still compares and a line says what was skipped. The avoid list
+  is the user's and is never proposed.
+- Nothing is saved. The tab shows each row as old → new with **Accept**. A
+  field whose provenance is `user` shows "Kept (you edited this)" and has no
+  Accept.
+- **Apply** calls `saveKit` with the accepted fields as `refreshed`. Those get
+  provenance `scraped` (name, logo, colours, fonts) or `inferred` (the rest),
+  not `user`, and fonts are written too. `saveKit` refuses a `refreshed` field
+  whose saved provenance is `user`, whatever the client sends. The save moves
+  `kit_updated_at`, so the older-kit offer follows like any edit.
+- The brand page sets `maxDuration = 300`, since server actions run on that
+  route and the read can take a couple of minutes.
+
 From the new-campaign screen, the kit line's **Edit** shows the Brand kit tab
 over the screen. The screen stays mounted (hidden), so campaign edits
 survive **Back to the new campaign**.
