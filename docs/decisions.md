@@ -1360,3 +1360,8 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - The contract migration was dry-run against the hosted database inside a transaction that rolled back: every statement applied.
 - **Why:** R10 D1, D2, D6, D8, D11; spec §3.6.
 - **Alternatives rejected:** keeping notes' campaign filter until the migration (it would break the moment the column drops); applying the migration before the deploy (the live campaign app would fail on the dropped tables).
+
+## 2026-12-07: Production stays on per-visitor workspaces for now
+- **Decision:** production has no `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`, so each visitor gets their own anonymous workspace (R7 D10) instead of the shared demo workspace of #133. Chosen by the owner at the R10 release.
+- **Why:** the shared workspace needs the demo user's credentials in Vercel, which only the owner can add; R10 shipped without waiting on that. The code path is unchanged either way: adding the two env vars switches production to the shared workspace.
+- **Alternatives rejected:** blocking the R10 release until the vars are set.
