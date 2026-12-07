@@ -831,7 +831,8 @@ prod app (campaigns) and R10 previews share it until the merge.
 - `chats`: drop the unique on `brand_id`; add `run_id` (unique, FK on delete
   cascade) and `ad_id` (unique, FK on delete cascade), with
   `check (num_nonnulls(run_id, ad_id) <= 1)`. Legacy brand chats have
-  neither.
+  neither; a partial unique index keeps one legacy chat per brand until the
+  contract step deletes them (R10-1 as built).
 - `brands.research_claimed_at timestamptz null` (§5.4).
 - `ad_runs` joins the `supabase_realtime` publication.
 - `r10_backfill()` (SQL, idempotent): for each (campaign, product) with

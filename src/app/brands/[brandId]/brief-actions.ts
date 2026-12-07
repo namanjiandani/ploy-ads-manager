@@ -103,7 +103,7 @@ export async function removeBrief(briefId: string): Promise<{ ok: true } | Fail>
   const { count } = await supabase
     .from("briefs")
     .select("id", { count: "exact", head: true })
-    .eq("campaign_id", brief.campaign_id)
+    .eq("campaign_id", brief.campaign_id!)
     .eq("product_id", brief.product_id)
     .eq("status", "proposed");
   if ((count ?? 0) <= 1) return { ok: false, error: "Each product keeps at least one brief." };
@@ -167,12 +167,12 @@ export async function rewriteOneBrief(brandId: string, briefId: string): Promise
   const { data: siblings } = await supabase
     .from("briefs")
     .select("scene")
-    .eq("campaign_id", brief.campaign_id)
+    .eq("campaign_id", brief.campaign_id!)
     .eq("product_id", brief.product_id)
     .eq("status", "proposed")
     .neq("id", briefId);
   const result = await rewriteBrief(supabase, {
-    campaignId: brief.campaign_id,
+    campaignId: brief.campaign_id!,
     productId: brief.product_id,
     current: brief,
     feedback: "Write a fresh version of this brief with the same angle: a new headline, CTA and scene.",

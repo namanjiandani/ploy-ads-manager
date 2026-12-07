@@ -31,9 +31,9 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
       .select("id, version_no, kind, image_url, instruction, ocr, brief_snapshot, created_at, feedback(text)")
       .eq("ad_id", adId)
       .order("version_no", { ascending: false }),
-    loadBriefContext(supabase, ad.campaign_id),
+    loadBriefContext(supabase, ad.campaign_id!),
     // For the Story preview's top bar: the brand's name and logo.
-    supabase.from("campaigns").select("brands(domain, brand_kits(name, logo, default_cta))").eq("id", ad.campaign_id).maybeSingle(),
+    supabase.from("campaigns").select("brands(domain, brand_kits(name, logo, default_cta))").eq("id", ad.campaign_id!).maybeSingle(),
   ]);
   const kit = camp?.brands?.brand_kits;
   const logo = kit?.logo as { url?: string } | null | undefined;
@@ -79,7 +79,7 @@ export async function applyFieldEdit(adId: string, field: "headline" | "cta", va
   const { data: ad } = await supabase.from("ads").select("campaign_id, briefs(headline, cta, scene)").eq("id", adId).maybeSingle();
   if (!ad?.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
   if (text === ad.briefs[field]) return { ok: false, error: "That's already the text." };
-  const ctx = await loadBriefContext(supabase, ad.campaign_id);
+  const ctx = await loadBriefContext(supabase, ad.campaign_id!);
   const errors = checkBriefFields({ ...ad.briefs, [field]: text }, ctx?.avoid ?? []);
   if (errors[field]) return { ok: false, error: errors[field] };
 
