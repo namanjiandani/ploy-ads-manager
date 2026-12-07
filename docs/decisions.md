@@ -1151,3 +1151,79 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Why:** R9 D7.
 - **Rejected:** a sticky bar (see above); a dropdown (two clicks, and it hides the progress counts).
 - **Tested** with the threshold temporarily set to 2 on a 3-product campaign (no campaign here has ads on 4 products, and nothing was generated); reverted before commit.
+
+## 2026-12-07: R10 D1, Brand → Product → Ad: campaigns leave the product
+Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mocks linked there.
+- **Decision:**
+  - After the kit is approved the workspace is **Products · Ads · Brand kit**. A product's page is where ads are made, reviewed and iterated. Nobody names, switches, archives or finishes a campaign.
+  - Each Create ad is an internal **run** (`ad_runs`): one product, its settings snapshot (goal, offer, rules, count) and an optional saved artifact. Runs show only as a quiet "Run · <artifact> · <date>" label over that run's ads.
+  - `campaigns` and `campaign_products` are dropped (R10 D11 says when). `briefs` and `ads` get `brand_id` and `run_id`.
+  - The brief's "persist … campaigns" is met by saved artifacts (the reusable campaign recipe) plus `ad_runs` (every run with its settings). The note says so.
+- **Why:** campaigns cluttered the core job (on-brand ads for a product). Users went brand → campaign → products → ads and the campaign carried nothing a run and a saved setup can't.
+- **Rejected:** keeping campaigns as optional folders (still a concept to learn and a switcher to build); a "hidden campaign" per batch (keeps the multi-product machinery we're removing).
+
+## 2026-12-07: R10 D2, scoped agent sessions instead of a global chat
+- **Decision:**
+  - No chat pane. The work panel takes the full width.
+  - **Run session:** one chat per `ad_run`, shown beside the brief editor on the product page. The composer's "Tell the agent what you want" is its first message. The agent writes the briefs, takes changes in that thread, and Generate is still its approval pause.
+  - **Ad session:** one chat per ad, in the ad drawer, replacing the feedback box. It routes feedback as today (edit, regenerate, standing note, ask). It works the same from the Ads tab, so iterating never needs the product page.
+  - `chats` gets `run_id` and `ad_id` (exactly one set, each unique); `brand_id` stays for RLS and stops being unique.
+- **Why:** the UI walks the user through every step, so the global chat was rarely used, and it forced one pause at a time per brand. The agent's real value (writing briefs, routing feedback) sits next to the thing it changes. The brief asks for an agent that does the work while the user steers, and a pause for input: both stay.
+- **Rejected:** keeping the global chat (one Pause 2 per brand, a pane that tries to do everything); no chat at all (hollows out "as agentic as you can").
+- **Lost on purpose:** one message about many ads ("make all of them warmer"). Standing notes still cover rules for every future ad; a bulk instruction from an Ads-tab selection is a possible follow-up.
+
+## 2026-12-07: R10 D3, research runs outside the chat; the stepper is unchanged
+- **Decision:**
+  - `startBrand` creates the brand and calls `POST /api/brands/[brandId]/research`, which claims the run (`research_status` must be `researching` with no live run) and drains `runResearch` inside `after()`, with `maxDuration = 300`. Retry calls the same route after `retryResearch` resets the brand.
+  - The checklist (§1.3) stays exactly as it is: same steps, states, times, copy and failure rows, driven by `brands.research_step` through Realtime. Only the chat's line per step goes.
+- **Why:** with no global chat there's no turn to run it in, and the stepper never depended on the chat.
+- **Rejected:** a run session for research (a chat with nothing to say back).
+
+## 2026-12-07: R10 D4, one product per run; many products = many runs
+- **Decision:**
+  - Create ad targets one product, default 3 variations (1–6).
+  - The Products grid has multi-select. **Create ads for N products** (with an optional saved artifact) makes N runs at once, each with its own session and its own brief review. Up to 10 at once (`LIMITS.runsAtOnce`).
+  - Because each run has its own pause, several products can wait for review or draw at the same time. No "finish the other product first" rule.
+- **Why:** one product per flow keeps the composer and brief editor simple; separate runs bring back the multi-product case without the campaign machinery (jump bar, add/remove products, cross-product fan-out).
+- **Rejected:** one run holding several products (that's a campaign again).
+
+## 2026-12-07: R10 D5, saved artifacts
+- **Decision:**
+  - A saved artifact (`ad_artifacts`) is a product-agnostic recipe: name, goal preset, goal, offer, variations count, preferred angles, rules.
+  - Created from the composer, the brief editor header (saves the angles actually in the briefs and their count), Brand kit → Saved artifacts, a set-aside promotion on the kit screen, or by the agent with approval (`saveArtifact`).
+  - Applying one fills the composer; edits change only that run. Runs snapshot the settings, so editing or archiving an artifact never changes past runs, briefs or ads. Archive is soft (`archived_at`).
+  - UI name: "Saved artifact". The Brand kit tab lists them with "Used on N products".
+- **Why:** the reusable part of a campaign is its offer and creative direction, not its product list, so it should apply to any product in one click.
+- **Rejected:** saving the product set too (that's a campaign again); calling it a preset (Naman's call: "artifact").
+
+## 2026-12-07: R10 D6, standing notes are brand-wide only
+- **Decision:** `standing_notes.campaign_id` goes. Run-specific direction is the run's (or artifact's) `rules`, injected into brief and image prompts for that run. Existing campaign notes become `rules` on the runs backfilled from that campaign, then are archived.
+- **Why:** with no campaigns there's no narrower scope a user can see; rules on the artifact are the same idea in the place users now look.
+
+## 2026-12-07: R10 D7, Pause 1 is the brand kit only
+- **Decision:** the setup screen loses "This campaign". Its button is **Confirm brand kit**; it saves the kit with a server action and lands on Products with "Suggested to start". `confirmSetup` and `addProducts` are removed. Each set-aside promotion offers **Save as artifact** (an artifact with that offer text).
+- **Why:** the kit is the only thing that has to be right before any ad; product choice now happens per product.
+
+## 2026-12-07: R10 D8, what's cut from R8 and R9
+- **Decision:** cut the campaign switcher, Archive, the Done summary card, Remove from campaign, Add products, the jump bar, "In <campaign>" badges, `campaign_products.reason`, and "Iterate in chat" (the drawer is the chat). Kept: Approve/Reject/Restore with Undo, keys, Reject the rest (per product), More angles (a new run on the same product excluding its angles), Make another (a new 1-variation run), the brief editor features, the generate confirm.
+- **Why:** each cut item only existed to manage a campaign. Product counts and the Approved filter already say when a product is finished.
+
+## 2026-12-07: R10 D9, suggested products stay where they are
+- **Decision:** research keeps writing its 3 picks to `brand_kits.sources.suggested_products` (product id plus reason). The Products tab reads them from there. No `products.suggested_rank` / `suggested_reason` columns (the design input had them).
+- **Why:** they're already stored and read that way; a column pair would duplicate it.
+
+## 2026-12-07: R10 D10, realtime by brand
+- **Decision:** `ads` subscriptions filter on `brand_id`, so the product page and the Ads tab share one channel. `ad_versions` is no longer subscribed: when an `ads` row's `current_version_id` changes, the client refetches that ad. A new `ad_runs` subscription (by `brand_id`) drives run status on product cards.
+- **Why:** an `in.(…)` filter caps at about 100 ids, and a brand-wide tab can pass that.
+
+## 2026-12-07: R10 D11, migrate by expand and contract on an integration branch
+- **Decision:**
+  - Card PRs target the integration branch `r10/brand-product-ad`, not `main`. It merges to `main` when the new flow works end to end.
+  - The first migration only adds: new tables and enum, nullable `brand_id`/`run_id`, `chats.run_id`/`ad_id`, `campaign_id` made nullable. It backfills with an idempotent SQL function `r10_backfill()`: one run per (campaign, product) that has briefs, with the campaign's goal, offer, ideas count and active campaign-note texts as rules.
+  - The last migration (after the merge to `main`) runs `r10_backfill()` once more for rows prod made meanwhile, sets the new columns `not null`, deletes the legacy brand-wide chats, and drops `campaigns`, `campaign_products` and every `campaign_id`.
+- **Why:** there's one hosted database for prod and previews. Additive changes keep the deployed campaign app working while preview builds of the new one share its data; only the final step is destructive.
+- **Rejected:** dropping campaigns in the first PR (prod breaks until the last card lands); a second Supabase project (setup and keys for a short transition).
+
+## 2026-12-07: R10 D12, the ad drawer
+- **Decision:** the drawer widens to about 500 px. It keeps every v1 control (Off · Safe area · Story preview, headline and CTA fields, versions with Restore, Approve/Unapprove, Reject/Restore, keys, Download PNG) and adds **Open product** when opened from the Ads tab. The ad session sits under them. On an approved ad the session explains that changes need Unapprove; the agent's edit tools refuse as today.
+- **Why:** the 9:16 preview, fields, versions and a chat were cramped at 400 px.

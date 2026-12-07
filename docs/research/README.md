@@ -21,3 +21,4 @@ truth; if the two disagree, fix the doc and republish the explainer.
 | [../spec.md](../spec.md) (D2, #4) | [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) |
 | [ad-anatomy.md](ad-anatomy.md) | [9:16 Ad Anatomy](https://claude.ai/artifact/TSRa2qHH8Csk3bRtgn1aBe) |
 | [ui-craft.md](ui-craft.md) (R6, #57) | [UI Craft Research](https://claude.ai/artifact/93Jmm1qSnn4H5twGYq9JGF), mocks: [UI Craft Before/After](https://claude.ai/artifact/Wy4e4DnW7e3TkyuS2fK83r) |
+| [brand-product-ad.md](brand-product-ad.md) (R10) | Mocks: [Brand → Product → Ad mocks](https://claude.ai/artifact/1cxabkagTfSJ4Y9wYf7GCf) |
