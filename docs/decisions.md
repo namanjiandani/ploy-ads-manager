@@ -908,3 +908,14 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - **No confirm dialog:** the action can be undone (NN/g).
   - **The menu:** the ⋯ menu is hidden when it has nothing in it. #122 adds Remove from campaign to it.
 - **Why:** R8 D4. The count on the button says how many ads will move before you click.
+
+## 2026-12-07: R8-5 Remove product from campaign, as built (#122)
+- **Decision:**
+  - **Where:** the product header's ⋯ menu has **Remove from campaign**. It's disabled for the last product. A confirm dialog gives the counts: approved ads that stay, other ads that will be rejected, and that waiting briefs are discarded.
+  - **What it does** (`removeProductFromCampaign`): sets `removed_at`, discards the product's proposed briefs, and rejects its unapproved ads. Running ads are included: their job still finishes and the ad lands rejected. This needed no change to the job runner.
+  - **Undo** (toast, or **Put back** on the removed section later) clears `removed_at`. It restores the ads whose `rejected_at` equals `removed_at`, since both are written with the same timestamp, so Put back still works after a reload. Briefs only come back from the toast, which holds their ids.
+  - **Removed products get no new briefs.** `loadBriefContext` leaves them out, so More, the agent and the brief editor skip them. Their section says "Removed from this campaign" and has no More.
+  - **No transaction:** three updates, not one. Each is safe to repeat, and `removed_at` goes first.
+- **Why:** R8 D5. Matching on the timestamp avoids a column or table to remember what was rejected.
+- **Rejected:** a Postgres function for one transaction (needs a migration and a hosted push, for little gain at demo scale).
+- **Known gap:** an approved ad of a removed product, unapproved and then regenerated, fails with "product not found", because the brief context no longer lists the product. Put the product back first.

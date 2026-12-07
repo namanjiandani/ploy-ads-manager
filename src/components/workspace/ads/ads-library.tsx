@@ -1,12 +1,25 @@
 "use client";
 
-import { Download, MoreHorizontal, XCircle } from "lucide-react";
+import { Download, MinusCircle, MoreHorizontal, RotateCcw, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
 import { approveAd, unapproveAd } from "@/app/brands/[brandId]/ad-detail-actions";
-import { rejectAds, restoreAds } from "@/app/brands/[brandId]/review-actions";
+import {
+  rejectAds,
+  removeProductFromCampaign,
+  restoreAds,
+  restoreProductToCampaign,
+} from "@/app/brands/[brandId]/review-actions";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -87,6 +100,8 @@ export function AdsLibrary({
   const [open, setOpen] = useState<{ id: string; feedback: string; shown: boolean } | null>(null);
   // The drawer's U key takes this back (R8 D3).
   const [sweeping, setSweeping] = useState(false);
+  // The product whose Remove from campaign dialog is open (R8 D5).
+  const [removing, setRemoving] = useState<{ id: string; title: string } | null>(null);
   const [lastDecision, setLastDecision] = useState<{ id: string; kind: "approve" | "reject" } | null>(null);
   const anyRunning = !!data?.ads.some(isRunning);
   const openAd = open ? (data?.ads.find((a) => a.id === open.id) ?? null) : null;
@@ -233,6 +248,28 @@ export function AdsLibrary({
     });
   };
   const campaignRest = leftOver(ads).length;
+  const activeProducts = products.filter((p) => !p.removedAt).length;
+
+  // R8 D5: approved ads stay; the rest are rejected; Undo puts it all back.
+  const removeProduct = async (productId: string, title: string) => {
+    setSweeping(true);
+    const res = await removeProductFromCampaign(campaign.id, productId);
+    setSweeping(false);
+    setRemoving(null);
+    void reload();
+    if (!res.ok) return void toast.error(res.error);
+    toast(`Removed ${title}`, {
+      description: res.rejected ? `${res.rejected} ad${res.rejected === 1 ? "" : "s"} moved to Rejected.` : undefined,
+      action: { label: "Undo", onClick: () => void putBack(productId, res.briefIds) },
+    });
+  };
+  const putBack = async (productId: string, briefIds: string[] = []) => {
+    setSweeping(true);
+    const res = await restoreProductToCampaign(campaign.id, productId, briefIds);
+    setSweeping(false);
+    void reload();
+    if (!res.ok) toast.error(res.error);
+  };
 
   const drawerReview = (): DrawerReview | undefined => {
     if (!openAd) return undefined;
@@ -288,7 +325,7 @@ export function AdsLibrary({
       {ads.length === 0 ? (
         <>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {products.map((p) => (
+            {products.filter((p) => !p.removedAt).map((p) => (
               <li key={p.id} className="space-y-2">
                 <div className="aspect-square overflow-hidden rounded-lg border bg-muted">
                   {p.image && (
@@ -351,19 +388,30 @@ export function AdsLibrary({
                   )}
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate text-sm font-semibold">{p.title}</h2>
-                    <p className="text-xs text-muted-foreground tabular-nums">{productCounts(all)}</p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {p.removedAt ? "Removed from this campaign · " : ""}
+                      {productCounts(all)}
+                    </p>
                   </div>
-                  {(filter === "all" || filter === "review") && (
+                  {p.removedAt ? (
+                    <Button size="sm" variant="outline" className="shrink-0" disabled={sweeping} onClick={() => void putBack(p.id)}>
+                      <RotateCcw aria-hidden /> Put back<span className="sr-only"> {p.title}</span>
+                    </Button>
+                  ) : (filter === "all" || filter === "review") && (
                     <Button size="sm" variant="outline" className="shrink-0" disabled={busy} onClick={() => onAsk(`More ads for ${p.title}, please.`)}>
                       More<span className="sr-only"> for {p.title}</span>
                     </Button>
                   )}
-                  <ProductMenu
-                    title={p.title}
-                    rest={leftOver(all).length}
-                    disabled={sweeping}
-                    onRejectRest={() => void rejectRest(all)}
-                  />
+                  {!p.removedAt && (
+                    <ProductMenu
+                      title={p.title}
+                      rest={leftOver(all).length}
+                      disabled={sweeping}
+                      onRejectRest={() => void rejectRest(all)}
+                      canRemove={activeProducts > 1}
+                      onRemove={() => setRemoving({ id: p.id, title: p.title })}
+                    />
+                  )}
                 </div>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
                   {productAds.map((ad) => (
@@ -402,6 +450,14 @@ export function AdsLibrary({
         </>
       )}
 
+      <RemoveProductDialog
+        product={removing}
+        ads={removing ? ads.filter((a) => a.product_id === removing.id) : []}
+        busy={sweeping}
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => removing && void removeProduct(removing.id, removing.title)}
+      />
+
       <AdDrawer
         ad={openAd}
         open={!!open?.shown && !!openAd}
@@ -423,20 +479,24 @@ export function AdsLibrary({
   );
 }
 
-/** A product header's ⋯ menu (R8 D4, D5). Hidden when it has nothing to offer. */
+/** A product header's ⋯ menu (R8 D4, D5). */
 function ProductMenu({
   title,
   rest,
   disabled,
   onRejectRest,
+  canRemove,
+  onRemove,
 }: {
   title: string;
   /** Ads Reject the rest would reject; 0 until one of the product's ads is approved. */
   rest: number;
   disabled: boolean;
   onRejectRest: () => void;
+  /** False for the campaign's last product. */
+  canRemove: boolean;
+  onRemove: () => void;
 }) {
-  if (rest === 0) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -445,11 +505,61 @@ function ProductMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem disabled={disabled} onSelect={onRejectRest}>
-          <XCircle aria-hidden /> Reject the rest ({rest})
+        {rest > 0 && (
+          <DropdownMenuItem disabled={disabled} onSelect={onRejectRest}>
+            <XCircle aria-hidden /> Reject the rest ({rest})
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem disabled={disabled || !canRemove} onSelect={onRemove}>
+          <MinusCircle aria-hidden /> {canRemove ? "Remove from campaign" : "Remove (it's the last product)"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** Says what Remove from campaign keeps and what it rejects before it runs (R8 D5). */
+function RemoveProductDialog({
+  product,
+  ads,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  product: { id: string; title: string } | null;
+  ads: LibraryAd[];
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const approved = ads.filter((a) => a.approved_version_id).length;
+  const others = ads.filter((a) => !a.approved_version_id && !a.rejected_at).length;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  return (
+    <Dialog open={!!product} onOpenChange={(o) => !o && onCancel()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Remove {product?.title} from this campaign?</DialogTitle>
+          <DialogDescription>
+            {[
+              approved > 0 && `${plural(approved, "approved ad")} stay${approved === 1 ? "s" : ""} approved and in the download.`,
+              others > 0 && `${plural(others, "other ad")} will be rejected. You can restore ${others === 1 ? "it" : "them"} under Rejected.`,
+              "Briefs waiting for Generate are discarded, and the agent won't write more for it here.",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button variant="destructive" disabled={busy} onClick={onConfirm}>
+            Remove product
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

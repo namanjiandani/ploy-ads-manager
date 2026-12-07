@@ -38,7 +38,7 @@ export type BriefContext = {
   avoid: string[];
   /** Active `rule` notes. */
   rules: string[];
-  /** The campaign's products in their setup order. */
+  /** The campaign's products in their setup order, without removed ones. */
   products: ProductRow[];
 };
 
@@ -46,7 +46,7 @@ export async function loadBriefContext(supabase: Supabase, campaignId: string): 
   const { data: campaign } = await supabase
     .from("campaigns")
     .select(
-      "id, brand_id, name, goal, offer, brands(store_url, currency, brand_kits(name, one_liner, audience, voice, imagery_style, default_cta, proof_points)), campaign_products(position, products(id, handle, title, product_type, tags, price, compare_at_price, images, page_copy))",
+      "id, brand_id, name, goal, offer, brands(store_url, currency, brand_kits(name, one_liner, audience, voice, imagery_style, default_cta, proof_points)), campaign_products(position, removed_at, products(id, handle, title, product_type, tags, price, compare_at_price, images, page_copy))",
     )
     .eq("id", campaignId)
     .maybeSingle();
@@ -87,7 +87,9 @@ export async function loadBriefContext(supabase: Supabase, campaignId: string): 
     },
     avoid: [...new Set(avoid.map((a) => a.trim()).filter(Boolean))],
     rules: scoped.filter((n) => n.kind === "rule").map((n) => n.text),
+    // A product removed from the campaign (R8 D5) gets no new briefs.
     products: [...campaign.campaign_products]
+      .filter((cp) => !cp.removed_at)
       .sort((a, b) => a.position - b.position)
       .map((cp) => cp.products)
       .filter((p): p is ProductRow => !!p),

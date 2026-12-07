@@ -649,6 +649,21 @@ It rejects every ready or failed ad there with no decision yet, in one
 `rejectAds` call. Ads still drawing are left alone. The toast's Undo
 restores exactly those ads.
 
+### Removing a product from a campaign
+A product header's ⋯ menu has **Remove from campaign** (R8 D5). It's off for
+the last product. The dialog says what stays and what goes.
+`removeProductFromCampaign` (`review-actions.ts`):
+1. sets `campaign_products.removed_at`;
+2. discards the product's briefs still waiting for Generate;
+3. rejects its unapproved ads with the same timestamp, running ones included,
+   so a job that finishes later lands rejected.
+
+Approved ads stay approved, and stay in the zip and the Approved tab.
+`loadBriefContext` skips removed products, so More, the agent and the brief
+editor write nothing new for them. Undo, from the toast or from **Put back**
+on the removed section, clears `removed_at`. It restores the ads whose
+`rejected_at` matches it. Waiting briefs only come back from the toast.
+
 ### Deciding in the drawer
 In a campaign, the drawer's footer has **Reject** and **Approve**, with
 their keys shown on the buttons (R8 D3):
