@@ -1,5 +1,5 @@
 // What happens when the user clicks Generate (pause 2, spec §1.5, §4.2
-// `generateAds`): the campaign's saved `proposed` briefs (not the tool's
+// `generateAds`): the run's saved `proposed` briefs (not the tool's
 // original input) are checked, set to `approved`, and get one `queued` ad
 // each, and starts one image job per ad (spec §5.1).
 import "server-only";
@@ -7,7 +7,7 @@ import { startAdJobs } from "@/lib/jobs/start";
 import { LIMITS } from "@/lib/limits";
 import type { createClient } from "@/lib/supabase/server";
 import { checkBriefFields } from "./rules";
-import { loadBriefContext } from "./write";
+import { loadBriefContext, type BriefSubject } from "./write";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -36,32 +36,27 @@ export async function imagesUsedToday(supabase: Supabase): Promise<number> {
 }
 
 /**
- * Approve the campaign's proposed briefs and start one ad per brief.
- * - `productIds`: only those products' briefs, for products just added to
- *   the campaign (R9 D8), so older waiting briefs aren't swept in.
- * - `onlyBriefIds`: "Generate the ones that fit" over the daily limit
- *   (R9 D4).
- * Briefs left out stay proposed (waiting).
+ * Approve the run's proposed briefs and start one ad per brief. The run then
+ * becomes `generated` (spec §2.4). `onlyBriefIds`: "Generate the ones that
+ * fit" over the daily limit (R9 D4); briefs left out stay proposed (waiting).
  */
 export async function startGeneration(
   supabase: Supabase,
   brandId: string,
-  campaignId: string,
-  scope: { productIds?: string[]; onlyBriefIds?: string[] } = {},
+  subject: BriefSubject,
+  scope: { onlyBriefIds?: string[] } = {},
 ): Promise<GenerateResult> {
-  const { productIds, onlyBriefIds } = scope;
-  const ctx = await loadBriefContext(supabase, campaignId);
-  if (!ctx || ctx.campaign.brandId !== brandId) return { ok: false, error: "That campaign isn't in this brand." };
+  const { onlyBriefIds } = scope;
+  const ctx = await loadBriefContext(supabase, subject);
+  if (!ctx || ctx.run.brandId !== brandId) return { ok: false, error: "That run isn't in this brand." };
 
   const { data: allBriefs, error } = await supabase
     .from("briefs")
     .select("id, product_id, headline, cta, scene")
-    .eq("campaign_id", campaignId)
+    .eq("run_id", ctx.run.id)
     .eq("status", "proposed");
   if (error) return { ok: false, error: "We couldn't read the briefs. Try again." };
-  const briefs = allBriefs?.filter(
-    (b) => (!productIds?.length || productIds.includes(b.product_id)) && (!onlyBriefIds || onlyBriefIds.includes(b.id)),
-  );
+  const briefs = allBriefs?.filter((b) => !onlyBriefIds || onlyBriefIds.includes(b.id));
   const waiting = (allBriefs?.length ?? 0) - (briefs?.length ?? 0);
   if (!briefs?.length) return { ok: false, error: "There are no briefs waiting to be generated." };
 
@@ -93,7 +88,15 @@ export async function startGeneration(
 
   const { data: ads, error: adsError } = await supabase
     .from("ads")
-    .insert(briefs.map((b) => ({ campaign_id: campaignId, brief_id: b.id, product_id: b.product_id, status: "queued" as const })))
+    .insert(
+      briefs.map((b) => ({
+        run_id: ctx.run.id,
+        brand_id: brandId,
+        brief_id: b.id,
+        product_id: b.product_id,
+        status: "queued" as const,
+      })),
+    )
     .select("id");
   if (adsError || !ads) {
     console.error("[generate] ads insert failed", adsError);
@@ -103,6 +106,8 @@ export async function startGeneration(
   }
 
   const adIds = ads.map((a) => a.id);
+  const { error: runError } = await supabase.from("ad_runs").update({ status: "generated" }).eq("id", ctx.run.id);
+  if (runError) console.error("[generate] run status update failed", runError);
   // Awaits only each job route's 202 (spec §5.1). An ad whose job couldn't
   // start is already marked failed with Retry.
   const { failed } = await startAdJobs(supabase, adIds);

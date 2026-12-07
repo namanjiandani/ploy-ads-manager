@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import type { PauseTwo } from "./pause-two";
+import type { EditorStatus } from "./brief-editor";
 
 const ads = (n: number) => `${n} ad${n === 1 ? "" : "s"}`;
 const briefs = (n: number) => `${n} brief${n === 1 ? "" : "s"}`;
@@ -12,7 +12,16 @@ const briefs = (n: number) => `${n} brief${n === 1 ? "" : "s"}`;
  * states the count, cost and what it uses of today's limit. Over the limit
  * it offers the ones that fit; the rest stay waiting.
  */
-export function GenerateConfirm({ pauseTwo }: { pauseTwo: PauseTwo }) {
+/** What the confirm needs from a run's pause two (R10). */
+export type ConfirmState = {
+  status: EditorStatus | null;
+  confirming: boolean;
+  closeConfirm: () => void;
+  /** Everything, or only the briefs that fit today's limit. */
+  confirmGenerate: (onlyFit: boolean) => void;
+};
+
+export function GenerateConfirm({ pauseTwo }: { pauseTwo: ConfirmState }) {
   const s = pauseTwo.status;
   if (!s) return null;
   const over = s.count > s.left;

@@ -1227,3 +1227,136 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 ## 2026-12-07: R10 D12, the ad drawer
 - **Decision:** the drawer widens to about 500 px. It keeps every v1 control (Off · Safe area · Story preview, headline and CTA fields, versions with Restore, Approve/Unapprove, Reject/Restore, keys, Download PNG) and adds **Open product** when opened from the Ads tab. The ad session sits under them. On an approved ad the session explains that changes need Unapprove; the agent's edit tools refuse as today.
 - **Why:** the 9:16 preview, fields, versions and a chat were cramped at 400 px.
+
+## 2026-12-07: R10-1 as built (#155)
+- **Decision:**
+  - Migration `20261207073310_r10_expand` as in spec §3.6 Expand. `ad_artifacts` names are unique per brand among active rows, ignoring case and outer spaces (a partial unique index on `lower(btrim(name))`).
+  - The dropped `chats_brand_id_key` is replaced by a partial unique index on `brand_id` where `run_id` and `ad_id` are null, so the deployed app still has at most one legacy chat per brand. The contract migration drops it with the legacy chats.
+  - `r10_backfill()` needs no mapping column: a (campaign, product) group already has a run when any of its briefs carries `run_id`, and later briefs the campaign app writes join that run. A run backfilled as `review` becomes `generated` once its ads exist. The run's `created_at` is its first brief's. The function is `security definer` and revoked from `anon`/`authenticated`.
+  - The updated_at triggers on `briefs` and `ads` are off while the migration backfills (not user activity).
+  - Applied 2026-12-07: 84 runs for 84 groups, 57 `generated`, 3 with campaign-note rules; no brief, ad or feedback row left without `brand_id`/`run_id`. A second call changed nothing (same hash of every run, brief, ad and feedback row including `updated_at`).
+  - Code that still reads `campaign_id` now gets `string | null`; the campaign paths assert non-null (`!`) until R10 replaces them, since every row they touch was written with a campaign.
+- **Why:** R10 D11: additive only, so the deployed campaign app keeps working on the shared database.
+- **Known transition cost:** the deployed app reads a brand's chat with `.eq("brand_id").maybeSingle()`. Once an R10 preview creates run or ad chats for a brand, that read sees several rows and the deployed app shows that brand's chat empty. Only brands used on R10 previews are affected, until the merge.
+
+## 2026-12-07: R10-2 as built (#156)
+- **Decision:**
+  - The claim and the `after()` drain live in one function, `claimAndRunResearch` (`src/lib/research/start.ts`). The research route calls it, and so does `startBrand`, right after inserting the brand and before redirecting. Home (`src/app/page.tsx`) sets `maxDuration = 300`, which is how a page sets the budget of its Server Actions.
+  - The research panel sends the route whenever it shows a `researching` brand (an effect on that state) and after Retry. `retryResearch` also clears `research_claimed_at`.
+  - `runResearch` keeps its own `detect → catalog` conditional update as a second guard, and stays a generator; the starter discards its snapshots.
+  - Removed: the `researchStore` tool, its chat card, the chat's auto-sent "Research my store" message and the Retry window event.
+- **Why:** R10 D3 and the card's test "with the tab closed right after submit": if only the workspace started research, a tab closed before the workspace loaded would leave the brand pending until someone opened it.
+- **Rejected:** `startBrand` calling the route over HTTP with the user's cookies (the job route's pattern): it needs the origin and the preview bypass header for nothing, since the Server Action already has the session.
+- **Tested** locally: submitted loopycases.com and left the page 1.5 s later; research ran to the end with no tab open. Reopening mid-run sent the route twice (Strict Mode), both 200 with no second run. A brand set to `research_failed` at Brand voice: Retry answered 202 once (a duplicate 200) and research ran again. The checklist looks as before.
+
+## 2026-12-07: R10-3 as built (#157)
+- **Decision:**
+  - One zod schema for the settings a run and an artifact share (`runSettingsSchema` in `src/lib/artifacts/schema.ts`; an artifact adds `name`). The composer and `saveArtifact` reuse it, so the three entry points can't drift. Rules are capped at 10 of 200 characters; empty ones are dropped.
+  - The form's fields (`settings-fields.tsx`: variations, goal, offer, preferred angles, rules) are separate components the composer reuses. Preferred angles are toggle chips numbered in the order clicked, since order matters.
+  - The offer's end date is a date input (`YYYY-MM-DD`), shown as "ends Dec 24" in the pills.
+  - Brand notes now always show on the Brand kit tab (with their empty state), headed "Brand notes", with no scope label: every note is brand-wide (R10 D6).
+  - The form is inline in the list, not a dialog: it's long, and it keeps the list visible.
+- **Why:** R10 D5, spec §1.8.
+- **Tested** in the running app: created "Holiday 20% off" (Sale, offer + code, Offer and Lifestyle angles, one rule); "holiday 20% OFF " was refused as a duplicate; edited to "Holiday sale" with 5 variations; archived, and the list emptied.
+
+## 2026-12-07: R10-5 as built (#159)
+- **Decision:**
+  - Brief writing, generation and the brief rewrite take a subject: a campaign id (until #165) or `{ runId }`. A run's context is its settings snapshot, its one product, brand-wide notes only (R10 D6) and the run's own rules. The image job reads the brand from `ads.brand_id` and adds the run's rules. One code path, so the campaign app keeps working on this branch until #165 deletes it.
+  - Preferred angles: the prompt says "use these first, in this order", and a missing one is a code-check problem, so the one rewrite fixes it. Excluded angles are the run's plus the call's.
+  - A run's `set_no` is one more than the product's highest across runs; a rewrite of a run's waiting set keeps its number.
+  - `writeBriefs` takes an optional `direction`: the user's own words from the first message (the composer's "Tell the agent what you want"). Without it, those words never reached the brief model. Spec §4.2 updated.
+  - `startRun` takes `settings` as one object (the shared run settings schema from #157), not flattened fields. Without settings it copies the parent run's, else the artifact's. No `message` argument: the browser sends it.
+  - `startRunsForProducts` is two inserts (runs, then chats), with the runs deleted if the chats fail. supabase-js has no transactions, and an RPC for this one insert pair isn't worth it.
+  - `POST /api/chat` keeps the legacy `{ brandId }` body next to `{ chatId }` until #165, so the campaign UI still works on this branch while the new screens are built.
+  - `saveArtifact` links the new artifact to the run when the run had none, so the run's ads show under that artifact in the Ads tab filter and its "Used on N products" counts.
+  - Generate or Cancel from the cards after newer messages (`generateRunFromEditor`, `cancelRunFromEditor`) closes the old call and adds a one-line assistant message ("Started 3 ads…" / "Cancelled…"), as spec §4.2 says. `discardRun` sets `cancelled` and discards the waiting briefs.
+  - A standing note's feedback row is stored with `brand_id` even with no campaign, so notes from sessions keep the user's words (E9).
+- **Why:** R10 D1, D2, D4; spec §2.4, §4.1, §4.2.
+- **Tested** with a throwaway page (not committed) on loopycases.com: startRun + "Write the briefs." wrote 3 briefs and waited on Generate; a revision changed two briefs in place; startRunsForProducts on two products fired both first messages without reading the streams and both turns finished and saved, so three runs waited at once; Floral Burst's session refused a Sand Dollar brief ("That brief isn't one of this run's waiting briefs.") and left it unchanged; Approve started 3 jobs and 3 ads rendered with run_id and brand_id, run `generated`; cancelFromEditor on a stale approval and discardRun worked; saveArtifact and a brand note saved on approval.
+
+## 2026-12-07: R10-7 as built (#161)
+- **Decision:**
+  - The workspace is one full-width panel. The tabs sit in the header next to the kit chip, as pills (the active one filled), like the mocks. "· N to review" counts the brand's ads with no decision (R8 D2), live.
+  - The brand's ads and runs load once per workspace into a context (`useBrandLiveState` / `BrandLiveProvider`), with one Realtime channel for `ads` and `ad_runs` filtered by `brand_id`. Tabs, the product page and the drawer read from it, so switching never refetches. An ad whose `current_version_id` changes is fetched again for its image and brief (R10 D10).
+  - URL state goes through `history.pushState` (`useWorkspaceUrl`), which Next.js turns into a router update with no server request. Checked: the header DOM node stays the same across tab switches, `?product=` and `?ad=`, and no `_rsc` request is made.
+  - The Products tab, product page, Ads tab and drawer are thin placeholders on the live data, so this card can be checked end to end; #162, #163 and #164 replace them.
+  - While the kit is a draft, the workspace still shows the current kit + campaign screen; #158 makes it kit-only.
+  - The chat pane's files (chat panel, workspace chat hook, campaign switcher, ads library…) are no longer used. #165 deletes them with the rest of the campaign code.
+  - Home cards: "N approved ads · M products with ads", where M counts products with any ad that isn't rejected.
+- **Why:** R10 D1, D2, D10; spec §1.1, §1.2, §3.4.
+
+## 2026-12-07: R10-4 as built (#158)
+- **Decision:**
+  - `kit-screen.tsx` replaces the setup panel: the Brand section, "Left out of your brand" and one Confirm brand kit button. The campaign section, the setup tool card and the setup panel are deleted, and so is the legacy chat's `confirmSetup` tool (no agent opens the screen any more; the kit's `draft` state does).
+  - `confirmKit` only writes a `draft` kit and returns ok when the kit is already approved, so a second Confirm is a no-op. It creates nothing else.
+  - Save as artifact saves at once, before Confirm, with the item's text as the offer and as the name (cut at a word to fit 60 characters). The user can rename it under Saved artifacts.
+  - `syncCatalogIfStale`, `refreshAvailability` and the product picker files stay: the Products tab (#162) decides what of them to keep, and #165 deletes the rest.
+- **Why:** R10 D5, D7; spec §1.4.
+- **Tested** in the running app on allbirds.com after a fresh research: "Holiday Sale Up to 60% off select styles." saved as an artifact (Saved shown, offer text in the row); Confirm brand kit landed on Products; the kit is `approved` with `confirmed_at` and `kit_updated_at`, the brand `ready`, and no campaign was created.
+
+## 2026-12-07: R10-6 as built (#160)
+- **Decision:**
+  - The ad's drawer posts `{ adId, message }`; the route finds or creates the ad's chat, then runs the same session turn as a run. The browser never needs a chat id before the first message, and two first messages at once share one chat (`chats.ad_id` is unique). Spec §4.1 updated.
+  - `sessionTurn` handles both kinds with one code path; each kind supplies its instructions, tools, waiting-call notes and approvals. The ad kind also records `clarify` feedback after the reply is saved.
+  - The ad session's tools are bound to the ad: `editAd` and `regenerateAd` take no `adId`. `proposeStandingNote` is brand-wide only (R10 D6).
+  - "Make them all warmer" in an ad session: the agent says this chat changes only this ad and offers a brand note if it reads as a rule (spec §2.2). The legacy chat's "confirm, then edit each ad" path is not carried over.
+  - The approved-ad refusal stays in the tools (E7's `startEdit`, `startRegenerate`), and the instructions show the review state so the agent says "Unapprove first" without calling a tool.
+  - Edit and clarify feedback rows now carry `brand_id` (regenerate and note rows already did).
+  - The legacy brand chat loses `metadata.adId` attaching and `markAttachedAds`; the campaign UI that set them is no longer mounted (#161), and #165 deletes the rest.
+- **Why:** R10 D2, D6; spec §2.2, §4.1, §4.2.
+- **Tested** against the dev server by posting `{ adId, message }` from the app's own tab on loopycases.com run ads: "make it pop" → askUser, chat created, `clarify` row with `brand_id`; "Brighter, bolder colours" → editAd, v2 (edit) with its feedback row; "show it in someone's hand on a sunny beach" → regenerateAd, rewritten brief, v2 (regenerate); "never say matte in any ad" → proposeStandingNote card waiting; "make all the other ads warmer too" → this-ad-only reply; an ad approved via SQL → "Click Unapprove first", and when pushed to call editAd the tool refused with the Unapprove message (approval reverted after). A run session turn still answered as before. 2 images.
+
+## 2026-12-07: R10-8 as built (#162)
+- **Decision:**
+  - The tab loads the whole light catalog once (paged reads of 1000, as `loadAllProducts` already did) and filters, orders and pages it in the browser. The card suggested a view or RPC for "products with ads first"; ordering in the browser from the live ads and runs keeps the order and the status lines current over Realtime with no extra query, and search and chip counts cover every product. Catalogs here are hundreds of products; a store with tens of thousands would need the server-side version (no issue opened until one shows up).
+  - "Catalog order" is title order, as before: `products` has no position column.
+  - Status line precedence: Writing briefs… > Briefs waiting for you > N drawing… > "N approved · N to review". Has ads counts ads that aren't rejected; a product with only a run in progress sorts first but isn't "Has ads".
+  - The catalog and its 24 h freshness check are loaded once per brand per page (`useCatalog`) and shared with the pick-a-product sheet.
+  - The first message of each new run goes out with `fetch(..., { keepalive: true })` and the reply is not read: the server finishes and saves the turn on its own (#159).
+  - The Products tab stays mounted (hidden) under a product page, so ← Products keeps search, filters and selection without putting them in the URL.
+  - The pick-a-product sheet is a list, not a card grid: it's a single choice and the dialog is narrow.
+  - The old picker sheet and product search stay until #165 deletes them with the campaign code.
+- **Why:** R10 D4, D9; spec §1.4a, §1.4b.
+- **Tested** in the running app: loopycases shows Sand Dollar "3 to review" first and White Opal "Briefs waiting for you"; allbirds (no ads) shows Suggested to start open with its 2 saved picks; selecting 2 socks with the "Holiday Sale…" artifact created 2 runs with the artifact's offer, both cards moved to the top with "Writing briefs…" and then "Briefs waiting for you" (3 briefs each); the Ads tab's Create ad sheet searched "slipper" and landed on `?product=…&create=1`; a search survived opening a product and Back; the header read "Checked 8 hours ago". No images generated.
+
+## 2026-12-07: R10-9 as built (#163)
+- **Decision:**
+  - The product page is four parts: header, composer, run review and ads by run. The run review and the ad drawer share one chat panel (`SessionPanel`, `useSession`): parts are drawn by tool name, so both kinds of session use it.
+  - Pause 2 for a run mirrors the legacy chat: answer the approval in the chat when it's the newest message, else the server action and read the saved chat back. With no approval waiting (after Cancel) Generate still works through the server action; Cancel is hidden then.
+  - The brief editor is reused as is with `subject: { runId }` and an `embedded` look; it reloads (keyed) after each `writeBriefs` or `reviseBriefs` output rather than patching cards.
+  - A run's first message is sent from its panel one tick after mount, because `useChat` stops the chat on unmount and React's StrictMode double mount aborted the request (found in testing).
+  - `startRun` takes an optional `ideasCount` that overrides the copied settings, for Make another's 1 variation. Spec §4.1 updated.
+  - Make another and More angles exclude every angle this product's ads have used (all runs), not only the parent run's.
+  - After Generate the run review closes and the ads show under the run label; the run session isn't shown again on the page (spec §1.5 said it closes to a one-line summary). The session stays saved; the ad drawer's per-ad session is where later changes go. Spec §1.5 updated.
+  - Highlighting the cards a revise changed is not built: #176.
+  - Download approved uses the brand zip with the product's ad ids; that route still filters by campaign, so run ads are missing from it until #164 moves the zip to `ads.brand_id`.
+- **Why:** R10 D1, D2, D4; spec §1.5, §1.6, §2.4.
+- **Tested** in the running app on loopycases.com, Sand Dollar Checkered: Approve → Undo toast, counts and Download approved (1); Reject → toast with Make another → a 1-variation run with the 3 used angles excluded and the parent run set; the composer with the "Everyday cases" artifact → briefs streamed into the panel; "Make the feature headline punchier and shorter." in the session → reviseBriefs, the card showed "Sand Dollar. Matte."; removed 2 briefs, Generate 1 ad → the ad rendered under "Run · Everyday cases · Dec 7"; More angles → lifestyle and gift only; Cancel → the agent asked what to change and Cancel hid; Save as artifact → saved with preferred angles lifestyle, gift and 2 variations (archived after); Discard run; "2 runs waiting" switcher swapped runs. 1 image.
+
+## 2026-12-07: R10-10 as built (#164)
+- **Decision:**
+  - The drawer is the v1 `AdDrawer`, moved to a ~500 px right-side panel, with a session slot in place of the feedback box and Open product. A host (`AdDrawerHost`) mounted once by the workspace adds deciding, keys and the session, so the product page and the Ads tab open the same drawer.
+  - The grid that opens the drawer passes its order; ← / → and "next to review" follow that order, fixed at open, so deciding doesn't reshuffle it. From a pasted `?ad=` link the order is every ad of the brand, newest first.
+  - The session sits under Versions inside the drawer's scroll, at a fixed height, rather than a second column: at 500 px there is room for one.
+  - Approve, Reject, Undo, Retry and Dismiss are one hook (`useDecide`) for the product page, the Ads tab and the drawer. Make another and More angles share `startNextRun`; a run started on one screen and shown on another gets its first message from a small queue the run panel reads when it mounts.
+  - The run panel polls the saved chat every 3 s while a turn runs that this tab isn't streaming (the newest saved message is the user's, or a briefing run has none yet). That covers multi-select runs and a stream cut off by navigation; before, the panel waited for a status change and could miss the end of the turn.
+  - Live ads carry `version_no` (for "v<n>"); product titles and artifact names for the Ads tab are a separate read, repeated only when an unknown product or artifact appears.
+  - The zip keys on `ads.brand_id`; offer and artifact name come from the ad's run. The campaign zip route is deleted; the legacy library's links to it are unmounted code that #165 removes.
+  - `loadAdDetail` and `applyFieldEdit` read a run ad's brief context from its run.
+  - In the narrow drawer the footer's note ("Updating…", "Ready to run…") takes its own line and the key hints are hidden.
+- **Why:** R10 D1, D2, D12; spec §1.6, §1.7, §1.9.
+- **Tested** in the running app on loopycases.com: the Ads tab defaulted to Approved, cards read "Feature · v1 · Everyday cases"; the drawer from To review showed "1 of 3"; "Make the light warmer, like golden hour." in Agent · this ad → editAd, v2 landed live in the drawer, its versions and the card, without leaving the tab; A approved and moved to 2 of 3, U undid and reopened it; an approved ad's session read "Unapprove to change this ad."; Open product went to Sand Dollar's page, whose drawer showed "1 of 2" and no Open product; Select picked one ad (Download · 1); the Artifact menu listed Everyday cases and Custom. The zip had `sand-dollar-checkered/feature-v2.png` and the CSV columns of §1.6 with "Everyday cases", and with an offer set on the run (reverted after) "20% off, SUMMER". 1 image.
+
+
+## 2026-12-07: R10-11 as built (#165)
+- **Decision:**
+  - Every campaign-era module that nothing reachable imported was deleted (found with a script that walks imports from the app's pages, layouts and routes), then the code still live was cut down to runs: the brief writer, editor actions, generate, rewrite, the ad and run sessions, image jobs and the zip know only `{ runId }` and `ads.brand_id`. `BriefContext.campaign` is now `BriefContext.run`, and the brief prompt's block is "AD SET".
+  - The legacy brand chat goes with it: `POST /api/chat` takes `{ chatId }` or `{ adId }` only; `instructions.ts`, `tools.ts`, the workspace chat hook, the chat-side note and generate cards and their "answer an older approval" server actions are deleted.
+  - Standing notes are brand-wide only: no scope in the note schema, no `campaign_id` reads or writes. Between the prod deploy and the contract migration a still-active campaign note applies to runs too; the migration archives those notes minutes later, and the backfill already copied each into its runs' rules.
+  - The ad drawer always shows the ad session; the Feedback box and Iterate in chat are gone, as is the brief editor's standalone page mode and its product filter.
+  - Found while cutting: the stale-job sweep only ran on job start since R10 unmounted the campaign library, and the brand kit's "ads made with an older kit" offer joined through campaigns, so it missed run ads. The sweep now runs in `loadBrandLive` (product page and Ads tab, as spec §5.3 says) and the offer reads `ads.brand_id`.
+  - `LIMITS.productsPerCampaign` became `suggestedProducts`, as spec §6.4 already had it.
+  - Two lines of the research prompt keep the word "campaigns" in its marketing sense (a store's holiday campaigns to leave out of the kit): R10 D3 keeps research behaving exactly as before, so its prompt is unchanged. `database.types.ts` keeps the old tables until it is regenerated after the contract migration (separate PR).
+  - The contract migration was dry-run against the hosted database inside a transaction that rolled back: every statement applied.
+- **Why:** R10 D1, D2, D6, D8, D11; spec §3.6.
+- **Alternatives rejected:** keeping notes' campaign filter until the migration (it would break the moment the column drops); applying the migration before the deploy (the live campaign app would fail on the dropped tables).

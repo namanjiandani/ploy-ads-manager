@@ -6,6 +6,10 @@ import { StartBrandForm } from "@/components/home/start-brand-form";
 import { isSharedWorkspace } from "@/lib/demo-workspace";
 import { createClient } from "@/lib/supabase/server";
 
+// startBrand (a Server Action on this page) runs research in after() (spec
+// §5.4), within this budget.
+export const maxDuration = 300;
+
 // Home (spec §1.2): the URL input, and the visitor's brands once they have any.
 export default function Home() {
   return (
@@ -97,7 +101,7 @@ async function loadBrands(): Promise<BrandCardData[]> {
   const { data, error } = await supabase
     .from("brands")
     .select(
-      "id, domain, research_status, updated_at, brand_kits(name, logo, kit_status), campaigns(id, name, created_at, archived_at, ads(status, approved_version_id, status_changed_at))",
+      "id, domain, research_status, updated_at, brand_kits(name, logo, kit_status), ads(product_id, approved_version_id, rejected_at, status_changed_at)",
     );
   if (error) {
     console.error("Home: loading brands failed", error);
@@ -107,7 +111,9 @@ async function loadBrands(): Promise<BrandCardData[]> {
   const now = Date.now();
   return data
     .map((b) => {
-      const ads = b.campaigns.flatMap((c) => c.ads);
+      // R10 D1: ads belong to the brand. Rejected ones don't count as made.
+      const ads = b.ads;
+      const kept = ads.filter((a) => !a.rejected_at);
       const logo = b.brand_kits?.logo as { url?: string } | null;
       const lastActivity = new Date(
         Math.max(...[b.updated_at, ...ads.map((a) => a.status_changed_at)].map(Date.parse)),
@@ -118,18 +124,11 @@ async function loadBrands(): Promise<BrandCardData[]> {
         domain: b.domain,
         logoUrl: typeof logo?.url === "string" ? logo.url : null,
         researchStatus: b.research_status,
-        // "Ready" means ready for review: approved ads are counted apart.
-        readyCount: ads.filter((a) => a.status === "ready" && !a.approved_version_id).length,
         approvedCount: ads.filter((a) => a.approved_version_id).length,
+        productsWithAds: new Set(kept.map((a) => a.product_id)).size,
         lastActivity,
         lastActivityLabel: relativeTime(lastActivity, now),
         kitStatus: b.brand_kits?.kit_status ?? null,
-        // R7 D8: archived campaigns aren't linked from Home.
-        campaigns: b.campaigns
-          .filter((c) => !c.archived_at)
-          .sort((x, y) => y.created_at.localeCompare(x.created_at))
-          .slice(0, 3)
-          .map((c) => ({ id: c.id, name: c.name })),
       };
     })
     .sort((a, b) => b.lastActivity.localeCompare(a.lastActivity));

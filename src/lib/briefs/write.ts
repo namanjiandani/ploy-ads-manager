@@ -19,9 +19,13 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 const PRIMARY_TIMEOUT_MS = 60_000;
 const FALLBACK_TIMEOUT_MS = 45_000;
 
-/** Everything about a campaign that brief writing and the editor's checks need. */
+/** What brief writing works on: a run (one product, R10 D1). */
+export type BriefSubject = { runId: string };
+
+/** Everything about a run that brief writing and the editor's checks need. */
 export type BriefContext = {
-  campaign: { id: string; brandId: string; name: string; goal: string | null; offer: string | null; ideasPerProduct: number };
+  /** `name` is the run's artifact name, if it came from one. */
+  run: { id: string; brandId: string; name: string | null; goal: string | null; offer: string | null; ideasPerProduct: number };
   storeUrl: string;
   currency: string | null;
   kit: {
@@ -34,48 +38,87 @@ export type BriefContext = {
     defaultCta: string | null;
     proofPoints: string[];
   };
-  /** Kit `voice.avoid` plus active `avoid` notes for the brand or this campaign (spec §2.3). */
+  /** Kit `voice.avoid` plus the brand's active `avoid` notes (spec §2.3). */
   avoid: string[];
-  /** Active `rule` notes. */
+  /** Active `rule` notes, then the run's own rules. */
   rules: string[];
-  /** The campaign's products in their setup order, without removed ones. */
+  /** A run's preferred angles, used first and in order (spec §4.3). */
+  preferredAngles: Angle[];
+  /** Angles a run must not use (More angles, spec §2.4). */
+  excludeAngles: Angle[];
+  /** The run's reference photo, used instead of the packshot brief writing picks. */
+  referenceImageUrl: string | null;
+  /** The run's one product. */
   products: ProductRow[];
 };
 
-export async function loadBriefContext(supabase: Supabase, campaignId: string): Promise<BriefContext | null> {
-  const { data: campaign } = await supabase
-    .from("campaigns")
+const KIT_COLUMNS = "store_url, currency, brand_kits(name, one_liner, audience, voice, imagery_style, default_cta, proof_points)";
+const PRODUCT_COLUMNS = "id, handle, title, product_type, tags, price, compare_at_price, images, page_copy";
+
+/** A run (R10 D1): its settings snapshot, its one product, brand notes and its own rules. */
+export async function loadBriefContext(supabase: Supabase, subject: BriefSubject): Promise<BriefContext | null> {
+  const { data: run } = await supabase
+    .from("ad_runs")
     .select(
-      "id, brand_id, name, goal, offer, ideas_per_product, brands(store_url, currency, brand_kits(name, one_liner, audience, voice, imagery_style, default_cta, proof_points)), campaign_products(position, removed_at, products(id, handle, title, product_type, tags, price, compare_at_price, images, page_copy))",
+      `id, brand_id, goal, offer, ideas_count, preferred_angles, rules, reference_image_url, exclude_angles, ad_artifacts(name), brands(${KIT_COLUMNS}), products(${PRODUCT_COLUMNS})`,
     )
-    .eq("id", campaignId)
+    .eq("id", subject.runId)
     .maybeSingle();
-  if (!campaign?.brands) return null;
+  if (!run?.brands || !run.products) return null;
 
-  const { data: notes } = await supabase
+  const parts = brandParts(run.brands, await loadNotes(supabase, run.brand_id));
+  return {
+    run: {
+      id: run.id,
+      brandId: run.brand_id,
+      name: run.ad_artifacts?.name ?? null,
+      goal: run.goal,
+      offer: offerLine(run.offer),
+      ideasPerProduct: run.ideas_count,
+    },
+    ...parts,
+    rules: [...parts.rules, ...run.rules],
+    preferredAngles: run.preferred_angles,
+    excludeAngles: run.exclude_angles,
+    referenceImageUrl: run.reference_image_url,
+    products: [run.products as ProductRow],
+  };
+}
+
+type NoteLite = { kind: "avoid" | "rule"; text: string };
+
+async function loadNotes(supabase: Supabase, brandId: string): Promise<NoteLite[]> {
+  const { data } = await supabase
     .from("standing_notes")
-    .select("kind, text, campaign_id")
-    .eq("brand_id", campaign.brand_id)
+    .select("kind, text")
+    .eq("brand_id", brandId)
     .eq("status", "active");
-  const scoped = (notes ?? []).filter((n) => n.campaign_id === null || n.campaign_id === campaignId);
+  return data ?? [];
+}
 
-  const kit = campaign.brands.brand_kits;
+type BrandRow = {
+  store_url: string;
+  currency: string | null;
+  brand_kits: {
+    name: string | null;
+    one_liner: string | null;
+    audience: unknown;
+    voice: unknown;
+    imagery_style: string | null;
+    default_cta: string | null;
+    proof_points: unknown;
+  } | null;
+};
+
+function brandParts(brand: BrandRow, notes: NoteLite[]) {
+  const kit = brand.brand_kits;
   const voice = (kit?.voice ?? null) as KitVoice | null;
   const audience = (kit?.audience ?? null) as KitAudience | null;
   const proof = (Array.isArray(kit?.proof_points) ? kit.proof_points : []) as ProofPoint[];
-  const avoid = [...(voice?.avoid ?? []), ...scoped.filter((n) => n.kind === "avoid").map((n) => n.text)];
-
+  const avoid = [...(voice?.avoid ?? []), ...notes.filter((n) => n.kind === "avoid").map((n) => n.text)];
   return {
-    campaign: {
-      id: campaign.id,
-      brandId: campaign.brand_id,
-      name: campaign.name,
-      goal: campaign.goal,
-      offer: offerLine(campaign.offer),
-      ideasPerProduct: campaign.ideas_per_product,
-    },
-    storeUrl: campaign.brands.store_url,
-    currency: campaign.brands.currency,
+    storeUrl: brand.store_url,
+    currency: brand.currency,
     kit: {
       name: kit?.name ?? "",
       oneLiner: kit?.one_liner ?? null,
@@ -87,13 +130,7 @@ export async function loadBriefContext(supabase: Supabase, campaignId: string): 
       proofPoints: proof.map((p) => p.text).filter(Boolean),
     },
     avoid: [...new Set(avoid.map((a) => a.trim()).filter(Boolean))],
-    rules: scoped.filter((n) => n.kind === "rule").map((n) => n.text),
-    // A product removed from the campaign (R8 D5) gets no new briefs.
-    products: [...campaign.campaign_products]
-      .filter((cp) => !cp.removed_at)
-      .sort((a, b) => a.position - b.position)
-      .map((cp) => cp.products)
-      .filter((p): p is ProductRow => !!p),
+    rules: notes.filter((n) => n.kind === "rule").map((n) => n.text),
   };
 }
 
@@ -104,30 +141,30 @@ function offerLine(offer: unknown): string | null {
 }
 
 export type WriteBriefsInput = {
-  campaignId: string;
+  runId: string;
   productIds?: string[];
   perProduct?: number;
   /** Angles not to use, e.g. the ones a product already has ("More", spec §2.4). */
   excludeAngles?: Angle[];
   /** Add angle in the editor: write one brief with exactly this angle, next to the existing ones. */
   angle?: Angle;
+  /** The user's own words about what they want (a run's first message, R10-5). */
+  direction?: string;
 };
 
 export type ProductResult = { productId: string; title: string; angles: Angle[]; error?: string };
 export type WriteBriefsResult = { ok: boolean; briefIds: string[]; perProduct: ProductResult[]; error?: string };
 
 export async function writeBriefs(supabase: Supabase, brandId: string, input: WriteBriefsInput): Promise<WriteBriefsResult> {
-  const ctx = await loadBriefContext(supabase, input.campaignId);
-  if (!ctx || ctx.campaign.brandId !== brandId) {
-    return { ok: false, briefIds: [], perProduct: [], error: "That campaign isn't in this brand." };
-  }
+  const ctx = await loadBriefContext(supabase, { runId: input.runId });
+  if (!ctx || ctx.run.brandId !== brandId) return { ok: false, briefIds: [], perProduct: [], error: "That run isn't in this brand." };
   const products = input.productIds?.length
     ? ctx.products.filter((p) => input.productIds!.includes(p.id))
     : ctx.products;
-  if (!products.length) return { ok: false, briefIds: [], perProduct: [], error: "None of those products is in this campaign." };
+  if (!products.length) return { ok: false, briefIds: [], perProduct: [], error: "That product isn't in this run." };
 
-  // The call can ask for a count (More for <product>); else the campaign's setting (R9 D5).
-  const perProduct = clamp(input.perProduct ?? ctx.campaign.ideasPerProduct);
+  // The call can ask for a count; else the run's setting (R9 D5).
+  const perProduct = clamp(input.perProduct ?? ctx.run.ideasPerProduct);
   const results = await Promise.all(products.map((p) => writeForProduct(supabase, ctx, p, perProduct, input)));
   return {
     ok: results.some((r) => !r.error),
@@ -153,33 +190,35 @@ async function writeForProduct(
   const { data: existing } = await supabase
     .from("briefs")
     .select("id, angle, status, set_no")
-    .eq("campaign_id", ctx.campaign.id)
+    .eq("run_id", ctx.run.id)
     .eq("product_id", product.id)
     .neq("status", "discarded");
   const proposed = (existing ?? []).filter((b) => b.status === "proposed");
-  const approved = (existing ?? []).filter((b) => b.status === "approved");
 
-  const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
+  const allowed = allowedAngles({ hasOffer: !!ctx.run.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   let angles: Angle[];
   let count: number;
   if (input.angle) {
     // Add angle: next to the proposed briefs, which stay.
-    if (!allowed.includes(input.angle)) return fail(`The ${input.angle} angle isn't allowed for this campaign.`);
+    if (!allowed.includes(input.angle)) return fail(`The ${input.angle} angle isn't allowed for this run.`);
     if (proposed.some((b) => b.angle === input.angle)) return fail(`${product.title} already has a ${input.angle} brief.`);
     if (proposed.length >= LIMITS.briefsPerProduct.max) return fail(`${product.title} already has ${LIMITS.briefsPerProduct.max} briefs.`);
     angles = [input.angle];
     count = 1;
   } else {
-    angles = allowed.filter((a) => !input.excludeAngles?.includes(a));
+    const exclude = [...ctx.excludeAngles, ...(input.excludeAngles ?? [])];
+    angles = allowed.filter((a) => !exclude.includes(a));
     count = Math.min(perProduct, angles.length);
     if (count === 0) return fail(`Every allowed angle has been used for ${product.title}.`);
   }
+  // A run's preferred angles come first, in order (spec §4.3); the model picks the rest.
+  const required = input.angle ? [] : ctx.preferredAngles.filter((a) => angles.includes(a)).slice(0, count);
 
   const facts = await loadProductFacts(supabase, ctx.storeUrl, product);
   const priceLine = priceText(product.price, product.compare_at_price, ctx.currency);
   const prompt = briefPrompt({
     brand: ctx.kit,
-    campaign: ctx.campaign,
+    run: ctx.run,
     product: {
       title: product.title,
       type: product.product_type,
@@ -191,6 +230,8 @@ async function writeForProduct(
       thin: facts.thin,
     },
     allowedAngles: angles,
+    preferredAngles: required,
+    direction: input.direction,
     count,
     avoid: ctx.avoid,
     rules: ctx.rules,
@@ -210,7 +251,7 @@ async function writeForProduct(
     const first = await call(prompt);
     drafts = first.output.briefs;
     model = first.model;
-    const problems = findProblems(drafts, angles, ctx.avoid);
+    const problems = findProblems(drafts, angles, ctx.avoid, required);
     if (problems.length) {
       console.info(`[briefs] ${product.title}: rewriting once (${problems.join("; ")})`);
       try {
@@ -239,9 +280,8 @@ async function writeForProduct(
   if (!kept.length) return fail(`Couldn't write briefs for ${product.title}.`);
 
   // A new set replaces the product's proposed briefs; Add angle joins them.
-  const setNo = input.angle && proposed.length
-    ? proposed[0].set_no
-    : Math.max(0, ...approved.map((b) => b.set_no)) + 1;
+  // The set number is per product across runs (spec §2.4).
+  const setNo = proposed.length ? proposed[0].set_no : (await highestSetNo(supabase, product.id)) + 1;
   if (!input.angle && proposed.length) {
     const { error } = await supabase
       .from("briefs")
@@ -254,14 +294,15 @@ async function writeForProduct(
     .from("briefs")
     .insert(
       kept.map((d) => ({
-        campaign_id: ctx.campaign.id,
+        run_id: ctx.run.id,
+        brand_id: ctx.run.brandId,
         product_id: product.id,
         angle: d.angle,
         headline: d.headline.trim(),
         cta: d.cta.trim(),
         show_price: priceLine ? d.show_price : false,
         scene: d.scene.trim(),
-        reference_image_url: facts.referenceImageUrl,
+        reference_image_url: ctx.referenceImageUrl ?? facts.referenceImageUrl,
         status: "proposed" as const,
         set_no: setNo,
         model,
@@ -275,9 +316,23 @@ async function writeForProduct(
   return { productId: product.id, title: product.title, angles: rows.map((r) => r.angle), briefIds: rows.map((r) => r.id) };
 }
 
+async function highestSetNo(supabase: Supabase, productId: string): Promise<number> {
+  const { data } = await supabase
+    .from("briefs")
+    .select("set_no")
+    .eq("product_id", productId)
+    .neq("status", "discarded")
+    .order("set_no", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data?.set_no ?? 0;
+}
+
 /** The code checks of spec §4.3, as sentences the model can act on. */
-export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[]): string[] {
+export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[], required: Angle[] = []): string[] {
   const problems: string[] = [];
+  const missing = required.filter((a) => !drafts.some((d) => d.angle === a));
+  if (missing.length) problems.push(`Use these preferred angles: ${missing.join(", ")}.`);
   const counts = new Map<Angle, number>();
   for (const d of drafts) counts.set(d.angle, (counts.get(d.angle) ?? 0) + 1);
   for (const [angle, n] of counts) if (n > 1) problems.push(`The ${angle} angle is used ${n} times; every brief needs a different angle.`);

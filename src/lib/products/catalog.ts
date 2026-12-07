@@ -1,6 +1,5 @@
-// A brand's catalog as the product screens show it: the setup screens
-// (spec §1.4, §1.4a) and Add products on a campaign (§1.6, R9 D8). Every
-// read pages by 1000 (R9 D9).
+// A brand's catalog as the Products tab shows it (spec §1.4a). Every read
+// pages by 1000 (R9 D9).
 import "server-only";
 import { isBestseller, isNewProduct } from "@/lib/products/labels";
 import { isSmallPhoto } from "@/lib/products/suitability";
@@ -35,7 +34,7 @@ export async function loadAllProducts(supabase: Supabase, brandId: string): Prom
   }
 }
 
-export function toSetupProduct(p: ProductRow, usedIn: string | null = null): SetupProduct {
+export function toSetupProduct(p: ProductRow): SetupProduct {
   return {
     id: p.id,
     title: p.title,
@@ -48,7 +47,6 @@ export function toSetupProduct(p: ProductRow, usedIn: string | null = null): Set
     tags: p.tags,
     bestseller: isBestseller(p),
     isNew: isNewProduct(p, Date.now()),
-    usedIn,
   };
 }
 
@@ -56,17 +54,4 @@ export function packshotUrl(images: Json): string | null {
   if (!Array.isArray(images)) return null;
   const list = images as { url?: string; kind?: string }[];
   return (list.find((i) => i?.kind === "packshot") ?? list[0])?.url ?? null;
-}
-
-/** Each product's newest campaign, for the picker's "In <campaign>" badge. Campaigns newest first. */
-export function usedInMap(
-  campaigns: { name: string; campaign_products: { product_id: string }[] }[],
-  except?: string,
-): Map<string, string> {
-  const usedIn = new Map<string, string>();
-  for (const c of campaigns) {
-    if (c.name === except) continue;
-    for (const cp of c.campaign_products) if (!usedIn.has(cp.product_id)) usedIn.set(cp.product_id, c.name);
-  }
-  return usedIn;
 }

@@ -1,7 +1,7 @@
 // Research (spec §1.3, §4.3, §5.4). An async generator: each `yield` is a
-// progress snapshot that the `researchStore` tool streams into the chat as a
-// preliminary result, and each step is also written to
-// `brands.research_step`, which the work panel follows over Realtime.
+// progress snapshot (the research route discards them), and each step is
+// written to `brands.research_step`, which the checklist follows over
+// Realtime.
 //
 // Never throws: every failure ends in a final snapshot with `ok: false` and
 // a plain-language reason, and the brand row says what happened.
@@ -183,7 +183,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     }
   }
   for (const p of candidates) {
-    if (suggested.length >= LIMITS.productsPerCampaign.suggested) break;
+    if (suggested.length >= LIMITS.suggestedProducts) break;
     if (!suggested.some((s) => s.product_id === p.id)) {
       suggested.push({ product_id: p.id, reason: fallbackReason(p, brand.currency) });
     }

@@ -1,4 +1,4 @@
-// Goal presets on the campaign form (spec §1.4, R9 D6). A chip only fills
+// Goal presets on the composer (spec §1.4, R9 D6). A chip only fills
 // the goal line, which stays editable; briefs get the goal text as before.
 // Steering angles by preset was cut from v1.
 

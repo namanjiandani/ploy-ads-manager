@@ -23,14 +23,14 @@ export type EditorProduct = {
   priceLine: string | null;
   /** The product's `proposed` briefs: the ones Generate approves. */
   briefs: EditorBrief[];
-  /** Angles of its approved briefs in this campaign, so Add angle doesn't repeat them. */
+  /** Angles of its approved briefs in this run, so Add angle doesn't repeat them. */
   approvedAngles: Angle[];
 };
 
 export type EditorData = {
-  campaign: { id: string; name: string; offer: string | null };
+  run: { id: string; name: string; offer: string | null };
   products: EditorProduct[];
-  /** Angles this campaign allows (offer only with an offer, social proof only with proof points). */
+  /** Angles this run allows (offer only with an offer, social proof only with proof points). */
   allowedAngles: Angle[];
   avoid: string[];
   /** pricePerImage × COST_BUFFER of the generate model (spec §1.5). */

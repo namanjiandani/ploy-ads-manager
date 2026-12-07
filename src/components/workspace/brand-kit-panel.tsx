@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowLeftIcon } from "lucide-react";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { listOlderKitAds, loadKit, refreshKitFromSite, regenerateOlderKitAds, saveKit } from "@/app/brands/[brandId]/kit-actions";
 import { Button } from "@/components/ui/button";
@@ -10,24 +9,21 @@ import { kitStatusLine, type KitSummary } from "@/lib/kit-summary";
 import type { KitDraft } from "@/lib/setup/types";
 import type { RefreshResult } from "@/lib/research/refresh";
 import { KitRefreshDiff } from "./kit-refresh";
+import { SavedArtifacts } from "./artifacts/saved-artifacts";
 import { NotesList } from "./notes-list";
 import { BrandSection } from "./setup/brand-section";
 import { cleanKit, useKitForm } from "./setup/use-kit-form";
 
 /**
- * The Brand kit tab (spec §1.8, R7 D3): the approved kit outside campaign
- * creation. Read-only until Edit; Save writes it and moves `kit_updated_at`,
+ * The Brand kit tab (spec §1.8, R7 D3): the approved kit. Read-only until Edit; Save writes it and moves `kit_updated_at`,
  * then offers to regenerate ready ads made with the old kit (R7 D4).
  */
 export function BrandKitPanel({
   brandId,
   onSaved,
-  onBack,
 }: {
   brandId: string;
   onSaved: (summary: KitSummary) => void;
-  /** Shown when opened from the new-campaign screen: returns to it. */
-  onBack?: () => void;
 }) {
   const [loaded, setLoaded] = useState<{ kit: KitDraft; provenance: Provenance; summary: KitSummary } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +80,6 @@ export function BrandKitPanel({
         onSaved(summary);
         void listOlderKitAds(brandId).then((ids) => setOlderAds(ids.length));
       }}
-      onBack={onBack}
       after={olderAds ? <OlderKitOffer brandId={brandId} count={olderAds} onDone={() => setOlderAds(null)} /> : null}
     />
   );
@@ -94,13 +89,11 @@ function KitForm({
   brandId,
   initial,
   onSaved,
-  onBack,
   after,
 }: {
   brandId: string;
   initial: { kit: KitDraft; provenance: Provenance; summary: KitSummary };
   onSaved: (summary: KitSummary, kit: KitDraft) => void;
-  onBack?: () => void;
   after?: ReactNode;
 }) {
   const form = useKitForm(initial.kit, initial.provenance);
@@ -133,16 +126,11 @@ function KitForm({
   return (
     <div className="@container flex min-h-full flex-col">
       <div className="mx-auto w-full max-w-2xl flex-1 space-y-6 p-4 sm:p-8 @4xl:max-w-5xl">
-        {onBack && (
-          <Button type="button" variant="ghost" size="sm" className="-ml-2" onClick={onBack}>
-            <ArrowLeftIcon aria-hidden /> Back to the new campaign
-          </Button>
-        )}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <h1 className="text-xl font-semibold tracking-tight">Brand kit</h1>
             <p className="text-sm text-muted-foreground">
-              {capitalise(kitStatusLine(initial.summary))}. Every campaign uses it. Edits apply to new briefs and ads;
+              {capitalise(kitStatusLine(initial.summary))}. Every ad uses it. Edits apply to new briefs and ads;
               approved ads never change.
             </p>
           </div>
@@ -194,7 +182,8 @@ function KitForm({
           <BrandSection brandId={brandId} kit={form.kit} update={form.update} badge={form.badge} errors={form.errors} />
         </fieldset>
 
-        <NotesList brandId={brandId} hideWhenEmpty heading={<h2 className="font-semibold">Notes</h2>} />
+        <NotesList brandId={brandId} heading={<h2 className="font-semibold">Brand notes</h2>} />
+        <SavedArtifacts brandId={brandId} />
       </div>
 
       {editing && (
@@ -246,7 +235,7 @@ function OlderKitOffer({ brandId, count, onDone }: { brandId: string; count: num
       const res = await regenerateOlderKitAds(brandId).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
       if (!res.ok) return setResult(res.error);
       const skipped = res.skipped.length ? ` ${res.skipped.length} couldn't start: ${res.skipped[0].error}` : "";
-      setResult(`Regenerating ${res.started} ad${res.started === 1 ? "" : "s"}. They update in their campaigns in about a minute.${skipped}`);
+      setResult(`Regenerating ${res.started} ad${res.started === 1 ? "" : "s"}. They update in place in about a minute.${skipped}`);
     });
 
   return (

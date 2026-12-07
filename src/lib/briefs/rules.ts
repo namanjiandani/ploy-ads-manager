@@ -18,10 +18,10 @@ export const ANGLE_LABELS: Record<Angle, string> = {
   feature: "Feature",
 };
 
-/** What decides which angles are allowed: the campaign's offer and the kit's proof points. */
+/** What decides which angles are allowed: the run's offer and the kit's proof points. */
 export type AngleContext = { hasOffer: boolean; hasProofPoints: boolean };
 
-/** `offer` only with a campaign offer, `social-proof` only with proof points (spec §4.3). */
+/** `offer` only with an offer, `social-proof` only with proof points (spec §4.3). */
 export function allowedAngles(ctx: AngleContext): Angle[] {
   return ANGLES.filter(
     (a) => (a !== "offer" || ctx.hasOffer) && (a !== "social-proof" || ctx.hasProofPoints),

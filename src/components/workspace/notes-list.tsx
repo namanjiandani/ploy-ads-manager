@@ -5,11 +5,10 @@ import { archiveNote, listNotes } from "@/app/brands/[brandId]/note-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { NoteRow } from "@/lib/notes/notes";
-import { noteLabel } from "./feedback-cards";
 
 /**
- * Brand → Notes (spec §2.3): every active standing note with its scope and
- * Archive, then the archived ones. Shown in the setup screen's Brand section
+ * Brand notes (spec §2.3, R10 D6): every active standing note, all brand-wide,
+ * with Archive, then the archived ones. Shown in the setup screen's Brand section
  * and from the workspace header's Notes button. Reloads when `refreshKey`
  * changes (the chat moved on, so the agent may have saved one).
  */
@@ -75,7 +74,6 @@ export function NotesList({
                 <p className="break-words">{noteLabel(n.kind, n.text)}</p>
                 <p className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
                   <span className="rounded-full border px-2 py-0.5">{n.kind === "avoid" ? "Avoid word" : "Rule"}</span>
-                  <span className="rounded-full border px-2 py-0.5">{n.campaignId ? `${n.campaignName ?? "A campaign"} only` : "Brand-wide"}</span>
                 </p>
               </div>
               <Button size="sm" variant="outline" disabled={archiving === n.id} onClick={() => archive(n)}>
@@ -93,7 +91,7 @@ export function NotesList({
           <ul className="mt-2 space-y-1 text-muted-foreground">
             {archived.map((n) => (
               <li key={n.id} className="line-through decoration-muted-foreground/50">
-                {noteLabel(n.kind, n.text)} &middot; {n.campaignId ? `${n.campaignName ?? "A campaign"} only` : "Brand-wide"}
+                {noteLabel(n.kind, n.text)}
               </li>
             ))}
           </ul>
@@ -102,4 +100,9 @@ export function NotesList({
       <p className="text-xs text-muted-foreground">Notes apply to new briefs and images. Existing ads stay as they are.</p>
     </div>
   );
+}
+
+/** A note as the list shows it: a rule as written, an avoid note as Never say "grip". */
+function noteLabel(kind: "avoid" | "rule", text: string): string {
+  return kind === "avoid" ? `Never say \u201c${text}\u201d` : text;
 }

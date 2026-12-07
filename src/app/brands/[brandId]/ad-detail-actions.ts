@@ -20,22 +20,22 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
   const supabase = await createClient();
   const { data: ad } = await supabase
     .from("ads")
-    .select("id, campaign_id, current_version_id, briefs(angle, headline, cta), products(title, handle)")
+    .select("id, run_id, brand_id, current_version_id, briefs(angle, headline, cta), products(title, handle)")
     .eq("id", adId)
     .maybeSingle();
   if (!ad || !ad.briefs || !ad.products) return null;
 
-  const [{ data: versions }, ctx, { data: camp }] = await Promise.all([
+  const [{ data: versions }, ctx, { data: brand }] = await Promise.all([
     supabase
       .from("ad_versions")
       .select("id, version_no, kind, image_url, instruction, ocr, brief_snapshot, created_at, feedback(text)")
       .eq("ad_id", adId)
       .order("version_no", { ascending: false }),
-    loadBriefContext(supabase, ad.campaign_id),
+    ad.run_id ? loadBriefContext(supabase, { runId: ad.run_id }) : null,
     // For the Story preview's top bar: the brand's name and logo.
-    supabase.from("campaigns").select("brands(domain, brand_kits(name, logo, default_cta))").eq("id", ad.campaign_id).maybeSingle(),
+    supabase.from("brands").select("domain, brand_kits(name, logo, default_cta)").eq("id", ad.brand_id ?? "").maybeSingle(),
   ]);
-  const kit = camp?.brands?.brand_kits;
+  const kit = brand?.brand_kits;
   const logo = kit?.logo as { url?: string } | null | undefined;
 
   const current = (versions ?? []).find((v) => v.id === ad.current_version_id);
@@ -60,7 +60,7 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
     ),
     safeBand: { top: SAFE_BAND.top, bottom: SAFE_BAND.bottom, side: SAFE_BAND.side, rail: SAFE_BAND.rail },
     brand: {
-      name: kit?.name || camp?.brands?.domain || "Your brand",
+      name: kit?.name || brand?.domain || "Your brand",
       logoUrl: logo?.url ?? null,
       defaultCta: kit?.default_cta ?? null,
     },
@@ -76,10 +76,10 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
 export async function applyFieldEdit(adId: string, field: "headline" | "cta", value: string): Promise<Result> {
   const supabase = await createClient();
   const text = value.trim();
-  const { data: ad } = await supabase.from("ads").select("campaign_id, briefs(headline, cta, scene)").eq("id", adId).maybeSingle();
+  const { data: ad } = await supabase.from("ads").select("run_id, briefs(headline, cta, scene)").eq("id", adId).maybeSingle();
   if (!ad?.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
   if (text === ad.briefs[field]) return { ok: false, error: "That's already the text." };
-  const ctx = await loadBriefContext(supabase, ad.campaign_id);
+  const ctx = ad.run_id ? await loadBriefContext(supabase, { runId: ad.run_id }) : null;
   const errors = checkBriefFields({ ...ad.briefs, [field]: text }, ctx?.avoid ?? []);
   if (errors[field]) return { ok: false, error: errors[field] };
 

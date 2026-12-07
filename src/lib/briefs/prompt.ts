@@ -36,7 +36,7 @@ export type BriefsOutput = z.infer<ReturnType<typeof briefsSchema>>;
 export type BriefDraft = BriefsOutput["briefs"][number];
 
 const ANGLE_GUIDE: Record<Angle, string> = {
-  offer: "leads with the campaign's OFFER (only when there is one)",
+  offer: "leads with the OFFER (only when there is one)",
   "problem-solution": "names a problem the customer has and shows the product solving it",
   "social-proof": "leads with one of the brand's PROOF POINTS (reviews, guarantees, numbers)",
   lifestyle: "shows the product in the customer's life and how it feels to own it",
@@ -61,7 +61,7 @@ Hard limits (counted by code; a brief over them is rejected):
 
 Copy:
 - Write in the brand's voice. Be specific to this product and this brand; no generic hype ("revolutionary", "game-changer", "best ever").
-- Only state facts from the brand kit, its proof points, the campaign and the product facts. Never invent numbers, reviews, materials or features.
+- Only state facts from the brand kit, its proof points, the ad set and the product facts. Never invent numbers, reviews, materials or features.
 - Never write a price, a discount amount or a code in the headline or CTA; the price line is drawn separately. Set show_price to true when the price helps the angle (always for an offer or a sale price), otherwise false.
 
 Scene (what the image model photographs):
@@ -80,7 +80,8 @@ export type BriefPromptInput = {
     defaultCta: string | null;
     proofPoints: string[];
   };
-  campaign: { name: string; goal: string | null; offer: string | null };
+  /** The run's settings; `name` is its artifact's. */
+  run: { name: string | null; goal: string | null; offer: string | null };
   product: {
     title: string;
     type: string | null;
@@ -92,6 +93,10 @@ export type BriefPromptInput = {
     thin: boolean;
   };
   allowedAngles: Angle[];
+  /** Angles the user prefers: use them first, in this order (spec §4.3). */
+  preferredAngles?: Angle[];
+  /** The marketer's own words about what they want, if any. */
+  direction?: string;
   count: number;
   avoid: string[];
   rules: string[];
@@ -115,10 +120,10 @@ export function briefPrompt(i: BriefPromptInput): string {
     ],
     ["PROOF POINTS", ...(b.proofPoints.length ? b.proofPoints.map((x) => `- ${x}`) : ["(none)"])],
     [
-      "CAMPAIGN",
-      `Name: ${i.campaign.name}`,
-      `Goal: ${i.campaign.goal ?? "(none)"}`,
-      `OFFER: ${i.campaign.offer ?? "(none: do not mention discounts or codes)"}`,
+      "AD SET",
+      i.run.name && `Name: ${i.run.name}`,
+      `Goal: ${i.run.goal ?? "(none)"}`,
+      `OFFER: ${i.run.offer ?? "(none: do not mention discounts or codes)"}`,
     ],
     [
       "PRODUCT",
@@ -133,9 +138,14 @@ export function briefPrompt(i: BriefPromptInput): string {
       p.benefits.length && `Benefits from the product page:\n${p.benefits.map((x) => `- ${x}`).join("\n")}`,
       p.imageAlts.length && `Product photo descriptions: ${p.imageAlts.slice(0, 8).join(" | ")}`,
     ],
+    i.direction ? ["DIRECTION FROM THE MARKETER (follow it unless it breaks AVOID or a RULE)", `"${i.direction}"`] : [],
     ["AVOID", i.avoid.length ? i.avoid.join(", ") : "(none)"],
     ["RULES", ...(i.rules.length ? i.rules.map((r) => `- ${r}`) : ["(none)"])],
-    ["ALLOWED ANGLES", i.allowedAngles.join(", ")],
+    [
+      "ALLOWED ANGLES",
+      i.allowedAngles.join(", "),
+      i.preferredAngles?.length && `Use these first, in this order: ${i.preferredAngles.join(", ")}`,
+    ],
   ];
   return `${blocks
     .map((lines) => lines.filter(Boolean).join("\n"))

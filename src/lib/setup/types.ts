@@ -15,9 +15,6 @@ import type {
   SetAsideItem,
 } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/limits";
-import { GOAL_PRESETS, type GoalPreset } from "@/lib/setup/goal-presets";
-
-export type SetupMode = "brand_and_campaign" | "campaign_only";
 
 /** The editable kit fields, as the form holds them. */
 export type KitDraft = {
@@ -48,44 +45,9 @@ export type SetupProduct = {
   tags: string[];
   bestseller: boolean;
   isNew: boolean;
-  /** The newest other campaign this product is in, for the "In <campaign>" badge. */
-  usedIn: string | null;
 };
 
-export type CampaignDraft = {
-  id: string;
-  name: string;
-  goal: string;
-  /** The goal chip picked, if any (R9 D6). */
-  goalPreset: GoalPreset | null;
-  offer: { text: string; code: string; ends_at: string };
-  products: { product_id: string; reason: string | null }[];
-  /** Briefs per product, 1–6 (R9 D5). Saved as `campaigns.ideas_per_product`. */
-  ideasPerProduct: number;
-};
-
-export type SetupData = {
-  brandId: string;
-  domain: string;
-  currency: string | null;
-  kit: KitDraft;
-  provenance: Provenance;
-  setAside: SetAsideItem[];
-  /** Every product of the store, for the cards and the picker. */
-  products: SetupProduct[];
-  /** Available products with a packshot, best first (research's ranking): swap suggestions come from here. */
-  rankedIds: string[];
-  /** What "Suggest products for me" fills in (R9 D1): picks with a reason, varied by product type. */
-  suggestions: { product_id: string; reason: string | null }[];
-  campaign: CampaignDraft;
-  /** A product name chat gave that matched nothing: the search starts with it (R9 D10). */
-  searchQuery: string;
-  firecrawlSkipped: boolean;
-  /** When the catalog was last read from the store (R7 D6). */
-  catalogSyncedAt: string | null;
-};
-
-/** The new-campaign screen's catalog re-read (spec §1.4a, R7 D6). */
+/** The Products tab's catalog re-read (spec §1.4a, R7 D6). */
 export type CatalogCheck =
   | { status: "fresh"; syncedAt: string }
   | {
@@ -141,30 +103,22 @@ const EDITABLE: [KitField, ...KitField[]] = [
   "default_cta",
 ];
 
-export const ConfirmInput = z.object({
+/** Confirm brand kit (spec §1.4, R10 D7): the kit as the screen left it, and the fields the user changed. */
+export const ConfirmKitInput = z.object({
   brandId: z.uuid(),
-  /**
-   * The kit as the brand check left it. Saved only while the kit is a draft:
-   * the server reads `kit_status` and ignores this once the kit is approved
-   * (R7 D2, D9). Kit edits after that go through the Brand kit tab.
-   */
-  kit: KitInput.nullable(),
+  kit: KitInput,
   /** Fields the user changed: their provenance becomes `user`. */
   edited: z.array(z.enum(EDITABLE)),
-  campaign: z.object({
-    id: z.uuid(),
-    name: z.string().trim().min(1).max(120),
-    goal: nullableText(300),
-    goalPreset: z.enum(GOAL_PRESETS).nullable(),
-    offer: z.object({ text: nullableText(300), code: nullableText(60), ends_at: z.string().trim().max(10) }),
-    products: z
-      .array(z.object({ product_id: z.uuid(), reason: z.string().max(300).nullable() }))
-      .min(LIMITS.productsPerCampaign.min)
-      .max(LIMITS.productsPerCampaign.max),
-    ideasPerProduct: z.number().int().min(LIMITS.briefsPerProduct.min).max(LIMITS.briefsPerProduct.max),
-  }),
 });
-export type ConfirmInput = z.infer<typeof ConfirmInput>;
+export type ConfirmKitInput = z.input<typeof ConfirmKitInput>;
+
+/** What the kit screen loads (spec §1.4). */
+export type KitScreenData = {
+  brandId: string;
+  kit: KitDraft;
+  provenance: Provenance;
+  setAside: SetAsideItem[];
+};
 
 /** The Brand kit tab's Save (spec §1.8, R7 D3): the whole kit and the fields the user changed. */
 export const SaveKitInput = z.object({
@@ -176,10 +130,6 @@ export const SaveKitInput = z.object({
 });
 export type SaveKitInput = z.input<typeof SaveKitInput>;
 
-/** The output the client gives the `confirmSetup` tool call (spec §4.2). */
-export type ConfirmSetupOutput = { campaignId: string };
-
-/** Logos narrower than this get the "upload a sharp one" notice (spec §1.4). */
 export const LOGO_MIN_WIDTH = 200;
 export const LOGO_MAX_BYTES = 3 * 1024 * 1024;
 export const LOGO_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;

@@ -1,0 +1,45 @@
+// Starting research (spec §5.4, R10 D3): claim the run, then drain
+// `runResearch` inside `after()`, so it finishes even when the tab closes.
+// Used by `startBrand` (right after it creates the brand) and by
+// POST /api/brands/[brandId]/research (the workspace, on load and on Retry).
+import "server-only";
+import { after } from "next/server";
+import type { createClient } from "@/lib/supabase/server";
+import { runResearch } from "./run";
+import { RESEARCH_STALE_MS } from "./steps";
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Claims research for a `researching` brand with no live run (no claim, or
+ * one older than the stale window, whose instance died) and schedules it.
+ * A repeat claims nothing and returns `claimed: false`.
+ */
+export async function claimAndRunResearch(supabase: Supabase, brandId: string): Promise<{ claimed: boolean; error?: string }> {
+  const staleBefore = new Date(Date.now() - RESEARCH_STALE_MS).toISOString();
+  const { data: claimed, error } = await supabase
+    .from("brands")
+    .update({ research_claimed_at: new Date().toISOString() })
+    .eq("id", brandId)
+    .eq("research_status", "researching")
+    .or(`research_claimed_at.is.null,research_claimed_at.lt.${staleBefore}`)
+    .select("id");
+  if (error) {
+    console.error("[research] claim failed", error);
+    return { claimed: false, error: error.message };
+  }
+  if (!claimed?.length) return { claimed: false };
+
+  // Each step writes brands.research_step, which the checklist follows over
+  // Realtime; the generator's progress snapshots are discarded here.
+  after(async () => {
+    try {
+      for await (const progress of runResearch(supabase, brandId)) {
+        if (progress.status === "failed") console.warn(`[research] ${brandId}: ${progress.reason}`);
+      }
+    } catch (error) {
+      console.error("[research] run failed", error);
+    }
+  });
+  return { claimed: true };
+}

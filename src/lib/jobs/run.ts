@@ -360,22 +360,35 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const { data: ad } = await admin
     .from("ads")
     .select(
-      "id, current_version_id, campaign_id, products(title, product_type, price, compare_at_price, images), campaigns(id, brand_id, brands(currency, brand_kits(name, colors, fonts, imagery_style, voice)))",
+      "id, current_version_id, brand_id, run_id, products(title, product_type, price, compare_at_price, images), ad_runs(rules)",
     )
     .eq("id", adId)
     .eq("owner_id", owner)
     .maybeSingle();
-  const brand = ad?.campaigns?.brands;
-  if (!ad || !ad.products || !brand) throw new Error(`ad ${adId} not found for its owner`);
+  const brandId = ad?.brand_id;
+  if (!ad || !ad.products || !brandId) throw new Error(`ad ${adId} not found for its owner`);
 
-  const { data: notes } = await admin
-    .from("standing_notes")
-    .select("text, campaign_id")
-    .eq("owner_id", owner)
-    .eq("brand_id", ad.campaigns!.brand_id)
-    .eq("kind", "rule")
-    .eq("status", "active");
-  const rules = (notes ?? []).filter((n) => n.campaign_id === null || n.campaign_id === ad.campaign_id).map((n) => n.text);
+  const [{ data: brand }, { data: notes }] = await Promise.all([
+    admin
+      .from("brands")
+      .select("currency, brand_kits(name, colors, fonts, imagery_style, voice)")
+      .eq("id", brandId)
+      .eq("owner_id", owner)
+      .maybeSingle(),
+    admin
+      .from("standing_notes")
+      .select("text")
+      .eq("owner_id", owner)
+      .eq("brand_id", brandId)
+      .eq("kind", "rule")
+      .eq("status", "active"),
+  ]);
+  if (!brand) throw new Error(`brand of ad ${adId} not found for its owner`);
+  // The brand's notes, then the run's own rules (spec §2.3).
+  const rules = [
+    ...(notes ?? []).map((n) => n.text),
+    ...(ad.ad_runs?.rules ?? []),
+  ];
 
   const brief = input.brief_snapshot;
   const kit = brand.brand_kits;

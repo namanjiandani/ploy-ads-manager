@@ -10,7 +10,7 @@ import type { Database } from "@/lib/supabase/database.types";
 export const TOO_LONG = "This took too long.";
 
 /**
- * Runs with the visitor's client (campaign load, RLS applies) or the admin
+ * Runs with the visitor's client (workspace load, RLS applies) or the admin
  * client (job start). Always filtered by `ownerId`, so the admin client
  * never touches another visitor's rows.
  */

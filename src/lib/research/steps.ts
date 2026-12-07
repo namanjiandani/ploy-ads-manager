@@ -34,8 +34,8 @@ export const FIRECRAWL_SKIPPED = "firecrawl_skipped";
 export const RESEARCH_STALE_MS = 5 * 60_000;
 
 /**
- * Research hasn't started yet: a new brand, or one reset by Retry. The chat
- * route forces the `researchStore` tool on the first step in this state.
+ * Research hasn't started yet: a new brand, or one reset by Retry. Only
+ * then does `runResearch` start (spec §5.4).
  */
 export function isResearchPending(b: { research_status: BrandStatus; research_step: ResearchStep }) {
   return b.research_status === "researching" && b.research_step === "detect";

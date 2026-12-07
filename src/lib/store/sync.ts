@@ -1,5 +1,5 @@
 // Writing a store's catalog into `products` (spec §3.2). Used by research's
-// catalog step and by the new-campaign screen's re-read (spec §1.4a, R7 D6).
+// catalog step and by the Products tab's re-read (spec §1.4a, R7 D6).
 // Shopify only: no Firecrawl, no model.
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
@@ -18,13 +18,13 @@ export async function upsertCatalog(supabase: Supabase, brandId: string, catalog
   }
 }
 
-/** After this long, opening a new campaign re-reads the catalog (spec §1.4a). */
+/** After this long, opening the Products tab re-reads the catalog (spec §1.4a). */
 export const CATALOG_STALE_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Re-read the whole catalog and save it, then stamp `catalog_synced_at`.
  * A product the store no longer lists is marked unavailable, not deleted:
- * old campaigns and ads still point at it. Throws if the read or a write fails;
+ * old runs and ads still point at it. Throws if the read or a write fails;
  * the old rows stay as they were.
  */
 export async function syncCatalog(supabase: Supabase, brandId: string, domain: string): Promise<string> {

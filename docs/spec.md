@@ -1,7 +1,7 @@
 # Spec: source of truth for what we build
 
 Issue #4 (D2). Written 2026-12-05 from the D1 decisions (#10), R1-R4 and S1-S3.
-- Explainer: [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) (Claude artifact, 2026-12-05; needs claude.ai sign-in). Low-fidelity wireframes of every screen and state below, plus the system, job-state, routing and data-model diagrams. This file stays the source of truth; if the two disagree, fix this file and republish the wireframes.
+- Explainer (superseded by R10): [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) (Claude artifact, 2026-12-05; needs claude.ai sign-in). Low-fidelity wireframes of the pre-R10 campaign screens. They no longer match this file: for the R10 screens see the mocks linked from `docs/research/brand-product-ad.md`. This file stays the source of truth.
 Code follows this file. If code has to diverge, update this file and log a
 decision in `docs/decisions.md` in the same PR.
 
@@ -255,9 +255,11 @@ a "2 runs waiting" switcher lists the others.
 - **The run session** shows the conversation: the user's first message, the
   agent's summary of what it wrote, and any later "make the gift one
   punchier" turns, which rewrite briefs in place (the changed card is
-  highlighted). Generate and Cancel answer the session's waiting approval.
-  After Generate the session says what started and closes to a one-line
-  summary above that run's ads.
+  highlighted: #176, not built yet). Generate and Cancel answer the session's waiting approval.
+  After Generate the review closes: the run's ads render under its label
+  (below). Cancel with nothing more said leaves the run in review; Generate
+  still works without a waiting approval, and Cancel shows only while one
+  waits.
 
 | Case | Behaviour |
 |---|---|
@@ -347,8 +349,9 @@ card (`?ad=<id>`).
 - **Open product** when opened from the Ads tab.
 - **Keys** [R8 D3]: **A** approves, **X** rejects, **U** undoes the last
   decision, **← / →** move through the ads of the grid it was opened from
-  (the product page's or the Ads tab's filtered list). After a decision the
-  drawer moves to the next ad to review. Keys are ignored while typing.
+  (the product page's or the Ads tab's filtered list, in its order when the
+  drawer opened; from a pasted link, every ad of the brand, newest first).
+  After a decision the drawer moves to the next ad to review in that order. Keys are ignored while typing.
 - **Agent · this ad** (the ad session, §2.2): its conversation so far and an
   input, "Tell the agent what to change". It replaces the feedback box and
   "Iterate in chat". On an approved ad the input says "Unapprove to change
@@ -831,7 +834,8 @@ prod app (campaigns) and R10 previews share it until the merge.
 - `chats`: drop the unique on `brand_id`; add `run_id` (unique, FK on delete
   cascade) and `ad_id` (unique, FK on delete cascade), with
   `check (num_nonnulls(run_id, ad_id) <= 1)`. Legacy brand chats have
-  neither.
+  neither; a partial unique index keeps one legacy chat per brand until the
+  contract step deletes them (R10-1 as built).
 - `brands.research_claimed_at timestamptz null` (§5.4).
 - `ad_runs` joins the `supabase_realtime` publication.
 - `r10_backfill()` (SQL, idempotent): for each (campaign, product) with
@@ -841,8 +845,9 @@ prod app (campaigns) and R10 previews share it until the merge.
   then fill `brand_id`/`run_id` on its briefs and ads and `brand_id` on
   feedback. It is called once by the migration.
 
-**Contract** (last migration, after `r10/brand-product-ad` merges to
-`main`):
+**Contract** (`20261207173520_r10_contract.sql`, applied after
+`r10/brand-product-ad` merges to `main` and that code is deployed, so nothing
+live still reads what it drops):
 - Call `r10_backfill()` again for rows prod made meanwhile.
 - Archive campaign-scoped notes, then drop `standing_notes.campaign_id`.
 - `brand_id`/`run_id` become `not null`. Delete legacy brand chats, then
@@ -857,16 +862,24 @@ prod app (campaigns) and R10 previews share it until the merge.
 
 There are two kinds of chat, each a row in `chats` (§3.2):
 - **Run session**: `chats.run_id` set. Created by `startRun` with the run.
-- **Ad session**: `chats.ad_id` set. Created on the ad's first message.
+- **Ad session**: `chats.ad_id` set. Created on the ad's first message: the
+  drawer posts `{ adId, message }`, and the route finds the ad's chat or
+  creates it (`chats.ad_id` is unique), then runs the turn as for
+  `{ chatId, message }`.
 
 **`startRun(input)`** (server action): `{ brandId, productId, artifactId?,
-goalPreset?, goal?, offer?, rules?, count, referenceImageUrl?, excludeAngles?,
-parentRunId?, message? }`. It inserts `ad_runs` (`status = 'briefing'`) and
-its chat, and returns `{ runId, chatId }`. The browser then sends the first
-message to the session: the user's text, else "Write the briefs." Multi-select
-(§1.4a) calls `startRunsForProducts` (one transaction, up to
-`LIMITS.runsAtOnce`) and sends each first message without waiting on the
-streams; the server finishes each turn on its own (below).
+parentRunId?, settings?, referenceImageUrl?, excludeAngles?, ideasCount? }`,
+where `settings` is the shared run settings (`goalPreset, goal, offer,
+ideasCount, preferredAngles, rules`). Without `settings` the run copies the
+parent run's, else the artifact's, else the defaults; `ideasCount` alone
+overrides the variations of what it copies (Make another: 1). It checks the kit is confirmed, the
+product is the brand's and the reference photo is one of the product's, inserts
+`ad_runs` (`status = 'briefing'`) and its chat, and returns `{ runId, chatId }`.
+The browser then sends the first message to the session: the user's text,
+else "Write the briefs." Multi-select (§1.4a) calls `startRunsForProducts`
+(one insert for the runs and one for their chats, the runs deleted if the
+chats fail; up to `LIMITS.runsAtOnce`) and sends each first message without
+waiting on the streams; the server finishes each turn on its own (below).
 
 `POST /api/chat` (route handler, `maxDuration = 300`), body `{ chatId,
 message }`:
@@ -902,10 +915,10 @@ a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
 
 | Tool | Input | Output | Model | Pause | Failure behaviour |
 |---|---|---|---|---|---|
-| `writeBriefs` | `{ count?, excludeAngles? }` (count defaults to the run's) | `{ briefIds[], angles[], error? }` | `briefs` (+ text fallback) | none | Writes the run's briefs for its one product from the run settings (offer, goal, rules, preferred angles, reference photo). Code checks (§4.3) reject a bad brief, and the model rewrites it once. On failure: `error`, run stays `review` with Retry. Sets the run `briefing` → `review` |
-| `reviseBriefs` | `{ changes: [{ briefId, instruction }] }` | `{ revised: [{ briefId, headline, cta, scene }] }` | `briefs` (+ text fallback) | none | Rewrites the named briefs of this run with the instruction (the R9 `rewriteBrief` path), same checks. Briefs not in this run are refused |
+| `writeBriefs` | `{ count?, excludeAngles?, direction? }` (count defaults to the run's; `direction` is the user's own words, e.g. the composer's "Tell the agent what you want") | `{ briefIds[], angles[], error? }` | `briefs` (+ text fallback) | none | Writes the run's briefs for its one product from the run settings (offer, goal, rules, preferred angles, reference photo). Code checks (§4.3) reject a bad brief, and the model rewrites it once. On failure: `error`, run stays `review` with Retry. Sets the run `briefing` → `review` |
+| `reviseBriefs` | `{ changes: [{ briefId, instruction }] }` | `{ revised: [{ briefId, angle, headline, cta, scene }], refused: [{ briefId, error }] }` | `briefs` (+ text fallback) | none | Rewrites the named briefs of this run with the instruction (the R9 `rewriteBrief` path), same checks. Briefs not in this run, or no longer `proposed`, are refused |
 | `generateAds` | `{}` | `{ adIds[], summary }`, returned straight away | none (starts jobs) | **Pause 2** (`toolApproval: 'user-approval'`) | Reads the run's `proposed` briefs after approval (the editor may have changed them). Checks the daily limit (§6.4) before creating anything. Sets the run `generated`. If starting a job fails, that ad is `failed` with Retry and the rest go ahead |
-| `saveArtifact` | `{ name, goalPreset?, goal?, offer?, ideasCount?, preferredAngles?, rules? }` | `{ ok, artifactId }` | none | `toolApproval` ("Save artifact '<name>' for future products?") | Duplicate active name: `ok: false`, the agent asks for another name |
+| `saveArtifact` | `{ name, goalPreset?, goal?, offer?, ideasCount?, preferredAngles?, rules? }` | `{ ok, artifactId }` | none | `toolApproval` ("Save artifact '<name>' for future products?") | Omitted fields take the run's settings. A run with no artifact gets this one as its `artifact_id`. Duplicate active name: `ok: false`, the agent asks for another name |
 | `proposeStandingNote` | `{ text, kind }` | `{ ok, noteId, appliesTo }` | none | `toolApproval` | Denied: the agent asks how to change it |
 | `askUser` | `{ question, options[] }` | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
 
@@ -1096,9 +1109,11 @@ We accept the loss and make it visible:
 
 ### 5.4 Research runs from its own route [R10 D3]
 
-- `startBrand` creates the brand (`research_status = 'researching'`) and
-  opens the workspace. The workspace, whenever it shows a `researching` brand,
-  sends `POST /api/brands/[brandId]/research` (the visitor's session; RLS
+- `startBrand` creates the brand (`research_status = 'researching'`), claims
+  and starts research itself (the same `claimAndRunResearch` the route uses,
+  so closing the tab right after submitting doesn't stop it), and opens the
+  workspace. The workspace, whenever it shows a `researching` brand, sends
+  `POST /api/brands/[brandId]/research` (the visitor's session; RLS
   applies). Retry resets the brand with `retryResearch` and sends the same
   request. The claim below makes repeats (a reload, two tabs) harmless.
 - The route (`maxDuration = 300`) claims the run with a conditional update:

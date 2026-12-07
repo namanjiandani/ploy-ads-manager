@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyFieldEdit,
@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ANGLE_LABELS, checkBriefFields } from "@/lib/briefs/rules";
 import type { AdDetail, AdVersionItem } from "@/lib/jobs/detail-types";
@@ -25,10 +24,7 @@ import { isRunning } from "./ad-card";
 
 type Result = { ok: true } | { ok: false; error: string };
 
-/**
- * R8 D3: deciding from the drawer. The campaign library passes it; the
- * Approved tab doesn't, so its drawer keeps its own Approve and Unapprove.
- */
+/** R8 D3: deciding from the drawer, with keys across the grid it was opened from. */
 export type DrawerReview = {
   onApprove: () => void;
   onReject: () => void;
@@ -58,9 +54,8 @@ function isTyping(target: EventTarget): boolean {
 }
 
 /**
- * The ad drawer (spec §1.7): covers the work panel only, full screen on a
- * phone. It is non-modal (R6 §2.4): the chat stays live beside it, so the
- * reply to "Send to the agent" shows while the ad is open. Esc closes it. `ad` is the library's live row (Realtime), so status, current
+ * The ad drawer (spec §1.7): about 500 px at the right, full screen on a
+ * phone, with "Agent · this ad" inside it. Esc closes it. `ad` is the live row (Realtime), so status, current
  * version and approval update here as they change; the rest is loaded and
  * reloaded whenever one of those moves.
  */
@@ -69,35 +64,26 @@ export function AdDrawer({
   open,
   now,
   pending,
-  busy,
-  feedbackDraft,
   onClose,
   onRetry,
   onDismiss,
-  onFeedback,
-  onIterate,
   review,
+  session,
+  onOpenProduct,
 }: {
   ad: LibraryAd | null;
   open: boolean;
   now: number;
   /** A Retry or Dismiss for this ad is on its way. */
   pending: boolean;
-  /** The agent is answering: the feedback box waits. */
-  busy: boolean;
-  /** Prefilled feedback, e.g. from Rewrite brief. */
-  feedbackDraft: string;
   onClose: () => void;
   onRetry: () => void;
   onDismiss: () => void;
-  /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
-  onFeedback: (text: string) => void;
-  /**
-   * The Approved tab (spec §1.9): instead of the Feedback box, "Iterate in
-   * chat" opens the ad's campaign with the ad attached.
-   */
-  onIterate?: () => void;
   review?: DrawerReview;
+  /** R10 D2: "Agent · this ad". Rendered per ad. */
+  session: (ad: LibraryAd) => React.ReactNode;
+  /** Opened from the Ads tab: goes to the ad's product page. */
+  onOpenProduct?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const shown = open && !!ad;
@@ -137,11 +123,11 @@ export function AdDrawer({
       className={cn(
         "@container fixed inset-0 z-40 flex flex-col bg-background outline-none",
         "animate-in duration-200 fade-in-0 slide-in-from-right-8",
-        // The header (h-12) and the chat (400 px) stay visible from md.
-        "md:top-12 md:left-[400px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)]",
+        // R10 (spec §1.7): about 500 px at the right from md; full screen on a phone.
+        "md:left-auto md:w-[500px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)]",
       )}
     >
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-full bg-background/90 pl-1 backdrop-blur">
         {review && (
           <>
             {review.position && <span className="px-1 text-xs text-muted-foreground tabular-nums">{review.position}</span>}
@@ -163,13 +149,11 @@ export function AdDrawer({
           ad={ad}
           now={now}
           pending={pending}
-          busy={busy}
-          feedbackDraft={feedbackDraft}
           onRetry={onRetry}
           onDismiss={onDismiss}
-          onFeedback={onFeedback}
-          onIterate={onIterate}
           review={review}
+          session={session}
+          onOpenProduct={onOpenProduct}
         />
       )}
     </div>
@@ -180,32 +164,26 @@ function DrawerBody({
   ad,
   now,
   pending,
-  busy,
-  feedbackDraft,
   onRetry,
   onDismiss,
-  onFeedback,
-  onIterate,
   review,
+  session,
+  onOpenProduct,
 }: {
   ad: LibraryAd;
   now: number;
   pending: boolean;
-  busy: boolean;
-  feedbackDraft: string;
   onRetry: () => void;
   onDismiss: () => void;
-  /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
-  onFeedback: (text: string) => void;
-  onIterate?: () => void;
   review?: DrawerReview;
+  session: (ad: LibraryAd) => React.ReactNode;
+  onOpenProduct?: () => void;
 }) {
   const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
   // What's drawn over the image (R6 §3.5). A placement warning opens on the band.
   const [overlay, setOverlay] = useState<Overlay>(ad.status === "ready" && ad.warning ? "band" : "off");
   const [acting, setActing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState(feedbackDraft);
   // A version shown in the big image before restoring it (R6 §3.5).
   const [previewId, setPreviewId] = useState<string | null>(null);
   const seq = useRef(0);
@@ -306,6 +284,11 @@ function DrawerBody({
               </Badge>
             )}
             {rejected && <Badge variant="outline">Rejected</Badge>}
+            {onOpenProduct && (
+              <Button variant="link" size="sm" className="h-auto px-0" onClick={onOpenProduct}>
+                Open product <ArrowRight aria-hidden />
+              </Button>
+            )}
             <p className="text-sm text-muted-foreground">
               {detail === undefined
                 ? "Loading…"
@@ -397,45 +380,7 @@ function DrawerBody({
             </p>
           )}
 
-          {rejected ? (
-            <p className="text-sm text-muted-foreground">Rejected. Restore it to make changes.</p>
-          ) : onIterate ? (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">
-                Opens this ad&apos;s campaign with the ad attached to the chat. Ask for a variation, or unapprove it first to
-                change this one.
-              </p>
-              <Button size="sm" variant="outline" disabled={busy} onClick={onIterate}>
-                <MessageCircle aria-hidden /> Iterate in chat
-              </Button>
-            </div>
-          ) : (
-          /* Feedback to the agent */
-          <form
-            className="space-y-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const text = feedback.trim();
-              if (!text) return;
-              onFeedback(text);
-              setFeedback("");
-            }}
-          >
-            <label htmlFor="ad-feedback" className="text-sm font-medium">
-              Feedback
-            </label>
-            <Textarea
-              id="ad-feedback"
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-              placeholder="Tell the agent what to change"
-              rows={3}
-            />
-            <Button type="submit" size="sm" variant="outline" disabled={busy || !feedback.trim()}>
-              Send to the agent
-            </Button>
-          </form>
-          )}
+          {rejected && <p className="text-sm text-muted-foreground">Rejected. Restore it to make changes.</p>}
 
           {/* Versions: click one to look at it in the big image, then Restore (R6 §3.5). */}
         {detail && detail.versions.length > 0 && (
@@ -459,6 +404,7 @@ function DrawerBody({
           </div>
         )}
         {detail === undefined && <div className="h-40 animate-pulse rounded-lg bg-muted" />}
+        {session(ad)}
         </div>
       </div>
 
@@ -466,18 +412,21 @@ function DrawerBody({
       {/* A failed first draw has no file, but can still be rejected from here. */}
       {(current || (review && (can.reject || can.restore))) && (
         // One row at any width: the note gives way (two lines at most), the buttons never wrap under it.
-        <footer className="flex shrink-0 items-center gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
-          <p className="line-clamp-2 min-w-0 flex-1 text-xs text-muted-foreground">
-            {running
-              ? "Updating… Approve waits until it's done."
-              : approved
-                ? "Ready to run. Unapprove to change it."
-                : review
-                  ? <span className="hidden sm:inline">
-                      <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo
-                    </span>
-                  : ""}
-          </p>
+        // In the ~500 px drawer the note takes its own line; wider, it sits left of the buttons.
+        <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
+          {(running || approved || review) && (
+            <p className={cn("line-clamp-2 min-w-0 basis-full text-xs text-muted-foreground @xl:basis-0 @xl:flex-1", !running && !approved && "hidden @xl:block")}>
+              {running ? (
+                "Updating… Approve waits until it's done."
+              ) : approved ? (
+                "Ready to run. Unapprove to change it."
+              ) : (
+                <>
+                  <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo
+                </>
+              )}
+            </p>
+          )}
           {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
           {current && detail && (
             <Button variant="outline" className="shrink-0" asChild>

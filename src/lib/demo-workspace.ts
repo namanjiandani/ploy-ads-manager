@@ -1,7 +1,7 @@
 // Shared demo workspace (decision 2026-12-06, issue #133).
 // When DEMO_USER_EMAIL and DEMO_USER_PASSWORD are set, the server signs every
 // visitor in as that one Supabase user (src/proxy.ts), so every browser sees
-// the same brands, campaigns and ads. Unset them to bring back per-browser
+// the same brands, runs and ads. Unset them to bring back per-browser
 // anonymous workspaces and "Save your work" (R7 D10) unchanged.
 // Server only: these names have no NEXT_PUBLIC_ prefix, so Next never ships
 // them to the browser.

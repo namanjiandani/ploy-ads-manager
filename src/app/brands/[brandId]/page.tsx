@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Workspace, type WorkspaceBrand } from "@/components/workspace/workspace";
 import type { StepState } from "@/lib/research/steps";
-import { loadChat } from "@/lib/chat/store";
 import { KIT_SUMMARY_COLUMNS, kitSummaryFrom } from "@/lib/kit-summary";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,8 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 // Firecrawl and the research model (up to ~4 min with the fallback, spec §4.3).
 export const maxDuration = 300;
 
-// The brand workspace (spec §1.1): chat on the left, work panel on the right,
-// tabs on a phone.
+// The brand workspace (spec §1.1): one full-width work panel, no chat pane.
 export default function BrandPage({ params }: PageProps<"/brands/[brandId]">) {
   return (
     <Suspense fallback={<WorkspaceSkeleton />}>
@@ -32,10 +30,7 @@ async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, 
     .maybeSingle();
   if (!brand) notFound();
 
-  const [chat, products] = await Promise.all([
-    loadChat(supabase, brandId),
-    supabase.from("products").select("id", { count: "exact", head: true }).eq("brand_id", brandId),
-  ]);
+  const products = await supabase.from("products").select("id", { count: "exact", head: true }).eq("brand_id", brandId);
 
   const sources = (brand.brand_kits?.sources ?? {}) as { research_timings?: StepState[] };
   const initial: WorkspaceBrand = {
@@ -54,16 +49,14 @@ async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, 
     kit: kitSummaryFrom(brand.brand_kits),
   };
 
-  return <Workspace brand={initial} initialMessages={chat?.messages ?? []} />;
+  return <Workspace brand={initial} />;
 }
 
 function WorkspaceSkeleton() {
   return (
-    <div className="flex flex-1 flex-col md:flex-row" aria-busy>
-      <div className="h-full border-r md:w-[400px]">
-        <div className="m-4 h-10 animate-pulse rounded-lg bg-muted" />
-      </div>
-      <div className="flex-1 p-6">
+    <div className="flex h-dvh flex-col" aria-busy>
+      <div className="h-14 shrink-0 border-b bg-card" />
+      <div className="mx-auto w-full max-w-6xl p-6">
         <div className="h-40 animate-pulse rounded-lg bg-muted" />
       </div>
     </div>
