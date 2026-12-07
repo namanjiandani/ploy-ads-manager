@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, Check, RotateCcw, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ export function AdCard({
   onOpen,
   attached = false,
   olderKit = false,
+  review,
 }: {
   ad: LibraryAd;
   now: number;
@@ -41,6 +42,12 @@ export function AdCard({
   attached?: boolean;
   /** R7 D4: ready, not approved, and made before the kit's last edit. */
   olderKit?: boolean;
+  /**
+   * R8 D1, D3: decide from the card. Approve on a ready ad, Reject on a ready
+   * or failed one, Restore on a rejected one. Left out where the card is
+   * read-only (the Approved tab).
+   */
+  review?: { onApprove: () => void; onReject: () => void; onRestore: () => void; busy: boolean };
 }) {
   const running = isRunning(ad);
   const hasImage = !!ad.image_url;
@@ -71,7 +78,10 @@ export function AdCard({
           <img
             src={ad.image_url!}
             alt={ad.headline ?? ""}
-            className={cn("size-full object-cover transition-opacity", ad.status === "checking_text" && "opacity-50")}
+            className={cn(
+              "size-full object-cover transition-opacity",
+              (ad.status === "checking_text" || ad.rejected_at) && "opacity-50",
+            )}
           />
         )}
 
@@ -144,6 +154,8 @@ export function AdCard({
             <span className="truncate">{ad.warning}</span>
           </span>
         )}
+
+        {review && <ReviewButtons ad={ad} review={review} label={[angle, ad.headline].filter(Boolean).join(": ") || "ad"} />}
       </div>
 
       {/* The headline is on the image; screen readers get it from the article's label. */}
@@ -160,6 +172,60 @@ export function AdCard({
   );
 }
 
+/**
+ * ✓ and ✕ over the card's bottom corner (R8 D3): always shown on touch
+ * screens, on hover or keyboard focus with a mouse. A rejected card shows
+ * Restore instead.
+ */
+function ReviewButtons({
+  ad,
+  review,
+  label,
+}: {
+  ad: LibraryAd;
+  review: NonNullable<Parameters<typeof AdCard>[0]["review"]>;
+  label: string;
+}) {
+  const base = "size-9 rounded-full shadow-card";
+  if (ad.rejected_at) {
+    return (
+      <div className="absolute right-2 bottom-2 z-[2]">
+        <Button size="sm" variant="secondary" className="rounded-full shadow-card" disabled={review.busy} onClick={review.onRestore}>
+          <RotateCcw aria-hidden /> Restore
+        </Button>
+      </div>
+    );
+  }
+  if (ad.approved_version_id || isRunning(ad)) return null;
+  // A failed ad has Retry along the bottom, so its Reject sits top right.
+  const failed = ad.status === "failed";
+  return (
+    <div
+      className={cn(
+        "absolute right-2 z-[2] flex gap-1.5 transition-opacity",
+        failed ? "top-2" : "bottom-2 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100",
+      )}
+    >
+      <Button
+        size="icon"
+        variant="secondary"
+        className={base}
+        disabled={review.busy}
+        onClick={review.onReject}
+        aria-label={`Reject ${label}`}
+        title="Reject"
+      >
+        <X aria-hidden />
+      </Button>
+      {!failed && (
+        <Button size="icon" className={base} disabled={review.busy} onClick={review.onApprove} aria-label={`Approve ${label}`} title="Approve">
+          <Check aria-hidden />
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /** One status pill per card, under the image (R6 §3.4). */
 function StatusBadge({ ad }: { ad: LibraryAd }) {
   if (ad.approved_version_id) {
@@ -169,9 +235,10 @@ function StatusBadge({ ad }: { ad: LibraryAd }) {
       </Badge>
     );
   }
+  if (ad.rejected_at) return <Badge variant="outline">Rejected</Badge>;
   if (isRunning(ad)) return <Badge variant="info">{ad.status === "queued" ? "Waiting" : "Drawing"}</Badge>;
   if (ad.status === "failed") return <Badge variant="missing">Failed</Badge>;
-  return <Badge variant="quiet">Ready</Badge>;
+  return <Badge variant="quiet">To review</Badge>;
 }
 
 /** A centred status over the card's image; never wraps on a narrow card. */

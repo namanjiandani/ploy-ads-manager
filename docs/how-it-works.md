@@ -618,6 +618,27 @@ rejected and approved.
   removed from a campaign (R8 D5). For now, the agent's campaign summary
   leaves such products out, and the library returns `removedAt` per product.
 
+### Deciding from the grid
+The campaign page opens on **To review** (`ads-library.tsx`, R8 D2). The
+filters are To review · Approved · Rejected · All:
+- **To review** is every ad without a decision, including ones still drawing
+  or failed, since they still need you.
+- **All** leaves out rejected ads. Rejected ads only show under Rejected.
+- The header counts progress: "4 of 9 reviewed · 3 approved". Each product's
+  header says how many are approved, to review, drawing, failed and rejected.
+
+Each card has ✕ Reject and ✓ Approve in its bottom corner (`ad-card.tsx`).
+On a phone they're always there. With a mouse they appear on hover or when
+the card has keyboard focus. A failed ad only gets ✕, in the top corner. A
+rejected card is dimmed and shows Restore.
+
+A decided card leaves To review, so each decision shows a toast (sonner,
+mounted in the root layout):
+- **Approved**, with Undo (unapproves).
+- **Rejected**, with Undo (restores) and **Make another**. Make another sends
+  the agent "Make one more ad for <product> with an angle not tried yet." The
+  agent writes a brief, which waits for Generate like any other (R8 D8).
+
 ## Editing and versions
 Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`):
 a panel over the work panel on a computer (the chat stays live beside it), full screen on a phone. It shows the image large,
