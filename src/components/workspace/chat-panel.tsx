@@ -22,7 +22,6 @@ import { GenerateAdsCard, WriteBriefsCard } from "./briefs/brief-tool-cards";
 import { latestNoteMessageId } from "@/lib/notes/note-calls";
 import { AdChip, AskUserCard, EditAdCard, NoteCard, RegenerateAdCard } from "./feedback-cards";
 import { AddProductsCard } from "./add-products-card";
-import { SetupToolCard } from "./setup-tool-card";
 import type { LiveBrand } from "./use-live-brand";
 import type { AttachedAd } from "./use-workspace-chat";
 import { useNow } from "./use-now";
@@ -40,7 +39,6 @@ export function ChatPanel({
   notes,
   batchDone,
   pauseWaiting,
-  kitApproved,
 }: {
   brand: LiveBrand;
   chat: WorkspaceChat;
@@ -58,7 +56,6 @@ export function ChatPanel({
   /** The work panel waits on the user (setup or briefs): the chat is the other way to answer. */
   pauseWaiting: boolean;
   /** R7 D2: the setup card's copy follows the kit's state. */
-  kitApproved: boolean;
 }) {
   const { messages, sendMessage, addToolOutput, status, error, busy } = chat;
   const lastId = messages.at(-1)?.id;
@@ -83,8 +80,6 @@ export function ChatPanel({
                   switch (part.type) {
                     case "text":
                       return <MessageResponse key={key}>{part.text}</MessageResponse>;
-                    case "tool-confirmSetup":
-                      return <SetupToolCard key={key} part={part} kitApproved={kitApproved} onShowPanel={onShowPanel} />;
                     case "tool-writeBriefs":
                       return <WriteBriefsCard key={key} part={part} />;
                     case "tool-addProducts":
