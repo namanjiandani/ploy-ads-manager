@@ -12,7 +12,7 @@ import {
   type UIMessage,
 } from "ai";
 import { BookmarkIcon, CheckIcon, PencilIcon, RefreshCwIcon, SparklesIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, PromptInputTextarea, PromptInputTools } from "@/components/ai-elements/prompt-input";
@@ -63,6 +63,7 @@ export function SessionPanel({
   empty,
   className,
   locked,
+  suggestions,
 }: {
   session: Session;
   title: string;
@@ -72,8 +73,11 @@ export function SessionPanel({
   className?: string;
   /** Shown instead of the input, e.g. "Unapprove to change this ad"; "" hides the input with no text. */
   locked?: string;
+  /** Quick prompts over the input: a click puts the text in the box, ready to edit or send. */
+  suggestions?: string[];
 }) {
   const [input, setInput] = useState("");
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const { messages, status, error, busy } = session;
   const lastId = messages.at(-1)?.id;
 
@@ -107,7 +111,30 @@ export function SessionPanel({
       {locked !== undefined ? (
         locked && <p className="shrink-0 border-t px-4 py-3 text-sm text-muted-foreground">{locked}</p>
       ) : (
-      <div className="shrink-0 p-3">
+      <div className="shrink-0 space-y-2 p-3">
+        {!!suggestions?.length && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick prompts">
+            {suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setInput(s);
+                  requestAnimationFrame(() => {
+                    const t = textRef.current;
+                    if (!t) return;
+                    t.focus();
+                    t.setSelectionRange(s.length, s.length);
+                  });
+                }}
+                className="inline-flex h-7 items-center rounded-full border bg-background px-2.5 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground disabled:opacity-50"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
         <PromptInput
           onSubmit={({ text }) => {
             if (!text.trim() || busy) return;
@@ -116,7 +143,7 @@ export function SessionPanel({
           }}
         >
           <PromptInputBody>
-            <PromptInputTextarea value={input} onChange={(e) => setInput(e.currentTarget.value)} placeholder={placeholder} className="min-h-10" />
+            <PromptInputTextarea ref={textRef} value={input} onChange={(e) => setInput(e.currentTarget.value)} placeholder={placeholder} className="min-h-10" />
           </PromptInputBody>
           <PromptInputFooter>
             <PromptInputTools />

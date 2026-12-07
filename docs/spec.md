@@ -209,10 +209,14 @@ The place to make, review and iterate a product's ads.
 
 **Header**: ← Products (keeps search and filters), packshot, title, price,
 "View in store ↗", "2 approved · 1 to review", **Download approved (n)**
-(disabled at 0) and **Create ad**.
+(disabled at 0) and **Create ad** (hidden while a run of this product is
+open in review: one run on screen at a time).
 
 **Create ad composer** (open when the product has no ads, on `?create=1`, or
-from Create ad; collapsed otherwise). One product, one run.
+from Create ad; collapsed otherwise). One product, one run. From `md` the
+fields sit two by two (Variations | Goal, then Offer | Reference photo) with
+"Tell the agent" full width under them, so at 1280×900 the whole composer,
+Save as artifact and Write briefs included, fits without scrolling.
 - **Saved artifacts** chips (when the brand has any active), plus
   **Manage** (Brand kit tab). Clicking one fills the fields below; clicking
   it again clears them. Changes apply to this run only.
@@ -236,7 +240,10 @@ from Create ad; collapsed otherwise). One product, one run.
 **Run in review (pause 2)**: while a run's `generateAds` approval waits, the
 page shows its brief editor (left) and its **run session** (right, "Agent ·
 this run"). Several runs of the same product may wait; the newest shows, and
-a "2 runs waiting" switcher lists the others.
+a "2 runs waiting" switcher lists the others. The run header carries the
+label, the switcher, **Add angle**, **Write my own** and **Save as
+artifact**; the page header already names the product, so the editor shows
+no product row of its own. Brief cards sit in two columns at most.
 - **Brief cards** (all fields edited in place, saved as the user types,
   debounced server action on `briefs`; approval reads the saved rows):
   - angle chip [D1.7]
@@ -247,20 +254,22 @@ a "2 runs waiting" switcher lists the others.
   - **Photo · Change** (writes `briefs.reference_image_url`) [R9 D2]
   - **Rewrite** (one brief, by the model) and **Remove** (down to 1) [R9 D5]
 - **Add angle** (allowed angles not yet used, up to 6) and **Write my own**
-  [R9 D5].
+  [R9 D5], in the run header.
 - **Save as artifact** in the run header: saves the run's settings with the
   angles now in the briefs as `preferred_angles` and their count.
 - **Totals bar**: "3 ads · about 30 s · about $0.18" (per-image price × 1.2
-  [D1.2, S2]), **Cancel** and **Generate N ads**. Above 12 ads or past
+  [D1.2, S2]), **Discard run** and **Generate N ads**. Discard run is the
+  one way to drop a run (there is no separate Cancel). Above 12 ads or past
   today's remaining limit, Generate asks first and offers what fits [R9 D4].
 - **The run session** shows the conversation: the user's first message, the
   agent's summary of what it wrote, and any later "make the gift one
   punchier" turns, which rewrite briefs in place (the changed card is
-  highlighted: #176, not built yet). Generate and Cancel answer the session's waiting approval.
-  After Generate the review closes: the run's ads render under its label
-  (below). Cancel with nothing more said leaves the run in review; Generate
-  still works without a waiting approval, and Cancel shows only while one
-  waits.
+  highlighted: #176, not built yet). Generate answers the session's waiting
+  approval. After Generate the review closes: the run's ads render under its
+  label (below). Generate still works when the user has chatted since and
+  the approval is no longer the newest message. Quick prompts over its
+  input ("Punchier headlines", "Lead with the offer", "More playful",
+  "Shorter copy") put that text in the box, ready to edit or send.
 
 | Case | Behaviour |
 |---|---|
@@ -327,8 +336,16 @@ come from the ad's run snapshot.
 
 ### 1.7 Ad detail (drawer) [R10 D2, D12]
 
-About 500 px wide on desktop; a full-screen sheet on phones. Opens from any
-card (`?ad=<id>`).
+A studio about 920 px wide from `lg`: the preview pinned on the left (the
+9:16 image at the column's full height, the overlay options and the
+Versions strip under it), and on the right an opaque top bar ("Product ·
+Angle", "1 of N", ← → ✕), compact Headline and CTA rows, **Agent · this
+ad** filling the rest (only the chat scrolls) and the decision footer.
+Narrower it is one scrolling column: about 500 px at `md`, a full-screen
+sheet on phones. Opens from any card (`?ad=<id>`).
+- **Hold to compare** on the image, when an earlier version exists: while
+  pressed (pointer, or Space/Enter on the focused button) the image shows the
+  version just before the one in view, labelled "vN · before".
 - The image, large, with three quiet options under it: **Off · Safe area ·
   Story preview** (R6 §3.5). Safe area outlines Meta's band (§6.3) and is on
   by itself when the ad has a placement warning. Story preview draws a
@@ -354,7 +371,10 @@ card (`?ad=<id>`).
   drawer opened; from a pasted link, every ad of the brand, newest first).
   After a decision the drawer moves to the next ad to review in that order. Keys are ignored while typing.
 - **Agent · this ad** (the ad session, §2.2): its conversation so far and an
-  input, "Tell the agent what to change". It replaces the feedback box and
+  input, "Tell the agent what to change", with quick prompts over it
+  ("Warmer light", "Cleaner background", "Make the product larger", plus
+  "Fix text placement" when the ad has a text warning) that put the text in
+  the box, ready to edit or send. It replaces the feedback box and
   "Iterate in chat". On an approved ad the input says "Unapprove to change
   this ad"; a rejected ad (opened from Rejected) shows **Restore** and no
   input.
@@ -496,12 +516,12 @@ is the run's or the artifact's `rules`, not a note.
   snapshot, its optional artifact, its chat, its briefs and its ads.
 - **Run status** (`run_status`): `briefing` (agent writing) → `review`
   (pause 2 waiting) → `generated` (Generate approved), or `cancelled`
-  (Cancel, then nothing more). A failed brief write leaves `review` with the
+  (**Discard run**). A failed brief write leaves `review` with the
   editor's Retry. Set by the tools in §4.2; Realtime drives the product
   cards' status line.
-- **Cancel** in pause 2 denies the approval; the agent asks what to change in
-  the run session. The run stays `review` while the user keeps talking, and
-  becomes `cancelled` with **Discard run** (also in the runs switcher).
+- In pause 2 the run stays `review` while the user keeps talking, and
+  becomes `cancelled` with **Discard run** (beside Generate). There is no
+  separate Cancel: chatting doesn't need the approval denied first.
 - **More angles** and **Make another** each start a new run (`startRun` with
   `parentRunId`, the same settings, and `excludeAngles`). `briefs.set_no` is
   per product: one more than the product's highest.
@@ -946,7 +966,7 @@ Removed [R10 D3, D7, D8]: `researchStore` (research runs from its own route,
 Not agent tools, only direct server actions: `startRun`, Confirm brand kit,
 approve, unapprove, reject, restore, restore a version, edit the headline or
 CTA field (starts the same edit job as `editAd`), retry a failed ad, the brief
-editor edits, Generate and Cancel when the approval can't be answered in the
+editor edits, Generate when the approval can't be answered in the
 chat (below), artifact create/edit/archive, downloads, the Brand kit tab's
 save, Regenerate and Refresh from site. Approving is a human act, so the agent
 can't approve [D2.3]. The agent never edits the kit either [R7 D9].

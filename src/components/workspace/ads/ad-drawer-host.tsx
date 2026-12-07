@@ -114,6 +114,9 @@ export function AdDrawerHost({
   );
 }
 
+/** Quick prompts over "Agent · this ad" (spec §1.7). */
+const AD_PROMPTS = ["Warmer light", "Cleaner background", "Make the product larger"];
+
 /** "Agent · this ad" (spec §1.7, §2.2): the ad's saved chat, if it has one, then the session. */
 function AdSession({ ad }: { ad: LibraryAd }) {
   const [initial, setInitial] = useState<UIMessage[] | null>(null);
@@ -124,7 +127,7 @@ function AdSession({ ad }: { ad: LibraryAd }) {
       cancelled = true;
     };
   }, [ad.id]);
-  if (!initial) return <Skeleton className="h-64 rounded-xl" />;
+  if (!initial) return <Skeleton className="h-64 rounded-xl lg:h-auto lg:flex-1" />;
   return <AdSessionPanel ad={ad} initial={initial} />;
 }
 
@@ -138,7 +141,9 @@ function AdSessionPanel({ ad, initial }: { ad: LibraryAd; initial: UIMessage[] }
       placeholder="Tell the agent what to change"
       empty="Ask for a change to this ad, e.g. “warmer light” or “show it on a beach”."
       locked={ad.rejected_at ? "" : ad.approved_version_id ? "Unapprove to change this ad." : undefined}
-      className="h-[460px] shrink-0"
+      suggestions={AD_PROMPTS.concat(ad.status === "ready" && ad.warning ? ["Fix text placement"] : [])}
+      // One column: a fixed height in the scrolling drawer. The studio (lg): fills the right column.
+      className="h-[460px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1"
     />
   );
 }

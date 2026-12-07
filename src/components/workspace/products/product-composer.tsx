@@ -144,6 +144,8 @@ export function ProductComposer({
         </div>
       )}
 
+      {/* md+: Variations | Goal, then Offer | Reference photo, so it all fits above the fold. */}
+      <div className="grid gap-5 md:grid-cols-2 md:gap-x-8">
       <VariationsField
         value={n}
         onChange={(v) => set({ ideasCount: v })}
@@ -152,6 +154,7 @@ export function ProductComposer({
 
       <GoalField id={`${uid}-goal`} draft={draft} onChange={set} onSale={() => requestAnimationFrame(() => offerRef.current?.focus())} />
 
+      <div className="min-w-0">
       {showOffer ? (
         <OfferFields id={`${uid}-offer`} offer={draft.offer} onChange={(offer) => set({ offer })} inputRef={offerRef} />
       ) : (
@@ -167,6 +170,7 @@ export function ProductComposer({
           <PlusIcon aria-hidden /> Add an offer
         </Button>
       )}
+      </div>
 
       {product.images.length > 0 && (
         <div className="space-y-2">
@@ -207,6 +211,7 @@ export function ProductComposer({
           )}
         </div>
       )}
+      </div>
 
       <div className="space-y-2">
         <label htmlFor={`${uid}-tell`} className="text-sm font-medium">

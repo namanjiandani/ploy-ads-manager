@@ -44,7 +44,8 @@ export function KitChip({
       <span className="min-w-0 truncate font-medium">{name}</span>
       <span className="hidden shrink-0 -space-x-1 sm:flex" aria-hidden>
         {kit.colors.slice(0, 3).map((c, i) => (
-          <span key={i} className="size-3 rounded-full border border-card" style={{ backgroundColor: c }} />
+          // A faint 1px edge keeps white and cream swatches visible on the chip.
+          <span key={i} className="size-3 rounded-full border border-foreground/20" style={{ backgroundColor: c }} />
         ))}
       </span>
     </button>

@@ -506,11 +506,12 @@ can wait for Generate at once.
    drains a copy of the UI stream in `after()`, so the reply is saved even if
    nobody reads it. Multi-select relies on this: it fires N first messages
    and doesn't wait.
-5. **Generate or Cancel later.** If the user kept chatting, the waiting
-   approval is no longer the newest message, and the AI SDK can't resume it.
-   `generateRunFromEditor` and `cancelRunFromEditor` do the same work as a
-   server action, close the old call in the saved chat and add a one-line
-   note. **Discard run** sets the run `cancelled`.
+5. **Generate later.** If the user kept chatting, the waiting approval is no
+   longer the newest message, and the AI SDK can't resume it.
+   `generateRunFromEditor` does the same work as a server action, closes the
+   old call in the saved chat and adds a one-line note. **Discard run** sets
+   the run `cancelled`. (`cancelRunFromEditor` is still there but no button
+   calls it since the editor's Cancel was folded into Discard run.)
 
 The image job (`src/lib/jobs/run.ts`) reads a run ad's brand from
 `ads.brand_id` and adds the run's rules to the image prompt's Rules.
@@ -526,13 +527,16 @@ without a reload.
 1. **Header.** Back keeps the Products tab's search and filters (the tab stays
    mounted underneath). "N approved · N to review" leaves rejected ads out.
    **Download approved** links the brand zip with the product's approved ad
-   ids. **Create ad** opens the composer (`?create=1`).
+   ids. **Create ad** opens the composer (`?create=1`); it is hidden while
+   the page loads and while a run is open in review.
 2. **Composer** (`product-composer.tsx`). Open when the product has no ads
    and no run waiting, or on `?create=1`. Saved artifact chips fill the
    fields (click again to clear); Variations shows the estimate from the
    real per-image price; the Offer stays a "+ Add an offer" link unless Sale
    or an artifact sets one; the reference photo defaults to the first
-   packshot and only a changed one is stored on the run. **Save as artifact**
+   packshot and only a changed one is stored on the run. From `md` the
+   fields are a two-column grid (Variations | Goal, Offer | Reference photo)
+   so the composer fits a 1280×900 screen. **Save as artifact**
    saves the fields under a name. **Write briefs →** calls `startRun` with
    the fields, then the page shows the run and its panel sends "Tell the
    agent" (else "Write the briefs.") as the first message.
@@ -544,20 +548,26 @@ without a reload.
    the saved chat (`loadRunSession`). The editor reloads whenever a
    `writeBriefs` or `reviseBriefs` call finishes, so a "make it punchier"
    turn shows in the cards.
+   - The run header has an empty slot that the editor fills with **Add
+     angle** and **Write my own** through a React portal (`actionsSlot`),
+     so they sit on the header row while their state stays in the editor;
+     the editor's own product row is left out. Cards are a two-column grid.
+   - Quick prompts over the run session's input (`suggestions` on
+     `SessionPanel`) fill the box and focus it; nothing is sent until Enter.
    - A run started on this page streams its first turn into the panel. The
      send waits one tick: `useChat` stops its chat when unmounted, and React's
      dev double-mount would otherwise abort it.
    - A run started elsewhere (multi-select) is written by the server alone;
      when its status changes the panel reads the saved chat again.
-   - **Generate / Cancel.** If the session's newest message is the waiting
-     `generateAds` approval, the buttons answer it in the chat, which resumes
-     the agent. Otherwise (the user chatted since, only the briefs that fit
-     today's limit, or nothing waits after a Cancel) `generateRunFromEditor`
-     or `cancelRunFromEditor` does the work on the server and the panel
-     reads the saved chat back. Cancel is shown only while an approval waits.
+   - **Generate.** If the session's newest message is the waiting
+     `generateAds` approval, Generate answers it in the chat, which resumes
+     the agent. Otherwise (the user chatted since, or only the briefs that
+     fit today's limit) `generateRunFromEditor` does the work on the server
+     and the panel reads the saved chat back.
    - **Save as artifact** (`saveRunAsArtifact`) saves the run's settings with
      the angles now in its briefs as preferred angles and their count.
-     **Discard run** sets the run `cancelled` and drops its waiting briefs.
+     **Discard run** (in the totals bar, beside Generate) sets the run
+     `cancelled` and drops its waiting briefs.
 4. **Ads.** Filter pills To review · Approved · Rejected · All (default To
    review while anything is undecided, else Approved; kept in `?filter`).
    Ads are grouped by run, newest run first, under "Run · <artifact or
@@ -578,7 +588,8 @@ first, from the workspace's live copy (Realtime), so cards change as jobs run.
   titles and artifact names come from `loadAdsTabNames`, read again when an
   ad shows up whose product or artifact isn't known yet.
 - Each card is the usual card (§1.6) with Approve and Reject, plus the
-  product name and "<angle> · v<n> · <artifact>". Deciding, Undo toasts,
+  product name and "v<n> · <artifact>" (the angle is already the card's
+  badge; the artifact only when the run used one). Deciding, Undo toasts,
   Retry and Dismiss are one hook (`ads/use-decide.ts`) shared with the product
   page and the drawer. Reject's toast offers **Make another**: a 1-variation
   run on that product (angles used excluded), then the product page shows it.
@@ -588,8 +599,19 @@ first, from the workspace's live copy (Realtime), so cards change as jobs run.
 - **Create ad** opens the pick-a-product sheet.
 
 **Ad drawer** (`?ad=<id>`, `ads/ad-drawer-host.tsx` around the v1
-`ads/ad-drawer.tsx`): about 500 px at the right, full screen on a phone, over
-whatever screen opened it, so iterating from the Ads tab never leaves it.
+`ads/ad-drawer.tsx`): over whatever screen opened it, so iterating from the
+Ads tab never leaves it. From `lg` (a `matchMedia` check, `useWide`) it is a
+~920 px studio in two columns: the preview pinned left (the image sized to
+the column with a CSS size container, the overlay options, Versions) and on
+the right the top bar, compact Headline/CTA rows, the chat filling the rest
+and the footer. Narrower, the same pieces stack in one scrolling column:
+about 500 px at `md`, full screen on a phone.
+- **Hold to compare** (`AdImage`): with an earlier version, pressing the
+  button swaps the image for the version just before the one shown, and
+  releasing swaps back; overlays hide while it's held.
+- **Quick prompts** over "Agent · this ad" fill the input (they don't send):
+  Warmer light, Cleaner background, Make the product larger, and Fix text
+  placement when the ad has a text warning.
 - The v1 controls stay: Off · Safe area · Story preview, Headline and CTA
   with Apply, Versions with Restore, Approve / Unapprove, Reject / Restore,
   Download PNG. Their server actions read a run ad's brief context from its
@@ -700,9 +722,9 @@ run's `proposed` briefs as they are now (not what the agent first proposed),
 checks them and the daily limit again, marks them `approved`, creates one
 `ads` row per brief with status `queued` (with `brand_id` and `run_id`),
 sets the run to `generated` and starts one image job per ad (next section).
-The agent then says how many ads started. **Cancel** denies the approval
-(or calls `cancelRunFromEditor`), the run stays in review, and the agent
-asks what to change.
+The agent then says how many ads started. To change the briefs instead,
+the user just keeps chatting; the run stays in review until Generate or
+**Discard run**.
 
 **More briefs for a product.** There is no "More" in a run. The product
 page's **More angles** and Reject's **Make another** start a new run from
@@ -859,8 +881,8 @@ the buttons (R8 D3):
 
 ## Editing and versions
 Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`,
-see "The Ads tab and the ad drawer"): about 500 px at the right on a
-computer, full screen on a phone. It shows the image large,
+see "The Ads tab and the ad drawer"): a two-column studio from `lg`, one
+column narrower. It shows the image large,
 with three options under it: **Off**, **Safe area** (shades what Instagram's
 top bar, bottom buttons, side margins and side-button rail cover; on by itself
 when the ad has a placement warning) and **Story preview** (a rough sketch of
