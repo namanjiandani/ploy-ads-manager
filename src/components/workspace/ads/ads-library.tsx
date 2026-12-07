@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
 import { approveAd, unapproveAd } from "@/app/brands/[brandId]/ad-detail-actions";
+import { addProductsToCampaign, loadCampaignPicker, type CampaignPicker } from "@/app/brands/[brandId]/campaign-product-actions";
 import {
   rejectAds,
   removeProductFromCampaign,
@@ -28,7 +29,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
+import { LIMITS } from "@/lib/limits";
 import { isCampaignDone, type LibraryAd } from "@/lib/jobs/library-types";
+import { PickerSheet } from "../products/picker-sheet";
 import { useNow } from "../use-now";
 import type { AttachedAd } from "../use-workspace-chat";
 import { AdCard, isRunning } from "./ad-card";
@@ -101,6 +104,10 @@ export function AdsLibrary({
   const [filter, setFilter] = useState<Filter>("review");
   const [pending, setPending] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // R9 D8: Add products' picker sheet.
+  const [picker, setPicker] = useState<CampaignPicker | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [loadingPicker, setLoadingPicker] = useState(false);
   // The open drawer (spec §1.7) and any feedback prefilled by Rewrite brief.
   // `shown` stays true until closed; the id stays so the sheet keeps its content while it animates out.
   const [open, setOpen] = useState<{ id: string; feedback: string; shown: boolean } | null>(null);
@@ -271,6 +278,34 @@ export function AdsLibrary({
       action: { label: "Undo", onClick: () => void putBack(productId, res.briefIds) },
     });
   };
+  // R9 D8: Add products opens the picker sheet over the catalog. Added
+  // products get rows here; the agent then writes briefs for just those,
+  // and pause 2 opens as usual. Existing ads aren't touched.
+  const openPicker = async () => {
+    setLoadingPicker(true);
+    const res = await loadCampaignPicker(brandId, campaign.id).catch(() => ({
+      ok: false as const,
+      error: "We couldn't load the catalog. Try again.",
+    }));
+    setLoadingPicker(false);
+    if (!res.ok) return void toast.error(res.error);
+    setPicker(res.data);
+    setPickerOpen(true);
+  };
+  const addProducts = async (ids: string[]) => {
+    setPickerOpen(false);
+    setSweeping(true);
+    const res = await addProductsToCampaign(brandId, campaign.id, ids).catch(() => ({
+      ok: false as const,
+      error: "We couldn't add them. Try again.",
+    }));
+    await reload();
+    setSweeping(false);
+    if (!res.ok) return void toast.error(res.error);
+    const names = res.titles.length === 1 ? res.titles[0] : `${res.titles.slice(0, -1).join(", ")} and ${res.titles.at(-1)}`;
+    onAsk(`I added ${names} to "${campaign.name}". Please write ${res.titles.length === 1 ? "its" : "their"} briefs.`);
+  };
+
   const putBack = async (productId: string, briefIds: string[] = []) => {
     setSweeping(true);
     const res = await restoreProductToCampaign(campaign.id, productId, briefIds);
@@ -313,6 +348,15 @@ export function AdsLibrary({
             </p>
           )}
         </div>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={sweeping || busy || loadingPicker || activeProducts >= LIMITS.productsPerCampaign.max}
+          title={activeProducts >= LIMITS.productsPerCampaign.max ? `Up to ${LIMITS.productsPerCampaign.max} products` : undefined}
+          onClick={() => void openPicker()}
+        >
+          <PlusIcon aria-hidden /> Add products
+        </Button>
         {campaignRest > 0 && (
           <Button size="sm" variant="outline" disabled={sweeping} onClick={() => void rejectRest(ads)}>
             <XCircle aria-hidden /> Reject the rest ({campaignRest})
@@ -479,6 +523,24 @@ export function AdsLibrary({
         onConfirm={() => removing && void removeProduct(removing.id, removing.title)}
       />
 
+      {picker && (
+        <PickerSheet
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          products={picker.products}
+          recommendedIds={picker.recommendedIds}
+          inCampaignIds={picker.inCampaignIds}
+          removedIds={picker.removedIds}
+          room={LIMITS.productsPerCampaign.max - picker.inCampaignIds.length}
+          ideasPerProduct={picker.ideasPerProduct}
+          currency={picker.currency}
+          onAdd={(ids) => void addProducts(ids)}
+          onPutBack={(id) => {
+            setPickerOpen(false);
+            void putBack(id);
+          }}
+        />
+      )}
       <AdDrawer
         ad={openAd}
         open={!!open?.shown && !!openAd}

@@ -37,15 +37,19 @@ export async function imagesUsedToday(supabase: Supabase): Promise<number> {
 
 /**
  * Approve the campaign's proposed briefs and start one ad per brief.
- * `onlyBriefIds` is "Generate the ones that fit" over the daily limit
- * (R9 D4): those are generated, the rest stay proposed (waiting).
+ * - `productIds`: only those products' briefs, for products just added to
+ *   the campaign (R9 D8), so older waiting briefs aren't swept in.
+ * - `onlyBriefIds`: "Generate the ones that fit" over the daily limit
+ *   (R9 D4).
+ * Briefs left out stay proposed (waiting).
  */
 export async function startGeneration(
   supabase: Supabase,
   brandId: string,
   campaignId: string,
-  onlyBriefIds?: string[],
+  scope: { productIds?: string[]; onlyBriefIds?: string[] } = {},
 ): Promise<GenerateResult> {
+  const { productIds, onlyBriefIds } = scope;
   const ctx = await loadBriefContext(supabase, campaignId);
   if (!ctx || ctx.campaign.brandId !== brandId) return { ok: false, error: "That campaign isn't in this brand." };
 
@@ -55,7 +59,9 @@ export async function startGeneration(
     .eq("campaign_id", campaignId)
     .eq("status", "proposed");
   if (error) return { ok: false, error: "We couldn't read the briefs. Try again." };
-  const briefs = onlyBriefIds ? allBriefs?.filter((b) => onlyBriefIds.includes(b.id)) : allBriefs;
+  const briefs = allBriefs?.filter(
+    (b) => (!productIds?.length || productIds.includes(b.product_id)) && (!onlyBriefIds || onlyBriefIds.includes(b.id)),
+  );
   const waiting = (allBriefs?.length ?? 0) - (briefs?.length ?? 0);
   if (!briefs?.length) return { ok: false, error: "There are no briefs waiting to be generated." };
 
@@ -106,7 +112,7 @@ export async function startGeneration(
   const counts = perProduct.map((p) => `${p.title} (${p.ads})`).join(", ");
   const notStarted = failed.length ? ` ${failed.length} of them couldn't start and show Retry on their card.` : "";
   const rest = waiting
-    ? ` ${waiting} more brief${waiting === 1 ? " is" : "s are"} still waiting: they didn't fit in today's demo limit, and the user can generate them tomorrow.`
+    ? ` ${waiting} other brief${waiting === 1 ? " is" : "s are"} still waiting and ${waiting === 1 ? "wasn't" : "weren't"} part of this Generate${onlyBriefIds ? " (over today's demo limit)" : ""}.`
     : " Nothing else is pending.";
   const summary = `Started ${adIds.length} ads: ${counts}. They render in the background on the right, about 30-60 seconds each, all at once.${notStarted} This is everything that was generated, read from the briefs as the user left them in the editor (edited, removed, added or retried).${rest}`;
   return { ok: true, adIds, perProduct, summary };

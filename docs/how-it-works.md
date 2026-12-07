@@ -768,6 +768,26 @@ It rejects every ready or failed ad there with no decision yet, in one
 `rejectAds` call. Ads still drawing are left alone. The toast's Undo
 restores exactly those ads.
 
+### Adding products to a campaign
+**Add products** on the campaign bar (R9 D8, #125) opens the picker sheet
+over the whole catalog (`loadCampaignPicker` in
+`campaign-product-actions.ts`, which shares `src/lib/products/catalog.ts`
+with the setup screens). Products already in the campaign are disabled;
+removed ones show **Put back**, which runs the R8 restore. The button is off
+at 10 products and while the agent is answering.
+- **Add n products** calls `addProductsToCampaign`: it checks the products
+  are the brand's, not already in the campaign, and that the total stays at
+  10 or under, then inserts rows after the existing ones with `added_at` now.
+- The panel then sends 'I added <names> to "<campaign>". Please write their
+  briefs.' The agent calls `writeBriefs` with just those `productIds` (the
+  campaign's own ideas per product), then `generateAds` with the same
+  `productIds`.
+- With `productIds` set, the brief editor shows only those products, and
+  `startGeneration` approves only their briefs. Older waiting briefs of other
+  products stay waiting and aren't swept into this Generate.
+- Existing ads aren't touched. The new ads land in To review, so a Done
+  campaign stops being Done until they're decided.
+
 ### Removing a product from a campaign
 A product header's ⋯ menu has **Remove from campaign** (R8 D5). It's off for
 the last product. The dialog says what stays and what goes.

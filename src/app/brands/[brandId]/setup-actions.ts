@@ -15,8 +15,8 @@ import type { ChatUIMessage } from "@/lib/chat/tools";
 import { fallbackReason, rankCandidates } from "@/lib/research/candidates";
 import { imageSize } from "@/lib/research/logo";
 import { LIMITS } from "@/lib/config";
-import { isBestseller, isNewProduct } from "@/lib/products/labels";
-import { isGiftCard, isSmallPhoto } from "@/lib/products/suitability";
+import { loadAllProducts, toSetupProduct, usedInMap, type ProductRow } from "@/lib/products/catalog";
+import { isGiftCard } from "@/lib/products/suitability";
 import { FIRECRAWL_SKIPPED } from "@/lib/research/steps";
 import {
   ConfirmInput,
@@ -26,22 +26,16 @@ import {
   type CatalogCheck,
   type SetupData,
   type SetupMode,
-  type SetupProduct,
 } from "@/lib/setup/types";
 import { CATALOG_STALE_MS, syncCatalog } from "@/lib/store/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { kitDraftFrom, kitUpdate } from "@/lib/setup/kit-draft";
-import type { Json, Tables } from "@/lib/supabase/database.types";
+import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 type Fail = { ok: false; error: string };
 
-const PRODUCT_COLUMNS = "id, title, product_type, price, compare_at_price, available, images, tags, published_at" as const;
-type ProductRow = Pick<
-  Tables<"products">,
-  "id" | "title" | "product_type" | "price" | "compare_at_price" | "available" | "images" | "tags" | "published_at"
->;
 
 /**
  * Everything the setup screen shows, read fresh from the database. Products
@@ -89,8 +83,7 @@ export async function loadSetup(
     brand.currency,
   );
   // Newest campaign first, so each product gets the latest one it was in.
-  const usedIn = new Map<string, string>();
-  for (const c of campaigns ?? []) for (const cp of c.campaign_products) if (!usedIn.has(cp.product_id)) usedIn.set(cp.product_id, c.name);
+  const usedIn = usedInMap(campaigns ?? []);
   const preselected = [...new Set(preselectIds)]
     .filter((id) => byId.has(id))
     .slice(0, LIMITS.productsPerCampaign.max)
@@ -417,48 +410,6 @@ function suggestPicks(
   take(true);
   take(false);
   return out;
-}
-
-async function loadAllProducts(supabase: Supabase, brandId: string): Promise<ProductRow[] | null> {
-  const out: ProductRow[] = [];
-  // PostgREST returns at most 1000 rows per request.
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .from("products")
-      .select(PRODUCT_COLUMNS)
-      .eq("brand_id", brandId)
-      .order("title")
-      .range(from, from + 999);
-    if (error) {
-      console.error("[setup] products load failed", error);
-      return null;
-    }
-    out.push(...data);
-    if (data.length < 1000) return out;
-  }
-}
-
-function toSetupProduct(p: ProductRow, usedIn: string | null = null): SetupProduct {
-  return {
-    id: p.id,
-    title: p.title,
-    productType: p.product_type,
-    price: p.price,
-    compareAtPrice: p.compare_at_price,
-    available: p.available,
-    image: packshotUrl(p.images),
-    smallPhoto: isSmallPhoto(p),
-    tags: p.tags,
-    bestseller: isBestseller(p),
-    isNew: isNewProduct(p, Date.now()),
-    usedIn,
-  };
-}
-
-function packshotUrl(images: Json): string | null {
-  if (!Array.isArray(images)) return null;
-  const list = images as { url?: string; kind?: string }[];
-  return (list.find((i) => i?.kind === "packshot") ?? list[0])?.url ?? null;
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {

@@ -10,6 +10,8 @@ export type PendingGenerate = {
   toolCallId: string;
   approvalId: string;
   campaignId: string;
+  /** Only these products' briefs (products just added, R9 D8); undefined for all. */
+  productIds?: string[];
   /** In the newest message, so `addToolApprovalResponse` can resume it; else the server action path. */
   inLast: boolean;
 };
@@ -30,6 +32,7 @@ export function pendingGenerate(messages: ChatUIMessage[]): PendingGenerate | nu
         toolCallId: p.toolCallId,
         approvalId: p.approval.id,
         campaignId: p.input.campaignId,
+        productIds: p.input.productIds?.length ? p.input.productIds : undefined,
         inLast: i === messages.length - 1 && messages[i].role === "assistant",
       };
     }

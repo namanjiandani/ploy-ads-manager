@@ -1124,3 +1124,12 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Why:** R9 D4.
 - **Rejected:** asking the user to pick which briefs fit (one more screen; they can remove briefs in the editor first if order matters).
 - **Tested** with temporary local edits (Generate only opened the confirm; "left" forced to 1 and 41), reverted before commit. Nothing was generated.
+
+## 2026-12-07: R9-7 as built (#125)
+- **Decision:**
+  - The catalog helpers (`loadAllProducts`, `toSetupProduct`, `usedInMap`) moved from `setup-actions.ts` to `src/lib/products/catalog.ts`, shared by the setup screens and Add products.
+  - Add products saves the rows itself (`addProductsToCampaign`), then sends a plain chat message so the agent writes the briefs. The agent stays the one writing briefs and opening pause 2, as on the New campaign button. The `addProducts` tool (#142) is the chat-first path to the same place.
+  - `generateAds` gains optional `productIds`. Without it, an older waiting brief from another product (a cancelled Generate) showed up in the editor and would have been generated with the new ones. With it, the editor and `startGeneration` only see the added products. `startGeneration` now takes a `{ productIds, onlyBriefIds }` scope.
+  - Put back in the sheet closes it and runs the R8 restore.
+- **Why:** R9 D8: "briefs for the new products only".
+- **Rejected:** discarding other products' waiting briefs on add (the user may still want them).
