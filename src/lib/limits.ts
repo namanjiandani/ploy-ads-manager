@@ -4,7 +4,9 @@
 // Client Components.
 export const LIMITS = {
   briefsPerProduct: { default: 3, min: 1, max: 6 },        // [D1.7]
-  productsPerCampaign: { suggested: 3, min: 1, max: 5 },   // [D2.1]
+  productsPerCampaign: { suggested: 3, min: 1, max: 10 },  // [D2.1, R9 D4]
+  confirmAdsAbove: 12,   // Generate asks first above this many ads [R9 D4]
+  smallPhotoPx: 800,     // product photos narrower than this get a warning [R9 D3]
   headlineMaxChars: 40, ctaMaxChars: 20, ctaMaxWords: 4, sceneMaxChars: 700, // [S3]
   oneLinerMaxChars: 120, proofPointsMax: 5,                // [R3]
   ocrAttempts: 2,                                          // [D1.1]

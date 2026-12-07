@@ -108,11 +108,19 @@ export async function inferBrandVoice(
   },
 ): Promise<BrandVoice> {
   const { page, branding } = input.look;
-  const { data: productRows } = await supabase
-    .from("products")
-    .select("id, title, price, compare_at_price, tags, product_type, available, images, published_at")
-    .eq("brand_id", input.brandId);
-  const candidates = rankCandidates((productRows ?? []) as CandidateProduct[]);
+  // PostgREST returns at most 1000 rows per request, so page (R9 D9).
+  const productRows: CandidateProduct[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await supabase
+      .from("products")
+      .select("id, title, price, compare_at_price, tags, product_type, available, images, published_at")
+      .eq("brand_id", input.brandId)
+      .order("id")
+      .range(from, from + 999);
+    productRows.push(...((data ?? []) as CandidateProduct[]));
+    if (!data || data.length < 1000) break;
+  }
+  const candidates = rankCandidates(productRows);
   const byShortId = new Map(candidates.map((p, i) => [`P${i + 1}`, p]));
 
   const sources: ResearchSources = {

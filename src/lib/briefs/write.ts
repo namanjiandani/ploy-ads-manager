@@ -21,7 +21,7 @@ const FALLBACK_TIMEOUT_MS = 45_000;
 
 /** Everything about a campaign that brief writing and the editor's checks need. */
 export type BriefContext = {
-  campaign: { id: string; brandId: string; name: string; goal: string | null; offer: string | null };
+  campaign: { id: string; brandId: string; name: string; goal: string | null; offer: string | null; ideasPerProduct: number };
   storeUrl: string;
   currency: string | null;
   kit: {
@@ -46,7 +46,7 @@ export async function loadBriefContext(supabase: Supabase, campaignId: string): 
   const { data: campaign } = await supabase
     .from("campaigns")
     .select(
-      "id, brand_id, name, goal, offer, brands(store_url, currency, brand_kits(name, one_liner, audience, voice, imagery_style, default_cta, proof_points)), campaign_products(position, removed_at, products(id, handle, title, product_type, tags, price, compare_at_price, images, page_copy))",
+      "id, brand_id, name, goal, offer, ideas_per_product, brands(store_url, currency, brand_kits(name, one_liner, audience, voice, imagery_style, default_cta, proof_points)), campaign_products(position, removed_at, products(id, handle, title, product_type, tags, price, compare_at_price, images, page_copy))",
     )
     .eq("id", campaignId)
     .maybeSingle();
@@ -72,6 +72,7 @@ export async function loadBriefContext(supabase: Supabase, campaignId: string): 
       name: campaign.name,
       goal: campaign.goal,
       offer: offerLine(campaign.offer),
+      ideasPerProduct: campaign.ideas_per_product,
     },
     storeUrl: campaign.brands.store_url,
     currency: campaign.brands.currency,
@@ -125,7 +126,8 @@ export async function writeBriefs(supabase: Supabase, brandId: string, input: Wr
     : ctx.products;
   if (!products.length) return { ok: false, briefIds: [], perProduct: [], error: "None of those products is in this campaign." };
 
-  const perProduct = clamp(input.perProduct ?? LIMITS.briefsPerProduct.default);
+  // The call can ask for a count (More for <product>); else the campaign's setting (R9 D5).
+  const perProduct = clamp(input.perProduct ?? ctx.campaign.ideasPerProduct);
   const results = await Promise.all(products.map((p) => writeForProduct(supabase, ctx, p, perProduct, input)));
   return {
     ok: results.some((r) => !r.error),

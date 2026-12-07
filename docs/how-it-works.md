@@ -177,8 +177,9 @@ chat as one line per finished step, and each step is also written to
    empty with provenance `missing`, and research continues from Shopify data.
 4. **Brand voice**: the research model (`MODELS.research`) gets the store
    description from `/meta.json`, the homepage text and up to 60 candidate
-   products (available, with a packshot; bestseller/new tags first, then on
-   sale, then newest). It returns the one-liner, proof points with quotes,
+   products (available, with a packshot, not a gift card; bestseller/new tags
+   first, then on sale, then newest). Products are read 1000 at a time with
+   `.range()`, so a big store isn't cut off at Supabase's row limit. It returns the one-liner, proof points with quotes,
    audience, voice, imagery style, default CTA, a `set_aside` list of
    time-limited promotions it left out (Loopy's holiday campaign), and 3
    product picks with reasons. The call goes through
@@ -187,7 +188,8 @@ chat as one line per finished step, and each step is also written to
    and the kit records which model answered. Code then drops any proof point
    or voice line whose quote isn't in the merchant's own text.
 5. **Picking products**: the model's picks are matched to real product rows;
-   if it named fewer than 3 usable ones, code fills in from the top of the
+   if it named fewer than 3 (`LIMITS.productsPerCampaign.suggested`) usable
+   ones, code fills in from the top of the
    ranked list with a plain reason ("On sale: $27.99 (was $39.99)").
 6. **Save**: the kit goes into `brand_kits` with provenance per field
    (`scraped`, `inferred` or `missing`; a field the user edited is never
@@ -424,9 +426,11 @@ campaign's products, in parallel:
    brand kit, proof points, the campaign (goal, offer), the product facts and
    the price line formatted in code (`$27.99 (was $39.99)`), plus the avoid
    list and rule notes as hard rules (`prompt.ts`). It must return exactly
-   the asked number of briefs (3 by default), each with an angle from the
+   the asked number of briefs, each with an angle from the
    allowed list: `offer` only if the campaign has an offer, `social-proof`
-   only if the kit has proof points.
+   only if the kit has proof points. The number is the campaign's
+   `ideas_per_product` (1–6, default 3), unless the call asks for a count,
+   as **More for <product>** does.
 3. **Code checks** (`rules.ts`): different angles, allowed angles, headline
    ≤ 40 characters, CTA ≤ 20 characters and 4 words, scene ≤ 700, no avoid
    term (whole word, any case). If anything fails, the model gets one

@@ -62,7 +62,8 @@ export function chatTools(supabase: Supabase, brandId: string, source: NoteSourc
           .int()
           .min(LIMITS.briefsPerProduct.min)
           .max(LIMITS.briefsPerProduct.max)
-          .default(LIMITS.briefsPerProduct.default),
+          .optional()
+          .describe("Omit to use the campaign's Ideas per product setting"),
         excludeAngles: z.array(z.enum(ANGLES as [Angle, ...Angle[]])).optional(),
       }),
       async execute(input) {

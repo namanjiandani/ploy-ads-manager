@@ -7,6 +7,7 @@
 // a plain-language reason, and the brand row says what happened.
 import "server-only";
 import type { KitField, Provenance, SetAsideItem, SuggestedProduct } from "@/lib/brand-kit";
+import { LIMITS } from "@/lib/config";
 import { fetchCatalog } from "@/lib/store";
 import { upsertCatalog } from "@/lib/store/sync";
 import type { Json } from "@/lib/supabase/database.types";
@@ -182,7 +183,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     }
   }
   for (const p of candidates) {
-    if (suggested.length >= 3) break;
+    if (suggested.length >= LIMITS.productsPerCampaign.suggested) break;
     if (!suggested.some((s) => s.product_id === p.id)) {
       suggested.push({ product_id: p.id, reason: fallbackReason(p, brand.currency) });
     }

@@ -396,6 +396,7 @@ export type Database = {
       }
       campaign_products: {
         Row: {
+          added_at: string
           campaign_id: string
           created_at: string
           owner_id: string
@@ -407,6 +408,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          added_at?: string
           campaign_id: string
           created_at?: string
           owner_id?: string
@@ -417,6 +419,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          added_at?: string
           campaign_id?: string
           created_at?: string
           owner_id?: string
@@ -449,7 +452,9 @@ export type Database = {
           brand_id: string
           created_at: string
           goal: string | null
+          goal_preset: string | null
           id: string
+          ideas_per_product: number
           name: string
           offer: Json | null
           owner_id: string
@@ -461,7 +466,9 @@ export type Database = {
           brand_id: string
           created_at?: string
           goal?: string | null
+          goal_preset?: string | null
           id?: string
+          ideas_per_product?: number
           name: string
           offer?: Json | null
           owner_id?: string
@@ -472,7 +479,9 @@ export type Database = {
           brand_id?: string
           created_at?: string
           goal?: string | null
+          goal_preset?: string | null
           id?: string
+          ideas_per_product?: number
           name?: string
           offer?: Json | null
           owner_id?: string
