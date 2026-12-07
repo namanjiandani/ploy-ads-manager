@@ -240,7 +240,6 @@ function Loaded({
           <BriefEditor
             // Reloads when the agent writes or rewrites briefs, or the run moves.
             key={`${run.id}:${version}:${run.status}`}
-            embedded
             brandId={brandId}
             subject={{ runId: run.id }}
             failed={{ ids: failedIds }}

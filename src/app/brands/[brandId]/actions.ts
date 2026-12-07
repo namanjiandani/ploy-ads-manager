@@ -1,7 +1,5 @@
 "use server";
 
-import { loadChat } from "@/lib/chat/store";
-import type { ChatUIMessage } from "@/lib/chat/tools";
 import { isResearchStale } from "@/lib/research/steps";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,10 +41,4 @@ export async function fillInMyself(brandId: string): Promise<Result> {
     .eq("id", brandId)
     .eq("research_status", "research_failed");
   return error ? { ok: false, error: "Couldn't open the setup screen. Try again." } : { ok: true };
-}
-
-/** The saved chat, for when research finished while this tab wasn't streaming it. */
-export async function loadMessages(brandId: string): Promise<ChatUIMessage[]> {
-  const supabase = await createClient();
-  return (await loadChat(supabase, brandId))?.messages ?? [];
 }

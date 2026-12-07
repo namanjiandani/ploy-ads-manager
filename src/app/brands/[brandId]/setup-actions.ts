@@ -29,7 +29,7 @@ type Fail = { ok: false; error: string };
 
 
 /**
- * The new-campaign screen's catalog check (spec §1.4a, R7 D6). If the last
+ * The Products tab's catalog check (spec §1.4a, R7 D6). If the last
  * read is over 24 h old, re-read Shopify's `products.json` (no Firecrawl, no
  * model) and return the fresh catalog, with the picked products whose price
  * or stock changed. The screen calls this after it opens, so a large catalog

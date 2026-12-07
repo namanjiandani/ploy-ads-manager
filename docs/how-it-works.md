@@ -14,19 +14,16 @@ upload time appended as a cache-buster so a re-upload is visible.
 ## Home and adding a store
 **The home page** (`src/app/page.tsx`) asks for a store URL. With no brands it
 shows the headline, the three steps and "Shopify stores only for now"; with
-brands it shows the same input above one card per brand (logo or first letter,
-name, domain, ads ready and approved, last activity). Cards come from one
-query of `brands` with their kit name, logo and `kit_status`, their campaigns
-and their ads' statuses.
+brands it shows the same input above one card per brand (logo, name, domain,
+"N approved ads · M products with ads · last activity"). Cards come from one
+query of `brands` with their kit name, logo and `kit_status` and their ads
+(`ads.brand_id`). Rejected ads don't count towards "products with ads"; last
+activity is the newest of the brand's `updated_at` and its ads' status
+changes. Newest activity first.
 
-The whole card links to the workspace; its buttons and campaign links sit
-above that link, so no link is nested in another (R7 D1):
-- Kit `approved`: **New campaign** links to `/brands/<id>?new=1`. The
-  workspace reads `new=1` once, opens the new-campaign screen, and removes it
-  from the URL so a reload doesn't open it again. Under it, links to the 3
-  newest campaigns that aren't archived (`?campaign=<id>`).
-- Kit `draft` while the brand needs confirmation: "Brand kit not approved yet"
-  and **Finish setup**, which opens the workspace on the setup screen.
+The whole card links to the workspace, which opens on Products (R7 D1). A
+kit still at `draft` shows "Brand kit not approved yet" and **Finish setup**,
+which opens the workspace on the setup screen.
 
 **Submitting a URL** runs the `startBrand` server action (`src/app/actions.ts`):
 1. `parseStoreUrl` turns what was typed into an https origin and a domain
@@ -38,11 +35,12 @@ above that link, so no link is nested in another (R7 D1):
    answer at all means "couldn't reach that site" (with a Retry button). An
    answer that isn't Shopify's JSON means "Shopify stores only for now", and
    nothing is saved. Shopify with no public products gets its own message.
-4. A Shopify store creates three rows as the visitor (so RLS applies): the
-   `brands` row (domain, origin after redirects, currency), its `chats` row,
-   and a `brand_kits` row holding just the store name from `/meta.json`. Then
-   the browser goes to `/brands/<id>`, for now a placeholder until the
-   workspace is built.
+4. A Shopify store creates rows as the visitor (so RLS applies): the
+   `brands` row (domain, origin after redirects, currency) and a `brand_kits`
+   row holding just the store name from `/meta.json`. If the kit insert
+   fails, the brand is deleted again and the form shows an error. No chat is
+   made: chats belong to a run or an ad (R10 D2). Then research is claimed
+   (below) and the browser goes to `/brands/<id>`.
 
 `fetchCatalog(domain)`, in the same module, reads every product from
 `/products.json` 250 at a time and shapes it into `products` rows: price of
@@ -60,7 +58,7 @@ submits, so a brand is never created without an owner.
 request (except `/api/jobs`): if the visitor's session isn't that email, it
 signs them in as that user with `signInWithPassword` and writes the session
 cookies onto the response. The password stays on the server. So every browser
-is the same Supabase user and sees the same brands, campaigns and ads, and the
+is the same Supabase user and sees the same brands, products and ads, and the
 anonymous sign-in and Save your work described below are switched off
 (`src/lib/demo-workspace.ts`). Unset the two vars and they come back as they
 were. `scripts/claim-demo-workspace.mjs` moved older brands, made by anonymous
@@ -75,10 +73,14 @@ the session cookie when it is about to expire. Clearing cookies means a new,
 empty workspace.
 
 **Where data lives.** One Postgres schema (`supabase/migrations/`, spec §3):
-`brands` at the top, with its `brand_kit`, `products`, `chats` and
-`campaigns`; campaigns hold `briefs`, which become `ads`; each ad keeps every
-image it ever showed as an `ad_versions` row, plus its `jobs` and `feedback`.
-Deleting a brand deletes everything under it. Every row carries `owner_id`,
+Brand → Product → Ad (R10 D1). `brands` at the top, with its `brand_kits`
+row, `products`, saved artifacts (`ad_artifacts`), `standing_notes` and runs
+(`ad_runs`). A run is one Create ad on one product; it holds `briefs`, which
+become `ads`. Every brief and ad carries both `brand_id` and `run_id`. Each
+ad keeps every image it ever showed as an `ad_versions` row, plus its `jobs`
+and `feedback` (which carries `brand_id`). A `chats` row belongs to exactly
+one run or one ad, with its `chat_messages`. Deleting a brand deletes
+everything under it. Every row carries `owner_id`,
 which defaults to the signed-in user, plus `created_at` and (on rows that
 change) `updated_at`, which a trigger keeps current.
 
@@ -89,7 +91,7 @@ server code uses the visitor's session (`src/lib/supabase/server.ts`), so the
 same rules apply there. Background jobs have no session, so they use the secret
 key (`admin.ts`) and only touch rows of the job's owner.
 
-**Live updates.** `ads`, `ad_versions` and `brands` are in Supabase Realtime.
+**Live updates.** `ads`, `ad_versions`, `ad_runs` and `brands` are in Supabase Realtime.
 The browser can subscribe to changes on them, and Realtime applies the same
 RLS, so each visitor hears only about their own rows.
 
@@ -126,13 +128,40 @@ Supabase Auth.
   `code`, sets the session and redirects to `/`. A bad link goes to
   `/?auth=failed`, and Home says so.
 
+### R10 migration: expand, then contract
+The move from campaigns to Brand → Product → Ad (spec §3.6, R10 D11) is two
+migrations, so the deployed app never meets a schema it can't read.
+
+**Expand** (`supabase/migrations/20261207073310_r10_expand.sql`) only adds.
+It created `ad_artifacts` and `ad_runs`, added nullable `brand_id` and
+`run_id` to `briefs`, `ads` and `feedback`, added `run_id` and `ad_id` to
+`chats` (a legacy brand chat had neither), and put `ad_runs` in Realtime.
+Then `r10_backfill()` made one run per (campaign, product) that had briefs,
+copying the campaign's goal, offer and ideas count, and its active campaign
+notes as the run's rules. It pointed those briefs and their ads at the run
+and the brand, and gave feedback its brand. The old campaign app kept
+working on top of this, still writing `campaign_id`.
+
+**Contract** (`supabase/migrations/20261207173520_r10_contract.sql`) runs
+after the R10 branch is merged to main and that code is deployed to
+production, so nothing live still reads or writes what it drops. In order:
+1. Runs the backfill again (with the `updated_at` trigger off), for rows the
+   campaign app wrote after expand.
+2. Archives the active campaign notes (they already live on as their runs'
+   rules) and drops `standing_notes.campaign_id`. Notes are brand-wide from
+   here (R10 D6).
+3. Makes `brand_id` and `run_id` required on `briefs` and `ads`, and
+   `brand_id` on `feedback`.
+4. Deletes the legacy brand chats (their messages cascade) and requires
+   exactly one of `run_id` and `ad_id` on every chat.
+5. Drops `campaign_id` from `briefs`, `ads` and `feedback`, then the
+   `campaign_products` and `campaigns` tables and `r10_backfill()`.
+
 ## Research
-**The workspace** (`/brands/<id>`, `src/app/brands/[brandId]/page.tsx`) has the
-chat on the left (about 400 px) and the work panel on the right. On a phone
-they become two tabs, Chat and Ads; both stay loaded, so the chat keeps
-streaming while the other tab is open. The page loads the brand, its saved
-chat and a product count on the server, then hands them to the client
-`Workspace` (`src/components/workspace/`).
+**The workspace** (`/brands/<id>`, `src/app/brands/[brandId]/page.tsx`) is
+one full-width work panel with no chat pane (see "The workspace shell"). The
+page loads the brand, its kit summary and a product count on the server,
+then hands them to the client `Workspace` (`src/components/workspace/`).
 
 **How research starts** (R10 D3, spec §5.4). A new brand is "research
 pending": status `researching`, step `detect`. Research doesn't run in a chat
@@ -152,15 +181,19 @@ shows a `researching` brand, and after Retry; that route calls the same
 function and answers 202 (claimed) or 200 (already running). So a reload or a
 second tab doesn't start a second run.
 
-**The chat route** (`POST /api/chat`, `src/app/api/chat/route.ts`):
-1. The browser sends only its newest message plus the brand id. The route
-   checks the session, loads the brand (RLS: only your own) and the stored
-   chat, and appends the message.
-2. It runs `streamText` with the chat model (`MODELS.chat`), the tools, at most
-   12 steps, and instructions built for this request
-   (`src/lib/chat/instructions.ts`): a fixed block with the agent's role and
-   rules, marked for Anthropic prompt caching, then a short block with the
-   brand's current state.
+**The chat route** (`POST /api/chat`, `src/app/api/chat/route.ts`) is not
+part of research. It takes `{ chatId, message }` (a turn of a run's session)
+or `{ adId, message }` (a turn of that ad's session) and nothing else; both
+go through `sessionTurn` (`src/lib/chat/session-turn.ts`):
+1. The browser sends only its newest message. The route checks the session
+   and loads the chat (RLS: only your own) and its saved messages; a message
+   with a known id replaces the stored one (an approval answered in the
+   browser), a new one is appended.
+2. It runs `streamText` with the chat model (`MODELS.chat`), the session's
+   tools, at most 12 steps, and instructions built for this turn
+   (`run-session.ts` or `ad-session.ts`): a fixed block with the agent's role
+   and rules, marked for Anthropic prompt caching, then the run's or the ad's
+   current state.
 3. The reply streams to the browser as AI SDK UI messages. When it ends, the
    reply is saved to `chat_messages` (`src/lib/chat/store.ts`; `parts` is a
    `json` column so key order is kept for caching).
@@ -198,7 +231,7 @@ checklist follows over Supabase Realtime.
    and the kit records which model answered. Code then drops any proof point
    or voice line whose quote isn't in the merchant's own text.
 5. **Picking products**: the model's picks are matched to real product rows;
-   if it named fewer than 3 (`LIMITS.productsPerCampaign.suggested`) usable
+   if it named fewer than 3 (`LIMITS.suggestedProducts`) usable
    ones, code fills in from the top of the
    ranked list with a plain reason ("On sale: $27.99 (was $39.99)").
 6. **Save**: the kit goes into `brand_kits` with provenance per field
@@ -277,26 +310,20 @@ Products, with the kit chip reloaded from the saved kit
 **Leaving and coming back.** Nothing but the logo upload and saved artifacts
 is saved before Confirm, so a reload reopens the screen from the saved kit.
 
-**Still in the code for later cards.** The product picker
-(`src/components/workspace/products/picker-sheet.tsx`, `product-search.tsx`),
-`syncCatalogIfStale` (re-reads Shopify's `products.json` when the catalog is
-over 24 h old, R7 D6) and `refreshAvailability` (asks Shopify's
-`/products/<handle>.js` whether products are still in stock) no longer run
-on this screen. The Products tab (#162) decides what of them to keep; #165
-deletes the rest.
+**Catalog freshness.** `syncCatalogIfStale` (`setup-actions.ts`; re-reads
+Shopify's `products.json` when the catalog is over 24 h old, R7 D6) no
+longer runs on this screen; the Products tab calls it. `refreshAvailability`
+(asks Shopify's `/products/<handle>.js` whether products are still in stock)
+is still in `setup-actions.ts`, but nothing calls it now.
 
-## Brand-level tabs and the Brand kit tab
-Once the kit is approved, the work panel has three tabs above it: Campaigns,
-Approved and Brand kit (R7 D1, `brand-tabs.tsx`). The tab is in the URL as
-`?view=approved|kit` (no `view` means Campaigns), so Back and a reload keep
-it. Opening a campaign from the switcher clears `view`. The tabs hide
-whenever a pause or the agent holds the panel (setup, brief editor, writing
-briefs), and those always win over the tab.
+## The Brand kit tab
+Once the kit is approved, the header has the Products, Ads and Brand kit
+tabs (see "The workspace shell"); Brand kit is `?view=kit`. The header also
+shows a **kit chip** (`brand-tabs.tsx`: logo, name, up to 3 swatches; on a
+phone just the logo and name). It opens the Brand kit tab.
 
-The header shows a **kit chip** (logo, name, up to 3 swatches; on a phone
-just the logo and name). It opens the Brand kit tab.
-
-**The Brand kit tab** (`brand-kit-panel.tsx`):
+**The Brand kit tab** (`brand-kit-panel.tsx`) also lists Brand notes (see
+"Standing notes") and Saved artifacts (below).
 - It loads the kit with `loadKit` (`kit-actions.ts`) and shows the same
   fields and provenance badges as the setup screen. Both use `useKitForm`
   (`setup/use-kit-form.ts`) and `kitDraftFrom`/`kitUpdate`
@@ -307,12 +334,12 @@ just the logo and name). It opens the Brand kit tab.
   fields `user` and sets `kit_updated_at`, then returns the new summary for
   the chip.
 
-**Older kit** (R7 D4): every library ad carries its current version's
-`created_at`. A ready, unapproved card whose version predates
-`brand_kits.kit_updated_at` shows an "Older kit" badge. A version that arrives
-live in this tab has no time, so it never counts as older. After a save, the
-tab asks `listOlderKitAds` for those ads across every campaign. If there are
-any, it offers "N ready ads were made with the old kit. Regenerate them?".
+**Older kit** (R7 D4): after a save, the tab asks `listOlderKitAds`
+(`kit-actions.ts`) for the brand's ads (`ads.brand_id`) that are ready, not
+approved, not rejected, and whose current version predates
+`brand_kits.kit_updated_at`. If there are any, it offers "N ready ads were
+made with the old kit. Regenerate them?". (`ad-card.tsx` still has an "Older
+kit" badge, but no grid passes it any more.)
 **Regenerate** runs `regenerateOlderKitAds`: one `startRegenerate` per ad (the
 agent's `regenerateAd` path), with feedback asking to follow the updated kit
 and keep the concept. So approved or updating ads and the daily limit are
@@ -343,10 +370,6 @@ without the catalog, and lets the user pick what to take.
   `kit_updated_at`, so the older-kit offer follows like any edit.
 - The brand page sets `maxDuration = 300`, since server actions run on that
   route and the read can take a couple of minutes.
-
-From the new-campaign screen, the kit line's **Edit** shows the Brand kit tab
-over the screen. The screen stays mounted (hidden), so campaign edits
-survive **Back to the new campaign**.
 
 ### Saved artifacts (R10 D5)
 A saved artifact (`ad_artifacts`) is a reusable Create ad setup: a name, a
@@ -559,61 +582,71 @@ whatever screen opened it, so iterating from the Ads tab never leaves it.
   ad of the brand, newest first. After Approve or Reject the drawer moves to
   the next ad in that order still to review.
 - **Open product** shows only when opened from the Ads tab.
-- **Agent · this ad** replaces the feedback box: the ad's saved chat
+- **Agent · this ad** is always there (there is no separate feedback box or
+  "Iterate in chat"): the ad's saved chat
   (`loadAdSession`), then the session (`SessionPanel`), which posts
   `{ adId, message }` so the chat is created on the first message. Approved:
   "Unapprove to change this ad." and no input; rejected: no input.
 
 ## Briefs
-**Writing them.** When Confirm resumes the agent, it calls `writeBriefs`
-(`src/lib/briefs/write.ts`) with the new campaign. For each of the
-campaign's products, in parallel:
+**Writing them.** The run session's `writeBriefs` tool calls `writeBriefs`
+(`src/lib/briefs/write.ts`) with `{ runId }`. `loadBriefContext` reads the
+run (its settings snapshot, artifact name, preferred and excluded angles,
+reference photo), its one product, the brand kit and the brand's active
+notes. `BriefContext.run` carries the run's id, brand, name, goal, offer and
+ideas count. For the run's product:
 1. **Product facts** (`product-facts.ts`): the product page is scraped once
    with Firecrawl for its description and benefits, and Shopify's
    `/products/<handle>.js` adds the photos' alt text and tells us which image
    belongs to the first in-stock variant. That image becomes the brief's
-   reference packshot. All of this is saved in `products.page_copy`, so the
-   next run skips the scrape. If Firecrawl fails, the Shopify description
-   stands in and the model is told the copy is thin (and the next run tries
-   Firecrawl again).
+   reference packshot, unless the run has its own reference photo. All of
+   this is saved in `products.page_copy`, so the next run skips the scrape.
+   If Firecrawl fails, the Shopify description stands in and the model is
+   told the copy is thin (and the next run tries Firecrawl again).
 2. **The briefs model** (`MODELS.briefs`, with the text fallback) gets the
-   brand kit, proof points, the campaign (goal, offer), the product facts and
-   the price line formatted in code (`$27.99 (was $39.99)`), plus the avoid
-   list and rule notes as hard rules (`prompt.ts`). It must return exactly
-   the asked number of briefs, each with an angle from the
-   allowed list: `offer` only if the campaign has an offer, `social-proof`
-   only if the kit has proof points. The number is the campaign's
-   `ideas_per_product` (1–6, default 3), unless the call asks for a count,
-   as **More for <product>** does.
-3. **Code checks** (`rules.ts`): different angles, allowed angles, headline
-   ≤ 40 characters, CTA ≤ 20 characters and 4 words, scene ≤ 700, no avoid
-   term (whole word, any case), and no two scenes of one product nearly the
-   same (`scenesTooSimilar`: 65 % or more of the shorter scene's words, minus
-   small words, appear in the other; R9 D5). If anything fails, the model gets one
-   rewrite with the problems listed. A brief that still repeats an angle is
-   dropped; one that is still too long is kept and shows red in the editor.
-4. **Save**: the product's older `proposed` briefs are discarded and the new
-   ones saved as `proposed`. A product whose call fails on both models comes
-   back with an error; the others carry on.
+   brand kit, proof points, an AD SET block (the run's artifact name if any,
+   goal and offer), the product facts and the price line formatted in code
+   (`$27.99 (was $39.99)`), plus the avoid list and the rules as hard rules
+   (`prompt.ts`). The rules are the brand's rule notes, then the run's own
+   rules. The run's preferred angles come first, in order, and the user's
+   words from the session go in as "direction". It must return exactly the
+   asked number of briefs, each with an angle from the allowed list:
+   `offer` only if the run has an offer, `social-proof` only if the kit has
+   proof points, minus the run's excluded angles. The number is the run's
+   ideas count (1–6, default 3), unless the call asks for a count.
+3. **Code checks** (`rules.ts`): different angles, allowed angles, the
+   preferred angles present, headline ≤ 40 characters, CTA ≤ 20 characters
+   and 4 words, scene ≤ 700, no avoid term (whole word, any case), and no
+   two scenes nearly the same (`scenesTooSimilar`: 65 % or more of the
+   shorter scene's words, minus small words, appear in the other; R9 D5). If
+   anything fails, the model gets one rewrite with the problems listed. A
+   brief that still repeats an angle is dropped; one that is still too long
+   is kept and shows red in the editor.
+4. **Save**: the run's older `proposed` briefs for the product are discarded
+   and the new ones saved as `proposed`, with `brand_id` and `run_id`. The
+   set number counts per product across runs. If both models fail, the tool
+   comes back with "Couldn't write briefs for …".
 
 **Pause 2.** The agent says how many briefs are ready and calls
-`generateAds`. That tool needs the user's approval (`toolApproval:
-'user-approval'` in the chat route, signed with `AI_APPROVAL_SECRET` so a
-browser can't fake one), so the agent's turn stops there. The chat shows a
-card with Generate and Cancel, and the work panel shows the brief editor
-(`src/components/workspace/briefs/`).
+`generateAds`. That tool needs the user's approval (`toolApproval` in
+`sessionTurn`, signed with `AI_APPROVAL_SECRET` so a browser can't fake
+one), so the agent's turn stops there. The session shows "Waiting for you:
+check the briefs, then Generate.", and the product page's run review shows
+the brief editor (`src/components/workspace/briefs/`) next to the session
+(see "The product page").
 
-**The editor.** Briefs grouped by product, each with its angle, headline,
-CTA (with counters), the price line with a Show price toggle, the scene and
-Remove (down to one per product). Every edit is saved about half a second
-after the user stops typing (`brief-actions.ts`, as the visitor, so RLS
-applies). **Add angle** lists the allowed angles the product hasn't used yet
-(up to 6 briefs) and asks the briefs model for one brief with that angle. A
-product whose briefs failed shows "Couldn't write briefs for …" with
-**Retry**, which runs the same writer for that product only; the result in
-the chat is updated too, so the agent knows it worked.
+**The editor** (`BriefEditor` with `{ runId }`, server actions in
+`brief-actions.ts`). It is only used inside a run's review; it has no page
+of its own. The run's briefs, each with its angle, headline, CTA (with
+counters), the price line with a Show price toggle, the scene and Remove
+(down to one brief per product). Every edit is saved about half a second
+after the user stops typing (as the visitor, so RLS applies). **Add angle**
+lists the allowed angles the product hasn't used yet (up to 6 briefs) and
+asks the briefs model for one brief with that angle. A product whose briefs
+failed shows "Couldn't write briefs for …" with **Retry**
+(`retryProductBriefs`), which runs the same writer again.
 
-Per brief and per product (R9 D2, D5):
+Per brief (R9 D2, D5):
 - **Photo**: each card shows the product photo the image model will get
   (`briefs.reference_image_url`, which the job snapshots). **Change** opens
   a grid of the product's own photos, packshots first; `setBriefPhoto`
@@ -629,40 +662,35 @@ Per brief and per product (R9 D2, D5):
 - A card whose scene reads like a sibling's says so, with "Edit one, or
   Rewrite". It's a warning; Generate isn't blocked.
 
-The bar at the
-bottom shows "9 ads · about 30 s · about $0.53" (per-image price × 1.2).
-Generate is disabled while a field is red, an edit didn't save, or none of
-today's 60 demo images are left.
+The bar at the bottom shows "9 ads · about 30 s · about $0.53" (per-image
+price × 1.2). Generate is disabled while a field is red, an edit didn't
+save, or none of today's 60 demo images are left.
 
-**Big batches and the daily limit** (R9 D4, `generate-confirm.tsx`). Both
-Generate buttons (editor bar and chat card) go through `usePauseTwo`.
-Above 12 ads (`LIMITS.confirmAdsAbove`), or when the batch is bigger than
-what's left today, a dialog asks first: "This makes 30 ads, about $1.80, and
-uses 30 of the 41 left today." Over the limit it offers **Generate the 12
-that fit**: the first briefs in editor order (`fitIds` in the editor's
-status). That subset can't ride on the tool approval, so it goes through the
-`generateFromEditor` server action with `onlyBriefIds`, which closes the
-approval in the saved chat and tells the agent the rest are still waiting.
-The other briefs stay `proposed`, which the library counts as waiting.
+**Big batches and the daily limit** (R9 D4, `generate-confirm.tsx`). Above
+12 ads (`LIMITS.confirmAdsAbove`), or when the batch is bigger than what's
+left today, a dialog asks first: "This makes 30 ads, about $1.80, and uses
+30 of the 41 left today." Over the limit it offers **Generate the N that
+fit**: the first briefs in editor order (`fitIds` in the editor's status).
+That subset can't ride on the tool approval, so it goes through
+`generateRunFromEditor` with `onlyBriefIds`, which closes the approval in
+the saved chat and adds a note that the rest are still waiting. The other
+briefs stay `proposed`.
 
-**Generate** first saves any pending edits, then answers the approval. The
-tool runs on the server (`startGeneration`, `generate.ts`): it reads the
-campaign's `proposed` briefs as they are now (not what the agent first
-proposed), checks them and the daily limit again, marks them `approved` and
-creates one `ads` row per brief with status `queued`, then starts one image
-job per ad (next section). The agent then says how many ads started for
-which products. **Cancel** denies the approval, and
-the agent asks what to change. If the user chatted while the editor was
-open, the approval is no longer in the newest message, which the AI SDK
-can't resume; then Generate and Cancel run as server actions that do the
-same work and mark the call answered in the saved chat, and a short chat
-message tells the agent.
+**Generate** first saves any pending edits, then answers the approval if it
+is the session's newest message, else calls `generateRunFromEditor` (see
+"The product page"). Either way `startGeneration` (`generate.ts`) reads the
+run's `proposed` briefs as they are now (not what the agent first proposed),
+checks them and the daily limit again, marks them `approved`, creates one
+`ads` row per brief with status `queued` (with `brand_id` and `run_id`),
+sets the run to `generated` and starts one image job per ad (next section).
+The agent then says how many ads started. **Cancel** denies the approval
+(or calls `cancelRunFromEditor`), the run stays in review, and the agent
+asks what to change.
 
-**More for a product.** After ads exist, the ads library has "More for
-<product>" under each product. It asks the agent, which calls `writeBriefs`
-for that product with the angles it already has excluded, then pause 2
-again. If every allowed angle is used, the agent says so and offers to
-repeat angles with new scenes.
+**More briefs for a product.** There is no "More" in a run. The product
+page's **More angles** and Reject's **Make another** start a new run from
+an earlier run's settings, with the angles the product has used excluded
+(see "The product page").
 
 ## Generating an ad
 **Starting the jobs** (`src/lib/jobs/start.ts`). Generate inserts one `jobs`
@@ -686,11 +714,13 @@ the response is sent) and answers 202.
 client, because there is no user session in the background; every query is
 filtered by the job's owner. Each phase writes a heartbeat to the job and
 the card's status:
-1. **Prepare**: first a stale sweep for this visitor (below). Then it loads
-   the product, the brand kit (colours, fonts, imagery style, voice), the
-   active "rule" notes and the price line (formatted in code). The
-   reference photo is the brief's packshot, fetched from Shopify's CDN at
-   2048 px wide and turned into a JPEG (GIFs are skipped).
+1. **Prepare**: first a stale sweep for this visitor (below). Then
+   `loadJobContext` loads the product, the brand (from `ads.brand_id`) and
+   its kit (colours, fonts, imagery style, voice), the rules and the price
+   line (formatted in code). The rules are the brand's active `rule` notes,
+   then the ad's run's own rules. The reference photo is the brief's
+   packshot, fetched from Shopify's CDN at 2048 px wide and turned into a
+   JPEG (GIFs are skipped).
 2. **Image** (`image.ts`, prompt in `prompt.ts`): the prompt holds the scene,
    the exact headline and button text in quotes, the price line if shown,
    the brand's colours and style, and the rules. Placement is in pixels of
@@ -727,75 +757,20 @@ A failure anywhere ends the job as `failed` with a plain reason on the card.
 **When a job is lost.** `after()` is best effort: a crash or a new deploy
 kills the work silently. So `sweepStaleJobs` (`sweep.ts`) marks any job with
 no heartbeat for 330 s as failed and its card as "This took too long."
-(with Retry). It runs whenever the ads library loads and at the start of
-every job of that visitor.
+(with Retry). It runs in `loadBrandLive` (`workspace-actions.ts`), so
+whenever the workspace loads the brand's ads (the product page and the Ads
+tab read that copy), and at the start of every job of that visitor.
 
 **The daily cap.** A visitor can start 60 image jobs a day (counted from
 `jobs`). Generate and Retry check it before starting anything.
 
-## Later campaigns and the campaign switcher
-Once the brand is set up, the workspace header has **New campaign**. It
-opens the campaign-only screen at once (above). Confirm sends 'I set up a new
-campaign, "<name>". Please write its briefs.', and briefs and Generate then run
-exactly as for the first campaign. The button is disabled while the agent is
-answering or a pause is open.
-
-The open campaign lives in the URL (`/brands/<id>?campaign=<id>`), so a
-reload or a shared link opens the same campaign; with no `campaign` in the
-URL the newest one opens. Switching uses the browser's `history.pushState`,
-which Next.js turns into a router update without a server round trip, so
-Back returns to the previous campaign. Confirming a new campaign opens it,
-and a brief editor that opens for another campaign (say the user asked for
-"More" in chat while looking elsewhere) switches to that campaign.
-
-The switcher sits at the top of the work panel: the open campaign's name
-and counts ("9 ads · 2 approved · 3 rendering"), and a menu of all the
-brand's campaigns with theirs. It reloads its list whenever the chat moves,
-when the menu opens, and on any `ads` change in the open campaign (its own
-small Realtime channel, debounced), so the counts keep up with the cards.
-It is disabled while the brief editor is open or briefs are being written.
-
-The ads library loads the campaign in the URL and re-subscribes its
-Realtime channels to it on each switch (showing the loading state, not the
-last campaign's cards, in between). Each chat message also carries the open
-campaign's id, and the agent's per-turn state names it and lists its ads
-(id, product, angle, headline, status), so "these ads" and "More for X"
-mean the campaign the user is looking at.
-
-**Archive** (R7 D8): the switcher's menu ends with Archive (or Unarchive)
-for the open campaign. `setCampaignArchived` sets or clears
-`campaigns.archived_at`. If no campaign was in the URL, the switcher first puts
-the open one there, so the panel doesn't jump to another campaign. Archived
-campaigns move into an "Archived (N)" submenu, and the open one shows an
-"Archived" tag. With no campaign in the URL, the workspace opens the newest
-active campaign. Archived campaigns aren't linked from Home, but their ads
-stay in the library and the Approved tab.
-
-Standing notes are read per campaign: brief writing and image jobs
-take brand-wide notes plus only the notes whose `campaign_id` is the
-campaign being worked on (see "Standing notes").
-
-## The ads library
-After Generate, the work panel shows the campaign's ads grouped by product
-(`src/components/workspace/ads/`). The library is loaded by a server action
-(which runs the stale sweep first) and then kept live with Supabase Realtime:
-it listens to `ads` changes for the campaign and to new `ad_versions` rows
-for its ads, and reloads in full each time the connection (re)opens, so a
-reload or a dropped connection never leaves a card behind. Filters: All,
-In progress, Ready, Approved, Failed.
-
-Each card follows its ad's status: "Waiting…" (queued), a shimmer with
-"Drawing the ad · 0:14" (the timer counts from when the status last
-changed), "Checking the text", then the image with its angle and headline,
-plus a warning badge when the text check had a concern. A failed first
-draw shows the reason with **Retry** (a fresh job with a fresh time budget)
-and **Rewrite brief**, which opens the ad's drawer with a suggested message
-for the agent in its feedback box. A failed edit keeps the old image with
-an "Edit didn't work" strip, Retry and Dismiss. Clicking a card opens its
-drawer (below). **Download approved (.zip)** in the campaign header is
-enabled once an ad is approved. "More for <product>" asks the
-agent for another set of briefs.
-
+**Cards.** Each card follows its ad's status: "Waiting to start" (queued), a shimmer
+with "Drawing · 0:14", "Checking text", then the image with its angle and
+headline, plus a warning badge when the text check had a concern. A failed
+first draw shows the reason with **Retry** (a fresh job with a fresh time
+budget) and **Rewrite brief**, which opens the ad's drawer so the user can
+ask its session for a new brief. A failed edit keeps the old image with an
+"Edit didn't work" strip, Retry and Dismiss (`ad-card.tsx`).
 
 ## Reviewing: Reject and Restore
 An ad has a review state on top of its job status (R8 D1). Approved means
@@ -811,27 +786,15 @@ rejected and approved.
   ad ("Restore it first"). The job claims also filter on `rejected_at is
   null`, so a reject racing an edit can't slip through.
 - **The older-kit offer** (R7 D4) skips rejected ads.
-- **The agent** sees rejected ads marked "rejected" in the open campaign's
-  list and in an attached ad. Its instructions say to leave them out of "all
-  the ads" and to point to Restore instead of editing them.
-- **Removed products:** `campaign_products.removed_at` marks a product
-  removed from a campaign (R8 D5). For now, the agent's campaign summary
-  leaves such products out, and the library returns `removedAt` per product.
+- **The ad session** puts the review state (waiting, approved, rejected) in
+  its instructions; a rejected ad's drawer has no input.
 
 ### Deciding from the grid
-The campaign page opens on **To review** (`ads-library.tsx`, R8 D2). The
-filters are To review · Approved · Rejected · All:
+The product page and the Ads tab share the filters To review · Approved ·
+Rejected · All (`matches` in `products/product-ads.tsx`, R8 D2):
 - **To review** is every ad without a decision, including ones still drawing
   or failed, since they still need you.
 - **All** leaves out rejected ads. Rejected ads only show under Rejected.
-- The header counts progress: "4 of 9 reviewed · 3 approved", plus "· 5
-  drawing" while any ad is queued, drawing or checking (R9 D4). Each product's
-  header says how many are approved, to review, drawing, failed and rejected.
-- **Jump bar** (R9 D7): from 4 product sections under the current filter, a
-  row of chips under the filters, one per product: thumbnail, title and
-  "approved/total" (total counts every ad, rejected too). A click scrolls that
-  product's section to the top. On a phone the row scrolls sideways, like
-  the filters.
 
 Each card has ✕ Reject and ✓ Approve in its bottom corner (`ad-card.tsx`).
 On a phone they're always there. With a mouse they appear on hover or when
@@ -839,11 +802,11 @@ the card has keyboard focus. A failed ad only gets ✕, in the top corner. A
 rejected card is dimmed and shows Restore.
 
 A decided card leaves To review, so each decision shows a toast (sonner,
-mounted in the root layout):
+mounted in the root layout; `ads/use-decide.ts`):
 - **Approved**, with Undo (unapproves).
-- **Rejected**, with Undo (restores) and **Make another**. Make another sends
-  the agent "Make one more ad for <product> with an angle not tried yet." The
-  agent writes a brief, which waits for Generate like any other (R8 D8).
+- **Rejected**, with Undo (restores) and **Make another**: a new run from the
+  rejected ad's run with 1 variation and the product's used angles excluded
+  (R8 D8). Its briefs wait for Generate like any other.
 
 ### The handoff zip
 Download approved on the product page and Download (.zip) on the Ads tab both
@@ -859,102 +822,39 @@ R10 D1):
 The headline and CTA come from the approved version's own snapshot, so they
 match the picture. The CSV quotes commas, quotes and line breaks. It puts a
 `'` before a field starting with `=`, `+` or `@` so a spreadsheet shows it
-as text. The per-campaign zip route is gone (R10-10).
-
-### When a campaign is done
-`isCampaignDone` (`library-types.ts`, R8 D6) says a campaign is done when
-nothing is left to review and at least one ad is approved. It's worked out
-each time, never stored. The switcher then says "Done · 4 approved" instead
-of "3 to review · 2 approved". The campaign page shows a card with the
-approved ads per product, and three buttons: **Download (n)**, **Open in
-Approved** and **New campaign**.
-
-Briefs still waiting for Generate (for example after a cancelled Generate)
-don't block Done; the card says how many are waiting. Restore, or new ads
-from More, make the campaign not done again by themselves.
+as text.
 
 ### Reject the rest
-Once a product, or the campaign, has an approved ad, **Reject the rest (n)**
-appears (R8 D4):
-- for the campaign, on the campaign bar;
-- for one product, in its header's ⋯ menu.
-
-It rejects every ready or failed ad there with no decision yet, in one
-`rejectAds` call. Ads still drawing are left alone. The toast's Undo
-restores exactly those ads.
-
-### Adding products to a campaign
-**Add products** on the campaign bar (R9 D8, #125) opens the picker sheet
-over the whole catalog (`loadCampaignPicker` in
-`campaign-product-actions.ts`, which shares `src/lib/products/catalog.ts`
-with the setup screens). Products already in the campaign are disabled;
-removed ones show **Put back**, which runs the R8 restore. The button is off
-at 10 products and while the agent is answering.
-- **Add n products** calls `addProductsToCampaign`: it checks the products
-  are the brand's, not already in the campaign, and that the total stays at
-  10 or under, then inserts rows after the existing ones with `added_at` now.
-- The panel then sends 'I added <names> to "<campaign>". Please write their
-  briefs.' The agent calls `writeBriefs` with just those `productIds` (the
-  campaign's own ideas per product), then `generateAds` with the same
-  `productIds`.
-- With `productIds` set, the brief editor shows only those products, and
-  `startGeneration` approves only their briefs. Older waiting briefs of other
-  products stay waiting and aren't swept into this Generate.
-- Existing ads aren't touched. The new ads land in To review, so a Done
-  campaign stops being Done until they're decided.
-
-**From chat** (R9 D10, #142). "Add the baby blanket to this campaign" makes
-the agent call `addProducts` with the campaign id and the names. The tool has
-no `execute`: the workspace opens that campaign, and the ads library opens
-the same sheet with the matches selected (`loadCampaignPicker`'s
-`preselectIds`, matched only among products that can be added) and the
-first unmatched name in the search. The chat card says to check the panel.
-**Add** saves the rows as above, but answers the call with
-`{ productIds, titles }` instead of sending a message; closing the sheet
-answers `{ cancelled: true }`. The agent then calls `writeBriefs` and
-`generateAds` with those `productIds`. It can't add products any other way.
-
-### Removing a product from a campaign
-A product header's ⋯ menu has **Remove from campaign** (R8 D5). It's off for
-the last product. The dialog says what stays and what goes.
-`removeProductFromCampaign` (`review-actions.ts`):
-1. sets `campaign_products.removed_at`;
-2. discards the product's briefs still waiting for Generate;
-3. rejects its unapproved ads with the same timestamp, running ones included,
-   so a job that finishes later lands rejected.
-
-Approved ads stay approved, and stay in the zip and the Approved tab.
-`loadBriefContext` skips removed products, so More, the agent and the brief
-editor write nothing new for them. Undo, from the toast or from **Put back**
-on the removed section, clears `removed_at`. It restores the ads whose
-`rejected_at` matches it. Waiting briefs only come back from the toast.
+On the product page, once one of its ads is approved, **Reject the rest**
+appears above the ads (R8 D4, `product-ads.tsx`). It rejects every ad of the
+product with no decision yet that isn't running, in one `rejectAds` call.
+The toast's Undo restores exactly those ads.
 
 ### Deciding in the drawer
-In a campaign, the drawer's footer has **Reject** and **Approve**, with
-their keys shown on the buttons (R8 D3):
+The drawer's footer has **Reject** and **Approve**, with their keys shown on
+the buttons (R8 D3):
 - **A** approves, **X** rejects, **U** undoes the last decision, **←/→**
-  move through the ads in the current filter ("3 of 9" in the header).
+  move through the grid the drawer was opened from ("3 of 9" in the header).
 - Keys are ignored while you type in a field, or with Cmd, Ctrl or Alt held.
-- After a decision, the drawer opens the next ready ad still to review, or
-  closes when none is left.
+- After a decision, the drawer opens the next ad in that order still to
+  review, or stays where it is when none is left (`ad-drawer-host.tsx`).
 - A rejected ad shows Restore, and its edits are locked.
 
-The Approved tab's drawer doesn't get these. It keeps Approve and Unapprove.
-
 ## Editing and versions
-Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`):
-a panel over the work panel on a computer (the chat stays live beside it), full screen on a phone. It shows the image large,
+Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`,
+see "The Ads tab and the ad drawer"): about 500 px at the right on a
+computer, full screen on a phone. It shows the image large,
 with three options under it: **Off**, **Safe area** (shades what Instagram's
 top bar, bottom buttons, side margins and side-button rail cover; on by itself
 when the ad has a placement warning) and **Story preview** (a rough sketch of
 a Stories ad's top bar, side buttons and CTA over the image). Its server actions are in
-`src/app/brands/[brandId]/ad-detail-actions.ts`. None of them goes through the
-agent.
+`src/app/brands/[brandId]/ad-detail-actions.ts`; they read the ad's brief
+context from its run. None of them goes through the agent.
 
 **Headline and CTA.** Changing a field and clicking **Apply** checks the same
 limits as the brief editor (length, CTA words, avoid list), then starts an
-edit (`startEdit`, `src/lib/jobs/edit.ts`, which the agent's `editAd` will
-reuse). `startEdit` refuses an approved ad, an ad with a job running, and the
+edit (`startEdit`, `src/lib/jobs/edit.ts`, which the session's `editAd`
+reuses). `startEdit` refuses an approved ad, an ad with a job running, and the
 daily cap. It saves a `feedback` row (`source: 'field'`, `route: 'edit'`,
 text `Change only the headline to "…"`), moves the ad to "Updating…" with
 the current image still shown, and starts one `edit` job. The job's brief is
@@ -990,14 +890,11 @@ version as the approved one, with the time. Edit fields, Fix text placement
 and Restore lock until **Unapprove**. While a job runs, all of them wait.
 
 **Downloads.** **Download PNG** gives the current version at full size (a
-Storage link with `?download=`, so the browser saves it). **Download approved
-(.zip)** (`GET /api/campaigns/[campaignId]/approved`) collects each approved
-ad's approved version into one zip with `fflate`, named
-`<product>-<angle>-v<n>.png`. It runs as the visitor, so it only sees their
-own ads.
+Storage link with `?download=`, so the browser saves it). Approved ads leave
+as a zip from the product page or the Ads tab (see "The handoff zip").
 
-**Feedback box.** "Tell the agent what to change" sends the text to the chat
-with this ad attached (next section).
+**Asking for changes.** Anything else goes through the drawer's "Agent ·
+this ad" session (next section).
 
 ## Feedback routing
 **The ad session** (R10 D2, `src/lib/chat/ad-session.ts`). Every ad has its
@@ -1036,7 +933,7 @@ instructions:
   make changes."
 
 **`editAd`** (`editAdForAgent` in `src/lib/chat/ad-feedback.ts`) checks the
-ad is in this brand (`ads.brand_id`). If the edit changes the headline or button, the agent
+ad belongs to a run and to this brand (`ads.brand_id`). If the edit changes the headline or button, the agent
 also passes the new text; it is checked like the drawer fields (length,
 words, avoid list) and goes into the edit's brief, so the text check expects
 it. Then it is E7's `startEdit`: refused if approved or a job is running,
@@ -1045,7 +942,8 @@ words, `brand_id`), and one `edit` job on the model that made the current image.
 
 **`regenerateAd`** (`startRegenerate`, `src/lib/jobs/regenerate.ts`) makes the
 same checks, then asks the briefs model (with the text fallback) to rewrite
-the ad's brief (`src/lib/briefs/rewrite.ts`). The model gets everything brief
+the ad's brief (`src/lib/briefs/rewrite.ts`, with the ad's run as context).
+The model gets everything brief
 writing gets, plus the current brief and the feedback, and returns one
 brief: usually a new scene, a new headline or angle only if the feedback
 asks for a new message. The same code checks run, with one rewrite on a
@@ -1065,84 +963,73 @@ the user types instead, the options grey out and the typed message is the
 answer. When the agent answers a new message with a question, that message
 is saved in `feedback` with `route: 'clarify'` and the ad's `brand_id`.
 
-**Where it shows.** The chat shows "Edit: Change only …" or "New brief:
-"…"" with the new scene, or the reason a tool refused. The card shows
-"Updating…" and then the new image. Every new version points at its
-`feedback` row, so the drawer's Versions strip labels it with the user's
-words.
+**Where it shows.** The chat shows "Edit: …" or "New brief: "…"" with the
+new scene, or the reason a tool refused. The card shows "Updating…" and then
+the new image. Every new version points at its `feedback` row, so the
+drawer's Versions strip labels it with the user's words.
 
 ## Standing notes
+Notes are brand-wide only (R10 D6); there is no scope. Code in
+`src/lib/notes/notes.ts`.
+
 **Proposing one.** When the user states a rule for every later ad ("never
-say grip", "no dark backgrounds", "for this campaign, always show it in
-use"), the agent calls `proposeStandingNote` (`src/lib/chat/tools.ts`) with
-the text, a kind and a scope:
+say grip", "no dark backgrounds"), the agent in a run session or an ad
+session calls `proposeStandingNote` (`run-session.ts`, `ad-session.ts`)
+with the text and a kind (`noteInputSchema`):
 - **kind** `avoid` for a word or claim never to use in the copy (the text is
   just the word, "grip"), `rule` for anything else (one short sentence, "No
   dark backgrounds").
-- **scope** `brand` (every campaign) unless the user limits it to this
-  campaign; then `campaign` with the open campaign's id from the agent's
-  state (if the id is missing, the open campaign from the request is used).
 
-The tool needs the user's approval (`toolApproval: 'user-approval'` in the
-chat route, signed like Generate), so nothing is saved yet. The chat shows a
-card: "Save this for all future ads? "Never say "grip"" · Brand-wide" with
-**Save** and **Don't save**. An avoid note reads "Never say …" on the card
-and in the list. Only cards in the newest message that holds a note call
-take a click.
+Direction for one run only ("for these ads, more playful") is not a note;
+the run session revises the briefs instead.
 
-**Saving.** Save answers the approval with `addToolApprovalResponse`, which
-resumes the agent, and the tool runs (`saveStandingNote`,
-`src/lib/notes/notes.ts`), as the visitor:
-1. If the same note (kind, text in any case, scope) is already active, it
+The tool needs the user's approval (`toolApproval` in `sessionTurn`, signed
+like Generate), so nothing is saved yet. The session shows a card: "Save
+this for all future ads? Never say "grip" · Brand-wide" with **Save** and
+**Don't save** (`ApprovalCard` in `session/session-panel.tsx`). A rule
+note shows its text in quotes. Only a card in the session's newest message
+takes a click; an older one that was never answered reads "Not answered.",
+and the model gets a placeholder result for it.
+
+**Saving.** Save answers the approval, which resumes the agent, and the tool
+runs `saveStandingNote` as the visitor:
+1. If an active note of the same kind and text (any case) exists, it
    returns that one.
-2. The user's message (with the ad, in an ad session) is stored in `feedback` with route
-   `standing_note`, and the note's `feedback_id` points to it.
-3. The note is saved as `active` in `standing_notes` (`campaign_id` null for
-   brand-wide).
-4. A brand-wide `avoid` note is also added to the kit's `voice.avoid`, so it
-   shows in the setup screen's "Words and claims to avoid". A campaign avoid
-   note needs no copy: brief writing reads active avoid notes for the
-   campaign.
+2. The user's message is stored in `feedback` with route `standing_note`,
+   the brand's `brand_id` and, in an ad session, the ad; the note's
+   `feedback_id` points to it.
+3. The note is saved as `active` in `standing_notes`.
+4. An `avoid` note is also added to the kit's `voice.avoid`, so it shows in
+   the kit's "Words and claims to avoid".
 
-The card then shows "Saved: … · Brand-wide" (or "Loopy · December only")
-and "Applies to new briefs and images. Existing ads stay as they are;
-regenerate one to apply it." The agent says the same in a sentence and, for
-an avoid note, names any ad in the open campaign whose headline uses the
-word. **Don't save** denies the approval and the agent asks what to change
-(the wording, or this campaign only). If the user typed instead of clicking
-and the card is no longer in the newest message, the buttons still work:
-a server action (`answerNoteFromChat`, `note-actions.ts`) saves the note and
-marks the call answered in the saved chat, the browser patches its copy,
-and a short chat message ("I saved the note "grip".") tells the agent. For
-the model only, a note card nobody answered gets a placeholder result, as
-for Generate.
+The card then shows "Saved: … · Brand-wide" and "Applies to new briefs and
+images. Existing ads stay as they are; regenerate one to apply it." The
+agent says the same in a sentence. **Don't save** denies the approval and
+the agent asks what to change.
 
 **How notes change later generations.** Nothing reads notes at save time;
-every later run reads the active ones:
-- **Briefs** (`loadBriefContext`, `src/lib/briefs/write.ts`): brand-wide
-  notes plus the campaign's own. The prompt lists the avoid terms (the kit's
-  `voice.avoid` plus active avoid notes) under AVOID and the rule notes under
-  RULES, and the instructions say never to use an AVOID word and to follow
-  every RULE. Code then rejects a headline or CTA with an avoid term (whole
-  word, any case) and asks for one rewrite; a brief that still has one is
-  flagged red in the editor and Generate refuses it. The same list checks
-  "More", Add angle, regenerate rewrites, the drawer's text fields and the
-  agent's text edits.
+every later run reads the brand's active ones:
+- **Briefs** (`loadBriefContext`, `src/lib/briefs/write.ts`): the prompt
+  lists the avoid terms (the kit's `voice.avoid` plus active avoid notes)
+  under AVOID and the rule notes, then the run's own rules, under RULES; the
+  instructions say never to use an AVOID word and to follow every RULE. Code
+  then rejects a headline or CTA with an avoid term (whole word, any case)
+  and asks for one rewrite; a brief that still has one is flagged red in the
+  editor and Generate refuses it. The same list checks Add angle, regenerate
+  rewrites, the drawer's text fields and the agent's text edits.
 - **Images** (`loadJobContext`, `src/lib/jobs/run.ts`): every active `rule`
-  note for the brand or the ad's campaign goes into the image prompt under
-  "Rules (always follow)". Edits use their own prompt and don't include
-  rules: an edit changes only what it names.
+  note of the brand, then the run's own rules, go into the image prompt
+  under "Rules (always follow)". Edits use their own prompt and don't
+  include rules: an edit changes only what it names.
 
-**What the agent knows.** Its per-turn state lists the active notes (kind,
-text, scope), so it doesn't propose one twice and can answer "what notes do
-I have?".
+**What the agent knows.** Both sessions list the brand's active notes under
+"Brand notes" in their per-turn state, so the agent doesn't propose one
+twice and can answer "what notes do I have?".
 
-**The Notes list.** Brand → Notes: the workspace header's **Notes** button
-(once the brand is ready) opens it in the work panel, and the setup screen
-shows it under Brand once any note exists. Each active note shows its text,
-"Avoid word" or "Rule" and its scope, with **Archive**. Archived notes are
-listed below, greyed. Archiving a brand-wide avoid note also removes the
-word from the kit's `voice.avoid`, unless another active brand-wide avoid
-note has it. Archived notes stop applying to new briefs and images; ads
-already made don't change.
-
+**The Notes list** (`notes-list.tsx`): Brand kit tab → Brand notes. Each
+active note shows its text ("Never say …" for an avoid note) and "Avoid
+word" or "Rule", with **Archive**. Archived notes sit below in a collapsed
+"Archived (N)", struck through. Archiving an avoid note
+(`archiveStandingNote`) also removes the word from the kit's `voice.avoid`,
+unless another active avoid note has it. Archived notes stop applying to new
+briefs and images; ads already made don't change.

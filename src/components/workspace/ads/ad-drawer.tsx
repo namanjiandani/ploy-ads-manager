@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ANGLE_LABELS, checkBriefFields } from "@/lib/briefs/rules";
 import type { AdDetail, AdVersionItem } from "@/lib/jobs/detail-types";
@@ -25,10 +24,7 @@ import { isRunning } from "./ad-card";
 
 type Result = { ok: true } | { ok: false; error: string };
 
-/**
- * R8 D3: deciding from the drawer. The campaign library passes it; the
- * Approved tab doesn't, so its drawer keeps its own Approve and Unapprove.
- */
+/** R8 D3: deciding from the drawer, with keys across the grid it was opened from. */
 export type DrawerReview = {
   onApprove: () => void;
   onReject: () => void;
@@ -58,9 +54,8 @@ function isTyping(target: EventTarget): boolean {
 }
 
 /**
- * The ad drawer (spec §1.7): covers the work panel only, full screen on a
- * phone. It is non-modal (R6 §2.4): the chat stays live beside it, so the
- * reply to "Send to the agent" shows while the ad is open. Esc closes it. `ad` is the library's live row (Realtime), so status, current
+ * The ad drawer (spec §1.7): about 500 px at the right, full screen on a
+ * phone, with "Agent · this ad" inside it. Esc closes it. `ad` is the live row (Realtime), so status, current
  * version and approval update here as they change; the rest is loaded and
  * reloaded whenever one of those moves.
  */
@@ -69,13 +64,9 @@ export function AdDrawer({
   open,
   now,
   pending,
-  busy = false,
-  feedbackDraft = "",
   onClose,
   onRetry,
   onDismiss,
-  onFeedback,
-  onIterate,
   review,
   session,
   onOpenProduct,
@@ -85,23 +76,12 @@ export function AdDrawer({
   now: number;
   /** A Retry or Dismiss for this ad is on its way. */
   pending: boolean;
-  /** The agent is answering: the feedback box waits. */
-  busy?: boolean;
-  /** Prefilled feedback, e.g. from Rewrite brief. */
-  feedbackDraft?: string;
   onClose: () => void;
   onRetry: () => void;
   onDismiss: () => void;
-  /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
-  onFeedback?: (text: string) => void;
-  /**
-   * The Approved tab (spec §1.9): instead of the Feedback box, "Iterate in
-   * chat" opens the ad's campaign with the ad attached.
-   */
-  onIterate?: () => void;
   review?: DrawerReview;
-  /** R10 D2: "Agent · this ad", in place of the feedback box. Rendered per ad. */
-  session?: (ad: LibraryAd) => React.ReactNode;
+  /** R10 D2: "Agent · this ad". Rendered per ad. */
+  session: (ad: LibraryAd) => React.ReactNode;
   /** Opened from the Ads tab: goes to the ad's product page. */
   onOpenProduct?: () => void;
 }) {
@@ -169,12 +149,8 @@ export function AdDrawer({
           ad={ad}
           now={now}
           pending={pending}
-          busy={busy}
-          feedbackDraft={feedbackDraft}
           onRetry={onRetry}
           onDismiss={onDismiss}
-          onFeedback={onFeedback}
-          onIterate={onIterate}
           review={review}
           session={session}
           onOpenProduct={onOpenProduct}
@@ -188,12 +164,8 @@ function DrawerBody({
   ad,
   now,
   pending,
-  busy,
-  feedbackDraft,
   onRetry,
   onDismiss,
-  onFeedback,
-  onIterate,
   review,
   session,
   onOpenProduct,
@@ -201,15 +173,10 @@ function DrawerBody({
   ad: LibraryAd;
   now: number;
   pending: boolean;
-  busy: boolean;
-  feedbackDraft: string;
   onRetry: () => void;
   onDismiss: () => void;
-  /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
-  onFeedback?: (text: string) => void;
-  onIterate?: () => void;
   review?: DrawerReview;
-  session?: (ad: LibraryAd) => React.ReactNode;
+  session: (ad: LibraryAd) => React.ReactNode;
   onOpenProduct?: () => void;
 }) {
   const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
@@ -217,7 +184,6 @@ function DrawerBody({
   const [overlay, setOverlay] = useState<Overlay>(ad.status === "ready" && ad.warning ? "band" : "off");
   const [acting, setActing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState(feedbackDraft);
   // A version shown in the big image before restoring it (R6 §3.5).
   const [previewId, setPreviewId] = useState<string | null>(null);
   const seq = useRef(0);
@@ -414,45 +380,7 @@ function DrawerBody({
             </p>
           )}
 
-          {rejected ? (
-            <p className="text-sm text-muted-foreground">Rejected. Restore it to make changes.</p>
-          ) : session ? null : onIterate ? (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">
-                Opens this ad&apos;s campaign with the ad attached to the chat. Ask for a variation, or unapprove it first to
-                change this one.
-              </p>
-              <Button size="sm" variant="outline" disabled={busy} onClick={onIterate}>
-                <MessageCircle aria-hidden /> Iterate in chat
-              </Button>
-            </div>
-          ) : (
-          /* Feedback to the agent */
-          <form
-            className="space-y-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const text = feedback.trim();
-              if (!text) return;
-              onFeedback?.(text);
-              setFeedback("");
-            }}
-          >
-            <label htmlFor="ad-feedback" className="text-sm font-medium">
-              Feedback
-            </label>
-            <Textarea
-              id="ad-feedback"
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-              placeholder="Tell the agent what to change"
-              rows={3}
-            />
-            <Button type="submit" size="sm" variant="outline" disabled={busy || !feedback.trim()}>
-              Send to the agent
-            </Button>
-          </form>
-          )}
+          {rejected && <p className="text-sm text-muted-foreground">Rejected. Restore it to make changes.</p>}
 
           {/* Versions: click one to look at it in the big image, then Restore (R6 §3.5). */}
         {detail && detail.versions.length > 0 && (
@@ -476,7 +404,7 @@ function DrawerBody({
           </div>
         )}
         {detail === undefined && <div className="h-40 animate-pulse rounded-lg bg-muted" />}
-        {session?.(ad)}
+        {session(ad)}
         </div>
       </div>
 

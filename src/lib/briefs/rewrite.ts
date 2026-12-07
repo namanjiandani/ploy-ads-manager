@@ -28,7 +28,7 @@ export const REWRITE_FAILED = "Couldn't rewrite the brief. The ad is unchanged; 
 export async function rewriteBrief(
   supabase: Supabase,
   input: {
-    /** The brief's campaign id, or `{ runId }`. */
+    /** The brief's run. */
     subject: BriefSubject;
     productId: string;
     current: CurrentBrief;
@@ -44,7 +44,7 @@ export async function rewriteBrief(
   if (!ctx || !product) return { ok: false, error: REWRITE_FAILED };
 
   // Any allowed angle: "lead with the sale" can move a lifestyle ad to offer.
-  const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
+  const allowed = allowedAngles({ hasOffer: !!ctx.run.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   const angles = input.lockAngle
     ? [input.current.angle]
     : allowed.includes(input.current.angle)
@@ -55,7 +55,7 @@ export async function rewriteBrief(
   const c = input.current;
   const prompt = briefPrompt({
     brand: ctx.kit,
-    campaign: ctx.campaign,
+    run: ctx.run,
     product: {
       title: product.title,
       type: product.product_type,

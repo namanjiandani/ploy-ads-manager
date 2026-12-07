@@ -3,14 +3,11 @@
 // Server actions of the brief editor (pause 2, spec §1.5). They run as the
 // visitor, so RLS applies. Edits only touch `proposed` briefs: approved ones
 // are a snapshot of what was generated. The editor works on a run
-// (`{ runId }`, R10 D1) or, until #165, a campaign id.
+// (`{ runId }`, R10 D1).
 import { z } from "zod";
-import { loadChat, saveMessages } from "@/lib/chat/store";
-import type { ChatUIMessage } from "@/lib/chat/tools";
 import { COST_BUFFER, IMAGE_MODELS, MODELS } from "@/lib/config";
-import { markProductRetried } from "@/lib/briefs/chat-patch";
 import type { EditorBrief, EditorData } from "@/lib/briefs/editor-types";
-import { imagesUsedToday, startGeneration, type GenerateOutput, type GenerateResult } from "@/lib/briefs/generate";
+import { imagesUsedToday } from "@/lib/briefs/generate";
 import { allowedAngles, ANGLE_LABELS, ANGLES, type Angle } from "@/lib/briefs/rules";
 import { rewriteBrief } from "@/lib/briefs/rewrite";
 import { loadBriefContext, writeBriefs, type ProductResult } from "@/lib/briefs/write";
@@ -22,26 +19,21 @@ import { createClient } from "@/lib/supabase/server";
 type Fail = { ok: false; error: string };
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** A run, or a campaign id (legacy, until #165). */
-export type EditorSubject = string | { runId: string };
-
-function subjectColumn(subject: EditorSubject): ["run_id" | "campaign_id", string] {
-  return typeof subject === "string" ? ["campaign_id", subject] : ["run_id", subject.runId];
-}
+/** The run whose briefs the editor shows. */
+export type EditorSubject = { runId: string };
 
 const BRIEF_COLUMNS = "id, product_id, angle, headline, cta, show_price, scene, reference_image_url, status" as const;
 
 export async function loadBriefEditor(brandId: string, subject: EditorSubject): Promise<{ ok: true; data: EditorData } | Fail> {
   const supabase = await createClient();
   const ctx = await loadBriefContext(supabase, subject);
-  if (!ctx || ctx.campaign.brandId !== brandId) return { ok: false, error: "Not found." };
-  const [column, id] = subjectColumn(subject);
+  if (!ctx || ctx.run.brandId !== brandId) return { ok: false, error: "Not found." };
 
   const [{ data: briefs, error }, usedToday] = await Promise.all([
     supabase
       .from("briefs")
       .select(BRIEF_COLUMNS)
-      .eq(column, id)
+      .eq("run_id", subject.runId)
       .in("status", ["proposed", "approved"])
       .order("created_at")
       .order("id"),
@@ -53,7 +45,7 @@ export async function loadBriefEditor(brandId: string, subject: EditorSubject): 
   return {
     ok: true,
     data: {
-      campaign: { id: ctx.campaign.id, name: ctx.campaign.name ?? "", offer: ctx.campaign.offer },
+      run: { id: ctx.run.id, name: ctx.run.name ?? "", offer: ctx.run.offer },
       products: ctx.products.map((p) => ({
         id: p.id,
         title: p.title,
@@ -63,7 +55,7 @@ export async function loadBriefEditor(brandId: string, subject: EditorSubject): 
         briefs: briefs.filter((b) => b.product_id === p.id && b.status === "proposed").map(toEditorBrief),
         approvedAngles: briefs.filter((b) => b.product_id === p.id && b.status === "approved").map((b) => b.angle),
       })),
-      allowedAngles: allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 }),
+      allowedAngles: allowedAngles({ hasOffer: !!ctx.run.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 }),
       avoid: ctx.avoid,
       costPerAd: IMAGE_MODELS[generateModel].pricePerImage * COST_BUFFER,
       usedToday,
@@ -104,16 +96,15 @@ export async function removeBrief(briefId: string): Promise<{ ok: true } | Fail>
   const supabase = await createClient();
   const { data: brief } = await supabase
     .from("briefs")
-    .select("campaign_id, run_id, product_id")
+    .select("run_id, product_id")
     .eq("id", briefId)
     .eq("status", "proposed")
     .maybeSingle();
-  if (!brief) return { ok: false, error: "This brief can't be removed any more." };
-  const [column, id] = subjectColumn(brief.run_id ? { runId: brief.run_id } : brief.campaign_id!);
+  if (!brief?.run_id) return { ok: false, error: "This brief can't be removed any more." };
   const { count } = await supabase
     .from("briefs")
     .select("id", { count: "exact", head: true })
-    .eq(column, id)
+    .eq("run_id", brief.run_id)
     .eq("product_id", brief.product_id)
     .eq("status", "proposed");
   if ((count ?? 0) <= 1) return { ok: false, error: "Each product keeps at least one brief." };
@@ -131,7 +122,7 @@ export async function addAngle(
 ): Promise<{ ok: true; brief: EditorBrief } | Fail> {
   if (!ANGLES.includes(angle)) return { ok: false, error: "Unknown angle." };
   const supabase = await createClient();
-  const result = await writeBriefs(supabase, brandId, { campaignId: subject, productIds: [productId], angle });
+  const result = await writeBriefs(supabase, brandId, { runId: subject.runId, productIds: [productId], angle });
   const product = result.perProduct[0];
   if (!result.ok || !product || product.error || !result.briefIds.length) {
     return { ok: false, error: product?.error ?? result.error ?? "Couldn't write that brief. Try again." };
@@ -169,17 +160,16 @@ export async function rewriteOneBrief(brandId: string, briefId: string): Promise
   const supabase = await createClient();
   const { data: brief } = await supabase
     .from("briefs")
-    .select(`${BRIEF_COLUMNS}, campaign_id, run_id, brand_id, campaigns(brand_id)`)
+    .select(`${BRIEF_COLUMNS}, run_id, brand_id`)
     .eq("id", briefId)
     .eq("status", "proposed")
     .maybeSingle();
-  if (!brief || (brief.brand_id ?? brief.campaigns?.brand_id) !== brandId) return { ok: false, error: "This brief can't be rewritten any more." };
-  const subject: EditorSubject = brief.run_id ? { runId: brief.run_id } : brief.campaign_id!;
-  const [column, id] = subjectColumn(subject);
+  if (!brief?.run_id || brief.brand_id !== brandId) return { ok: false, error: "This brief can't be rewritten any more." };
+  const subject: EditorSubject = { runId: brief.run_id };
   const { data: siblings } = await supabase
     .from("briefs")
     .select("scene")
-    .eq(column, id)
+    .eq("run_id", brief.run_id)
     .eq("product_id", brief.product_id)
     .eq("status", "proposed")
     .neq("id", briefId);
@@ -218,15 +208,14 @@ export async function writeOwnBrief(
   const supabase = await createClient();
   const ctx = await loadBriefContext(supabase, subject);
   const product = ctx?.products.find((p) => p.id === productId);
-  if (!ctx || ctx.campaign.brandId !== brandId || !product) return { ok: false, error: "That product isn't in this run." };
-  const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
+  if (!ctx || ctx.run.brandId !== brandId || !product) return { ok: false, error: "That product isn't in this run." };
+  const allowed = allowedAngles({ hasOffer: !!ctx.run.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   if (!allowed.includes(angle)) return { ok: false, error: "That angle needs an offer or proof points this run doesn't have." };
-  const [column, id] = subjectColumn(subject);
 
   const { data: existing } = await supabase
     .from("briefs")
     .select("angle, status, set_no, reference_image_url")
-    .eq(column, id)
+    .eq("run_id", subject.runId)
     .eq("product_id", productId)
     .in("status", ["proposed", "approved"]);
   const proposed = (existing ?? []).filter((b) => b.status === "proposed");
@@ -237,7 +226,8 @@ export async function writeOwnBrief(
   const { data, error } = await supabase
     .from("briefs")
     .insert({
-      ...(typeof subject === "string" ? { campaign_id: subject } : { run_id: subject.runId, brand_id: brandId }),
+      run_id: subject.runId,
+      brand_id: brandId,
       product_id: productId,
       angle,
       headline: "",
@@ -257,11 +247,7 @@ export async function writeOwnBrief(
   return { ok: true, brief: toEditorBrief(data) };
 }
 
-/**
- * Retry for one product whose brief writing failed (spec §1.5). Also marks
- * the product as written in the saved writeBriefs result, so the agent
- * doesn't keep telling the user it failed.
- */
+/** Retry for a product whose brief writing failed (spec §1.5). */
 export async function retryProductBriefs(
   brandId: string,
   subject: EditorSubject,
@@ -269,89 +255,13 @@ export async function retryProductBriefs(
   perProduct?: number,
 ): Promise<{ ok: true; briefs: EditorBrief[]; angles: Angle[]; briefIds: string[] } | Fail> {
   const supabase = await createClient();
-  const result = await writeBriefs(supabase, brandId, { campaignId: subject, productIds: [productId], perProduct });
+  const result = await writeBriefs(supabase, brandId, { runId: subject.runId, productIds: [productId], perProduct });
   const product: ProductResult | undefined = result.perProduct[0];
   if (!result.ok || !product || product.error) {
     return { ok: false, error: product?.error ?? result.error ?? "Couldn't write briefs. Try again." };
   }
-  // The legacy brand chat keeps the writeBriefs result; a run session reads the briefs from its state.
-  if (typeof subject === "string") try {
-    const campaignId = subject;
-    const chat = await loadChat(supabase, brandId);
-    const { changed } = chat
-      ? markProductRetried(chat.messages, campaignId, productId, { angles: product.angles, briefIds: result.briefIds })
-      : { changed: null };
-    if (chat && changed) await saveMessages(supabase, chat.chatId, [changed]);
-  } catch (error) {
-    console.error("[briefs] updating the writeBriefs result failed", error);
-  }
   const { data } = await supabase.from("briefs").select(BRIEF_COLUMNS).in("id", result.briefIds).order("created_at");
   return { ok: true, briefs: (data ?? []).map(toEditorBrief), angles: product.angles, briefIds: result.briefIds };
-}
-
-/**
- * Generate for an approval that is no longer in the newest chat message (the
- * user chatted while the editor was open), or for only the briefs that fit
- * today's limit (R9 D4), which the approval can't carry. The AI SDK resumes only an
- * approval in the newest message, so this runs the same work as
- * `generateAds` and closes the old call in the saved chat, like Confirm does
- * for pause 1 (decisions.md, E4).
- */
-export async function generateFromEditor(
-  brandId: string,
-  campaignId: string,
-  toolCallId: string,
-  scope: { productIds?: string[]; onlyBriefIds?: string[] } = {},
-): Promise<GenerateResult> {
-  const parsed = z
-    .object({
-      productIds: z.array(z.uuid()).max(LIMITS.productsPerCampaign.max).optional(),
-      onlyBriefIds: z.array(z.uuid()).max(LIMITS.imagesPerOwnerPerDay).optional(),
-    })
-    .safeParse(scope);
-  if (!parsed.success) return { ok: false, error: "Those briefs aren't valid." };
-  const supabase = await createClient();
-  const result = await startGeneration(supabase, brandId, campaignId, parsed.data);
-  if (result.ok) {
-    const { adIds, perProduct, summary } = result;
-    await closeApproval(supabase, brandId, toolCallId, { adIds, perProduct, summary });
-  }
-  return result;
-}
-
-/** Cancel for an approval that is no longer in the newest chat message. */
-export async function cancelFromEditor(brandId: string, toolCallId: string): Promise<{ ok: true } | Fail> {
-  const supabase = await createClient();
-  await closeApproval(supabase, brandId, toolCallId, null);
-  return { ok: true };
-}
-
-async function closeApproval(supabase: Supabase, brandId: string, toolCallId: string, output: GenerateOutput | null) {
-  try {
-    const chat = await loadChat(supabase, brandId);
-    if (!chat) return;
-    const changed = chat.messages
-      .filter((m) => m.parts.some((p) => p.type === "tool-generateAds" && p.toolCallId === toolCallId))
-      .map((m) => ({ ...m, parts: m.parts.map((p) => (p.type === "tool-generateAds" && p.toolCallId === toolCallId ? closePart(p, output) : p)) }));
-    await saveMessages(supabase, chat.chatId, changed as ChatUIMessage[]);
-  } catch (error) {
-    console.error("[briefs] closing the approval in the chat failed", error);
-  }
-}
-
-type GeneratePart = Extract<ChatUIMessage["parts"][number], { type: "tool-generateAds" }>;
-
-/**
- * Generate: a plain result, without the approval (nothing will replay it,
- * and an unsigned approved approval in the history could be re-checked).
- * Cancel: a denied approval, which is what the SDK itself would save.
- */
-function closePart(p: GeneratePart, output: GenerateOutput | null): GeneratePart {
-  if (p.state !== "approval-requested") return p;
-  const { approval, ...rest } = p;
-  return output
-    ? ({ ...rest, state: "output-available", output } as GeneratePart)
-    : ({ ...rest, state: "output-denied", approval: { id: approval.id, approved: false, reason: "The user clicked Cancel." } } as GeneratePart);
 }
 
 async function loadBrief(supabase: Supabase, id: string): Promise<EditorBrief | null> {

@@ -22,16 +22,16 @@ export async function editAdForAgent(
 ): Promise<EditResult> {
   const { data: ad } = await supabase
     .from("ads")
-    .select("id, campaign_id, run_id, brand_id, campaigns(brand_id), briefs(headline, cta, scene)")
+    .select("id, run_id, brand_id, briefs(headline, cta, scene)")
     .eq("id", input.adId)
     .maybeSingle();
-  if (!ad || (ad.brand_id ?? ad.campaigns?.brand_id) !== brandId || !ad.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
+  if (!ad?.run_id || ad.brand_id !== brandId || !ad.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
 
   const patch: { headline?: string; cta?: string } = {};
   if (input.headline?.trim()) patch.headline = input.headline.trim();
   if (input.cta?.trim()) patch.cta = input.cta.trim();
   if (patch.headline || patch.cta) {
-    const ctx = await loadBriefContext(supabase, ad.run_id ? { runId: ad.run_id } : ad.campaign_id!);
+    const ctx = await loadBriefContext(supabase, { runId: ad.run_id });
     const errors = checkBriefFields({ ...ad.briefs, ...patch }, ctx?.avoid ?? []);
     const problem = (patch.headline && errors.headline && `Headline: ${errors.headline}`) || (patch.cta && errors.cta && `Button text: ${errors.cta}`);
     if (problem) return { ok: false, error: problem };
@@ -52,11 +52,11 @@ export async function editAdForAgent(
  */
 export async function recordClarify(
   supabase: Supabase,
-  ad: { id: string; campaignId: string | null; brandId: string },
+  ad: { id: string; brandId: string },
   text: string,
 ) {
   const { error } = await supabase
     .from("feedback")
-    .insert({ ad_id: ad.id, campaign_id: ad.campaignId, brand_id: ad.brandId, text, route: "clarify", source: "chat" });
+    .insert({ ad_id: ad.id, brand_id: ad.brandId, text, route: "clarify", source: "chat" });
   if (error) console.error("[chat] clarify feedback insert failed", error);
 }

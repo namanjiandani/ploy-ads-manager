@@ -30,11 +30,11 @@ export async function startRegenerate(
   const { data: ad } = await supabase
     .from("ads")
     .select(
-      "id, campaign_id, brand_id, run_id, product_id, status, current_version_id, approved_version_id, rejected_at, campaigns(brand_id), briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id)",
+      "id, brand_id, run_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id)",
     )
     .eq("id", input.adId)
     .maybeSingle();
-  if (!ad || (ad.brand_id ?? ad.campaigns?.brand_id) !== brandId || !ad.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
+  if (!ad?.run_id || ad.brand_id !== brandId || !ad.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
   if (ad.approved_version_id) return { ok: false, error: EDIT_REFUSALS.approved };
   if (ad.rejected_at) return { ok: false, error: EDIT_REFUSALS.rejected };
   if (ad.status !== "ready" && ad.status !== "failed") return { ok: false, error: EDIT_REFUSALS.running };
@@ -46,7 +46,7 @@ export async function startRegenerate(
 
   const current = ad.briefs;
   const rewrite = await rewriteBrief(supabase, {
-    subject: ad.run_id ? { runId: ad.run_id } : ad.campaign_id!,
+    subject: { runId: ad.run_id },
     productId: ad.product_id,
     current,
     feedback: input.feedbackText,
@@ -70,7 +70,7 @@ export async function startRegenerate(
 
   const { data: feedback, error: feedbackError } = await supabase
     .from("feedback")
-    .insert({ ad_id: ad.id, campaign_id: ad.campaign_id, brand_id: brandId, text: input.feedbackText, route: "regenerate", source: "chat" })
+    .insert({ ad_id: ad.id, brand_id: brandId, text: input.feedbackText, route: "regenerate", source: "chat" })
     .select("id")
     .single();
   if (feedbackError) console.error("[regenerate] feedback insert failed", feedbackError);

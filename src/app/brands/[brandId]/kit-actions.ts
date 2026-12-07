@@ -40,7 +40,7 @@ export async function loadKit(
  * Save an edit to an approved kit (spec §1.8). Edited fields get provenance
  * `user`, and `kit_updated_at` moves, so ads made before now count as made
  * with an older kit (R7 D4). A draft kit is approved only by the setup
- * screen's Confirm, together with the first campaign.
+ * screen's Confirm.
  */
 export async function saveKit(raw: SaveKitInput): Promise<{ ok: true; summary: KitSummary } | Fail> {
   const parsed = SaveKitInput.safeParse(raw);
@@ -105,8 +105,8 @@ export async function listOlderKitAds(brandId: string): Promise<string[]> {
     supabase.from("brand_kits").select("kit_updated_at").eq("brand_id", brandId).maybeSingle(),
     supabase
       .from("ads")
-      .select("id, campaigns!inner(brand_id), ad_versions!ads_current_version_id_fkey(created_at)")
-      .eq("campaigns.brand_id", brandId)
+      .select("id, ad_versions!ads_current_version_id_fkey(created_at)")
+      .eq("brand_id", brandId)
       .eq("status", "ready")
       .is("approved_version_id", null)
       // R8 D1: rejected ads aren't offered for regeneration.

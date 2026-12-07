@@ -20,7 +20,7 @@ export type AdDetail = {
   angle: AdAngle | null;
   headline: string;
   cta: string;
-  /** Avoid terms for this campaign (spec §2.3), checked as the user types. */
+  /** Avoid terms for this ad's run (spec §2.3), checked as the user types. */
   avoid: string[];
   /** Newest first. */
   versions: AdVersionItem[];

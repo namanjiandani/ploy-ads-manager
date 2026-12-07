@@ -19,16 +19,13 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 const PRIMARY_TIMEOUT_MS = 60_000;
 const FALLBACK_TIMEOUT_MS = 45_000;
 
-/**
- * What brief writing works on: a campaign (until the R10 contract, #165) or
- * a run (one product, R10 D1). A bare string is a campaign id.
- */
-export type BriefSubject = string | { campaignId: string } | { runId: string };
+/** What brief writing works on: a run (one product, R10 D1). */
+export type BriefSubject = { runId: string };
 
-/** Everything about a campaign or run that brief writing and the editor's checks need. */
+/** Everything about a run that brief writing and the editor's checks need. */
 export type BriefContext = {
-  subject: { kind: "campaign" | "run"; id: string };
-  campaign: { id: string; brandId: string; name: string | null; goal: string | null; offer: string | null; ideasPerProduct: number };
+  /** `name` is the run's artifact name, if it came from one. */
+  run: { id: string; brandId: string; name: string | null; goal: string | null; offer: string | null; ideasPerProduct: number };
   storeUrl: string;
   currency: string | null;
   kit: {
@@ -41,7 +38,7 @@ export type BriefContext = {
     defaultCta: string | null;
     proofPoints: string[];
   };
-  /** Kit `voice.avoid` plus active `avoid` notes for the brand or this campaign (spec §2.3). */
+  /** Kit `voice.avoid` plus the brand's active `avoid` notes (spec §2.3). */
   avoid: string[];
   /** Active `rule` notes, then the run's own rules. */
   rules: string[];
@@ -51,67 +48,27 @@ export type BriefContext = {
   excludeAngles: Angle[];
   /** The run's reference photo, used instead of the packshot brief writing picks. */
   referenceImageUrl: string | null;
-  /** The campaign's products in their setup order, without removed ones; a run's one product. */
+  /** The run's one product. */
   products: ProductRow[];
 };
 
 const KIT_COLUMNS = "store_url, currency, brand_kits(name, one_liner, audience, voice, imagery_style, default_cta, proof_points)";
 const PRODUCT_COLUMNS = "id, handle, title, product_type, tags, price, compare_at_price, images, page_copy";
 
+/** A run (R10 D1): its settings snapshot, its one product, brand notes and its own rules. */
 export async function loadBriefContext(supabase: Supabase, subject: BriefSubject): Promise<BriefContext | null> {
-  if (typeof subject === "object" && "runId" in subject) return loadRunContext(supabase, subject.runId);
-  const campaignId = typeof subject === "string" ? subject : subject.campaignId;
-  const { data: campaign } = await supabase
-    .from("campaigns")
-    .select(
-      `id, brand_id, name, goal, offer, ideas_per_product, brands(${KIT_COLUMNS}), campaign_products(position, removed_at, products(${PRODUCT_COLUMNS}))`,
-    )
-    .eq("id", campaignId)
-    .maybeSingle();
-  if (!campaign?.brands) return null;
-
-  const notes = await loadNotes(supabase, campaign.brand_id);
-  const scoped = notes.filter((n) => n.campaign_id === null || n.campaign_id === campaignId);
-  return {
-    subject: { kind: "campaign", id: campaign.id },
-    campaign: {
-      id: campaign.id,
-      brandId: campaign.brand_id,
-      name: campaign.name,
-      goal: campaign.goal,
-      offer: offerLine(campaign.offer),
-      ideasPerProduct: campaign.ideas_per_product,
-    },
-    ...brandParts(campaign.brands, scoped),
-    preferredAngles: [],
-    excludeAngles: [],
-    referenceImageUrl: null,
-    // A product removed from the campaign (R8 D5) gets no new briefs.
-    products: [...campaign.campaign_products]
-      .filter((cp) => !cp.removed_at)
-      .sort((a, b) => a.position - b.position)
-      .map((cp) => cp.products)
-      .filter((p): p is ProductRow => !!p),
-  };
-}
-
-/** A run (R10 D1): its settings snapshot, its one product, brand-wide notes and its own rules. */
-async function loadRunContext(supabase: Supabase, runId: string): Promise<BriefContext | null> {
   const { data: run } = await supabase
     .from("ad_runs")
     .select(
       `id, brand_id, goal, offer, ideas_count, preferred_angles, rules, reference_image_url, exclude_angles, ad_artifacts(name), brands(${KIT_COLUMNS}), products(${PRODUCT_COLUMNS})`,
     )
-    .eq("id", runId)
+    .eq("id", subject.runId)
     .maybeSingle();
   if (!run?.brands || !run.products) return null;
 
-  // R10 D6: notes are brand-wide. Old campaign notes don't apply to runs.
-  const notes = (await loadNotes(supabase, run.brand_id)).filter((n) => n.campaign_id === null);
-  const parts = brandParts(run.brands, notes);
+  const parts = brandParts(run.brands, await loadNotes(supabase, run.brand_id));
   return {
-    subject: { kind: "run", id: run.id },
-    campaign: {
+    run: {
       id: run.id,
       brandId: run.brand_id,
       name: run.ad_artifacts?.name ?? null,
@@ -128,12 +85,12 @@ async function loadRunContext(supabase: Supabase, runId: string): Promise<BriefC
   };
 }
 
-type NoteLite = { kind: "avoid" | "rule"; text: string; campaign_id: string | null };
+type NoteLite = { kind: "avoid" | "rule"; text: string };
 
 async function loadNotes(supabase: Supabase, brandId: string): Promise<NoteLite[]> {
   const { data } = await supabase
     .from("standing_notes")
-    .select("kind, text, campaign_id")
+    .select("kind, text")
     .eq("brand_id", brandId)
     .eq("status", "active");
   return data ?? [];
@@ -184,8 +141,7 @@ function offerLine(offer: unknown): string | null {
 }
 
 export type WriteBriefsInput = {
-  /** A campaign id, or `{ runId }`. */
-  campaignId: BriefSubject;
+  runId: string;
   productIds?: string[];
   perProduct?: number;
   /** Angles not to use, e.g. the ones a product already has ("More", spec §2.4). */
@@ -200,17 +156,15 @@ export type ProductResult = { productId: string; title: string; angles: Angle[];
 export type WriteBriefsResult = { ok: boolean; briefIds: string[]; perProduct: ProductResult[]; error?: string };
 
 export async function writeBriefs(supabase: Supabase, brandId: string, input: WriteBriefsInput): Promise<WriteBriefsResult> {
-  const ctx = await loadBriefContext(supabase, input.campaignId);
-  if (!ctx || ctx.campaign.brandId !== brandId) {
-    return { ok: false, briefIds: [], perProduct: [], error: `That ${typeof input.campaignId === "object" && "runId" in input.campaignId ? "run" : "campaign"} isn't in this brand.` };
-  }
+  const ctx = await loadBriefContext(supabase, { runId: input.runId });
+  if (!ctx || ctx.run.brandId !== brandId) return { ok: false, briefIds: [], perProduct: [], error: "That run isn't in this brand." };
   const products = input.productIds?.length
     ? ctx.products.filter((p) => input.productIds!.includes(p.id))
     : ctx.products;
-  if (!products.length) return { ok: false, briefIds: [], perProduct: [], error: "None of those products is in this campaign." };
+  if (!products.length) return { ok: false, briefIds: [], perProduct: [], error: "That product isn't in this run." };
 
-  // The call can ask for a count (More for <product>); else the campaign's setting (R9 D5).
-  const perProduct = clamp(input.perProduct ?? ctx.campaign.ideasPerProduct);
+  // The call can ask for a count; else the run's setting (R9 D5).
+  const perProduct = clamp(input.perProduct ?? ctx.run.ideasPerProduct);
   const results = await Promise.all(products.map((p) => writeForProduct(supabase, ctx, p, perProduct, input)));
   return {
     ok: results.some((r) => !r.error),
@@ -233,22 +187,20 @@ async function writeForProduct(
 ): Promise<ProductResult & { briefIds: string[] }> {
   const fail = (error: string) => ({ productId: product.id, title: product.title, angles: [], briefIds: [], error });
 
-  const isRun = ctx.subject.kind === "run";
   const { data: existing } = await supabase
     .from("briefs")
     .select("id, angle, status, set_no")
-    .eq(isRun ? "run_id" : "campaign_id", ctx.subject.id)
+    .eq("run_id", ctx.run.id)
     .eq("product_id", product.id)
     .neq("status", "discarded");
   const proposed = (existing ?? []).filter((b) => b.status === "proposed");
-  const approved = (existing ?? []).filter((b) => b.status === "approved");
 
-  const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
+  const allowed = allowedAngles({ hasOffer: !!ctx.run.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   let angles: Angle[];
   let count: number;
   if (input.angle) {
     // Add angle: next to the proposed briefs, which stay.
-    if (!allowed.includes(input.angle)) return fail(`The ${input.angle} angle isn't allowed for this campaign.`);
+    if (!allowed.includes(input.angle)) return fail(`The ${input.angle} angle isn't allowed for this run.`);
     if (proposed.some((b) => b.angle === input.angle)) return fail(`${product.title} already has a ${input.angle} brief.`);
     if (proposed.length >= LIMITS.briefsPerProduct.max) return fail(`${product.title} already has ${LIMITS.briefsPerProduct.max} briefs.`);
     angles = [input.angle];
@@ -266,7 +218,7 @@ async function writeForProduct(
   const priceLine = priceText(product.price, product.compare_at_price, ctx.currency);
   const prompt = briefPrompt({
     brand: ctx.kit,
-    campaign: ctx.campaign,
+    run: ctx.run,
     product: {
       title: product.title,
       type: product.product_type,
@@ -328,12 +280,8 @@ async function writeForProduct(
   if (!kept.length) return fail(`Couldn't write briefs for ${product.title}.`);
 
   // A new set replaces the product's proposed briefs; Add angle joins them.
-  // A run's set number is per product across runs (spec §2.4).
-  const setNo = (input.angle || isRun) && proposed.length
-    ? proposed[0].set_no
-    : isRun
-      ? (await highestSetNo(supabase, product.id)) + 1
-      : Math.max(0, ...approved.map((b) => b.set_no)) + 1;
+  // The set number is per product across runs (spec §2.4).
+  const setNo = proposed.length ? proposed[0].set_no : (await highestSetNo(supabase, product.id)) + 1;
   if (!input.angle && proposed.length) {
     const { error } = await supabase
       .from("briefs")
@@ -346,7 +294,8 @@ async function writeForProduct(
     .from("briefs")
     .insert(
       kept.map((d) => ({
-        ...(isRun ? { run_id: ctx.subject.id, brand_id: ctx.campaign.brandId } : { campaign_id: ctx.campaign.id }),
+        run_id: ctx.run.id,
+        brand_id: ctx.run.brandId,
         product_id: product.id,
         angle: d.angle,
         headline: d.headline.trim(),

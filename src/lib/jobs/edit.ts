@@ -41,7 +41,7 @@ export const EDIT_REFUSALS = {
 export async function startEdit(supabase: Supabase, req: EditRequest): Promise<EditResult> {
   const { data: ad } = await supabase
     .from("ads")
-    .select("id, campaign_id, brand_id, status, current_version_id, approved_version_id, rejected_at, ad_versions!ads_current_version_id_fkey(brief_snapshot)")
+    .select("id, brand_id, status, current_version_id, approved_version_id, rejected_at, ad_versions!ads_current_version_id_fkey(brief_snapshot)")
     .eq("id", req.adId)
     .maybeSingle();
   if (!ad) return { ok: false, error: EDIT_REFUSALS.notFound };
@@ -70,7 +70,7 @@ export async function startEdit(supabase: Supabase, req: EditRequest): Promise<E
 
   const { data: feedback, error: feedbackError } = await supabase
     .from("feedback")
-    .insert({ ad_id: ad.id, campaign_id: ad.campaign_id, brand_id: ad.brand_id, text: req.feedback.text, route: req.feedback.route ?? "edit", source: req.feedback.source })
+    .insert({ ad_id: ad.id, brand_id: ad.brand_id, text: req.feedback.text, route: req.feedback.route ?? "edit", source: req.feedback.source })
     .select("id")
     .single();
   if (feedbackError) console.error("[edit] feedback insert failed", feedbackError);

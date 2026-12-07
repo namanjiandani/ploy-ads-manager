@@ -45,11 +45,9 @@ export type SetupProduct = {
   tags: string[];
   bestseller: boolean;
   isNew: boolean;
-  /** The newest other campaign this product is in, for the "In <campaign>" badge. */
-  usedIn: string | null;
 };
 
-/** The new-campaign screen's catalog re-read (spec §1.4a, R7 D6). */
+/** The Products tab's catalog re-read (spec §1.4a, R7 D6). */
 export type CatalogCheck =
   | { status: "fresh"; syncedAt: string }
   | {

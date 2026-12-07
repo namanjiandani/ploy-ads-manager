@@ -5,7 +5,6 @@ import { archiveNote, listNotes } from "@/app/brands/[brandId]/note-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { NoteRow } from "@/lib/notes/notes";
-import { noteLabel } from "./feedback-cards";
 
 /**
  * Brand notes (spec §2.3, R10 D6): every active standing note, all brand-wide,
@@ -101,4 +100,9 @@ export function NotesList({
       <p className="text-xs text-muted-foreground">Notes apply to new briefs and images. Existing ads stay as they are.</p>
     </div>
   );
+}
+
+/** A note as the list shows it: a rule as written, an avoid note as Never say "grip". */
+function noteLabel(kind: "avoid" | "rule", text: string): string {
+  return kind === "avoid" ? `Never say \u201c${text}\u201d` : text;
 }
