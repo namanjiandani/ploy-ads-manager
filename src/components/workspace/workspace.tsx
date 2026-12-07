@@ -101,7 +101,18 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
             </div>
           )}
           {approved && url.view === "products" && url.product && (
-            <ProductPage productId={url.product} onBack={() => url.go({ product: null, create: false, filter: null })} onOpenAd={(ad) => url.go({ ad })} />
+            <ProductPage
+              key={url.product}
+              brandId={brand.id}
+              productId={url.product}
+              create={url.create}
+              filter={url.filter}
+              onFilter={(filter) => url.go({ filter }, "replace")}
+              onCreate={(create) => url.go({ create }, create ? "push" : "replace")}
+              onBack={() => url.go({ product: null, create: false, filter: null })}
+              onOpenAd={(ad) => url.go({ ad })}
+              onManage={() => url.go({ view: "kit", product: null, create: false, filter: null })}
+            />
           )}
           {approved && url.view === "ads" && (
             <AdsTab brandId={brand.id} onOpenAd={(ad) => url.go({ ad })} onCreate={(id) => url.go({ view: "products", product: id, create: true, filter: null })} />

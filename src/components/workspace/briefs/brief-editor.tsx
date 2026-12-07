@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import type { EditorSubject } from "@/app/brands/[brandId]/brief-actions";
 import type { EditorBrief, EditorData, EditorProduct } from "@/lib/briefs/editor-types";
 import {
   ANGLE_LABELS,
@@ -64,7 +65,7 @@ const SAVE_DELAY_MS = 600;
  */
 export function BriefEditor({
   brandId,
-  campaignId,
+  subject,
   productIds,
   failed: failedInfo,
   busy,
@@ -74,9 +75,11 @@ export function BriefEditor({
   onRetried,
   onGenerate,
   onCancel,
+  embedded = false,
 }: {
   brandId: string;
-  campaignId: string;
+  /** The run (or, until #165, the campaign id) whose briefs these are. */
+  subject: EditorSubject;
   /** Only these products (just added to the campaign, R9 D8); undefined shows every product with waiting briefs. */
   productIds?: string[];
   /** Products whose brief writing failed (from the writeBriefs output), and the count it asked for. */
@@ -91,7 +94,10 @@ export function BriefEditor({
   /** A Retry wrote briefs for a product that had failed. */
   onRetried: (productId: string, retried: { angles: Angle[]; briefIds: string[] }) => void;
   onGenerate: () => void;
-  onCancel: () => void;
+  /** Left out when no approval waits (a run the agent hasn't asked about yet): no Cancel button. */
+  onCancel?: () => void;
+  /** On the product page (R10): no heading or page padding, and the totals bar is a card. */
+  embedded?: boolean;
 }) {
   const [data, setData] = useState<EditorData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -111,7 +117,7 @@ export function BriefEditor({
   const scope = useRef(productIds);
   useEffect(() => {
     let cancelled = false;
-    void loadBriefEditor(brandId, campaignId).then((res) => {
+    void loadBriefEditor(brandId, subject).then((res) => {
       if (cancelled) return;
       if (!res.ok) {
         setLoadError(res.error);
@@ -132,7 +138,8 @@ export function BriefEditor({
     return () => {
       cancelled = true;
     };
-  }, [brandId, campaignId, reload]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the caller
+  }, [brandId, reload]);
 
   // --- debounced saves ------------------------------------------------------
   const pending = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; patch: Patch }>());
@@ -220,7 +227,7 @@ export function BriefEditor({
   const add = async (productId: string, angle: Angle) => {
     setAdding((a) => ({ ...a, [productId]: angle }));
     setGroupErrors((e) => ({ ...e, [productId]: undefined }));
-    const res = await addAngle(brandId, campaignId, productId, angle);
+    const res = await addAngle(brandId, subject, productId, angle);
     setAdding((a) => ({ ...a, [productId]: undefined }));
     if (!res.ok) {
       setGroupErrors((e) => ({ ...e, [productId]: res.error }));
@@ -261,7 +268,7 @@ export function BriefEditor({
   /** Write my own (R9 D5): an empty brief with the picked angle. */
   const writeOwn = async (productId: string, angle: Angle) => {
     setGroupErrors((e) => ({ ...e, [productId]: undefined }));
-    const res = await writeOwnBrief(brandId, campaignId, productId, angle).catch(() => ({
+    const res = await writeOwnBrief(brandId, subject, productId, angle).catch(() => ({
       ok: false as const,
       error: "Couldn't add the brief. Try again.",
     }));
@@ -275,7 +282,7 @@ export function BriefEditor({
   const retry = async (productId: string) => {
     setRetrying((r) => ({ ...r, [productId]: true }));
     setGroupErrors((e) => ({ ...e, [productId]: undefined }));
-    const res = await retryProductBriefs(brandId, campaignId, productId, failedInfo.perProduct);
+    const res = await retryProductBriefs(brandId, subject, productId, failedInfo.perProduct);
     setRetrying((r) => ({ ...r, [productId]: false }));
     if (!res.ok) {
       setGroupErrors((e) => ({ ...e, [productId]: res.error }));
@@ -368,14 +375,14 @@ export function BriefEditor({
         }
       }}
     >
-      <div className="mx-auto w-full max-w-5xl flex-1 space-y-8 p-4 sm:p-8">
-        <div className="space-y-1">
+      <div className={embedded ? "flex-1 space-y-6" : "mx-auto w-full max-w-5xl flex-1 space-y-8 p-4 sm:p-8"}>
+        {!embedded && <div className="space-y-1">
           <p className="eyebrow">Step 2 of 3 · Your input · {data.campaign.name}</p>
           <h1 className="text-xl font-semibold tracking-tight">Check the briefs, then Generate</h1>
           <p className="text-sm text-muted-foreground">
             One ad per brief. Edits save as you type{data.campaign.offer ? `. Offer: ${data.campaign.offer}` : ""}.
           </p>
-        </div>
+        </div>}
 
         {visible.map((p) => (
           <ProductGroup
@@ -400,8 +407,8 @@ export function BriefEditor({
         ))}
       </div>
 
-      <div className="sticky bottom-0 border-t bg-card/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-3 p-3 sm:px-8">
+      <div className={embedded ? "sticky bottom-0 mt-4 rounded-xl border bg-card/95 backdrop-blur" : "sticky bottom-0 border-t bg-card/95 backdrop-blur"}>
+        <div className={embedded ? "flex flex-wrap items-center gap-3 p-3" : "mx-auto flex w-full max-w-5xl flex-wrap items-center gap-3 p-3 sm:px-8"}>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">
               {count} ad{count === 1 ? "" : "s"} · about {TYPICAL_AD_SECONDS} s · about ${cost.toFixed(2)}
@@ -414,11 +421,13 @@ export function BriefEditor({
               </p>
             ) : null}
           </div>
-          <Button variant="outline" onClick={onCancel} disabled={busy}>
-            Cancel
-          </Button>
+          {onCancel && (
+            <Button variant="outline" onClick={onCancel} disabled={busy}>
+              Cancel
+            </Button>
+          )}
           <Button size="pill" onClick={() => void generate()} disabled={!canGenerate}>
-            Generate
+            {embedded ? `Generate ${count} ad${count === 1 ? "" : "s"}` : "Generate"}
             <Kbd className="hidden bg-background/15 text-background sm:inline-flex">⌘↵</Kbd>
           </Button>
         </div>

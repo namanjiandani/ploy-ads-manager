@@ -255,9 +255,11 @@ a "2 runs waiting" switcher lists the others.
 - **The run session** shows the conversation: the user's first message, the
   agent's summary of what it wrote, and any later "make the gift one
   punchier" turns, which rewrite briefs in place (the changed card is
-  highlighted). Generate and Cancel answer the session's waiting approval.
-  After Generate the session says what started and closes to a one-line
-  summary above that run's ads.
+  highlighted: #176, not built yet). Generate and Cancel answer the session's waiting approval.
+  After Generate the review closes: the run's ads render under its label
+  (below). Cancel with nothing more said leaves the run in review; Generate
+  still works without a waiting approval, and Cancel shows only while one
+  waits.
 
 | Case | Behaviour |
 |---|---|
@@ -864,10 +866,11 @@ There are two kinds of chat, each a row in `chats` (§3.2):
   `{ chatId, message }`.
 
 **`startRun(input)`** (server action): `{ brandId, productId, artifactId?,
-parentRunId?, settings?, referenceImageUrl?, excludeAngles? }`, where
-`settings` is the shared run settings (`goalPreset, goal, offer, ideasCount,
-preferredAngles, rules`). Without `settings` the run copies the parent run's,
-else the artifact's, else the defaults. It checks the kit is confirmed, the
+parentRunId?, settings?, referenceImageUrl?, excludeAngles?, ideasCount? }`,
+where `settings` is the shared run settings (`goalPreset, goal, offer,
+ideasCount, preferredAngles, rules`). Without `settings` the run copies the
+parent run's, else the artifact's, else the defaults; `ideasCount` alone
+overrides the variations of what it copies (Make another: 1). It checks the kit is confirmed, the
 product is the brand's and the reference photo is one of the product's, inserts
 `ad_runs` (`status = 'briefing'`) and its chat, and returns `{ runId, chatId }`.
 The browser then sends the first message to the session: the user's text,

@@ -1318,3 +1318,17 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - The old picker sheet and product search stay until #165 deletes them with the campaign code.
 - **Why:** R10 D4, D9; spec §1.4a, §1.4b.
 - **Tested** in the running app: loopycases shows Sand Dollar "3 to review" first and White Opal "Briefs waiting for you"; allbirds (no ads) shows Suggested to start open with its 2 saved picks; selecting 2 socks with the "Holiday Sale…" artifact created 2 runs with the artifact's offer, both cards moved to the top with "Writing briefs…" and then "Briefs waiting for you" (3 briefs each); the Ads tab's Create ad sheet searched "slipper" and landed on `?product=…&create=1`; a search survived opening a product and Back; the header read "Checked 8 hours ago". No images generated.
+
+## 2026-12-07: R10-9 as built (#163)
+- **Decision:**
+  - The product page is four parts: header, composer, run review and ads by run. The run review and the ad drawer share one chat panel (`SessionPanel`, `useSession`): parts are drawn by tool name, so both kinds of session use it.
+  - Pause 2 for a run mirrors the legacy chat: answer the approval in the chat when it's the newest message, else the server action and read the saved chat back. With no approval waiting (after Cancel) Generate still works through the server action; Cancel is hidden then.
+  - The brief editor is reused as is with `subject: { runId }` and an `embedded` look; it reloads (keyed) after each `writeBriefs` or `reviseBriefs` output rather than patching cards.
+  - A run's first message is sent from its panel one tick after mount, because `useChat` stops the chat on unmount and React's StrictMode double mount aborted the request (found in testing).
+  - `startRun` takes an optional `ideasCount` that overrides the copied settings, for Make another's 1 variation. Spec §4.1 updated.
+  - Make another and More angles exclude every angle this product's ads have used (all runs), not only the parent run's.
+  - After Generate the run review closes and the ads show under the run label; the run session isn't shown again on the page (spec §1.5 said it closes to a one-line summary). The session stays saved; the ad drawer's per-ad session is where later changes go. Spec §1.5 updated.
+  - Highlighting the cards a revise changed is not built: #176.
+  - Download approved uses the brand zip with the product's ad ids; that route still filters by campaign, so run ads are missing from it until #164 moves the zip to `ads.brand_id`.
+- **Why:** R10 D1, D2, D4; spec §1.5, §1.6, §2.4.
+- **Tested** in the running app on loopycases.com, Sand Dollar Checkered: Approve → Undo toast, counts and Download approved (1); Reject → toast with Make another → a 1-variation run with the 3 used angles excluded and the parent run set; the composer with the "Everyday cases" artifact → briefs streamed into the panel; "Make the feature headline punchier and shorter." in the session → reviseBriefs, the card showed "Sand Dollar. Matte."; removed 2 briefs, Generate 1 ad → the ad rendered under "Run · Everyday cases · Dec 7"; More angles → lifestyle and gift only; Cancel → the agent asked what to change and Cancel hid; Save as artifact → saved with preferred angles lifestyle, gift and 2 variations (archived after); Discard run; "2 runs waiting" switcher swapped runs. 1 image.

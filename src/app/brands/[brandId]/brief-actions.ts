@@ -2,7 +2,8 @@
 
 // Server actions of the brief editor (pause 2, spec §1.5). They run as the
 // visitor, so RLS applies. Edits only touch `proposed` briefs: approved ones
-// are a snapshot of what was generated.
+// are a snapshot of what was generated. The editor works on a run
+// (`{ runId }`, R10 D1) or, until #165, a campaign id.
 import { z } from "zod";
 import { loadChat, saveMessages } from "@/lib/chat/store";
 import type { ChatUIMessage } from "@/lib/chat/tools";
@@ -21,18 +22,26 @@ import { createClient } from "@/lib/supabase/server";
 type Fail = { ok: false; error: string };
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
+/** A run, or a campaign id (legacy, until #165). */
+export type EditorSubject = string | { runId: string };
+
+function subjectColumn(subject: EditorSubject): ["run_id" | "campaign_id", string] {
+  return typeof subject === "string" ? ["campaign_id", subject] : ["run_id", subject.runId];
+}
+
 const BRIEF_COLUMNS = "id, product_id, angle, headline, cta, show_price, scene, reference_image_url, status" as const;
 
-export async function loadBriefEditor(brandId: string, campaignId: string): Promise<{ ok: true; data: EditorData } | Fail> {
+export async function loadBriefEditor(brandId: string, subject: EditorSubject): Promise<{ ok: true; data: EditorData } | Fail> {
   const supabase = await createClient();
-  const ctx = await loadBriefContext(supabase, campaignId);
-  if (!ctx || ctx.campaign.brandId !== brandId) return { ok: false, error: "Campaign not found." };
+  const ctx = await loadBriefContext(supabase, subject);
+  if (!ctx || ctx.campaign.brandId !== brandId) return { ok: false, error: "Not found." };
+  const [column, id] = subjectColumn(subject);
 
   const [{ data: briefs, error }, usedToday] = await Promise.all([
     supabase
       .from("briefs")
       .select(BRIEF_COLUMNS)
-      .eq("campaign_id", campaignId)
+      .eq(column, id)
       .in("status", ["proposed", "approved"])
       .order("created_at")
       .order("id"),
@@ -95,15 +104,16 @@ export async function removeBrief(briefId: string): Promise<{ ok: true } | Fail>
   const supabase = await createClient();
   const { data: brief } = await supabase
     .from("briefs")
-    .select("campaign_id, product_id")
+    .select("campaign_id, run_id, product_id")
     .eq("id", briefId)
     .eq("status", "proposed")
     .maybeSingle();
   if (!brief) return { ok: false, error: "This brief can't be removed any more." };
+  const [column, id] = subjectColumn(brief.run_id ? { runId: brief.run_id } : brief.campaign_id!);
   const { count } = await supabase
     .from("briefs")
     .select("id", { count: "exact", head: true })
-    .eq("campaign_id", brief.campaign_id!)
+    .eq(column, id)
     .eq("product_id", brief.product_id)
     .eq("status", "proposed");
   if ((count ?? 0) <= 1) return { ok: false, error: "Each product keeps at least one brief." };
@@ -115,13 +125,13 @@ export async function removeBrief(briefId: string): Promise<{ ok: true } | Fail>
 /** Add angle: the briefs model writes one brief with this angle for the product. */
 export async function addAngle(
   brandId: string,
-  campaignId: string,
+  subject: EditorSubject,
   productId: string,
   angle: Angle,
 ): Promise<{ ok: true; brief: EditorBrief } | Fail> {
   if (!ANGLES.includes(angle)) return { ok: false, error: "Unknown angle." };
   const supabase = await createClient();
-  const result = await writeBriefs(supabase, brandId, { campaignId, productIds: [productId], angle });
+  const result = await writeBriefs(supabase, brandId, { campaignId: subject, productIds: [productId], angle });
   const product = result.perProduct[0];
   if (!result.ok || !product || product.error || !result.briefIds.length) {
     return { ok: false, error: product?.error ?? result.error ?? "Couldn't write that brief. Try again." };
@@ -159,20 +169,22 @@ export async function rewriteOneBrief(brandId: string, briefId: string): Promise
   const supabase = await createClient();
   const { data: brief } = await supabase
     .from("briefs")
-    .select(`${BRIEF_COLUMNS}, campaign_id, campaigns(brand_id)`)
+    .select(`${BRIEF_COLUMNS}, campaign_id, run_id, brand_id, campaigns(brand_id)`)
     .eq("id", briefId)
     .eq("status", "proposed")
     .maybeSingle();
-  if (!brief || brief.campaigns?.brand_id !== brandId) return { ok: false, error: "This brief can't be rewritten any more." };
+  if (!brief || (brief.brand_id ?? brief.campaigns?.brand_id) !== brandId) return { ok: false, error: "This brief can't be rewritten any more." };
+  const subject: EditorSubject = brief.run_id ? { runId: brief.run_id } : brief.campaign_id!;
+  const [column, id] = subjectColumn(subject);
   const { data: siblings } = await supabase
     .from("briefs")
     .select("scene")
-    .eq("campaign_id", brief.campaign_id!)
+    .eq(column, id)
     .eq("product_id", brief.product_id)
     .eq("status", "proposed")
     .neq("id", briefId);
   const result = await rewriteBrief(supabase, {
-    subject: brief.campaign_id!,
+    subject,
     productId: brief.product_id,
     current: brief,
     feedback: "Write a fresh version of this brief with the same angle: a new headline, CTA and scene.",
@@ -199,21 +211,22 @@ export async function rewriteOneBrief(brandId: string, briefId: string): Promise
  */
 export async function writeOwnBrief(
   brandId: string,
-  campaignId: string,
+  subject: EditorSubject,
   productId: string,
   angle: Angle,
 ): Promise<{ ok: true; brief: EditorBrief } | Fail> {
   const supabase = await createClient();
-  const ctx = await loadBriefContext(supabase, campaignId);
+  const ctx = await loadBriefContext(supabase, subject);
   const product = ctx?.products.find((p) => p.id === productId);
-  if (!ctx || ctx.campaign.brandId !== brandId || !product) return { ok: false, error: "That product isn't in this campaign." };
+  if (!ctx || ctx.campaign.brandId !== brandId || !product) return { ok: false, error: "That product isn't in this run." };
   const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
-  if (!allowed.includes(angle)) return { ok: false, error: "That angle isn't allowed for this campaign." };
+  if (!allowed.includes(angle)) return { ok: false, error: "That angle needs an offer or proof points this run doesn't have." };
+  const [column, id] = subjectColumn(subject);
 
   const { data: existing } = await supabase
     .from("briefs")
     .select("angle, status, set_no, reference_image_url")
-    .eq("campaign_id", campaignId)
+    .eq(column, id)
     .eq("product_id", productId)
     .in("status", ["proposed", "approved"]);
   const proposed = (existing ?? []).filter((b) => b.status === "proposed");
@@ -224,7 +237,7 @@ export async function writeOwnBrief(
   const { data, error } = await supabase
     .from("briefs")
     .insert({
-      campaign_id: campaignId,
+      ...(typeof subject === "string" ? { campaign_id: subject } : { run_id: subject.runId, brand_id: brandId }),
       product_id: productId,
       angle,
       headline: "",
@@ -251,17 +264,19 @@ export async function writeOwnBrief(
  */
 export async function retryProductBriefs(
   brandId: string,
-  campaignId: string,
+  subject: EditorSubject,
   productId: string,
   perProduct?: number,
 ): Promise<{ ok: true; briefs: EditorBrief[]; angles: Angle[]; briefIds: string[] } | Fail> {
   const supabase = await createClient();
-  const result = await writeBriefs(supabase, brandId, { campaignId, productIds: [productId], perProduct });
+  const result = await writeBriefs(supabase, brandId, { campaignId: subject, productIds: [productId], perProduct });
   const product: ProductResult | undefined = result.perProduct[0];
   if (!result.ok || !product || product.error) {
     return { ok: false, error: product?.error ?? result.error ?? "Couldn't write briefs. Try again." };
   }
-  try {
+  // The legacy brand chat keeps the writeBriefs result; a run session reads the briefs from its state.
+  if (typeof subject === "string") try {
+    const campaignId = subject;
     const chat = await loadChat(supabase, brandId);
     const { changed } = chat
       ? markProductRetried(chat.messages, campaignId, productId, { angles: product.angles, briefIds: result.briefIds })
