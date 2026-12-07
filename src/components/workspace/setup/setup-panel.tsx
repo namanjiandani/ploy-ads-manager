@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { confirmSetup, loadSetup, refreshAvailability, syncCatalogIfStale } from "@/app/brands/[brandId]/setup-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -111,6 +111,12 @@ function SetupForm({
   // R7 D2: the brand is checked once, on the first campaign. A later one
   // never shows the kit's fields.
   const editingBrand = mode === "brand_and_campaign";
+  // The products the screen may show before the user searches: chat's picks
+  // and what Suggest would add. Their stock and price are checked on open.
+  const watchedIds = useMemo(
+    () => [...new Set([...data.campaign.products, ...data.suggestions].map((p) => p.product_id))],
+    [data.campaign.products, data.suggestions],
+  );
   const [saving, startSaving] = useTransition();
   const [saveError, setSaveError] = useState<string | null>(null);
   // R7 D6: a new campaign re-reads a catalog older than 24 h, after the
@@ -124,10 +130,7 @@ function SetupForm({
   useEffect(() => {
     if (editingBrand) return;
     let cancelled = false;
-    void syncCatalogIfStale(
-      data.brandId,
-      data.campaign.products.map((p) => p.product_id),
-    )
+    void syncCatalogIfStale(data.brandId, watchedIds)
       .catch(() => ({ status: "failed" as const, syncedAt: data.catalogSyncedAt }))
       .then((res) => {
         if (cancelled) return;
@@ -140,7 +143,7 @@ function SetupForm({
     return () => {
       cancelled = true;
     };
-  }, [editingBrand, data.brandId, data.campaign.products, data.catalogSyncedAt]);
+  }, [editingBrand, data.brandId, watchedIds, data.catalogSyncedAt]);
   const catalogNote = editingBrand
     ? undefined
     : catalog.status === "checking"
@@ -154,10 +157,7 @@ function SetupForm({
   // A suggested product may have sold out since research (spec §1.4).
   useEffect(() => {
     let cancelled = false;
-    void refreshAvailability(
-      data.brandId,
-      data.campaign.products.map((p) => p.product_id),
-    ).then((checked) => {
+    void refreshAvailability(data.brandId, watchedIds).then((checked) => {
       if (cancelled || !checked.length) return;
       setProducts((prev) => {
         const next = new Map(prev);
@@ -171,7 +171,7 @@ function SetupForm({
     return () => {
       cancelled = true;
     };
-  }, [data.brandId, data.campaign.products]);
+  }, [data.brandId, watchedIds]);
 
   const campaignErrors = {
     name: campaign.name.trim() ? undefined : "Give the campaign a name.",
@@ -254,6 +254,8 @@ function SetupForm({
             onChange={setCampaign}
             products={products}
             rankedIds={data.rankedIds}
+            suggestions={data.suggestions}
+            focusSearch={!editingBrand}
             currency={data.currency}
             errors={campaignErrors}
             catalogNote={catalogNote}

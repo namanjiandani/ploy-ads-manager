@@ -15,6 +15,7 @@ import type { ChatUIMessage } from "@/lib/chat/tools";
 import { fallbackReason, rankCandidates } from "@/lib/research/candidates";
 import { imageSize } from "@/lib/research/logo";
 import { LIMITS } from "@/lib/config";
+import { isGiftCard, isSmallPhoto } from "@/lib/products/suitability";
 import { FIRECRAWL_SKIPPED } from "@/lib/research/steps";
 import {
   ConfirmInput,
@@ -42,12 +43,18 @@ type ProductRow = Pick<
 >;
 
 /**
- * Everything the setup screen shows, read fresh from the database. The first
- * campaign starts from research's 3 picks; a later one (campaign-only mode,
- * spec §2.4) gets fresh picks that leave out the last campaign's products
- * where the catalog allows.
+ * Everything the setup screen shows, read fresh from the database. Products
+ * start empty, or with the ones chat named (`preselectIds`), never with our
+ * picks (R9 D1: intent first). Our picks wait behind "Suggest products for
+ * me": research's 3 on the first campaign; on a later one (campaign-only
+ * mode, spec §2.4), picks that leave out the last campaign's products where
+ * the catalog allows. Both vary product types.
  */
-export async function loadSetup(brandId: string, mode: SetupMode = "brand_and_campaign"): Promise<{ ok: true; data: SetupData } | Fail> {
+export async function loadSetup(
+  brandId: string,
+  mode: SetupMode = "brand_and_campaign",
+  preselectIds: string[] = [],
+): Promise<{ ok: true; data: SetupData } | Fail> {
   const supabase = await createClient();
   const [{ data: brand }, products, { data: campaigns }] = await Promise.all([
     supabase
@@ -73,15 +80,17 @@ export async function loadSetup(brandId: string, mode: SetupMode = "brand_and_ca
   );
   const rankedRows = rankCandidates(products);
   const ranked = rankedRows.map((p) => p.id);
-  const lastCampaign = campaigns?.[0];
-  // Research always leaves 3 picks; "Fill it in myself" leaves none, so start
-  // from the top of the ranked list then.
-  const picks: CampaignDraft["products"] =
-    mode === "campaign_only" && lastCampaign
-      ? freshPicks(suggested, rankedRows, new Set(lastCampaign.campaign_products.map((cp) => cp.product_id)), brand.currency)
-      : suggested.length
-        ? suggested.map((s) => ({ product_id: s.product_id, reason: s.reason }))
-        : ranked.slice(0, LIMITS.productsPerCampaign.suggested).map((id) => ({ product_id: id, reason: null }));
+  const lastCampaign = mode === "campaign_only" ? campaigns?.[0] : undefined;
+  const suggestions = suggestPicks(
+    suggested,
+    rankedRows,
+    new Set(lastCampaign?.campaign_products.map((cp) => cp.product_id) ?? []),
+    brand.currency,
+  );
+  const preselected = [...new Set(preselectIds)]
+    .filter((id) => byId.has(id))
+    .slice(0, LIMITS.productsPerCampaign.max)
+    .map((product_id) => ({ product_id, reason: null }));
 
   const name = kit?.name?.trim() || brand.domain;
   const month = new Date().toLocaleString("en-US", { month: "long", timeZone: "UTC" });
@@ -99,14 +108,17 @@ export async function loadSetup(brandId: string, mode: SetupMode = "brand_and_ca
       kit: kitDraftFrom(kit),
       provenance: (isObject(kit?.provenance) ? kit.provenance : {}) as Provenance,
       setAside: (Array.isArray(kit?.set_aside) ? kit.set_aside : []) as SetAsideItem[],
-      products: products.map(toSetupProduct),
+      // Gift cards never reach the screen (R9 D3).
+      products: products.filter((p) => !isGiftCard(p)).map(toSetupProduct),
       rankedIds: ranked,
+      suggestions,
       campaign: {
         id: crypto.randomUUID(),
         name: campaignName,
         goal: "",
         offer: { text: "", code: "", ends_at: "" },
-        products: picks,
+        products: preselected,
+        ideasPerProduct: LIMITS.briefsPerProduct.default,
       },
       firecrawlSkipped: brand.research_warnings.includes(FIRECRAWL_SKIPPED),
       catalogSyncedAt: brand.catalog_synced_at,
@@ -289,6 +301,7 @@ export async function confirmSetup(raw: ConfirmInput): Promise<{ ok: true; campa
     brand_id: input.brandId,
     name: input.campaign.name,
     goal: input.campaign.goal || null,
+    ideas_per_product: input.campaign.ideasPerProduct,
     offer: offer.text
       ? ({ text: offer.text, ...(offer.code ? { code: offer.code } : {}), ...(offer.ends_at ? { ends_at: offer.ends_at } : {}) } as Json)
       : null,
@@ -362,25 +375,41 @@ async function closeSetupCalls(supabase: Supabase, brandId: string, campaignId: 
 // --- helpers ----------------------------------------------------------------
 
 /**
- * Picks for a later campaign (spec §2.4): research's picks that weren't in
- * the last campaign (they keep the research model's reason), then the best
- * of research's ranking that wasn't either (reason written in code). Only if
- * the catalog runs out does a product from the last campaign come back.
+ * "Suggest products for me" (R9 D1): research's picks that weren't in the
+ * last campaign (they keep the research model's reason), then the best of
+ * research's ranking that wasn't either (reason written in code). A first
+ * pass takes one per product type. Only if the catalog runs out does a
+ * product from the last campaign come back. `last` is empty on the first
+ * campaign.
  */
-function freshPicks(
+function suggestPicks(
   suggested: SuggestedProduct[],
   ranked: ProductRow[],
   last: Set<string>,
   currency: string | null,
 ): CampaignDraft["products"] {
+  const byId = new Map(ranked.map((p) => [p.id, p]));
+  // Every candidate in order of preference, with its reason.
+  const order: { p: ProductRow; reason: string }[] = [
+    ...suggested.filter((s) => !last.has(s.product_id) && byId.has(s.product_id)).map((s) => ({ p: byId.get(s.product_id)!, reason: s.reason })),
+    ...ranked.filter((p) => !last.has(p.id)).map((p) => ({ p, reason: fallbackReason(p, currency) })),
+    ...ranked.map((p) => ({ p, reason: fallbackReason(p, currency) })),
+  ];
   const out: CampaignDraft["products"] = [];
-  const add = (product_id: string, reason: string | null) => {
-    if (out.length < LIMITS.productsPerCampaign.suggested && !out.some((p) => p.product_id === product_id)) out.push({ product_id, reason });
+  const types = new Set<string>();
+  const take = (varied: boolean) => {
+    for (const { p, reason } of order) {
+      if (out.length >= LIMITS.productsPerCampaign.suggested) return;
+      if (out.some((o) => o.product_id === p.id)) continue;
+      // R9 D1: first pass, one per product type, so 3 picks aren't 3 of a kind.
+      const type = p.product_type?.trim().toLowerCase() || p.id;
+      if (varied && types.has(type)) continue;
+      types.add(type);
+      out.push({ product_id: p.id, reason });
+    }
   };
-  const available = new Set(ranked.map((p) => p.id));
-  for (const s of suggested) if (!last.has(s.product_id) && available.has(s.product_id)) add(s.product_id, s.reason);
-  for (const p of ranked) if (!last.has(p.id)) add(p.id, fallbackReason(p, currency));
-  for (const p of ranked) add(p.id, fallbackReason(p, currency));
+  take(true);
+  take(false);
   return out;
 }
 
@@ -412,6 +441,7 @@ function toSetupProduct(p: ProductRow): SetupProduct {
     compareAtPrice: p.compare_at_price,
     available: p.available,
     image: packshotUrl(p.images),
+    smallPhoto: isSmallPhoto(p),
   };
 }
 

@@ -41,6 +41,8 @@ export type SetupProduct = {
   compareAtPrice: number | null;
   available: boolean;
   image: string | null;
+  /** Largest photo under `LIMITS.smallPhotoPx`: pickable, with a warning (R9 D3). */
+  smallPhoto: boolean;
 };
 
 export type CampaignDraft = {
@@ -49,6 +51,8 @@ export type CampaignDraft = {
   goal: string;
   offer: { text: string; code: string; ends_at: string };
   products: { product_id: string; reason: string | null }[];
+  /** Briefs per product, 1–6 (R9 D5). Saved as `campaigns.ideas_per_product`. */
+  ideasPerProduct: number;
 };
 
 export type SetupData = {
@@ -62,6 +66,8 @@ export type SetupData = {
   products: SetupProduct[];
   /** Available products with a packshot, best first (research's ranking): swap suggestions come from here. */
   rankedIds: string[];
+  /** What "Suggest products for me" fills in (R9 D1): picks with a reason, varied by product type. */
+  suggestions: { product_id: string; reason: string | null }[];
   campaign: CampaignDraft;
   firecrawlSkipped: boolean;
   /** When the catalog was last read from the store (R7 D6). */
@@ -143,6 +149,7 @@ export const ConfirmInput = z.object({
       .array(z.object({ product_id: z.uuid(), reason: z.string().max(300).nullable() }))
       .min(LIMITS.productsPerCampaign.min)
       .max(LIMITS.productsPerCampaign.max),
+    ideasPerProduct: z.number().int().min(LIMITS.briefsPerProduct.min).max(LIMITS.briefsPerProduct.max),
   }),
 });
 export type ConfirmInput = z.infer<typeof ConfirmInput>;
