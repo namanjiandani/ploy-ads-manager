@@ -219,7 +219,7 @@ async function loadCampaigns(supabase: Supabase, brandId: string): Promise<Campa
   const { data, error } = await supabase
     .from("campaigns")
     .select(
-      "id, name, goal, offer, created_at, campaign_products(position, products(id, title)), briefs(product_id, angle, status), ads(status)",
+      "id, name, goal, offer, created_at, campaign_products(position, removed_at, products(id, title)), briefs(product_id, angle, status), ads(status)",
     )
     .eq("brand_id", brandId)
     .order("created_at", { ascending: false })
@@ -232,6 +232,8 @@ async function loadCampaigns(supabase: Supabase, brandId: string): Promise<Campa
     offer: (c.offer as { text?: string } | null)?.text ?? null,
     products: [...c.campaign_products]
       .sort((a, b) => a.position - b.position)
+      // R8 D5: a product removed from the campaign is left out.
+      .filter((cp) => !cp.removed_at)
       .flatMap((cp) => (cp.products ? [cp.products] : []))
       .map((p) => {
         const briefs = c.briefs.filter((b) => b.product_id === p.id);
@@ -251,7 +253,7 @@ async function loadCampaigns(supabase: Supabase, brandId: string): Promise<Campa
  * and its ads (spec §4.1: id, product, angle, headline, status).
  */
 async function loadOpenCampaign(supabase: Supabase, brandId: string, campaignId: string | null): Promise<OpenCampaignState | null> {
-  const base = supabase.from("campaigns").select("id, name, ads(id, status, approved_version_id, created_at, products(title), briefs(angle, headline))").eq("brand_id", brandId);
+  const base = supabase.from("campaigns").select("id, name, ads(id, status, approved_version_id, rejected_at, created_at, products(title), briefs(angle, headline))").eq("brand_id", brandId);
   const { data, error } = await (campaignId
     ? base.eq("id", campaignId).maybeSingle()
     : base.order("created_at", { ascending: false }).limit(1).maybeSingle());
@@ -269,6 +271,7 @@ async function loadOpenCampaign(supabase: Supabase, brandId: string, campaignId:
         headline: a.briefs?.headline ?? null,
         status: a.status,
         approved: !!a.approved_version_id,
+        rejected: !!a.rejected_at,
       })),
   };
 }

@@ -26,6 +26,7 @@ export type EditResult = { ok: true; jobId: string } | { ok: false; error: strin
 export const EDIT_REFUSALS = {
   notFound: "Ad not found.",
   approved: "This ad is approved. Unapprove it to make changes.",
+  rejected: "This ad is rejected. Restore it to make changes.",
   running: "This ad is already updating. Wait for it to finish.",
   noImage: "This ad has no image to edit yet.",
 } as const;
@@ -40,11 +41,12 @@ export const EDIT_REFUSALS = {
 export async function startEdit(supabase: Supabase, req: EditRequest): Promise<EditResult> {
   const { data: ad } = await supabase
     .from("ads")
-    .select("id, campaign_id, status, current_version_id, approved_version_id, ad_versions!ads_current_version_id_fkey(brief_snapshot)")
+    .select("id, campaign_id, status, current_version_id, approved_version_id, rejected_at, ad_versions!ads_current_version_id_fkey(brief_snapshot)")
     .eq("id", req.adId)
     .maybeSingle();
   if (!ad) return { ok: false, error: EDIT_REFUSALS.notFound };
   if (ad.approved_version_id) return { ok: false, error: EDIT_REFUSALS.approved };
+  if (ad.rejected_at) return { ok: false, error: EDIT_REFUSALS.rejected };
   if (ad.status !== "ready" && ad.status !== "failed") return { ok: false, error: EDIT_REFUSALS.running };
   if (!ad.current_version_id || !ad.ad_versions) return { ok: false, error: EDIT_REFUSALS.noImage };
 
@@ -61,6 +63,7 @@ export async function startEdit(supabase: Supabase, req: EditRequest): Promise<E
     .eq("id", ad.id)
     .in("status", ["ready", "failed"])
     .is("approved_version_id", null)
+    .is("rejected_at", null)
     .eq("current_version_id", ad.current_version_id)
     .select("id");
   if (!moved?.length) return { ok: false, error: EDIT_REFUSALS.running };

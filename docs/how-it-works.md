@@ -608,6 +608,110 @@ enabled once an ad is approved. "More for <product>" asks the
 agent for another set of briefs.
 
 
+## Reviewing: Reject and Restore
+An ad has a review state on top of its job status (R8 D1). Approved means
+`approved_version_id` is set. Rejected means `ads.rejected_at` is set.
+Anything else is still to review. The database refuses a row that is both
+rejected and approved.
+- `rejectAds(ids)` and `restoreAds(ids)` (`review-actions.ts`) take several
+  ids, so a sweep and its Undo are one call each.
+  - Reject only touches ready or failed ads that aren't approved, aren't
+    rejected already and have no job running. It returns the ids it changed,
+    so Undo restores exactly those.
+- **Approve, edit, regenerate, Restore version and Retry** refuse a rejected
+  ad ("Restore it first"). The job claims also filter on `rejected_at is
+  null`, so a reject racing an edit can't slip through.
+- **The older-kit offer** (R7 D4) skips rejected ads.
+- **The agent** sees rejected ads marked "rejected" in the open campaign's
+  list and in an attached ad. Its instructions say to leave them out of "all
+  the ads" and to point to Restore instead of editing them.
+- **Removed products:** `campaign_products.removed_at` marks a product
+  removed from a campaign (R8 D5). For now, the agent's campaign summary
+  leaves such products out, and the library returns `removedAt` per product.
+
+### Deciding from the grid
+The campaign page opens on **To review** (`ads-library.tsx`, R8 D2). The
+filters are To review · Approved · Rejected · All:
+- **To review** is every ad without a decision, including ones still drawing
+  or failed, since they still need you.
+- **All** leaves out rejected ads. Rejected ads only show under Rejected.
+- The header counts progress: "4 of 9 reviewed · 3 approved". Each product's
+  header says how many are approved, to review, drawing, failed and rejected.
+
+Each card has ✕ Reject and ✓ Approve in its bottom corner (`ad-card.tsx`).
+On a phone they're always there. With a mouse they appear on hover or when
+the card has keyboard focus. A failed ad only gets ✕, in the top corner. A
+rejected card is dimmed and shows Restore.
+
+A decided card leaves To review, so each decision shows a toast (sonner,
+mounted in the root layout):
+- **Approved**, with Undo (unapproves).
+- **Rejected**, with Undo (restores) and **Make another**. Make another sends
+  the agent "Make one more ad for <product> with an angle not tried yet." The
+  agent writes a brief, which waits for Generate like any other (R8 D8).
+
+### The handoff zip
+Both Download buttons (the campaign's and the Approved tab's) build the zip
+in `lib/approved-zip.ts` (R8 D7):
+- one folder per product, with each approved ad as `<angle>-v<n>.png`;
+- the brand zip puts those inside one folder per campaign;
+- `ads.csv` at the top, with one row per image: its path, campaign, product,
+  product URL, angle, headline, CTA, offer, offer code and approval time.
+
+The headline and CTA come from the approved version's own snapshot, so they
+match the picture. The CSV quotes commas, quotes and line breaks. It puts a
+`'` before a field starting with `=`, `+` or `@` so a spreadsheet shows it
+as text.
+
+### When a campaign is done
+`isCampaignDone` (`library-types.ts`, R8 D6) says a campaign is done when
+nothing is left to review and at least one ad is approved. It's worked out
+each time, never stored. The switcher then says "Done · 4 approved" instead
+of "3 to review · 2 approved". The campaign page shows a card with the
+approved ads per product, and three buttons: **Download (n)**, **Open in
+Approved** and **New campaign**.
+
+Briefs still waiting for Generate (for example after a cancelled Generate)
+don't block Done; the card says how many are waiting. Restore, or new ads
+from More, make the campaign not done again by themselves.
+
+### Reject the rest
+Once a product, or the campaign, has an approved ad, **Reject the rest (n)**
+appears (R8 D4):
+- for the campaign, on the campaign bar;
+- for one product, in its header's ⋯ menu.
+
+It rejects every ready or failed ad there with no decision yet, in one
+`rejectAds` call. Ads still drawing are left alone. The toast's Undo
+restores exactly those ads.
+
+### Removing a product from a campaign
+A product header's ⋯ menu has **Remove from campaign** (R8 D5). It's off for
+the last product. The dialog says what stays and what goes.
+`removeProductFromCampaign` (`review-actions.ts`):
+1. sets `campaign_products.removed_at`;
+2. discards the product's briefs still waiting for Generate;
+3. rejects its unapproved ads with the same timestamp, running ones included,
+   so a job that finishes later lands rejected.
+
+Approved ads stay approved, and stay in the zip and the Approved tab.
+`loadBriefContext` skips removed products, so More, the agent and the brief
+editor write nothing new for them. Undo, from the toast or from **Put back**
+on the removed section, clears `removed_at`. It restores the ads whose
+`rejected_at` matches it. Waiting briefs only come back from the toast.
+
+### Deciding in the drawer
+In a campaign, the drawer's footer has **Reject** and **Approve**, with
+their keys shown on the buttons (R8 D3):
+- **A** approves, **X** rejects, **U** undoes the last decision, **←/→**
+  move through the ads in the current filter ("3 of 9" in the header).
+- Keys are ignored while you type in a field, or with Cmd, Ctrl or Alt held.
+- After a decision, the drawer opens the next ready ad still to review, or
+  closes when none is left.
+- A rejected ad shows Restore, and its edits are locked.
+
+The Approved tab's drawer doesn't get these. It keeps Approve and Unapprove.
+
 ## Editing and versions
 Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`):
 a panel over the work panel on a computer (the chat stays live beside it), full screen on a phone. It shows the image large,

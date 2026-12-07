@@ -143,6 +143,14 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
   // The brand-level tabs show whenever no pause or agent step holds the panel.
   const showBrandTabs =
     kitApproved && (view.kind === "campaign" || view.kind === "notes" || view.kind === "kit" || view.kind === "approved");
+  // Opens the setup screen in campaign-only mode at once (spec §2.4).
+  const startNewCampaign = () => {
+    setNewCampaign(true);
+    setKitOverSetup(false);
+    setNotesOpen(false);
+    setTab("ads");
+  };
+
   const goToTab = (next: BrandTab) => {
     setNotesOpen(false);
     setTab("ads");
@@ -300,12 +308,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
             className="shrink-0"
             // Opens the setup screen in campaign-only mode at once (spec §2.4).
             disabled={!showBrandTabs && view.kind !== "campaign"}
-            onClick={() => {
-              setNewCampaign(true);
-              setKitOverSetup(false);
-              setNotesOpen(false);
-              setTab("ads");
-            }}
+            onClick={startNewCampaign}
           >
             <PlusIcon aria-hidden className="sm:hidden" />
             <span className="sr-only sm:not-sr-only">New campaign</span>
@@ -455,6 +458,8 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                   attachedId={attached?.id ?? null}
                   kitUpdatedAt={kit.updatedAt}
                   onBatchDone={(counts) => setBatchDone({ ...counts, at: chat.messages.length })}
+                  onOpenApproved={() => goToTab("approved")}
+                  onNewCampaign={startNewCampaign}
                   onFeedback={(ad, text) => {
                     // The drawer's Feedback box (spec §1.7, §2.2): sent with the ad attached.
                     setAttached(null);

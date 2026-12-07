@@ -879,3 +879,89 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - The secret key in server code for all reads and writes. It bypasses RLS everywhere and touches every query, where this touches one file.
   - Sharing one session (one refresh token) between browsers. Supabase revokes a refresh token family when a used token comes back, so browsers would sign each other out.
   - Signing in from the browser. The password would ship to the client.
+
+## 2026-12-07: R8-1 schema and Reject/Restore actions, as built (#118)
+- **Decision:**
+  - **Migration** `20261207025200_r8_review` adds:
+    - `ads.rejected_at`
+    - `campaign_products.removed_at`
+    - the check `ads_not_rejected_and_approved`
+    It was applied to production with the owner's OK.
+  - **Actions.** `rejectAds` and `restoreAds` take arrays (up to 200 ids) and return the ids they changed.
+  - **Guards.** Every path that changes an ad refuses a rejected one: approve, edit, regenerate, restore version and retry. The job claims also filter on `rejected_at is null`.
+  - The older-kit offer skips rejected ads.
+  - **The agent** is told which ads are rejected, and to point to Restore rather than edit them. Removed products leave its campaign summary.
+- **Why:** R8 D1, D5. Batch actions keep "Reject the rest" and its Undo to one request. Guarding in the claim, not only the pre-check, avoids a race with a running edit.
+- **Not tested end to end:** the test workspace has no rendered ads, so reject and restore were only typechecked. They're tested through the UI in #119.
+
+## 2026-12-07: R8-2 To review and deciding from the card, as built (#119)
+- **Decision:**
+  - **Filters** are To review · Approved · Rejected · All. To review is the default. It holds every ad with no decision, including running and failed ones. All leaves out rejected ads.
+  - **Progress:** the campaign header says "4 of 9 reviewed · 3 approved". Reviewed means approved or rejected. Product headers say "1 approved · 2 to review · 1 drawing · 1 rejected".
+  - **Card buttons:** ✕ and ✓ in the card's bottom corner. They're always shown on a touch screen. With a mouse they show on hover or keyboard focus (Tailwind's `pointer-fine:` variant). A failed ad gets only ✕, top right, clear of its Retry bar. A rejected card is dimmed and shows Restore.
+  - **Toasts:** Approve and Reject each show a toast with Undo, since the card leaves To review. The reject toast also has Make another (D8).
+  - **Library: sonner** for toasts, through a themed wrapper in `src/components/ui/sonner.tsx` (the shadcn pattern), mounted once in the root layout.
+- **Why:**
+  - R8 D1–D3, D8.
+  - Sonner is what shadcn/ui ships for toasts. It has an action and a cancel button per toast, which fit Undo and Make another. It's small and has no other dependencies.
+  - An approve toast wasn't in D1. It was added because the approved card disappears from the default view, and Undo makes that safe.
+- **Rejected:** writing our own toast (focus, stacking and timers are fiddly); Radix Toast (no shadcn wrapper in this repo, more setup).
+- **Not tested in the browser:** the test workspace has no rendered ads, and image generation wasn't run. Only the empty campaign page was checked.
+
+## 2026-12-07: R8-3 deciding in the drawer, as built (#120)
+- **Decision:**
+  - **Footer buttons:** the campaign drawer's footer has Reject and Approve, with their keys (X, A) printed on the buttons. A rejected ad shows a Rejected badge and Restore, and its headline, CTA, feedback and Retry are locked or hidden.
+  - **Keys:** A approves, X rejects, U undoes the last decision made, and ←/→ move within the current filter. The header shows "3 of 9" with ‹ › buttons.
+  - **When keys are ignored:** while typing in a field, with Cmd, Ctrl or Alt held, while an action for the ad is pending, and when the ad can't take that decision.
+  - **Auto-advance:** after a decision, the drawer opens the next ready ad still to review, in grid order and wrapping around. When none is left, it closes, and the grid shows "Nothing left to review".
+  - **Approved tab:** its drawer gets none of this. It keeps its own Approve and Unapprove.
+- **Why:** R8 D3, following Lightroom's flag-and-advance. The keys are printed rather than hidden, per the research's caution about surprising shortcuts.
+- **Not tested in the browser:** there are no rendered ads in the test workspace.
+
+## 2026-12-07: R8-4 Reject the rest, as built (#121)
+- **Decision:**
+  - **Where it shows:** "Reject the rest (n)" sits on the campaign bar, and in a new ⋯ menu on each product header. It only shows when that scope has an approved ad and something left to reject.
+  - **What it rejects:** ready or failed ads in the scope that have no decision. Running ads are left alone.
+  - **One call, one toast:** a single `rejectAds` call. The toast's Undo restores exactly the ids it returned.
+  - **No confirm dialog:** the action can be undone (NN/g).
+  - **The menu:** the ⋯ menu is hidden when it has nothing in it. #122 adds Remove from campaign to it.
+- **Why:** R8 D4. The count on the button says how many ads will move before you click.
+
+## 2026-12-07: R8-5 Remove product from campaign, as built (#122)
+- **Decision:**
+  - **Where:** the product header's ⋯ menu has **Remove from campaign**. It's disabled for the last product. A confirm dialog gives the counts: approved ads that stay, other ads that will be rejected, and that waiting briefs are discarded.
+  - **What it does** (`removeProductFromCampaign`): sets `removed_at`, discards the product's proposed briefs, and rejects its unapproved ads. Running ads are included: their job still finishes and the ad lands rejected. This needed no change to the job runner.
+  - **Undo** (toast, or **Put back** on the removed section later) clears `removed_at`. It restores the ads whose `rejected_at` equals `removed_at`, since both are written with the same timestamp, so Put back still works after a reload. Briefs only come back from the toast, which holds their ids.
+  - **Removed products get no new briefs.** `loadBriefContext` leaves them out, so More, the agent and the brief editor skip them. Their section says "Removed from this campaign" and has no More.
+  - **No transaction:** three updates, not one. Each is safe to repeat, and `removed_at` goes first.
+- **Why:** R8 D5. Matching on the timestamp avoids a column or table to remember what was rejected.
+- **Rejected:** a Postgres function for one transaction (needs a migration and a hosted push, for little gain at demo scale).
+- **Known gap:** an approved ad of a removed product, unapproved and then regenerated, fails with "product not found", because the brief context no longer lists the product. Put the product back first.
+
+## 2026-12-07: R8-6 Done state and summary card, as built (#123)
+- **Decision:**
+  - **When a campaign is done:** nothing is left to review (running and failed ads count as left), no briefs are waiting for Generate, and at least one ad is approved. `isCampaignDone` in `library-types.ts` decides it for both the switcher and the campaign page.
+  - **Waiting briefs count:** with them included, More makes a campaign not done as soon as its briefs are written, not only once they are generated.
+  - **Switcher label:** "Done · 4 approved", or "3 to review · 2 approved · 1 rendering". "2 briefs waiting" shows before any ad exists.
+  - **Done card:** sits above the filters. It shows the approved ads as thumbnails per product, with **Download (n)**, **Open in Approved** (switches to the brand's Approved tab) and **New campaign** (the same handler as the header's button, now `startNewCampaign` in `workspace.tsx`).
+- **Why:** R8 D6. Deriving it means nothing has to be kept in sync, and Restore, More or a new failure reopen the campaign by themselves.
+
+## 2026-12-07: R8-7 handoff zip, as built (#124)
+- **Decision:**
+  - **Layout:** `<product>/<angle>-v<n>.png` in a campaign's zip. The brand zip adds a campaign folder: `<campaign>/<product>/…`.
+  - **`ads.csv`** at the top, one row per image: file (its path in the zip), campaign, product, product URL, angle, headline, CTA, offer, offer code, approved at.
+  - **Text source:** headline, CTA and angle come from the approved version's `brief_snapshot`, so they match the image even if the brief changed later. The brief is the fallback.
+  - **Shared code:** both routes share one select (`ZIP_AD_SELECT`) and one mapper (`zipAdFrom`) in `lib/approved-zip.ts`.
+  - **CSV format:** RFC 4180 quoting, CRLF line ends and a UTF-8 BOM, so Excel opens it with the right characters.
+  - **Formula guard:** a field starting with `=`, `+` or `@` gets a leading `'`, so a spreadsheet doesn't run it as a formula. `-` is left alone so "-20%" headlines stay as written.
+  - **Columns:** campaign was added to the list in D7, so the brand zip's single CSV says which campaign each row is from.
+- **Why:** R8 D7. The CSV is what someone uploading to Meta needs next to the images.
+- **Not tested with a real download:** no approved ads in the test workspace. The CSV escaping was checked with a script (commas, quotes, line breaks, a formula, "-20% off").
+
+## 2026-12-07: R8 review fixes after testing on real ads (#119, #123)
+- **Decision:**
+  - **Waiting briefs no longer block Done.** This replaces "waiting briefs count" in the R8-6 entry. Testing showed a campaign with every ad decided stuck at "0 to review · 2 approved", because a cancelled Generate had left 3 briefs proposed. Nothing on the page said why. Done is now "nothing to review and at least one approved", as D6 says, and the done card mentions waiting briefs.
+  - **Toasts last 8 s** (sonner's default is 4 s). In testing, the Undo toast was gone before it could be clicked.
+  - **Toasts sit 76 px up,** so they don't cover the ad drawer's footer (its key hints and Approve).
+  - **Decisions wait for the reload** before clearing the pending state and showing a toast. Before, the toast appeared about a second before the card left To review, and U briefly reopened an ad showing its old state.
+- **Why:** found by clicking through R8 on the owner's Fiadh Woven campaign in the browser pane.

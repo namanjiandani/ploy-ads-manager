@@ -14,7 +14,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { CampaignSummary } from "@/lib/jobs/library-types";
+import { isCampaignDone, type CampaignSummary } from "@/lib/jobs/library-types";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -154,10 +154,11 @@ function CampaignItem({ c, open, onSelect }: { c: CampaignSummary; open: boolean
   );
 }
 
-/** "9 ads · 2 approved · 3 rendering", or "No ads yet". */
+/** "Done · 4 approved", "3 to review · 2 approved · 1 rendering", or "No ads yet" (R8 D6). */
 function counts(c: CampaignSummary): string {
-  if (!c.ads) return "No ads yet";
-  return [`${c.ads} ad${c.ads === 1 ? "" : "s"}`, c.approved && `${c.approved} approved`, c.running && `${c.running} rendering`]
+  if (isCampaignDone(c)) return `Done · ${c.approved} approved`;
+  if (!c.ads) return c.waiting ? `${c.waiting} brief${c.waiting === 1 ? "" : "s"} waiting` : "No ads yet";
+  return [`${c.toReview} to review`, c.approved && `${c.approved} approved`, c.running && `${c.running} rendering`]
     .filter(Boolean)
     .join(" · ");
 }

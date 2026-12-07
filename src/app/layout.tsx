@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { AnonymousSignIn } from "@/components/auth/anonymous-sign-in";
 import { isSharedWorkspace } from "@/lib/demo-workspace";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {!isSharedWorkspace() && <AnonymousSignIn />}
         {/* AI Elements components use shadcn tooltips, which need this provider. */}
         <TooltipProvider>{children}</TooltipProvider>
+        <Toaster />
       </body>
     </html>
   );

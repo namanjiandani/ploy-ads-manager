@@ -1,34 +1,58 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { CheckCircle2, Download, MinusCircle, PlusIcon, MoreHorizontal, RotateCcw, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
+import { approveAd, unapproveAd } from "@/app/brands/[brandId]/ad-detail-actions";
+import {
+  rejectAds,
+  removeProductFromCampaign,
+  restoreAds,
+  restoreProductToCampaign,
+} from "@/app/brands/[brandId]/review-actions";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
-import type { LibraryAd } from "@/lib/jobs/library-types";
+import { isCampaignDone, type LibraryAd } from "@/lib/jobs/library-types";
 import { useNow } from "../use-now";
 import type { AttachedAd } from "../use-workspace-chat";
 import { AdCard, isRunning } from "./ad-card";
-import { AdDrawer } from "./ad-drawer";
+import { AdDrawer, type DrawerReview } from "./ad-drawer";
 import { useAdsLibrary } from "./use-ads-library";
 
-type Filter = "all" | "progress" | "ready" | "approved" | "failed";
+type Filter = "review" | "approved" | "rejected" | "all";
+
+/** R8 D2: no decision yet. Running and failed ads count, since they still need you. */
+const toReview = (a: LibraryAd) => !a.approved_version_id && !a.rejected_at;
 
 const FILTERS: { key: Filter; label: string; test: (a: LibraryAd) => boolean }[] = [
-  { key: "all", label: "All", test: () => true },
-  { key: "progress", label: "In progress", test: isRunning },
-  { key: "ready", label: "Ready", test: (a) => a.status === "ready" && !a.approved_version_id },
+  { key: "review", label: "To review", test: toReview },
   { key: "approved", label: "Approved", test: (a) => !!a.approved_version_id },
-  { key: "failed", label: "Failed", test: (a) => a.status === "failed" },
+  { key: "rejected", label: "Rejected", test: (a) => !!a.rejected_at },
+  // Rejected ads leave every view but their own (R8 D1).
+  { key: "all", label: "All", test: (a) => !a.rejected_at },
 ];
 
 const EMPTY: Record<Filter, string> = {
+  review: "Nothing left to review.",
+  approved: "Nothing approved yet. Click ✓ on an ad, or open it and click Approve.",
+  rejected: "No rejected ads.",
   all: "No ads yet.",
-  progress: "Nothing is rendering right now.",
-  ready: "No ads are waiting for review.",
-  approved: "Nothing approved yet. Open an ad and click Approve when it's ready to run.",
-  failed: "No failed ads.",
 };
 
 /**
@@ -47,6 +71,8 @@ export function AdsLibrary({
   onBatchDone,
   attachedId,
   kitUpdatedAt = null,
+  onOpenApproved,
+  onNewCampaign,
 }: {
   brandId: string;
   /** The open campaign; null shows the newest. */
@@ -66,14 +92,23 @@ export function AdsLibrary({
   kitUpdatedAt?: string | null;
   /** The ad attached to the next chat message, ringed in the grid. */
   attachedId: string | null;
+  /** The done card's Open in Approved (R8 D6). */
+  onOpenApproved?: () => void;
+  /** The done card's New campaign. */
+  onNewCampaign?: () => void;
 }) {
   const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("review");
   const [pending, setPending] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   // The open drawer (spec §1.7) and any feedback prefilled by Rewrite brief.
   // `shown` stays true until closed; the id stays so the sheet keeps its content while it animates out.
   const [open, setOpen] = useState<{ id: string; feedback: string; shown: boolean } | null>(null);
+  // The drawer's U key takes this back (R8 D3).
+  const [sweeping, setSweeping] = useState(false);
+  // The product whose Remove from campaign dialog is open (R8 D5).
+  const [removing, setRemoving] = useState<{ id: string; title: string } | null>(null);
+  const [lastDecision, setLastDecision] = useState<{ id: string; kind: "approve" | "reject" } | null>(null);
   const anyRunning = !!data?.ads.some(isRunning);
   const openAd = open ? (data?.ads.find((a) => a.id === open.id) ?? null) : null;
   const now = useNow(anyRunning);
@@ -117,9 +152,34 @@ export function AdsLibrary({
     setPending((p) => ({ ...p, [adId]: true }));
     setErrors((e) => without(e, adId));
     const res = await action(adId);
-    setPending((p) => without(p, adId));
     if (!res.ok) setErrors((e) => ({ ...e, [adId]: res.error }));
-    void reload();
+    // Wait for fresh rows, so a decided card leaves before its toast shows.
+    await reload();
+    setPending((p) => without(p, adId));
+    return res.ok;
+  };
+
+  // R8 D1, D3, D8: a decided card leaves To review, so each decision says
+  // what happened and offers Undo. Reject also offers one replacement ad.
+  const approve = async (ad: LibraryAd) => {
+    if (!(await act(ad.id, approveAd))) return false;
+    setLastDecision({ id: ad.id, kind: "approve" });
+    toast("Approved", { action: { label: "Undo", onClick: () => void act(ad.id, unapproveAd) } });
+    return true;
+  };
+  const reject = async (ad: LibraryAd, productTitle: string) => {
+    if (!(await act(ad.id, (id) => rejectAds([id])))) return false;
+    setLastDecision({ id: ad.id, kind: "reject" });
+    toast("Rejected", {
+      description: "It's kept under Rejected.",
+      action: { label: "Undo", onClick: () => void act(ad.id, (id) => restoreAds([id])) },
+      cancel: {
+        label: "Make another",
+        // Never runs on its own: the agent writes a brief and Generate waits for you (pause 2).
+        onClick: () => onAsk(`Make one more ad for ${productTitle} with an angle not tried yet.`),
+      },
+    });
+    return true;
   };
 
   const { campaign, products, ads } = data;
@@ -127,6 +187,111 @@ export function AdsLibrary({
   const shown = ads.filter(active.test);
   const waiting = products.reduce((n, p) => n + p.proposedBriefs, 0);
   const approvedCount = ads.filter((a) => a.approved_version_id).length;
+  const reviewed = ads.filter((a) => !toReview(a)).length;
+  const titleOf = (ad: LibraryAd) => products.find((p) => p.id === ad.product_id)?.title ?? "Ad";
+
+  // The drawer walks the grid in the order it's drawn: by product, then as listed.
+  const inOrder = (list: LibraryAd[]) => products.flatMap((p) => list.filter((a) => a.product_id === p.id));
+  const visible = inOrder(shown);
+  const openInDrawer = (ad: LibraryAd) => {
+    setOpen({ id: ad.id, feedback: "", shown: true });
+    onSelectAd(chipFor(ad, titleOf(ad)));
+  };
+  const closeDrawer = () => setOpen((o) => (o ? { ...o, shown: false } : o));
+
+  /** The next ready ad still to review after this one, wrapping around (R8 D3). */
+  const nextToReview = (fromId: string) => {
+    const all = inOrder(ads);
+    const i = all.findIndex((a) => a.id === fromId);
+    const after = [...all.slice(i + 1), ...all.slice(0, Math.max(i, 0))];
+    return after.find((a) => toReview(a) && a.status === "ready") ?? null;
+  };
+
+  // A decision in the drawer moves on to the next ad to review, or closes it
+  // when there's none left (the grid then says "Nothing left to review").
+  const decideInDrawer = async (ad: LibraryAd, kind: "approve" | "reject") => {
+    const next = nextToReview(ad.id);
+    const ok = kind === "approve" ? await approve(ad) : await reject(ad, titleOf(ad));
+    if (!ok) return;
+    if (next) openInDrawer(next);
+    else closeDrawer();
+  };
+  const undoLast = async () => {
+    const last = lastDecision;
+    if (!last) return;
+    setLastDecision(null);
+    const ok = await act(last.id, last.kind === "approve" ? unapproveAd : (id) => restoreAds([id]));
+    const ad = ads.find((a) => a.id === last.id);
+    if (ok && ad) openInDrawer(ad);
+  };
+  /**
+   * R8 D4: once something is approved, reject every other ad still to review
+   * in the scope (a product or the campaign). Running ads are left alone.
+   * One toast, whose Undo restores exactly the ads it changed.
+   */
+  const leftOver = (scope: LibraryAd[]) =>
+    scope.some((a) => a.approved_version_id)
+      ? scope.filter((a) => toReview(a) && (a.status === "ready" || a.status === "failed"))
+      : [];
+  const rejectRest = async (scope: LibraryAd[]) => {
+    const ids = leftOver(scope).map((a) => a.id);
+    if (!ids.length) return;
+    setSweeping(true);
+    const res = await rejectAds(ids);
+    await reload();
+    setSweeping(false);
+    if (!res.ok) return void toast.error(res.error);
+    const n = res.ids.length;
+    toast(`Rejected ${n} ad${n === 1 ? "" : "s"}`, {
+      description: "They're kept under Rejected.",
+      action: {
+        label: "Undo",
+        onClick: async () => {
+          const back = await restoreAds(res.ids);
+          void reload();
+          if (!back.ok) toast.error(back.error);
+        },
+      },
+    });
+  };
+  const campaignRest = leftOver(ads).length;
+  const activeProducts = products.filter((p) => !p.removedAt).length;
+  const done = isCampaignDone({ toReview: ads.filter(toReview).length, approved: approvedCount });
+
+  // R8 D5: approved ads stay; the rest are rejected; Undo puts it all back.
+  const removeProduct = async (productId: string, title: string) => {
+    setSweeping(true);
+    const res = await removeProductFromCampaign(campaign.id, productId);
+    await reload();
+    setSweeping(false);
+    setRemoving(null);
+    if (!res.ok) return void toast.error(res.error);
+    toast(`Removed ${title}`, {
+      description: res.rejected ? `${res.rejected} ad${res.rejected === 1 ? "" : "s"} moved to Rejected.` : undefined,
+      action: { label: "Undo", onClick: () => void putBack(productId, res.briefIds) },
+    });
+  };
+  const putBack = async (productId: string, briefIds: string[] = []) => {
+    setSweeping(true);
+    const res = await restoreProductToCampaign(campaign.id, productId, briefIds);
+    await reload();
+    setSweeping(false);
+    if (!res.ok) toast.error(res.error);
+  };
+
+  const drawerReview = (): DrawerReview | undefined => {
+    if (!openAd) return undefined;
+    const i = visible.findIndex((a) => a.id === openAd.id);
+    return {
+      onApprove: () => void decideInDrawer(openAd, "approve"),
+      onReject: () => void decideInDrawer(openAd, "reject"),
+      onRestore: () => void act(openAd.id, (id) => restoreAds([id])),
+      onUndo: () => void undoLast(),
+      onPrev: i > 0 ? () => openInDrawer(visible[i - 1]) : null,
+      onNext: i >= 0 && i < visible.length - 1 ? () => openInDrawer(visible[i + 1]) : null,
+      position: i >= 0 ? `${i + 1} of ${visible.length}` : null,
+    };
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
@@ -134,12 +299,23 @@ export function AdsLibrary({
         <div className="min-w-0 flex-1 space-y-1">
           {/* The name is shown by the campaign switcher above. */}
           <h1 className="sr-only">{campaign.name}</h1>
+          {ads.length > 0 && (
+            // R8 D2: how much is decided, not just how much exists.
+            <p className="text-sm font-medium tabular-nums">
+              {reviewed} of {ads.length} reviewed · {approvedCount} approved
+            </p>
+          )}
           {(campaign.goal || campaign.offer) && (
             <p className="text-sm text-muted-foreground">
               {[campaign.goal && `Goal: ${campaign.goal}`, campaign.offer && `Offer: ${campaign.offer}`].filter(Boolean).join(" · ")}
             </p>
           )}
         </div>
+        {campaignRest > 0 && (
+          <Button size="sm" variant="outline" disabled={sweeping} onClick={() => void rejectRest(ads)}>
+            <XCircle aria-hidden /> Reject the rest ({campaignRest})
+          </Button>
+        )}
         {ads.length > 0 &&
           (approvedCount > 0 ? (
             <Button size="sm" variant="outline" asChild>
@@ -157,7 +333,7 @@ export function AdsLibrary({
       {ads.length === 0 ? (
         <>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {products.map((p) => (
+            {products.filter((p) => !p.removedAt).map((p) => (
               <li key={p.id} className="space-y-2">
                 <div className="aspect-square overflow-hidden rounded-lg border bg-muted">
                   {p.image && (
@@ -177,6 +353,17 @@ export function AdsLibrary({
         </>
       ) : (
         <>
+          {done && (
+            <DoneCard
+              campaignId={campaign.id}
+              approved={ads.filter((a) => a.approved_version_id)}
+              products={products}
+              waiting={waiting}
+              onOpenApproved={onOpenApproved}
+              onNewCampaign={onNewCampaign}
+            />
+          )}
+
           {/* One row that scrolls sideways on a phone instead of wrapping (R6 §3.4). */}
           <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <ToggleGroup
@@ -220,12 +407,29 @@ export function AdsLibrary({
                   )}
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate text-sm font-semibold">{p.title}</h2>
-                    <p className="text-xs text-muted-foreground tabular-nums">{productCounts(all)}</p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {p.removedAt ? "Removed from this campaign · " : ""}
+                      {productCounts(all)}
+                    </p>
                   </div>
-                  {filter === "all" && (
+                  {p.removedAt ? (
+                    <Button size="sm" variant="outline" className="shrink-0" disabled={sweeping} onClick={() => void putBack(p.id)}>
+                      <RotateCcw aria-hidden /> Put back<span className="sr-only"> {p.title}</span>
+                    </Button>
+                  ) : (filter === "all" || filter === "review") && (
                     <Button size="sm" variant="outline" className="shrink-0" disabled={busy} onClick={() => onAsk(`More ads for ${p.title}, please.`)}>
                       More<span className="sr-only"> for {p.title}</span>
                     </Button>
+                  )}
+                  {!p.removedAt && (
+                    <ProductMenu
+                      title={p.title}
+                      rest={leftOver(all).length}
+                      disabled={sweeping}
+                      onRejectRest={() => void rejectRest(all)}
+                      canRemove={activeProducts > 1}
+                      onRemove={() => setRemoving({ id: p.id, title: p.title })}
+                    />
                   )}
                 </div>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
@@ -239,10 +443,13 @@ export function AdsLibrary({
                         olderKit={isOlderKit(ad, kitUpdatedAt)}
                         onRetry={() => void act(ad.id, retryAd)}
                         onDismiss={() => void act(ad.id, dismissAdError)}
-                        onOpen={() => {
-                          setOpen({ id: ad.id, feedback: "", shown: true });
-                          onSelectAd(chipFor(ad, p.title));
+                        review={{
+                          busy: !!pending[ad.id],
+                          onApprove: () => void approve(ad),
+                          onReject: () => void reject(ad, p.title),
+                          onRestore: () => void act(ad.id, (id) => restoreAds([id])),
                         }}
+                        onOpen={() => openInDrawer(ad)}
                         // Spec §4.4: opens the drawer's feedback with a suggestion.
                         onRewrite={() =>
                           setOpen({
@@ -262,6 +469,14 @@ export function AdsLibrary({
         </>
       )}
 
+      <RemoveProductDialog
+        product={removing}
+        ads={removing ? ads.filter((a) => a.product_id === removing.id) : []}
+        busy={sweeping}
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => removing && void removeProduct(removing.id, removing.title)}
+      />
+
       <AdDrawer
         ad={openAd}
         open={!!open?.shown && !!openAd}
@@ -269,13 +484,13 @@ export function AdsLibrary({
         pending={!!(openAd && pending[openAd.id])}
         busy={busy}
         feedbackDraft={open?.feedback ?? ""}
-        onClose={() => setOpen((o) => (o ? { ...o, shown: false } : o))}
+        onClose={closeDrawer}
+        review={drawerReview()}
         onRetry={() => openAd && void act(openAd.id, retryAd)}
         onDismiss={() => openAd && void act(openAd.id, dismissAdError)}
         onFeedback={(text) => {
           if (!openAd) return;
-          const title = products.find((p) => p.id === openAd.product_id)?.title ?? "Ad";
-          onFeedback(chipFor(openAd, title), text);
+          onFeedback(chipFor(openAd, titleOf(openAd)), text);
           setOpen((o) => (o ? { ...o, shown: false } : o));
         }}
       />
@@ -283,17 +498,180 @@ export function AdsLibrary({
   );
 }
 
-/** "3 ready · 1 approved · 1 drawing" for a product's header. */
-function productCounts(ads: LibraryAd[]): string {
+/**
+ * R8 D6: shown at the top once the campaign is done. What was approved, per
+ * product, and the three ways on: download, the brand's Approved tab, or a new
+ * campaign.
+ */
+function DoneCard({
+  campaignId,
+  approved,
+  products,
+  waiting,
+  onOpenApproved,
+  onNewCampaign,
+}: {
+  campaignId: string;
+  approved: LibraryAd[];
+  products: { id: string; title: string }[];
+  /** Briefs still waiting for Generate (pause 2), e.g. after a cancelled Generate. */
+  waiting: number;
+  onOpenApproved?: () => void;
+  onNewCampaign?: () => void;
+}) {
+  const groups = products
+    .map((p) => ({ ...p, ads: approved.filter((a) => a.product_id === p.id) }))
+    .filter((g) => g.ads.length > 0);
+  return (
+    <section aria-label="Campaign done" className="space-y-4 rounded-xl border bg-card p-4 shadow-card">
+      <div className="flex items-center gap-2">
+        <CheckCircle2 className="size-5 text-status-ok-foreground" aria-hidden />
+        <h2 className="font-semibold">
+          Campaign done · {approved.length} approved
+        </h2>
+      </div>
+      <ul className="space-y-3">
+        {groups.map((g) => (
+          <li key={g.id} className="space-y-1.5">
+            <p className="text-sm text-muted-foreground">
+              {g.title} · {g.ads.length}
+            </p>
+            <div className="flex gap-2 overflow-x-auto">
+              {g.ads.map((a) =>
+                a.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL
+                  <img key={a.id} src={a.image_url} alt={a.headline ?? ""} className="aspect-[9/16] h-24 shrink-0 rounded-md border object-cover" />
+                ) : null,
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {waiting > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {waiting} brief{waiting === 1 ? " is" : "s are"} still waiting for Generate. Ask the agent to show{" "}
+          {waiting === 1 ? "it" : "them"} again if you want more ads.
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" asChild>
+          <a href={`/api/campaigns/${campaignId}/approved`} download>
+            <Download aria-hidden /> Download ({approved.length})
+          </a>
+        </Button>
+        {onOpenApproved && (
+          <Button size="sm" variant="outline" onClick={onOpenApproved}>
+            Open in Approved
+          </Button>
+        )}
+        {onNewCampaign && (
+          <Button size="sm" variant="outline" onClick={onNewCampaign}>
+            <PlusIcon aria-hidden /> New campaign
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** A product header's ⋯ menu (R8 D4, D5). */
+function ProductMenu({
+  title,
+  rest,
+  disabled,
+  onRejectRest,
+  canRemove,
+  onRemove,
+}: {
+  title: string;
+  /** Ads Reject the rest would reject; 0 until one of the product's ads is approved. */
+  rest: number;
+  disabled: boolean;
+  onRejectRest: () => void;
+  /** False for the campaign's last product. */
+  canRemove: boolean;
+  onRemove: () => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="icon-sm" variant="ghost" className="shrink-0" aria-label={`More actions for ${title}`}>
+          <MoreHorizontal aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {rest > 0 && (
+          <DropdownMenuItem disabled={disabled} onSelect={onRejectRest}>
+            <XCircle aria-hidden /> Reject the rest ({rest})
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem disabled={disabled || !canRemove} onSelect={onRemove}>
+          <MinusCircle aria-hidden /> {canRemove ? "Remove from campaign" : "Remove (it's the last product)"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Says what Remove from campaign keeps and what it rejects before it runs (R8 D5). */
+function RemoveProductDialog({
+  product,
+  ads,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  product: { id: string; title: string } | null;
+  ads: LibraryAd[];
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
   const approved = ads.filter((a) => a.approved_version_id).length;
-  const ready = ads.filter((a) => a.status === "ready" && !a.approved_version_id).length;
-  const drawing = ads.filter(isRunning).length;
-  const failed = ads.filter((a) => a.status === "failed").length;
+  const others = ads.filter((a) => !a.approved_version_id && !a.rejected_at).length;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  return (
+    <Dialog open={!!product} onOpenChange={(o) => !o && onCancel()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="pr-6">Remove {product?.title} from this campaign?</DialogTitle>
+          <DialogDescription>
+            {[
+              approved > 0 && `${plural(approved, "approved ad")} stay${approved === 1 ? "s" : ""} approved and in the download.`,
+              others > 0 && `${plural(others, "other ad")} will be rejected. You can restore ${others === 1 ? "it" : "them"} under Rejected.`,
+              "Briefs waiting for Generate are discarded, and the agent won't write more for it here.",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button variant="destructive" disabled={busy} onClick={onConfirm}>
+            Remove product
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** "1 approved · 2 to review · 1 drawing" for a product's header (R8 D2). */
+function productCounts(ads: LibraryAd[]): string {
+  const open = ads.filter(toReview);
+  const approved = ads.filter((a) => a.approved_version_id).length;
+  const ready = open.filter((a) => a.status === "ready").length;
+  const drawing = open.filter(isRunning).length;
+  const failed = open.filter((a) => a.status === "failed").length;
+  const rejected = ads.filter((a) => a.rejected_at).length;
   const parts = [
-    ready && `${ready} ready`,
     approved && `${approved} approved`,
+    ready && `${ready} to review`,
     drawing && `${drawing} drawing`,
     failed && `${failed} failed`,
+    rejected && `${rejected} rejected`,
   ].filter(Boolean);
   return parts.join(" · ") || `${ads.length} ad${ads.length === 1 ? "" : "s"}`;
 }

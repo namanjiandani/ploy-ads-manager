@@ -115,6 +115,7 @@ export type Database = {
           id: string
           owner_id: string
           product_id: string
+          rejected_at: string | null
           status: Database["public"]["Enums"]["ad_status"]
           status_changed_at: string
           updated_at: string
@@ -132,6 +133,7 @@ export type Database = {
           id?: string
           owner_id?: string
           product_id: string
+          rejected_at?: string | null
           status?: Database["public"]["Enums"]["ad_status"]
           status_changed_at?: string
           updated_at?: string
@@ -148,6 +150,7 @@ export type Database = {
           id?: string
           owner_id?: string
           product_id?: string
+          rejected_at?: string | null
           status?: Database["public"]["Enums"]["ad_status"]
           status_changed_at?: string
           updated_at?: string
@@ -399,6 +402,7 @@ export type Database = {
           position: number
           product_id: string
           reason: string | null
+          removed_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -409,6 +413,7 @@ export type Database = {
           position?: number
           product_id: string
           reason?: string | null
+          removed_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -418,6 +423,7 @@ export type Database = {
           position?: number
           product_id?: string
           reason?: string | null
+          removed_at?: string | null
           updated_at?: string
         }
         Relationships: [

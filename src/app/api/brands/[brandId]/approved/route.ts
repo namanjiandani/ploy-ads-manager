@@ -3,7 +3,7 @@
 // (the selection, or what the filters show). Runs as the visitor, so RLS
 // limits it to their own brand. One folder per campaign.
 import { z } from "zod";
-import { approvedZipResponse, slug } from "@/lib/approved-zip";
+import { approvedZipResponse, slug, ZIP_AD_SELECT, zipAdFrom } from "@/lib/approved-zip";
 import { createClient } from "@/lib/supabase/server";
 
 const Ids = z.array(z.uuid()).max(300) // ~11 KB of URL, under the platform limit;
@@ -20,9 +20,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/brands/[brandId]
 
   let query = supabase
     .from("ads")
-    .select(
-      "id, campaigns!inner(name, brand_id), briefs(angle), products(handle), ad_versions!ads_approved_version_id_fkey(image_url, version_no)",
-    )
+    .select(ZIP_AD_SELECT)
     .eq("campaigns.brand_id", brandId)
     .not("approved_version_id", "is", null)
     .order("approved_at", { ascending: false })
@@ -34,21 +32,5 @@ export async function GET(req: Request, ctx: RouteContext<"/api/brands/[brandId]
     return new Response("We couldn't read the approved ads. Try again.", { status: 500 });
   }
   const name = slug(brand.brand_kits?.name ?? brand.domain) || "brand";
-  return approvedZipResponse(
-    (ads ?? []).flatMap((a) =>
-      a.ad_versions
-        ? [
-            {
-              id: a.id,
-              folder: slug(a.campaigns.name) || "campaign",
-              handle: a.products?.handle ?? null,
-              angle: a.briefs?.angle ?? null,
-              versionNo: a.ad_versions.version_no,
-              imageUrl: a.ad_versions.image_url,
-            },
-          ]
-        : [],
-    ),
-    `${name}-approved.zip`,
-  );
+  return approvedZipResponse((ads ?? []).flatMap((a) => zipAdFrom(a, true) ?? []), `${name}-approved.zip`);
 }

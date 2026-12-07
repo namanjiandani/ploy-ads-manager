@@ -108,7 +108,9 @@ export async function listOlderKitAds(brandId: string): Promise<string[]> {
       .select("id, campaigns!inner(brand_id), ad_versions!ads_current_version_id_fkey(created_at)")
       .eq("campaigns.brand_id", brandId)
       .eq("status", "ready")
-      .is("approved_version_id", null),
+      .is("approved_version_id", null)
+      // R8 D1: rejected ads aren't offered for regeneration.
+      .is("rejected_at", null),
   ]);
   const edited = kit?.kit_updated_at ? Date.parse(kit.kit_updated_at) : null;
   if (!edited) return [];

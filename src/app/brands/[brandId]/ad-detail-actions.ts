@@ -117,9 +117,10 @@ export async function fixTextPlacement(adId: string): Promise<Result> {
  */
 export async function restoreVersion(adId: string, versionId: string): Promise<Result> {
   const supabase = await createClient();
-  const { data: ad } = await supabase.from("ads").select("id, brief_id, status, approved_version_id").eq("id", adId).maybeSingle();
+  const { data: ad } = await supabase.from("ads").select("id, brief_id, status, approved_version_id, rejected_at").eq("id", adId).maybeSingle();
   if (!ad) return { ok: false, error: EDIT_REFUSALS.notFound };
   if (ad.approved_version_id) return { ok: false, error: EDIT_REFUSALS.approved };
+  if (ad.rejected_at) return { ok: false, error: EDIT_REFUSALS.rejected };
   if (ad.status !== "ready" && ad.status !== "failed") return { ok: false, error: EDIT_REFUSALS.running };
   const { data: v } = await supabase
     .from("ad_versions")
@@ -140,6 +141,7 @@ export async function restoreVersion(adId: string, versionId: string): Promise<R
     .eq("id", adId)
     .in("status", ["ready", "failed"])
     .is("approved_version_id", null)
+    .is("rejected_at", null)
     .select("id");
   return moved?.length ? { ok: true } : { ok: false, error: EDIT_REFUSALS.running };
 }
@@ -147,8 +149,9 @@ export async function restoreVersion(adId: string, versionId: string): Promise<R
 /** Approve (spec §1.7, D2.3): locks the current version. Not while a job runs. */
 export async function approveAd(adId: string): Promise<Result> {
   const supabase = await createClient();
-  const { data: ad } = await supabase.from("ads").select("id, status, current_version_id").eq("id", adId).maybeSingle();
+  const { data: ad } = await supabase.from("ads").select("id, status, current_version_id, rejected_at").eq("id", adId).maybeSingle();
   if (!ad) return { ok: false, error: EDIT_REFUSALS.notFound };
+  if (ad.rejected_at) return { ok: false, error: "This ad is rejected. Restore it first." };
   if (!ad.current_version_id) return { ok: false, error: EDIT_REFUSALS.noImage };
   if (ad.status !== "ready") return { ok: false, error: "Wait for the ad to finish updating, or dismiss the error first." };
   const { data } = await supabase
@@ -156,6 +159,7 @@ export async function approveAd(adId: string): Promise<Result> {
     .update({ approved_version_id: ad.current_version_id, approved_at: new Date().toISOString() })
     .eq("id", adId)
     .eq("status", "ready")
+    .is("rejected_at", null)
     .eq("current_version_id", ad.current_version_id)
     .select("id");
   return data?.length ? { ok: true } : { ok: false, error: "The ad changed meanwhile. Try again." };
