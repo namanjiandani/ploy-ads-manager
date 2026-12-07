@@ -60,10 +60,11 @@ export type ApprovedAd = LibraryAd & {
 };
 
 /**
- * R8 D6: a campaign is done when nothing is left to review or waiting for
- * Generate, and at least one ad is approved. Derived, never stored, so More
- * or Restore makes it not done again by itself.
+ * R8 D6: a campaign is done when nothing is left to review and at least one
+ * ad is approved. Derived, never stored, so Restore or new ads from More make
+ * it not done again by themselves. Briefs waiting for Generate don't block
+ * it: a cancelled Generate can leave them for good. The done card mentions them.
  */
-export function isCampaignDone(c: { toReview: number; waiting: number; approved: number }): boolean {
-  return c.toReview === 0 && c.waiting === 0 && c.approved > 0;
+export function isCampaignDone(c: { toReview: number; approved: number }): boolean {
+  return c.toReview === 0 && c.approved > 0;
 }
