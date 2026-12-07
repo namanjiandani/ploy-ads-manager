@@ -861,13 +861,17 @@ There are two kinds of chat, each a row in `chats` (§3.2):
 - **Ad session**: `chats.ad_id` set. Created on the ad's first message.
 
 **`startRun(input)`** (server action): `{ brandId, productId, artifactId?,
-goalPreset?, goal?, offer?, rules?, count, referenceImageUrl?, excludeAngles?,
-parentRunId?, message? }`. It inserts `ad_runs` (`status = 'briefing'`) and
-its chat, and returns `{ runId, chatId }`. The browser then sends the first
-message to the session: the user's text, else "Write the briefs." Multi-select
-(§1.4a) calls `startRunsForProducts` (one transaction, up to
-`LIMITS.runsAtOnce`) and sends each first message without waiting on the
-streams; the server finishes each turn on its own (below).
+parentRunId?, settings?, referenceImageUrl?, excludeAngles? }`, where
+`settings` is the shared run settings (`goalPreset, goal, offer, ideasCount,
+preferredAngles, rules`). Without `settings` the run copies the parent run's,
+else the artifact's, else the defaults. It checks the kit is confirmed, the
+product is the brand's and the reference photo is one of the product's, inserts
+`ad_runs` (`status = 'briefing'`) and its chat, and returns `{ runId, chatId }`.
+The browser then sends the first message to the session: the user's text,
+else "Write the briefs." Multi-select (§1.4a) calls `startRunsForProducts`
+(one insert for the runs and one for their chats, the runs deleted if the
+chats fail; up to `LIMITS.runsAtOnce`) and sends each first message without
+waiting on the streams; the server finishes each turn on its own (below).
 
 `POST /api/chat` (route handler, `maxDuration = 300`), body `{ chatId,
 message }`:
@@ -903,10 +907,10 @@ a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
 
 | Tool | Input | Output | Model | Pause | Failure behaviour |
 |---|---|---|---|---|---|
-| `writeBriefs` | `{ count?, excludeAngles? }` (count defaults to the run's) | `{ briefIds[], angles[], error? }` | `briefs` (+ text fallback) | none | Writes the run's briefs for its one product from the run settings (offer, goal, rules, preferred angles, reference photo). Code checks (§4.3) reject a bad brief, and the model rewrites it once. On failure: `error`, run stays `review` with Retry. Sets the run `briefing` → `review` |
-| `reviseBriefs` | `{ changes: [{ briefId, instruction }] }` | `{ revised: [{ briefId, headline, cta, scene }] }` | `briefs` (+ text fallback) | none | Rewrites the named briefs of this run with the instruction (the R9 `rewriteBrief` path), same checks. Briefs not in this run are refused |
+| `writeBriefs` | `{ count?, excludeAngles?, direction? }` (count defaults to the run's; `direction` is the user's own words, e.g. the composer's "Tell the agent what you want") | `{ briefIds[], angles[], error? }` | `briefs` (+ text fallback) | none | Writes the run's briefs for its one product from the run settings (offer, goal, rules, preferred angles, reference photo). Code checks (§4.3) reject a bad brief, and the model rewrites it once. On failure: `error`, run stays `review` with Retry. Sets the run `briefing` → `review` |
+| `reviseBriefs` | `{ changes: [{ briefId, instruction }] }` | `{ revised: [{ briefId, angle, headline, cta, scene }], refused: [{ briefId, error }] }` | `briefs` (+ text fallback) | none | Rewrites the named briefs of this run with the instruction (the R9 `rewriteBrief` path), same checks. Briefs not in this run, or no longer `proposed`, are refused |
 | `generateAds` | `{}` | `{ adIds[], summary }`, returned straight away | none (starts jobs) | **Pause 2** (`toolApproval: 'user-approval'`) | Reads the run's `proposed` briefs after approval (the editor may have changed them). Checks the daily limit (§6.4) before creating anything. Sets the run `generated`. If starting a job fails, that ad is `failed` with Retry and the rest go ahead |
-| `saveArtifact` | `{ name, goalPreset?, goal?, offer?, ideasCount?, preferredAngles?, rules? }` | `{ ok, artifactId }` | none | `toolApproval` ("Save artifact '<name>' for future products?") | Duplicate active name: `ok: false`, the agent asks for another name |
+| `saveArtifact` | `{ name, goalPreset?, goal?, offer?, ideasCount?, preferredAngles?, rules? }` | `{ ok, artifactId }` | none | `toolApproval` ("Save artifact '<name>' for future products?") | Omitted fields take the run's settings. A run with no artifact gets this one as its `artifact_id`. Duplicate active name: `ok: false`, the agent asks for another name |
 | `proposeStandingNote` | `{ text, kind }` | `{ ok, noteId, appliesTo }` | none | `toolApproval` | Denied: the agent asks how to change it |
 | `askUser` | `{ question, options[] }` | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
 

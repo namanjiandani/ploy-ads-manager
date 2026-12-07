@@ -44,7 +44,7 @@ export async function loadBriefEditor(brandId: string, campaignId: string): Prom
   return {
     ok: true,
     data: {
-      campaign: { id: ctx.campaign.id, name: ctx.campaign.name, offer: ctx.campaign.offer },
+      campaign: { id: ctx.campaign.id, name: ctx.campaign.name ?? "", offer: ctx.campaign.offer },
       products: ctx.products.map((p) => ({
         id: p.id,
         title: p.title,
@@ -172,7 +172,7 @@ export async function rewriteOneBrief(brandId: string, briefId: string): Promise
     .eq("status", "proposed")
     .neq("id", briefId);
   const result = await rewriteBrief(supabase, {
-    campaignId: brief.campaign_id!,
+    subject: brief.campaign_id!,
     productId: brief.product_id,
     current: brief,
     feedback: "Write a fresh version of this brief with the same angle: a new headline, CTA and scene.",

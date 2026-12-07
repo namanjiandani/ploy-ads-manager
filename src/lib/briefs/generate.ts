@@ -7,7 +7,7 @@ import { startAdJobs } from "@/lib/jobs/start";
 import { LIMITS } from "@/lib/limits";
 import type { createClient } from "@/lib/supabase/server";
 import { checkBriefFields } from "./rules";
-import { loadBriefContext } from "./write";
+import { loadBriefContext, type BriefSubject } from "./write";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -36,7 +36,8 @@ export async function imagesUsedToday(supabase: Supabase): Promise<number> {
 }
 
 /**
- * Approve the campaign's proposed briefs and start one ad per brief.
+ * Approve the campaign's (or run's) proposed briefs and start one ad per
+ * brief. A run then becomes `generated` (spec §2.4).
  * - `productIds`: only those products' briefs, for products just added to
  *   the campaign (R9 D8), so older waiting briefs aren't swept in.
  * - `onlyBriefIds`: "Generate the ones that fit" over the daily limit
@@ -46,17 +47,18 @@ export async function imagesUsedToday(supabase: Supabase): Promise<number> {
 export async function startGeneration(
   supabase: Supabase,
   brandId: string,
-  campaignId: string,
+  subject: BriefSubject,
   scope: { productIds?: string[]; onlyBriefIds?: string[] } = {},
 ): Promise<GenerateResult> {
   const { productIds, onlyBriefIds } = scope;
-  const ctx = await loadBriefContext(supabase, campaignId);
+  const ctx = await loadBriefContext(supabase, subject);
   if (!ctx || ctx.campaign.brandId !== brandId) return { ok: false, error: "That campaign isn't in this brand." };
+  const isRun = ctx.subject.kind === "run";
 
   const { data: allBriefs, error } = await supabase
     .from("briefs")
     .select("id, product_id, headline, cta, scene")
-    .eq("campaign_id", campaignId)
+    .eq(isRun ? "run_id" : "campaign_id", ctx.subject.id)
     .eq("status", "proposed");
   if (error) return { ok: false, error: "We couldn't read the briefs. Try again." };
   const briefs = allBriefs?.filter(
@@ -93,7 +95,14 @@ export async function startGeneration(
 
   const { data: ads, error: adsError } = await supabase
     .from("ads")
-    .insert(briefs.map((b) => ({ campaign_id: campaignId, brief_id: b.id, product_id: b.product_id, status: "queued" as const })))
+    .insert(
+      briefs.map((b) => ({
+        ...(isRun ? { run_id: ctx.subject.id, brand_id: brandId } : { campaign_id: ctx.subject.id }),
+        brief_id: b.id,
+        product_id: b.product_id,
+        status: "queued" as const,
+      })),
+    )
     .select("id");
   if (adsError || !ads) {
     console.error("[generate] ads insert failed", adsError);
@@ -103,6 +112,10 @@ export async function startGeneration(
   }
 
   const adIds = ads.map((a) => a.id);
+  if (isRun) {
+    const { error: runError } = await supabase.from("ad_runs").update({ status: "generated" }).eq("id", ctx.subject.id);
+    if (runError) console.error("[generate] run status update failed", runError);
+  }
   // Awaits only each job route's 202 (spec §5.1). An ad whose job couldn't
   // start is already marked failed with Retry.
   const { failed } = await startAdJobs(supabase, adIds);

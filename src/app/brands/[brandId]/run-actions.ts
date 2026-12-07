@@ -1,0 +1,266 @@
+"use server";
+
+// Runs (spec §2.4, §4.1, R10 D1, D4): one Create ad on one product, with a
+// settings snapshot and its own chat. They run as the visitor, so RLS
+// applies; every id is also checked to be in this brand.
+import { z } from "zod";
+import { runSettingsSchema, type RunSettings } from "@/lib/artifacts/schema";
+import { startGeneration, type GenerateOutput, type GenerateResult } from "@/lib/briefs/generate";
+import { ANGLES, type Angle } from "@/lib/briefs/rules";
+import type { RunUIMessage } from "@/lib/chat/run-session";
+import { loadMessages, saveMessages } from "@/lib/chat/store";
+import { LIMITS } from "@/lib/limits";
+import type { Json } from "@/lib/supabase/database.types";
+import { createClient } from "@/lib/supabase/server";
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+type Fail = { ok: false; error: string };
+export type StartedRun = { productId: string; runId: string; chatId: string };
+
+const angle = z.enum(ANGLES as [Angle, ...Angle[]]);
+
+const startRunSchema = z.object({
+  brandId: z.uuid(),
+  productId: z.uuid(),
+  artifactId: z.uuid().nullish(),
+  parentRunId: z.uuid().nullish(),
+  /** The composer's settings. Omitted: the parent run's, else the artifact's, else the defaults. */
+  settings: runSettingsSchema.optional(),
+  referenceImageUrl: z.url().nullish(),
+  excludeAngles: z.array(angle).max(ANGLES.length).optional(),
+});
+export type StartRunInput = z.input<typeof startRunSchema>;
+
+/**
+ * Create ad on one product (spec §4.1): inserts the run (`briefing`) and its
+ * chat. The browser then sends the first message to the session.
+ */
+export async function startRun(input: StartRunInput): Promise<({ ok: true } & StartedRun) | Fail> {
+  const parsed = startRunSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "That request isn't valid." };
+  const { brandId, productId, ...rest } = parsed.data;
+  const r = await createRuns(await createClient(), brandId, [productId], rest);
+  return r.ok ? { ok: true, ...r.runs[0] } : r;
+}
+
+const manySchema = z.object({
+  brandId: z.uuid(),
+  productIds: z.array(z.uuid()).min(1).max(LIMITS.runsAtOnce),
+  artifactId: z.uuid().nullish(),
+  settings: runSettingsSchema.optional(),
+});
+
+/**
+ * Multi-select Create ads (spec §1.4a, R10 D4): one run per product with the
+ * same settings, inserted together. The browser sends each first message
+ * without waiting on the streams.
+ */
+export async function startRunsForProducts(input: z.input<typeof manySchema>): Promise<{ ok: true; runs: StartedRun[] } | Fail> {
+  const parsed = manySchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: `Pick between 1 and ${LIMITS.runsAtOnce} products.` };
+  }
+  const { brandId, productIds, ...rest } = parsed.data;
+  return createRuns(await createClient(), brandId, [...new Set(productIds)], rest);
+}
+
+async function createRuns(
+  supabase: Supabase,
+  brandId: string,
+  productIds: string[],
+  opts: Omit<z.output<typeof startRunSchema>, "brandId" | "productId">,
+): Promise<{ ok: true; runs: StartedRun[] } | Fail> {
+  // R10 D7: nothing starts before Confirm brand kit.
+  const [{ data: kit }, { data: products }] = await Promise.all([
+    supabase.from("brand_kits").select("kit_status").eq("brand_id", brandId).maybeSingle(),
+    supabase.from("products").select("id, images").eq("brand_id", brandId).in("id", productIds),
+  ]);
+  if (!kit) return { ok: false, error: "Brand not found." };
+  if (kit.kit_status !== "approved") return { ok: false, error: "Confirm the brand kit first." };
+  if ((products?.length ?? 0) !== productIds.length) return { ok: false, error: "That product isn't in this brand." };
+
+  const base = await baseSettings(supabase, brandId, opts);
+  if (!base.ok) return base;
+  const { settings, artifactId } = base;
+
+  // A reference photo must be one of the product's own (as Change photo, R9 D2).
+  const reference = opts.referenceImageUrl ?? null;
+  if (reference && !products!.every((p) => imageUrls(p.images).includes(reference))) {
+    return { ok: false, error: "That photo isn't one of this product's." };
+  }
+
+  const { data: runs, error } = await supabase
+    .from("ad_runs")
+    .insert(
+      productIds.map((productId) => ({
+        brand_id: brandId,
+        product_id: productId,
+        artifact_id: artifactId,
+        parent_run_id: opts.parentRunId ?? null,
+        status: "briefing" as const,
+        goal_preset: settings.goalPreset,
+        goal: settings.goal,
+        offer: (settings.offer ?? null) as Json,
+        ideas_count: settings.ideasCount,
+        preferred_angles: settings.preferredAngles,
+        rules: settings.rules,
+        reference_image_url: reference,
+        exclude_angles: opts.excludeAngles ?? [],
+      })),
+    )
+    .select("id, product_id");
+  if (error || !runs?.length) {
+    console.error("[runs] insert failed", error);
+    return { ok: false, error: "Couldn't start the run. Try again." };
+  }
+  const { data: chats, error: chatError } = await supabase
+    .from("chats")
+    .insert(runs.map((r) => ({ brand_id: brandId, run_id: r.id })))
+    .select("id, run_id");
+  if (chatError || chats?.length !== runs.length) {
+    console.error("[runs] chat insert failed", chatError);
+    // Don't leave runs without their chats.
+    await supabase.from("ad_runs").delete().in("id", runs.map((r) => r.id));
+    return { ok: false, error: "Couldn't start the run. Try again." };
+  }
+  return {
+    ok: true,
+    runs: productIds.map((productId) => {
+      const run = runs.find((r) => r.product_id === productId)!;
+      return { productId, runId: run.id, chatId: chats.find((c) => c.run_id === run.id)!.id };
+    }),
+  };
+}
+
+/** The settings a new run starts from (spec §2.4): the composer's, else the parent run's, else the artifact's. */
+async function baseSettings(
+  supabase: Supabase,
+  brandId: string,
+  opts: { settings?: RunSettings; artifactId?: string | null; parentRunId?: string | null },
+): Promise<{ ok: true; settings: RunSettings; artifactId: string | null } | Fail> {
+  let artifactId = opts.artifactId ?? null;
+  let settings = opts.settings ?? null;
+  const columns = "goal_preset, goal, offer, ideas_count, preferred_angles, rules";
+
+  if (opts.parentRunId) {
+    const { data: parent } = await supabase
+      .from("ad_runs")
+      .select(`artifact_id, ${columns}`)
+      .eq("id", opts.parentRunId)
+      .eq("brand_id", brandId)
+      .maybeSingle();
+    if (!parent) return { ok: false, error: "That run wasn't found." };
+    artifactId ??= parent.artifact_id;
+    settings ??= fromRow(parent);
+  }
+  if (artifactId) {
+    const { data: artifact } = await supabase
+      .from("ad_artifacts")
+      .select(columns)
+      .eq("id", artifactId)
+      .eq("brand_id", brandId)
+      .maybeSingle();
+    if (!artifact) return { ok: false, error: "That saved artifact wasn't found." };
+    settings ??= fromRow(artifact);
+  }
+  return { ok: true, settings: settings ?? runSettingsSchema.parse({}), artifactId };
+}
+
+function fromRow(r: { goal_preset: string | null; goal: string | null; offer: Json | null; ideas_count: number; preferred_angles: Angle[]; rules: string[] }): RunSettings {
+  return runSettingsSchema.parse({
+    goalPreset: r.goal_preset,
+    goal: r.goal,
+    offer: r.offer,
+    ideasCount: r.ideas_count,
+    preferredAngles: r.preferred_angles,
+    rules: r.rules,
+  });
+}
+
+/**
+ * Generate for an approval that is no longer the session's newest message
+ * (the user chatted while the cards waited), or for only the briefs that
+ * fit today's limit (spec §4.2, R9 D4). The SDK resumes only an approval in
+ * the newest message, so this does the same work as `generateAds`, closes
+ * the old call and adds a short message saying what happened.
+ */
+export async function generateRunFromEditor(
+  runId: string,
+  toolCallId: string,
+  scope: { onlyBriefIds?: string[] } = {},
+): Promise<GenerateResult> {
+  const parsed = z.object({ onlyBriefIds: z.array(z.uuid()).max(LIMITS.imagesPerOwnerPerDay).optional() }).safeParse(scope);
+  if (!parsed.success || !z.uuid().safeParse(runId).success) return { ok: false, error: "Those briefs aren't valid." };
+  const supabase = await createClient();
+  const run = await openRun(supabase, runId);
+  if (!run) return { ok: false, error: "This run can't be generated any more." };
+  const result = await startGeneration(supabase, run.brand_id, { runId }, parsed.data);
+  if (result.ok) {
+    const { adIds, perProduct, summary } = result;
+    await closeApproval(supabase, run.chatId, toolCallId, { adIds, perProduct, summary }, `Started ${adIds.length} ad${adIds.length === 1 ? "" : "s"}. They render below in about a minute.`);
+  }
+  return result;
+}
+
+/** Cancel for an approval that is no longer the session's newest message. The run stays `review`. */
+export async function cancelRunFromEditor(runId: string, toolCallId: string): Promise<{ ok: true } | Fail> {
+  if (!z.uuid().safeParse(runId).success) return { ok: false, error: "That run isn't valid." };
+  const supabase = await createClient();
+  const run = await openRun(supabase, runId);
+  if (!run) return { ok: false, error: "This run isn't waiting any more." };
+  await closeApproval(supabase, run.chatId, toolCallId, null, "Cancelled. Tell me what to change in the briefs.");
+  return { ok: true };
+}
+
+/** Discard run (spec §2.4): `cancelled`, its waiting briefs discarded. */
+export async function discardRun(runId: string): Promise<{ ok: true } | Fail> {
+  if (!z.uuid().safeParse(runId).success) return { ok: false, error: "That run isn't valid." };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ad_runs")
+    .update({ status: "cancelled" })
+    .eq("id", runId)
+    .in("status", ["briefing", "review"])
+    .select("id");
+  if (error || !data?.length) return { ok: false, error: "This run can't be discarded." };
+  await supabase.from("briefs").update({ status: "discarded" }).eq("run_id", runId).eq("status", "proposed");
+  return { ok: true };
+}
+
+async function openRun(supabase: Supabase, runId: string) {
+  const [{ data: run }, { data: chat }] = await Promise.all([
+    supabase.from("ad_runs").select("brand_id").eq("id", runId).eq("status", "review").maybeSingle(),
+    supabase.from("chats").select("id").eq("run_id", runId).maybeSingle(),
+  ]);
+  return run && chat ? { brand_id: run.brand_id, chatId: chat.id } : null;
+}
+
+type GeneratePart = Extract<RunUIMessage["parts"][number], { type: "tool-generateAds" }>;
+
+async function closeApproval(supabase: Supabase, chatId: string, toolCallId: string, output: GenerateOutput | null, note: string) {
+  try {
+    const messages = await loadMessages<RunUIMessage>(supabase, chatId);
+    const changed = messages
+      .filter((m) => m.parts.some((p) => p.type === "tool-generateAds" && p.toolCallId === toolCallId))
+      .map((m) => ({ ...m, parts: m.parts.map((p) => (p.type === "tool-generateAds" && p.toolCallId === toolCallId ? closePart(p, output) : p)) }));
+    if (!changed.length) return;
+    const said: RunUIMessage = { id: `msg-${crypto.randomUUID()}`, role: "assistant", parts: [{ type: "text", text: note }] };
+    await saveMessages(supabase, chatId, [...changed, said]);
+  } catch (error) {
+    console.error("[runs] closing the approval in the chat failed", error);
+  }
+}
+
+/** Generate: a plain result without the approval. Cancel: a denied approval, as the SDK would save it. */
+function closePart(p: GeneratePart, output: GenerateOutput | null): GeneratePart {
+  if (p.state !== "approval-requested") return p;
+  const { approval, ...rest } = p;
+  return output
+    ? ({ ...rest, state: "output-available", output: { adIds: output.adIds, summary: output.summary } } as GeneratePart)
+    : ({ ...rest, state: "output-denied", approval: { id: approval.id, approved: false, reason: "The user clicked Cancel." } } as GeneratePart);
+}
+
+function imageUrls(images: Json): string[] {
+  if (!Array.isArray(images)) return [];
+  return (images as { url?: string }[]).map((i) => i?.url).filter((u): u is string => typeof u === "string");
+}

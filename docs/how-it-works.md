@@ -477,6 +477,49 @@ direction for the briefs and images of the runs that use it).
 - Runs copy an artifact's settings when they start, so editing or archiving
   one never changes past runs, briefs or ads.
 
+## Runs and the run session (R10 D1, D2, D4)
+A **run** (`ad_runs`) is one Create ad on one product. It has its own chat,
+so each run is its own conversation with the agent, and any number of runs
+can wait for Generate at once.
+
+1. **Start.** `startRun` (`src/app/brands/[brandId]/run-actions.ts`) checks
+   the kit is confirmed and the product is this brand's, then inserts the run
+   (`briefing`) with a copy of its settings: the composer's, else the parent
+   run's (More angles, Make another), else the saved artifact's, else the
+   defaults. Editing or archiving an artifact later never changes the run. It
+   inserts the run's chat and returns `{ runId, chatId }`.
+   `startRunsForProducts` does the same for up to 10 products at once.
+2. **First message.** The browser posts the user's words (else "Write the
+   briefs.") to `POST /api/chat` with `{ chatId, message }`. The route loads
+   the chat (RLS: only the visitor's) and its run, and builds the
+   instructions from the brand kit, brand notes, the run's settings, the
+   product and the run's briefs (`src/lib/chat/run-session.ts`).
+3. **Tools bound to the run.** The tools take no run or product ids; they
+   are built for this chat's run, so one session can't touch another run.
+   - `writeBriefs`: writes the briefs for the run's product
+     (`src/lib/briefs/write.ts`, the same code as before, now given
+     `{ runId }`). Preferred angles first; the run's rules and the brand
+     notes as hard rules; the user's words as "direction". Run → `review`.
+   - `reviseBriefs`: rewrites named waiting briefs of this run with an
+     instruction each. A brief from another run is refused.
+   - `generateAds`: pause 2. The turn stops on an approval; Generate approves
+     it, and only then does the tool read the run's waiting briefs (the cards
+     may have changed them), check the daily limit, create one ad per brief
+     and start the image jobs. Run → `generated`.
+   - `saveArtifact`, `proposeStandingNote` (always brand-wide) and `askUser`.
+4. **No browser needed.** The route reads the model stream to the end and
+   drains a copy of the UI stream in `after()`, so the reply is saved even if
+   nobody reads it. Multi-select relies on this: it fires N first messages
+   and doesn't wait.
+5. **Generate or Cancel later.** If the user kept chatting, the waiting
+   approval is no longer the newest message, and the AI SDK can't resume it.
+   `generateRunFromEditor` and `cancelRunFromEditor` do the same work as a
+   server action, close the old call in the saved chat and add a one-line
+   note. **Discard run** sets the run `cancelled`.
+
+The image job (`src/lib/jobs/run.ts`) reads a run ad's brand from
+`ads.brand_id` and adds the run's rules to the image prompt's Rules.
+
 ## The Approved tab
 The brand's Approved tab (R7 D7, `ads/approved-panel.tsx`) lists every
 approved ad of the brand, across campaigns, archived ones included.

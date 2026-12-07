@@ -10,7 +10,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { loadProductFacts } from "./product-facts";
 import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, rewritePrompt, type BriefDraft, type BriefsOutput } from "./prompt";
 import { allowedAngles, type Angle } from "./rules";
-import { findProblems, loadBriefContext } from "./write";
+import { findProblems, loadBriefContext, type BriefSubject } from "./write";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -28,7 +28,8 @@ export const REWRITE_FAILED = "Couldn't rewrite the brief. The ad is unchanged; 
 export async function rewriteBrief(
   supabase: Supabase,
   input: {
-    campaignId: string;
+    /** The brief's campaign id, or `{ runId }`. */
+    subject: BriefSubject;
     productId: string;
     current: CurrentBrief;
     feedback: string;
@@ -38,7 +39,7 @@ export async function rewriteBrief(
     otherScenes?: string[];
   },
 ): Promise<RewriteResult> {
-  const ctx = await loadBriefContext(supabase, input.campaignId);
+  const ctx = await loadBriefContext(supabase, input.subject);
   const product = ctx?.products.find((p) => p.id === input.productId);
   if (!ctx || !product) return { ok: false, error: REWRITE_FAILED };
 
