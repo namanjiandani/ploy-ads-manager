@@ -226,7 +226,7 @@ function ReviewButtons({
   );
 }
 
-/** One status pill per card, under the image (R6 §3.4). */
+/** One status pill per card, under the image (R6 §3.4); none while a job runs. */
 function StatusBadge({ ad }: { ad: LibraryAd }) {
   if (ad.approved_version_id) {
     return (
@@ -236,7 +236,8 @@ function StatusBadge({ ad }: { ad: LibraryAd }) {
     );
   }
   if (ad.rejected_at) return <Badge variant="outline">Rejected</Badge>;
-  if (isRunning(ad)) return <Badge variant="info">{ad.status === "queued" ? "Waiting" : "Drawing"}</Badge>;
+  // A running job already has its own pill over the image; don't repeat it here.
+  if (isRunning(ad)) return null;
   if (ad.status === "failed") return <Badge variant="missing">Failed</Badge>;
   return <Badge variant="quiet">To review</Badge>;
 }
