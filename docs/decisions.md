@@ -889,3 +889,13 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - An approve toast wasn't in D1. It was added because the approved card disappears from the default view, and Undo makes that safe.
 - **Rejected:** writing our own toast (focus, stacking and timers are fiddly); Radix Toast (no shadcn wrapper in this repo, more setup).
 - **Not tested in the browser:** the test workspace has no rendered ads, and image generation wasn't run. Only the empty campaign page was checked.
+
+## 2026-12-07: R8-3 deciding in the drawer, as built (#120)
+- **Decision:**
+  - **Footer buttons:** the campaign drawer's footer has Reject and Approve, with their keys (X, A) printed on the buttons. A rejected ad shows a Rejected badge and Restore, and its headline, CTA, feedback and Retry are locked or hidden.
+  - **Keys:** A approves, X rejects, U undoes the last decision made, and ←/→ move within the current filter. The header shows "3 of 9" with ‹ › buttons.
+  - **When keys are ignored:** while typing in a field, with Cmd, Ctrl or Alt held, while an action for the ad is pending, and when the ad can't take that decision.
+  - **Auto-advance:** after a decision, the drawer opens the next ready ad still to review, in grid order and wrapping around. When none is left, it closes, and the grid shows "Nothing left to review".
+  - **Approved tab:** its drawer gets none of this. It keeps its own Approve and Unapprove.
+- **Why:** R8 D3, following Lightroom's flag-and-advance. The keys are printed rather than hidden, per the research's caution about surprising shortcuts.
+- **Not tested in the browser:** there are no rendered ads in the test workspace.

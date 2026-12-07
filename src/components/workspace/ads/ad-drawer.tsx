@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, Send, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyFieldEdit,
@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -23,6 +24,38 @@ import { cn } from "@/lib/utils";
 import { isRunning } from "./ad-card";
 
 type Result = { ok: true } | { ok: false; error: string };
+
+/**
+ * R8 D3: deciding from the drawer. The campaign library passes it; the
+ * Approved tab doesn't, so its drawer keeps its own Approve and Unapprove.
+ */
+export type DrawerReview = {
+  onApprove: () => void;
+  onReject: () => void;
+  onRestore: () => void;
+  /** Takes back the last decision made here and reopens that ad. */
+  onUndo: () => void;
+  /** Null at the ends of the current filter. */
+  onPrev: (() => void) | null;
+  onNext: (() => void) | null;
+  /** "3 of 9" within the current filter. */
+  position: string | null;
+};
+
+/** What a key may decide for this ad right now. */
+function decisions(ad: LibraryAd) {
+  const open = !ad.approved_version_id && !ad.rejected_at;
+  return {
+    approve: open && ad.status === "ready",
+    reject: open && (ad.status === "ready" || ad.status === "failed"),
+    restore: !!ad.rejected_at,
+  };
+}
+
+/** Keys typed into a field are text, not shortcuts. */
+function isTyping(target: EventTarget): boolean {
+  return target instanceof HTMLElement && !!target.closest("input, textarea, select, [contenteditable=true]");
+}
 
 /**
  * The ad drawer (spec §1.7): covers the work panel only, full screen on a
@@ -43,6 +76,7 @@ export function AdDrawer({
   onDismiss,
   onFeedback,
   onIterate,
+  review,
 }: {
   ad: LibraryAd | null;
   open: boolean;
@@ -63,6 +97,7 @@ export function AdDrawer({
    * chat" opens the ad's campaign with the ad attached.
    */
   onIterate?: () => void;
+  review?: DrawerReview;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const shown = open && !!ad;
@@ -83,7 +118,21 @@ export function AdDrawer({
         if (e.key === "Escape") {
           e.stopPropagation();
           onClose();
+          return;
         }
+        // R8 D3: A approves, X rejects, U undoes, ←/→ move. Shown beside the buttons.
+        if (!review || !ad || pending || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+        const can = decisions(ad);
+        const run = (fn: (() => void) | null, allowed = true) => {
+          if (!fn || !allowed) return;
+          e.preventDefault();
+          fn();
+        };
+        if (e.key === "ArrowLeft") run(review.onPrev);
+        else if (e.key === "ArrowRight") run(review.onNext);
+        else if (e.key.toLowerCase() === "a") run(review.onApprove, can.approve);
+        else if (e.key.toLowerCase() === "x") run(review.onReject, can.reject);
+        else if (e.key.toLowerCase() === "u") run(review.onUndo);
       }}
       className={cn(
         "@container fixed inset-0 z-40 flex flex-col bg-background outline-none",
@@ -92,9 +141,22 @@ export function AdDrawer({
         "md:top-12 md:left-[400px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)]",
       )}
     >
-      <Button size="icon-sm" variant="ghost" className="absolute top-3 right-3 z-10" onClick={onClose} aria-label="Close">
-        <X aria-hidden />
-      </Button>
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
+        {review && (
+          <>
+            {review.position && <span className="px-1 text-xs text-muted-foreground tabular-nums">{review.position}</span>}
+            <Button size="icon-sm" variant="ghost" disabled={!review.onPrev} onClick={() => review.onPrev?.()} aria-label="Previous ad" title="Previous ad (←)">
+              <ChevronLeft aria-hidden />
+            </Button>
+            <Button size="icon-sm" variant="ghost" disabled={!review.onNext} onClick={() => review.onNext?.()} aria-label="Next ad" title="Next ad (→)">
+              <ChevronRight aria-hidden />
+            </Button>
+          </>
+        )}
+        <Button size="icon-sm" variant="ghost" onClick={onClose} aria-label="Close">
+          <X aria-hidden />
+        </Button>
+      </div>
       {ad && (
         <DrawerBody
           key={ad.id}
@@ -107,6 +169,7 @@ export function AdDrawer({
           onDismiss={onDismiss}
           onFeedback={onFeedback}
           onIterate={onIterate}
+          review={review}
         />
       )}
     </div>
@@ -123,6 +186,7 @@ function DrawerBody({
   onDismiss,
   onFeedback,
   onIterate,
+  review,
 }: {
   ad: LibraryAd;
   now: number;
@@ -134,6 +198,7 @@ function DrawerBody({
   /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
   onFeedback: (text: string) => void;
   onIterate?: () => void;
+  review?: DrawerReview;
 }) {
   const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
   // What's drawn over the image (R6 §3.5). A placement warning opens on the band.
@@ -155,7 +220,9 @@ function DrawerBody({
 
   const running = isRunning(ad);
   const approved = !!ad.approved_version_id;
-  const locked = approved || running || !!acting;
+  const rejected = !!ad.rejected_at;
+  const can = decisions(ad);
+  const locked = approved || rejected || running || !!acting;
   const elapsed = formatElapsed(now - Date.parse(ad.status_changed_at));
   const current = detail?.versions.find((v) => v.id === ad.current_version_id) ?? null;
   const preview = previewId && previewId !== ad.current_version_id ? (detail?.versions.find((v) => v.id === previewId) ?? null) : null;
@@ -238,6 +305,7 @@ function DrawerBody({
                 <Check aria-hidden /> Approved{approvedNo ? ` v${approvedNo}` : ""}
               </Badge>
             )}
+            {rejected && <Badge variant="outline">Rejected</Badge>}
             <p className="text-sm text-muted-foreground">
               {detail === undefined
                 ? "Loading…"
@@ -248,7 +316,7 @@ function DrawerBody({
           </div>
 
           {/* Status banners */}
-          {ad.status === "failed" && (
+          {ad.status === "failed" && !rejected && (
             <div role="alert" className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
               <p>
                 {imageUrl ? <span className="font-medium">Edit didn&apos;t work: </span> : null}
@@ -305,7 +373,7 @@ function DrawerBody({
                 initial={detail.headline}
                 detail={detail}
                 disabled={locked}
-                readOnly={approved}
+                readOnly={approved || rejected}
                 applying={acting === "headline"}
                 onApply={(v) => void act("headline", () => applyFieldEdit(ad.id, "headline", v))}
               />
@@ -316,7 +384,7 @@ function DrawerBody({
                 initial={detail.cta}
                 detail={detail}
                 disabled={locked}
-                readOnly={approved}
+                readOnly={approved || rejected}
                 applying={acting === "cta"}
                 onApply={(v) => void act("cta", () => applyFieldEdit(ad.id, "cta", v))}
               />
@@ -329,7 +397,9 @@ function DrawerBody({
             </p>
           )}
 
-          {onIterate ? (
+          {rejected ? (
+            <p className="text-sm text-muted-foreground">Rejected. Restore it to make changes.</p>
+          ) : onIterate ? (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">
                 Opens this ad&apos;s campaign with the ad attached to the chat. Ask for a variation, or unapprove it first to
@@ -393,19 +463,43 @@ function DrawerBody({
       </div>
 
       {/* Approve sits in a footer that never scrolls away (R6 §2.4). */}
-      {current && (
+      {/* A failed first draw has no file, but can still be rejected from here. */}
+      {(current || (review && (can.reject || can.restore))) && (
         // One row at any width: the note gives way (two lines at most), the buttons never wrap under it.
         <footer className="flex shrink-0 items-center gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
           <p className="line-clamp-2 min-w-0 flex-1 text-xs text-muted-foreground">
-            {running ? "Updating… Approve waits until it's done." : approved ? "Ready to run. Unapprove to change it." : ""}
+            {running
+              ? "Updating… Approve waits until it's done."
+              : approved
+                ? "Ready to run. Unapprove to change it."
+                : review
+                  ? <span className="hidden sm:inline">
+                      <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo
+                    </span>
+                  : ""}
           </p>
           {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
-          <Button variant="outline" className="shrink-0" asChild>
-            <a href={downloadUrl(current.image_url, pngName(detail!, current))} download>
-              <Download aria-hidden /> <span className="sr-only sm:not-sr-only">Download </span>PNG
-            </a>
-          </Button>
-          {approved ? (
+          {current && detail && (
+            <Button variant="outline" className="shrink-0" asChild>
+              <a href={downloadUrl(current.image_url, pngName(detail, current))} download>
+                <Download aria-hidden /> <span className="sr-only sm:not-sr-only">Download </span>PNG
+              </a>
+            </Button>
+          )}
+          {review && rejected ? (
+            <Button variant="outline" className="shrink-0" disabled={pending} onClick={review.onRestore}>
+              <RotateCcw aria-hidden /> Restore
+            </Button>
+          ) : review && !approved ? (
+            <>
+              <Button variant="outline" className="shrink-0" disabled={pending || !can.reject} onClick={review.onReject}>
+                <X aria-hidden /> Reject <Kbd className="hidden sm:inline-flex">X</Kbd>
+              </Button>
+              <Button size="pill" className="shrink-0" disabled={pending || locked || !can.approve} onClick={review.onApprove}>
+                <Check aria-hidden /> Approve <Kbd className="hidden bg-background/20 text-background sm:inline-flex">A</Kbd>
+              </Button>
+            </>
+          ) : approved ? (
             <Button variant="outline" className="shrink-0" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
               <Lock aria-hidden /> Unapprove to edit
             </Button>

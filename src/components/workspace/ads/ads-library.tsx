@@ -13,7 +13,7 @@ import type { LibraryAd } from "@/lib/jobs/library-types";
 import { useNow } from "../use-now";
 import type { AttachedAd } from "../use-workspace-chat";
 import { AdCard, isRunning } from "./ad-card";
-import { AdDrawer } from "./ad-drawer";
+import { AdDrawer, type DrawerReview } from "./ad-drawer";
 import { useAdsLibrary } from "./use-ads-library";
 
 type Filter = "review" | "approved" | "rejected" | "all";
@@ -79,6 +79,8 @@ export function AdsLibrary({
   // The open drawer (spec §1.7) and any feedback prefilled by Rewrite brief.
   // `shown` stays true until closed; the id stays so the sheet keeps its content while it animates out.
   const [open, setOpen] = useState<{ id: string; feedback: string; shown: boolean } | null>(null);
+  // The drawer's U key takes this back (R8 D3).
+  const [lastDecision, setLastDecision] = useState<{ id: string; kind: "approve" | "reject" } | null>(null);
   const anyRunning = !!data?.ads.some(isRunning);
   const openAd = open ? (data?.ads.find((a) => a.id === open.id) ?? null) : null;
   const now = useNow(anyRunning);
@@ -132,11 +134,14 @@ export function AdsLibrary({
   // R8 D1, D3, D8: a decided card leaves To review, so each decision says
   // what happened and offers Undo. Reject also offers one replacement ad.
   const approve = async (ad: LibraryAd) => {
-    if (!(await act(ad.id, approveAd))) return;
+    if (!(await act(ad.id, approveAd))) return false;
+    setLastDecision({ id: ad.id, kind: "approve" });
     toast("Approved", { action: { label: "Undo", onClick: () => void act(ad.id, unapproveAd) } });
+    return true;
   };
   const reject = async (ad: LibraryAd, productTitle: string) => {
-    if (!(await act(ad.id, (id) => rejectAds([id])))) return;
+    if (!(await act(ad.id, (id) => rejectAds([id])))) return false;
+    setLastDecision({ id: ad.id, kind: "reject" });
     toast("Rejected", {
       description: "It's kept under Rejected.",
       action: { label: "Undo", onClick: () => void act(ad.id, (id) => restoreAds([id])) },
@@ -146,6 +151,7 @@ export function AdsLibrary({
         onClick: () => onAsk(`Make one more ad for ${productTitle} with an angle not tried yet.`),
       },
     });
+    return true;
   };
 
   const { campaign, products, ads } = data;
@@ -154,6 +160,55 @@ export function AdsLibrary({
   const waiting = products.reduce((n, p) => n + p.proposedBriefs, 0);
   const approvedCount = ads.filter((a) => a.approved_version_id).length;
   const reviewed = ads.filter((a) => !toReview(a)).length;
+  const titleOf = (ad: LibraryAd) => products.find((p) => p.id === ad.product_id)?.title ?? "Ad";
+
+  // The drawer walks the grid in the order it's drawn: by product, then as listed.
+  const inOrder = (list: LibraryAd[]) => products.flatMap((p) => list.filter((a) => a.product_id === p.id));
+  const visible = inOrder(shown);
+  const openInDrawer = (ad: LibraryAd) => {
+    setOpen({ id: ad.id, feedback: "", shown: true });
+    onSelectAd(chipFor(ad, titleOf(ad)));
+  };
+  const closeDrawer = () => setOpen((o) => (o ? { ...o, shown: false } : o));
+
+  /** The next ready ad still to review after this one, wrapping around (R8 D3). */
+  const nextToReview = (fromId: string) => {
+    const all = inOrder(ads);
+    const i = all.findIndex((a) => a.id === fromId);
+    const after = [...all.slice(i + 1), ...all.slice(0, Math.max(i, 0))];
+    return after.find((a) => toReview(a) && a.status === "ready") ?? null;
+  };
+
+  // A decision in the drawer moves on to the next ad to review, or closes it
+  // when there's none left (the grid then says "Nothing left to review").
+  const decideInDrawer = async (ad: LibraryAd, kind: "approve" | "reject") => {
+    const next = nextToReview(ad.id);
+    const ok = kind === "approve" ? await approve(ad) : await reject(ad, titleOf(ad));
+    if (!ok) return;
+    if (next) openInDrawer(next);
+    else closeDrawer();
+  };
+  const undoLast = async () => {
+    const last = lastDecision;
+    if (!last) return;
+    setLastDecision(null);
+    const ok = await act(last.id, last.kind === "approve" ? unapproveAd : (id) => restoreAds([id]));
+    const ad = ads.find((a) => a.id === last.id);
+    if (ok && ad) openInDrawer(ad);
+  };
+  const drawerReview = (): DrawerReview | undefined => {
+    if (!openAd) return undefined;
+    const i = visible.findIndex((a) => a.id === openAd.id);
+    return {
+      onApprove: () => void decideInDrawer(openAd, "approve"),
+      onReject: () => void decideInDrawer(openAd, "reject"),
+      onRestore: () => void act(openAd.id, (id) => restoreAds([id])),
+      onUndo: () => void undoLast(),
+      onPrev: i > 0 ? () => openInDrawer(visible[i - 1]) : null,
+      onNext: i >= 0 && i < visible.length - 1 ? () => openInDrawer(visible[i + 1]) : null,
+      position: i >= 0 ? `${i + 1} of ${visible.length}` : null,
+    };
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
@@ -278,10 +333,7 @@ export function AdsLibrary({
                           onReject: () => void reject(ad, p.title),
                           onRestore: () => void act(ad.id, (id) => restoreAds([id])),
                         }}
-                        onOpen={() => {
-                          setOpen({ id: ad.id, feedback: "", shown: true });
-                          onSelectAd(chipFor(ad, p.title));
-                        }}
+                        onOpen={() => openInDrawer(ad)}
                         // Spec §4.4: opens the drawer's feedback with a suggestion.
                         onRewrite={() =>
                           setOpen({
@@ -308,13 +360,13 @@ export function AdsLibrary({
         pending={!!(openAd && pending[openAd.id])}
         busy={busy}
         feedbackDraft={open?.feedback ?? ""}
-        onClose={() => setOpen((o) => (o ? { ...o, shown: false } : o))}
+        onClose={closeDrawer}
+        review={drawerReview()}
         onRetry={() => openAd && void act(openAd.id, retryAd)}
         onDismiss={() => openAd && void act(openAd.id, dismissAdError)}
         onFeedback={(text) => {
           if (!openAd) return;
-          const title = products.find((p) => p.id === openAd.product_id)?.title ?? "Ad";
-          onFeedback(chipFor(openAd, title), text);
+          onFeedback(chipFor(openAd, titleOf(openAd)), text);
           setOpen((o) => (o ? { ...o, shown: false } : o));
         }}
       />
