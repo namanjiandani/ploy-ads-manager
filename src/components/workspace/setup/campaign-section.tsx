@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeftRightIcon, ChevronDownIcon, PlusIcon, TagIcon, XIcon } from "lucide-react";
+import { ArrowLeftRightIcon, ChevronDownIcon, LayoutGridIcon, SparklesIcon, TagIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { SetAsideItem } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/limits";
 import { priceText } from "@/lib/price";
@@ -13,8 +14,13 @@ import type { CampaignDraft, SetupProduct } from "@/lib/setup/types";
 import { cn } from "@/lib/utils";
 import { Field } from "./fields";
 import { ProductPicker } from "./product-picker";
+import { ProductSearch } from "./product-search";
 
-const { min: MIN_PRODUCTS, max: MAX_PRODUCTS } = LIMITS.productsPerCampaign;
+const { max: MAX_PRODUCTS } = LIMITS.productsPerCampaign;
+const IDEAS = Array.from(
+  { length: LIMITS.briefsPerProduct.max - LIMITS.briefsPerProduct.min + 1 },
+  (_, i) => LIMITS.briefsPerProduct.min + i,
+);
 const SET_ASIDE_SHOWN = 2;
 
 /** "Left out of your brand" (spec §1.4): time-limited promotions research set aside. */
@@ -78,29 +84,50 @@ export function CampaignSection({
   onChange,
   products,
   rankedIds,
+  suggestions,
   currency,
   errors,
   catalogNote,
   changed,
+  focusSearch,
+  searchQuery,
 }: {
   campaign: CampaignDraft;
   onChange: (campaign: CampaignDraft) => void;
   products: Map<string, SetupProduct>;
   rankedIds: string[];
+  /** What "Suggest products for me" adds (R9 D1). */
+  suggestions: CampaignDraft["products"];
   currency: string | null;
   errors: { name?: string; products?: string };
   /** "Catalog checked 3 hours ago" on a new campaign (spec §1.4a). */
   catalogNote?: string;
   /** Picked products whose price or stock changed in the catalog re-read: flagged, never swapped (R7 D6). */
   changed?: Map<string, { oldPrice: number | null; wasAvailable: boolean }>;
+  /** Focus "What are you promoting?" on open: the new-campaign screen, where it's the first question. */
+  focusSearch?: boolean;
+  /** Chat named a product the catalog didn't match: the search starts with it (R9 D10). */
+  searchQuery?: string;
 }) {
   // Which card the picker replaces; "add" appends.
   const [picker, setPicker] = useState<{ mode: "swap"; index: number } | { mode: "add" } | null>(null);
   const selectedIds = campaign.products.map((p) => p.product_id);
-  const set = (patch: Partial<CampaignDraft>) => onChange({ ...campaign, ...patch });
+  // Products start empty (R9 D1), so "Pick at least one" waits until the
+  // user has touched the list; the footer says it meanwhile.
+  const [touched, setTouched] = useState(false);
+  const set = (patch: Partial<CampaignDraft>) => {
+    if (patch.products) setTouched(true);
+    onChange({ ...campaign, ...patch });
+  };
 
   const replace = (index: number, productId: string) =>
     set({ products: campaign.products.map((p, i) => (i === index ? { product_id: productId, reason: null } : p)) });
+
+  const add = (items: CampaignDraft["products"]) =>
+    set({ products: [...campaign.products, ...items.filter((p) => !selectedIds.includes(p.product_id))].slice(0, MAX_PRODUCTS) });
+  const freshSuggestions = suggestions.filter((s) => !selectedIds.includes(s.product_id));
+  const full = campaign.products.length >= MAX_PRODUCTS;
+  const count = campaign.products.length;
 
   // For a sold-out card: the best-ranked product that's in stock and not already picked.
   const suggestion = rankedIds
@@ -160,79 +187,114 @@ export function CampaignSection({
 
       <Field
         label="Products"
-        error={errors.products}
-        hint={`${MIN_PRODUCTS} to ${MAX_PRODUCTS} products. Each gets ${LIMITS.briefsPerProduct.default} ad ideas by default.${catalogNote ? ` ${catalogNote}.` : ""}`}
+        error={touched ? errors.products : undefined}
+        hint={
+          count
+            ? `${count} of up to ${MAX_PRODUCTS} · ${count * campaign.ideasPerProduct} ad ideas.${catalogNote ? ` ${catalogNote}.` : ""}`
+            : `Search for what you're promoting, or let us suggest ${LIMITS.productsPerCampaign.suggested}.${catalogNote ? ` ${catalogNote}.` : ""}`
+        }
       >
+        <ProductSearch
+          products={[...products.values()]}
+          selectedIds={selectedIds}
+          currency={currency}
+          disabled={full}
+          autoFocus={focusSearch}
+          initialQuery={searchQuery}
+          onPick={(id) => add([{ product_id: id, reason: null }])}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={full || freshSuggestions.length === 0}
+            onClick={() => add(freshSuggestions)}
+          >
+            <SparklesIcon /> {count && !freshSuggestions.length ? "Suggestions added" : "Suggest products for me"}
+          </Button>
+          <Button type="button" size="sm" variant="ghost" disabled={full} onClick={() => setPicker({ mode: "add" })}>
+            <LayoutGridIcon /> Browse all
+          </Button>
+        </div>
         {/* One row per product (R6 §3.2): photo, title, price and why, then Swap and Remove. */}
-        <ul className="space-y-2">
-          {campaign.products.map((cp, i) => {
-            const p = products.get(cp.product_id);
-            if (!p) return null;
-            return (
-              <li
-                key={cp.product_id}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl border bg-card p-2 pr-3 shadow-card",
-                  !p.available && "border-status-missing-foreground/40",
-                )}
-              >
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                  {p.image && (
-                    // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN
-                    <img src={p.image} alt="" className="size-full object-cover" />
+        {count > 0 && (
+          <ul className="space-y-2">
+            {campaign.products.map((cp, i) => {
+              const p = products.get(cp.product_id);
+              if (!p) return null;
+              return (
+                <li
+                  key={cp.product_id}
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl border bg-card p-2 pr-3 shadow-card",
+                    !p.available && "border-status-missing-foreground/40",
                   )}
-                </div>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="flex items-center gap-2 text-sm font-medium">
-                    <span className="truncate">{p.title}</span>
-                    {!p.available && <Badge variant="missing">Sold out</Badge>}
-                  </p>
-                  <p className="text-sm text-muted-foreground tabular-nums">{priceText(p.price, p.compareAtPrice, currency) ?? "No price"}</p>
-                  {(() => {
-                    const c = changed?.get(p.id);
-                    if (!c || c.oldPrice === p.price) return null;
-                    return (
-                      <p className="text-xs text-status-missing-foreground">
-                        Price changed since the last check: was {priceText(c.oldPrice, null, currency) ?? "no price"}.
-                      </p>
-                    );
-                  })()}
-                  {cp.reason && <p className="line-clamp-2 text-xs text-muted-foreground">{cp.reason}</p>}
-                  {!p.available && suggestion && (
-                    <button type="button" onClick={() => replace(i, suggestion.id)} className="text-left text-xs underline underline-offset-2">
-                      Sold out since we looked. Swap for {suggestion.title}?
-                    </button>
-                  )}
-                </div>
-                <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
-                  <Button type="button" size="sm" variant="outline" onClick={() => setPicker({ mode: "swap", index: i })}>
-                    <ArrowLeftRightIcon /> Swap
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={campaign.products.length <= MIN_PRODUCTS}
-                    onClick={() => set({ products: campaign.products.filter((_, j) => j !== i) })}
-                  >
-                    <XIcon /> Remove
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
-          {campaign.products.length < MAX_PRODUCTS && (
-            <li>
-              <button
-                type="button"
-                onClick={() => setPicker({ mode: "add" })}
-                className="flex h-14 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed text-sm text-muted-foreground hover:border-foreground/40 hover:text-foreground"
-              >
-                <PlusIcon className="size-4" /> Add product
-              </button>
-            </li>
-          )}
-        </ul>
+                >
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                    {p.image && (
+                      // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN
+                      <img src={p.image} alt="" className="size-full object-cover" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="flex items-center gap-2 text-sm font-medium">
+                      <span className="truncate">{p.title}</span>
+                      {!p.available && <Badge variant="missing">Sold out</Badge>}
+                    </p>
+                    <p className="text-sm text-muted-foreground tabular-nums">{priceText(p.price, p.compareAtPrice, currency) ?? "No price"}</p>
+                    {(() => {
+                      const c = changed?.get(p.id);
+                      if (!c || c.oldPrice === p.price) return null;
+                      return (
+                        <p className="text-xs text-status-missing-foreground">
+                          Price changed since the last check: was {priceText(c.oldPrice, null, currency) ?? "no price"}.
+                        </p>
+                      );
+                    })()}
+                    {cp.reason && <p className="line-clamp-2 text-xs text-muted-foreground">{cp.reason}</p>}
+                    {p.smallPhoto && <p className="text-xs text-status-check-foreground">Small photo: the ad may look soft.</p>}
+                    {!p.available && suggestion && (
+                      <button type="button" onClick={() => replace(i, suggestion.id)} className="text-left text-xs underline underline-offset-2">
+                        Sold out since we looked. Swap for {suggestion.title}?
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
+                    <Button type="button" size="sm" variant="outline" onClick={() => setPicker({ mode: "swap", index: i })}>
+                      <ArrowLeftRightIcon /> Swap
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => set({ products: campaign.products.filter((_, j) => j !== i) })}
+                    >
+                      <XIcon /> Remove
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Field>
+
+      <Field label="Ideas per product" hint="How many different ad ideas we write for each product. You review them before any image is made.">
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          value={String(campaign.ideasPerProduct)}
+          onValueChange={(v) => v && set({ ideasPerProduct: Number(v) })}
+          aria-label="Ideas per product"
+        >
+          {IDEAS.map((n) => (
+            <ToggleGroupItem key={n} value={String(n)} className="w-9 tabular-nums">
+              {n}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </Field>
 
       <ProductPicker
@@ -244,7 +306,7 @@ export function CampaignSection({
         currency={currency}
         onPick={(id) => {
           if (picker?.mode === "swap") replace(picker.index, id);
-          else if (picker?.mode === "add") set({ products: [...campaign.products, { product_id: id, reason: null }] });
+          else if (picker?.mode === "add") add([{ product_id: id, reason: null }]);
           setPicker(null);
         }}
       />

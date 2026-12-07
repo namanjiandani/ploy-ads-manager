@@ -1074,3 +1074,14 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - `brand-read.ts` pages products with `.range()`.
 - **Why:** later R9 issues build on these; one place for each number.
 - **Rejected:** a stored `is_gift_card` column (derived from type and tags is enough).
+
+## 2026-12-07: R9-2 as built (#137)
+- **Decision:**
+  - `loadSetup` returns `campaign.products` empty (or chat's `preselectIds`, for #142) and a separate `suggestions` list. `freshPicks` became `suggestPicks`, used by both screens, with a first pass of one per product type.
+  - "What are you promoting?" is a cmdk `Command` inline in the form (`product-search.tsx`), with our own word match and 8 results, so a 1000-product catalog doesn't render in full.
+  - The search is focused on open only on the new-campaign screen. On the first setup the Brand section comes first, and focusing a field halfway down would scroll past it.
+  - "Pick at least one product" shows on the field only after the list changes; before that only the footer says it, so an empty start doesn't open with an error.
+  - Ideas per product is a 1–6 toggle group, saved as `campaigns.ideas_per_product`. The agent calls `writeBriefs` without `perProduct`.
+  - Remove can empty the list (it stopped at 1 before).
+- **Why:** R9 D1 and D5.
+- **Rejected:** autofocus on both screens (scroll jump on first setup).

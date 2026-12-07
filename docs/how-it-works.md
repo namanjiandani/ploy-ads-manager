@@ -231,8 +231,9 @@ see the waiting call and answer it.
 
 **What it shows** (`src/components/workspace/setup/`). `loadSetup` in
 `src/app/brands/[brandId]/setup-actions.ts` reads the saved kit, every
-product of the store, research's 3 picks (`brand_kits.sources`), and
-research's product ranking (for swap suggestions). The form then has:
+product of the store except gift cards, research's 3 picks
+(`brand_kits.sources`), and research's product ranking (for swap
+suggestions). The form then has:
 - **Brand**: logo candidates side by side plus Upload, name, colours (swatch
   plus hex), fonts (read-only), one-liner (max 120), audience (summary and
   segment chips), voice (3 adjectives, quoted sample lines), imagery style,
@@ -244,14 +245,34 @@ research's product ranking (for swap suggestions). The form then has:
 - **Left out of your brand**: the time-limited promotions research set aside,
   each with "Use as this campaign's offer", which copies it into the offer.
 - **This campaign**: name (prefilled "Brand · Month"), goal, offer (empty;
-  code and end date appear once there's offer text), and the product cards
-  with Swap, Remove (down to 1) and Add product (up to 5). Swap and Add open
-  a searchable picker over the whole catalog; sold-out products, products
-  already in the campaign and products with no photo can't be picked.
+  code and end date appear once there's offer text), products and ideas per
+  product.
+- **Products start empty** (R9 D1, intent first), unless chat named some
+  (`loadSetup`'s `preselectIds`). Three ways to fill them:
+  - **What are you promoting?** (`product-search.tsx`): type, and up to 8
+    matches show (every word in the title or product type). Enter or a click
+    adds a row; the box clears and keeps focus for the next one. It's
+    focused on open on the new-campaign screen, where it's the first
+    question; on the first setup the brand fields come first.
+  - **Suggest products for me** adds 3 picks with reasons (`suggestPicks`):
+    research's picks, then research's ranking, skipping the last campaign's
+    products on a later campaign, and taking one per product type on a first
+    pass so the 3 aren't all scarves. It reads "Suggestions added" once
+    they're all in.
+  - **Browse all** opens the searchable catalog dialog.
+  Rows have Swap and Remove (down to none) and stop at 10. Sold-out
+  products, products already in the campaign and products with no photo
+  can't be picked; a photo under 800 px is pickable with "Small photo: the
+  ad may look soft". The hint counts "2 of up to 10 · 6 ad ideas", and "Pick
+  at least one product" shows on the field only after the user has changed
+  the list (the footer says it from the start).
+- **Ideas per product** (1–6, default 3) is saved as
+  `campaigns.ideas_per_product`, and `writeBriefs` writes that many per
+  product.
 
 **Checks while it's open.**
 - When it opens, `refreshAvailability` asks Shopify (`/products/<handle>.js`)
-  whether each picked product is still in stock and saves any change. A sold
+  whether each preselected or suggested product is still in stock and saves any change. A sold
   out card shows "Sold out" and offers the best-ranked product that's in stock.
 - Confirm is disabled, with the reason next to it, while the name, the
   one-liner or the products are empty, a colour isn't a hex code, or a proof
@@ -300,11 +321,12 @@ section. One line says "Using <name> kit · approved <date>", with the logo
 and swatches. The kit summary comes from `src/lib/kit-summary.ts` and is
 reloaded right after the first Confirm. `confirmSetup` reads `kit_status` on
 the server and never writes the kit once it is approved, whatever the
-browser sends. "Left out of your brand" isn't shown. The
-products start fresh: research's picks that weren't in the last campaign
-(with research's reasons), then the best of research's ranking that wasn't
-either (reason written in code, such as "New arrival"). A product from the
-last campaign only comes back if the catalog runs out. The name gets a
+browser sends. "Left out of your brand" isn't shown. Products start empty
+here too; Suggest leaves out the last campaign's products: research's picks
+that weren't in it (with research's reasons), then the best of research's
+ranking that wasn't either (reason written in code, such as "New arrival").
+A product from the last campaign only comes back if the catalog runs out.
+The name gets a
 number when the month's name is taken ("Loopy · December 2").
 
 **Catalog re-read** (R7 D6): once the campaign-only screen is up, it calls
