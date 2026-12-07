@@ -8,9 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 type Result = { ok: true } | { ok: false; error: string };
 
 /**
- * Retry (spec §1.3): put a failed or stuck brand back to "research pending".
- * The client then sends a chat message, and the chat route starts research
- * again because the brand is pending.
+ * Retry (spec §1.3): put a failed or stuck brand back to "research pending"
+ * and clear its claim. The client then calls the research route (§5.4).
  */
 export async function retryResearch(brandId: string): Promise<Result> {
   const supabase = await createClient();
@@ -25,7 +24,7 @@ export async function retryResearch(brandId: string): Promise<Result> {
 
   const { error } = await supabase
     .from("brands")
-    .update({ research_status: "researching", research_step: "detect", research_error: null, research_warnings: [] })
+    .update({ research_status: "researching", research_step: "detect", research_error: null, research_warnings: [], research_claimed_at: null })
     .eq("id", brandId)
     .eq("research_status", brand.research_status);
   return error ? { ok: false, error: "Couldn't restart research. Try again." } : { ok: true };

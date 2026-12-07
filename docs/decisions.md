@@ -1238,3 +1238,13 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - Code that still reads `campaign_id` now gets `string | null`; the campaign paths assert non-null (`!`) until R10 replaces them, since every row they touch was written with a campaign.
 - **Why:** R10 D11: additive only, so the deployed campaign app keeps working on the shared database.
 - **Known transition cost:** the deployed app reads a brand's chat with `.eq("brand_id").maybeSingle()`. Once an R10 preview creates run or ad chats for a brand, that read sees several rows and the deployed app shows that brand's chat empty. Only brands used on R10 previews are affected, until the merge.
+
+## 2026-12-07: R10-2 as built (#156)
+- **Decision:**
+  - The claim and the `after()` drain live in one function, `claimAndRunResearch` (`src/lib/research/start.ts`). The research route calls it, and so does `startBrand`, right after inserting the brand and before redirecting. Home (`src/app/page.tsx`) sets `maxDuration = 300`, which is how a page sets the budget of its Server Actions.
+  - The research panel sends the route whenever it shows a `researching` brand (an effect on that state) and after Retry. `retryResearch` also clears `research_claimed_at`.
+  - `runResearch` keeps its own `detect → catalog` conditional update as a second guard, and stays a generator; the starter discards its snapshots.
+  - Removed: the `researchStore` tool, its chat card, the chat's auto-sent "Research my store" message and the Retry window event.
+- **Why:** R10 D3 and the card's test "with the tab closed right after submit": if only the workspace started research, a tab closed before the workspace loaded would leave the brand pending until someone opened it.
+- **Rejected:** `startBrand` calling the route over HTTP with the user's cookies (the job route's pattern): it needs the origin and the preview bypass header for nothing, since the Server Action already has the session.
+- **Tested** locally: submitted loopycases.com and left the page 1.5 s later; research ran to the end with no tab open. Reopening mid-run sent the route twice (Strict Mode), both 200 with no second run. A brand set to `research_failed` at Brand voice: Retry answered 202 once (a duplicate 200) and research ran again. The checklist looks as before.

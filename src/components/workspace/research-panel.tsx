@@ -17,7 +17,6 @@ import {
 import type { KitColors, KitFonts } from "@/lib/brand-kit";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { requestResearchRestart } from "./research-events";
 import type { LiveBrand } from "./use-live-brand";
 import { useNow } from "./use-now";
 
@@ -28,6 +27,13 @@ const TYPICAL_RESEARCH_MS = 70_000;
 
 /** The research checklist (spec §1.3), driven by `brands.research_step`. */
 export function ResearchPanel({ brand }: { brand: LiveBrand }) {
+  // Spec §5.4: whenever this shows a researching brand, ask the route to run
+  // it. The route's claim makes a repeat (a reload, two tabs, Strict Mode's
+  // second mount) a no-op, and a run startBrand already began is left alone.
+  const researchingNow = brand.research_status === "researching";
+  useEffect(() => {
+    if (researchingNow) void requestResearch(brand.id);
+  }, [researchingNow, brand.id]);
   const now = useNow(brand.research_status === "researching");
   const stale = brand.research_status === "researching" && now - Date.parse(brand.updated_at) > RESEARCH_STALE_MS;
   const failed = brand.research_status === "research_failed";
@@ -296,7 +302,7 @@ function RetryButtons({ brand, fillIn = false }: { brand: LiveBrand; fillIn?: bo
       setError(null);
       const res = await retryResearch(brand.id);
       if (!res.ok) return setError(res.error);
-      requestResearchRestart(); // the chat sends a message, which starts research
+      void requestResearch(brand.id); // spec §5.4: the route claims and runs it
     });
   const fill = () =>
     startTransition(async () => {
@@ -367,4 +373,13 @@ function clock(ms: number): string {
 function seconds(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** POST /api/brands/[brandId]/research (spec §5.4). Errors are left to the stale check and Retry. */
+async function requestResearch(brandId: string) {
+  try {
+    await fetch(`/api/brands/${brandId}/research`, { method: "POST" });
+  } catch (error) {
+    console.error("[research] request failed", error);
+  }
 }

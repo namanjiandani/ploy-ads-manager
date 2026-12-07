@@ -21,7 +21,6 @@ import type { PauseTwo } from "./briefs/pause-two";
 import { GenerateAdsCard, WriteBriefsCard } from "./briefs/brief-tool-cards";
 import { latestNoteMessageId } from "@/lib/notes/note-calls";
 import { AdChip, AskUserCard, EditAdCard, NoteCard, RegenerateAdCard } from "./feedback-cards";
-import { ResearchToolCard } from "./research-tool-card";
 import { AddProductsCard } from "./add-products-card";
 import { SetupToolCard } from "./setup-tool-card";
 import type { LiveBrand } from "./use-live-brand";
@@ -84,8 +83,6 @@ export function ChatPanel({
                   switch (part.type) {
                     case "text":
                       return <MessageResponse key={key}>{part.text}</MessageResponse>;
-                    case "tool-researchStore":
-                      return <ResearchToolCard key={key} part={part} brand={brand} />;
                     case "tool-confirmSetup":
                       return <SetupToolCard key={key} part={part} kitApproved={kitApproved} onShowPanel={onShowPanel} />;
                     case "tool-writeBriefs":

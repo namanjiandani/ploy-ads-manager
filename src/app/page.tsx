@@ -6,6 +6,10 @@ import { StartBrandForm } from "@/components/home/start-brand-form";
 import { isSharedWorkspace } from "@/lib/demo-workspace";
 import { createClient } from "@/lib/supabase/server";
 
+// startBrand (a Server Action on this page) runs research in after() (spec
+// §5.4), within this budget.
+export const maxDuration = 300;
+
 // Home (spec §1.2): the URL input, and the visitor's brands once they have any.
 export default function Home() {
   return (
