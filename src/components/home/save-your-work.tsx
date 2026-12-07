@@ -103,7 +103,7 @@ export function SaveYourWork({ account }: { account: Account }) {
         return setError(
           /rate|too many/i.test(error.message)
             ? "Too many tries. Wait a few minutes."
-            : "That email and password don't match a saved workspace.",
+            : "That email and password don't match a saved workspace. New here? Use Save your work first, in the browser that has your brands.",
         );
       }
       setPassword("");
