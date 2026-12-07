@@ -15,6 +15,7 @@ import type {
   SetAsideItem,
 } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/limits";
+import { GOAL_PRESETS, type GoalPreset } from "@/lib/setup/goal-presets";
 
 export type SetupMode = "brand_and_campaign" | "campaign_only";
 
@@ -49,6 +50,8 @@ export type CampaignDraft = {
   id: string;
   name: string;
   goal: string;
+  /** The goal chip picked, if any (R9 D6). */
+  goalPreset: GoalPreset | null;
   offer: { text: string; code: string; ends_at: string };
   products: { product_id: string; reason: string | null }[];
   /** Briefs per product, 1–6 (R9 D5). Saved as `campaigns.ideas_per_product`. */
@@ -144,6 +147,7 @@ export const ConfirmInput = z.object({
     id: z.uuid(),
     name: z.string().trim().min(1).max(120),
     goal: nullableText(300),
+    goalPreset: z.enum(GOAL_PRESETS).nullable(),
     offer: z.object({ text: nullableText(300), code: nullableText(60), ends_at: z.string().trim().max(10) }),
     products: z
       .array(z.object({ product_id: z.uuid(), reason: z.string().max(300).nullable() }))

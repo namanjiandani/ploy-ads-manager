@@ -1085,3 +1085,12 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - Remove can empty the list (it stopped at 1 before).
 - **Why:** R9 D1 and D5.
 - **Rejected:** autofocus on both screens (scroll jump on first setup).
+
+## 2026-12-07: R9-3 as built (#138)
+- **Decision:**
+  - Chips are a single-select toggle group over the goal input. Each preset has one goal sentence in `src/lib/setup/goal-presets.ts`.
+  - A chip replaces the goal line only while it's empty or still a preset sentence. Text the user wrote is never overwritten; the chip alone changes. Clicking the active chip clears it (and its sentence).
+  - "Sale opens the offer fields" is done by focusing the offer input; the code and end date appear once the offer has text, as before.
+  - Briefs read only the goal text; `goal_preset` is stored for later use (angle steering stays cut).
+- **Why:** R9 D6. Overwriting a typed goal would lose the user's words.
+- **Rejected:** a preset that also prefills an offer (we'd invent a discount).

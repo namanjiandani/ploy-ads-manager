@@ -247,6 +247,12 @@ suggestions). The form then has:
 - **This campaign**: name (prefilled "Brand · Month"), goal, offer (empty;
   code and end date appear once there's offer text), products and ideas per
   product.
+- **Goal presets** (R9 D6, `src/lib/setup/goal-presets.ts`): chips Launch ·
+  Sale · Seasonal · Evergreen over the goal line. A chip writes its goal
+  sentence into the line unless the user wrote their own (then only the chip
+  changes); picking it again clears both. Sale also puts the cursor in the
+  offer. Confirm saves `campaigns.goal_preset` and the goal text; briefs read
+  only the text, as before.
 - **Products start empty** (R9 D1, intent first), unless chat named some
   (`loadSetup`'s `preselectIds`). Three ways to fill them:
   - **What are you promoting?** (`product-search.tsx`): type, and up to 8
