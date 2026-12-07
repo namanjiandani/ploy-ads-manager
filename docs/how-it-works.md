@@ -597,6 +597,27 @@ enabled once an ad is approved. "More for <product>" asks the
 agent for another set of briefs.
 
 
+## Reviewing: Reject and Restore
+An ad has a review state on top of its job status (R8 D1). Approved means
+`approved_version_id` is set. Rejected means `ads.rejected_at` is set.
+Anything else is still to review. The database refuses a row that is both
+rejected and approved.
+- `rejectAds(ids)` and `restoreAds(ids)` (`review-actions.ts`) take several
+  ids, so a sweep and its Undo are one call each.
+  - Reject only touches ready or failed ads that aren't approved, aren't
+    rejected already and have no job running. It returns the ids it changed,
+    so Undo restores exactly those.
+- **Approve, edit, regenerate, Restore version and Retry** refuse a rejected
+  ad ("Restore it first"). The job claims also filter on `rejected_at is
+  null`, so a reject racing an edit can't slip through.
+- **The older-kit offer** (R7 D4) skips rejected ads.
+- **The agent** sees rejected ads marked "rejected" in the open campaign's
+  list and in an attached ad. Its instructions say to leave them out of "all
+  the ads" and to point to Restore instead of editing them.
+- **Removed products:** `campaign_products.removed_at` marks a product
+  removed from a campaign (R8 D5). For now, the agent's campaign summary
+  leaves such products out, and the library returns `removedAt` per product.
+
 ## Editing and versions
 Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`):
 a panel over the work panel on a computer (the chat stays live beside it), full screen on a phone. It shows the image large,

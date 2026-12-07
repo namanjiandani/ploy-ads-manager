@@ -31,6 +31,7 @@ export async function loadApprovedAds(brandId: string): Promise<ApprovedAd[] | n
     status_changed_at: a.status_changed_at,
     current_version_id: a.current_version_id,
     approved_version_id: a.approved_version_id,
+    rejected_at: null,
     warning: a.warning,
     error: a.error,
     angle: a.briefs?.angle ?? null,

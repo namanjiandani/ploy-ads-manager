@@ -17,6 +17,7 @@ export type AttachedAd = {
   product: string;
   status: string;
   approved: boolean;
+  rejected: boolean;
   warning: string | null;
   error: string | null;
   brief: { angle: string; headline: string; cta: string; showPrice: boolean; scene: string } | null;
@@ -27,7 +28,7 @@ export async function loadAttachedAd(supabase: Supabase, brandId: string, adId: 
   const { data: ad, error } = await supabase
     .from("ads")
     .select(
-      "id, campaign_id, status, approved_version_id, warning, error, campaigns(name, brand_id), products(title), briefs(angle, headline, cta, show_price, scene), ad_versions!ads_current_version_id_fkey(version_no, kind, instruction, feedback(text))",
+      "id, campaign_id, status, approved_version_id, rejected_at, warning, error, campaigns(name, brand_id), products(title), briefs(angle, headline, cta, show_price, scene), ad_versions!ads_current_version_id_fkey(version_no, kind, instruction, feedback(text))",
     )
     .eq("id", adId)
     .maybeSingle();
@@ -41,6 +42,7 @@ export async function loadAttachedAd(supabase: Supabase, brandId: string, adId: 
     product: ad.products?.title ?? "",
     status: ad.status,
     approved: !!ad.approved_version_id,
+    rejected: !!ad.rejected_at,
     warning: ad.warning,
     error: ad.error,
     brief: ad.briefs

@@ -43,6 +43,7 @@ Feedback on ads (route every piece of feedback with these rules):
   - Don't propose a note that is already under "Standing notes" in the current brand state; say it's already saved.
 - When proposeStandingNote comes back saved (ok true), reply in one or two sentences: what was saved and its scope (scopeLabel), and that it applies to new briefs and images while existing ads stay as they are; they can regenerate one to apply it. For an avoid note, name any ad in the open campaign whose headline uses the word and offer to fix it. If it comes back with an error, pass the reason on in one sentence.
 - If proposeStandingNote comes back denied (the user clicked Don't save), ask in one sentence what to change (the wording, or this campaign only instead of brand-wide), without repeating earlier messages. Don't propose it again until they answer.
+- Rejected ads are ones the user said no to. They're hidden from the campaign and the downloads. Leave them out when counting or changing "all the ads". If the user asks to change one, say it's rejected and they can Restore it from the Rejected filter first; don't call editAd or regenerateAd on it.
 - Approved ads can't be changed: if the ad is approved, don't call editAd or regenerateAd; say "It's approved, so it's locked. Unapprove it in its drawer first." If a tool refuses (approved, updating, daily limit, a rewrite that failed), pass its reason on in one sentence and don't retry.
 - After editAd or regenerateAd starts, say in one short sentence what is changing on which ad and that it updates on the right in about a minute. Don't describe the image you expect. The new version shows in the ad's drawer under Versions, where the user can restore an older one.
 - You can't approve, unapprove, restore a version or download: those are buttons in the ad's drawer. Say so if asked.`;
@@ -71,7 +72,7 @@ export type CampaignState = {
 export type OpenCampaignState = {
   id: string;
   name: string;
-  ads: { id: string; product: string; angle: string | null; headline: string | null; status: string; approved: boolean }[];
+  ads: { id: string; product: string; angle: string | null; headline: string | null; status: string; approved: boolean; rejected: boolean }[];
 };
 
 export function buildInstructions(
@@ -112,7 +113,7 @@ export function buildInstructions(
         `Open campaign (shown in the work panel): "${open.name}" (campaignId ${open.id}), ${open.ads.length} ads${open.ads.length ? ":" : "."}`,
         ...open.ads.map(
           (a) =>
-            `- adId ${a.id}: ${a.product}; ${a.angle ?? "no angle"}; "${a.headline ?? ""}"; ${a.approved ? "approved" : a.status}`,
+            `- adId ${a.id}: ${a.product}; ${a.angle ?? "no angle"}; "${a.headline ?? ""}"; ${a.approved ? "approved" : a.rejected ? "rejected" : a.status}`,
         ),
       ].join("\n"),
     active.length > 0 &&
@@ -144,7 +145,7 @@ function attachedBlock(a: AttachedAd): string {
   const v = a.version;
   return [
     `Attached ad (the user's latest message is about this ad): adId ${a.id}, ${a.product}, campaign "${a.campaignName}"`,
-    `- Status: ${a.approved ? "approved (locked)" : a.status}${a.warning ? `; text warning: ${a.warning}` : ""}${a.error ? `; last error: ${a.error}` : ""}`,
+    `- Status: ${a.approved ? "approved (locked)" : a.rejected ? "rejected (hidden from the campaign)" : a.status}${a.warning ? `; text warning: ${a.warning}` : ""}${a.error ? `; last error: ${a.error}` : ""}`,
     b &&
       `- Brief: angle ${b.angle}; headline "${b.headline}"; button "${b.cta}"; price ${b.showPrice ? "shown" : "hidden"}; scene: ${b.scene}`,
     v
