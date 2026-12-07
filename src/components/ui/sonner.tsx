@@ -10,6 +10,11 @@ export function Toaster(props: ToasterProps) {
     <Sonner
       theme="light"
       position="bottom-center"
+      // Undo needs time to be read and reached (sonner's default is 4 s).
+      duration={8000}
+      // Sits above the ad drawer's footer instead of covering its buttons.
+      offset={{ bottom: 76 }}
+      mobileOffset={{ bottom: 76 }}
       toastOptions={{
         classNames: {
           toast: "!rounded-xl !border !bg-card !text-foreground !shadow-card !text-sm",
