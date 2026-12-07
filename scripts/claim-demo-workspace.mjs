@@ -9,8 +9,8 @@
 // no ad is generating: a job mid-run writes with its old owner_id.
 //
 // brands is unique on (owner_id, domain). When two owners have the same
-// domain, the most recently updated brand moves and the others stay with their
-// old (anonymous) owner, unseen. Storage files keep their old path prefix; the
+// domain, the most recently updated brand moves (likely the one the owner's
+// browser shows) and the others stay with their old (anonymous) owner, unseen. Storage files keep their old path prefix; the
 // bucket is public, so their URLs keep working.
 import { createClient } from "@supabase/supabase-js";
 
@@ -48,20 +48,28 @@ if (!demo && apply) {
 const demoId = demo?.id ?? "(demo user, created on --apply)";
 
 // 2. Which brands move.
-const brands = must(await db.from("brands").select("id, domain, owner_id, updated_at"), "brands");
+const brands = must(
+  await db.from("brands").select("id, domain, owner_id, updated_at, campaigns(ads(id, approved_version_id))"),
+  "brands",
+).map(({ campaigns, ...b }) => {
+  const ads = campaigns.flatMap((c) => c.ads);
+  return { ...b, ads: ads.length, approved: ads.filter((a) => a.approved_version_id).length };
+});
+const newest = (a, b) => b.updated_at.localeCompare(a.updated_at);
+const describe = (b) => `${b.domain}  (${b.id}, ${b.ads} ads, ${b.approved} approved, updated ${b.updated_at.slice(0, 16)})`;
 const byDomain = Map.groupBy(brands, (b) => b.domain);
 const moving = [];
 const left = [];
 for (const [, group] of byDomain) {
-  const keep = group.find((b) => b.owner_id === demo?.id) ?? group.toSorted((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+  const keep = group.find((b) => b.owner_id === demo?.id) ?? group.toSorted(newest)[0];
   if (keep.owner_id !== demo?.id) moving.push(keep);
   left.push(...group.filter((b) => b !== keep));
 }
 console.log(`${brands.length} brands. Moving ${moving.length} to ${email}:`);
-for (const b of moving) console.log(`  ${b.domain}  (${b.id})`);
+for (const b of moving) console.log(`  ${describe(b)}`);
 if (left.length) {
   console.log(`Left with their old owner (same domain as a moved brand):`);
-  for (const b of left) console.log(`  ${b.domain}  (${b.id}, owner ${b.owner_id})`);
+  for (const b of left.toSorted(newest)) console.log(`  ${describe(b)}`);
 }
 
 // 3. Rows under those brands, table by table (every table has owner_id).
@@ -75,6 +83,15 @@ const brandIds = moving.map((b) => b.id);
 const campaignIds = await ids("campaigns", "brand_id", brandIds);
 const adIds = await ids("ads", "campaign_id", campaignIds);
 const chatIds = await ids("chats", "brand_id", brandIds);
+// A job mid-run writes with its old owner_id, so don't move under it.
+let busy = 0;
+for (const part of chunks(adIds)) {
+  const { count, error } = await db.from("jobs").select("ad_id", { count: "exact", head: true }).in("ad_id", part).in("status", ["queued", "running"]);
+  if (error) throw new Error(`jobs: ${error.message}`);
+  busy += count ?? 0;
+}
+if (busy && apply) throw new Error(`${busy} job(s) still queued or running. Wait for them, then re-run.`);
+
 const plan = [
   ["brands", "id", brandIds],
   ["brand_kits", "brand_id", brandIds],
@@ -95,9 +112,9 @@ for (const [table, column, values] of plan) {
   let count = 0;
   for (const part of chunks(values)) {
     if (apply) {
-      count += must(await db.from(table).update({ owner_id: demoId }).in(column, part).select("id"), table).length;
+      count += must(await db.from(table).update({ owner_id: demoId }).in(column, part).select(column), table).length;
     } else {
-      const { count: n, error } = await db.from(table).select("id", { count: "exact", head: true }).in(column, part);
+      const { count: n, error } = await db.from(table).select(column, { count: "exact", head: true }).in(column, part);
       if (error) throw new Error(`${table}: ${error.message}`);
       count += n ?? 0;
     }

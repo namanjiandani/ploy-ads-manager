@@ -868,7 +868,7 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - The password lives only in server env vars (no `NEXT_PUBLIC_` prefix), so it never reaches the browser.
   - While those are set, `AnonymousSignIn` isn't mounted and Home hides Save your work / Sign in. The code stays, so unsetting the two vars brings back per-browser anonymous workspaces (R7 D10) unchanged.
   - RLS stays `owner_id = auth.uid()`. Every row is the demo user's.
-  - Existing brands move to the demo user with a one-off script, `scripts/claim-demo-workspace.mjs` (dry run by default, `--apply` to write). Where two owners have the same domain (`brands` is unique on owner and domain), the most recently updated brand moves and the others stay with their old anonymous owner.
+  - Existing brands move to the demo user with a one-off script, `scripts/claim-demo-workspace.mjs` (dry run by default, `--apply` to write). Where two owners have the same domain (`brands` is unique on owner and domain), the most recently updated brand moves and the others stay with their old anonymous owner. `--apply` refuses while a moving ad has a queued or running job. Ran 2026-12-06: loopycases.com, allbirds.com and fiadh.ie moved; 26 older duplicate brands stay hidden.
 - **Why:** each browser was its own anonymous user, so a second browser, such as another session's test browser, got a 404 on a brand made in the owner's browser. The owner wants every browser to see the same brands until sign-in comes back.
 - **Accepted:**
   - Anyone with the URL can see and change everything.
