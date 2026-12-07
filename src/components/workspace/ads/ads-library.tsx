@@ -2,7 +2,10 @@
 
 import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
+import { approveAd, unapproveAd } from "@/app/brands/[brandId]/ad-detail-actions";
+import { rejectAds, restoreAds } from "@/app/brands/[brandId]/review-actions";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
@@ -13,22 +16,24 @@ import { AdCard, isRunning } from "./ad-card";
 import { AdDrawer } from "./ad-drawer";
 import { useAdsLibrary } from "./use-ads-library";
 
-type Filter = "all" | "progress" | "ready" | "approved" | "failed";
+type Filter = "review" | "approved" | "rejected" | "all";
+
+/** R8 D2: no decision yet. Running and failed ads count, since they still need you. */
+const toReview = (a: LibraryAd) => !a.approved_version_id && !a.rejected_at;
 
 const FILTERS: { key: Filter; label: string; test: (a: LibraryAd) => boolean }[] = [
-  { key: "all", label: "All", test: () => true },
-  { key: "progress", label: "In progress", test: isRunning },
-  { key: "ready", label: "Ready", test: (a) => a.status === "ready" && !a.approved_version_id },
+  { key: "review", label: "To review", test: toReview },
   { key: "approved", label: "Approved", test: (a) => !!a.approved_version_id },
-  { key: "failed", label: "Failed", test: (a) => a.status === "failed" },
+  { key: "rejected", label: "Rejected", test: (a) => !!a.rejected_at },
+  // Rejected ads leave every view but their own (R8 D1).
+  { key: "all", label: "All", test: (a) => !a.rejected_at },
 ];
 
 const EMPTY: Record<Filter, string> = {
+  review: "Nothing left to review.",
+  approved: "Nothing approved yet. Click ✓ on an ad, or open it and click Approve.",
+  rejected: "No rejected ads.",
   all: "No ads yet.",
-  progress: "Nothing is rendering right now.",
-  ready: "No ads are waiting for review.",
-  approved: "Nothing approved yet. Open an ad and click Approve when it's ready to run.",
-  failed: "No failed ads.",
 };
 
 /**
@@ -68,7 +73,7 @@ export function AdsLibrary({
   attachedId: string | null;
 }) {
   const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("review");
   const [pending, setPending] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   // The open drawer (spec §1.7) and any feedback prefilled by Rewrite brief.
@@ -117,9 +122,30 @@ export function AdsLibrary({
     setPending((p) => ({ ...p, [adId]: true }));
     setErrors((e) => without(e, adId));
     const res = await action(adId);
-    setPending((p) => without(p, adId));
     if (!res.ok) setErrors((e) => ({ ...e, [adId]: res.error }));
-    void reload();
+    // Wait for fresh rows, so a decided card leaves before its toast shows.
+    await reload();
+    setPending((p) => without(p, adId));
+    return res.ok;
+  };
+
+  // R8 D1, D3, D8: a decided card leaves To review, so each decision says
+  // what happened and offers Undo. Reject also offers one replacement ad.
+  const approve = async (ad: LibraryAd) => {
+    if (!(await act(ad.id, approveAd))) return;
+    toast("Approved", { action: { label: "Undo", onClick: () => void act(ad.id, unapproveAd) } });
+  };
+  const reject = async (ad: LibraryAd, productTitle: string) => {
+    if (!(await act(ad.id, (id) => rejectAds([id])))) return;
+    toast("Rejected", {
+      description: "It's kept under Rejected.",
+      action: { label: "Undo", onClick: () => void act(ad.id, (id) => restoreAds([id])) },
+      cancel: {
+        label: "Make another",
+        // Never runs on its own: the agent writes a brief and Generate waits for you (pause 2).
+        onClick: () => onAsk(`Make one more ad for ${productTitle} with an angle not tried yet.`),
+      },
+    });
   };
 
   const { campaign, products, ads } = data;
@@ -127,6 +153,7 @@ export function AdsLibrary({
   const shown = ads.filter(active.test);
   const waiting = products.reduce((n, p) => n + p.proposedBriefs, 0);
   const approvedCount = ads.filter((a) => a.approved_version_id).length;
+  const reviewed = ads.filter((a) => !toReview(a)).length;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
@@ -134,6 +161,12 @@ export function AdsLibrary({
         <div className="min-w-0 flex-1 space-y-1">
           {/* The name is shown by the campaign switcher above. */}
           <h1 className="sr-only">{campaign.name}</h1>
+          {ads.length > 0 && (
+            // R8 D2: how much is decided, not just how much exists.
+            <p className="text-sm font-medium tabular-nums">
+              {reviewed} of {ads.length} reviewed · {approvedCount} approved
+            </p>
+          )}
           {(campaign.goal || campaign.offer) && (
             <p className="text-sm text-muted-foreground">
               {[campaign.goal && `Goal: ${campaign.goal}`, campaign.offer && `Offer: ${campaign.offer}`].filter(Boolean).join(" · ")}
@@ -222,7 +255,7 @@ export function AdsLibrary({
                     <h2 className="truncate text-sm font-semibold">{p.title}</h2>
                     <p className="text-xs text-muted-foreground tabular-nums">{productCounts(all)}</p>
                   </div>
-                  {filter === "all" && (
+                  {(filter === "all" || filter === "review") && (
                     <Button size="sm" variant="outline" className="shrink-0" disabled={busy} onClick={() => onAsk(`More ads for ${p.title}, please.`)}>
                       More<span className="sr-only"> for {p.title}</span>
                     </Button>
@@ -239,6 +272,12 @@ export function AdsLibrary({
                         olderKit={isOlderKit(ad, kitUpdatedAt)}
                         onRetry={() => void act(ad.id, retryAd)}
                         onDismiss={() => void act(ad.id, dismissAdError)}
+                        review={{
+                          busy: !!pending[ad.id],
+                          onApprove: () => void approve(ad),
+                          onReject: () => void reject(ad, p.title),
+                          onRestore: () => void act(ad.id, (id) => restoreAds([id])),
+                        }}
                         onOpen={() => {
                           setOpen({ id: ad.id, feedback: "", shown: true });
                           onSelectAd(chipFor(ad, p.title));
@@ -283,17 +322,20 @@ export function AdsLibrary({
   );
 }
 
-/** "3 ready · 1 approved · 1 drawing" for a product's header. */
+/** "1 approved · 2 to review · 1 drawing" for a product's header (R8 D2). */
 function productCounts(ads: LibraryAd[]): string {
+  const open = ads.filter(toReview);
   const approved = ads.filter((a) => a.approved_version_id).length;
-  const ready = ads.filter((a) => a.status === "ready" && !a.approved_version_id).length;
-  const drawing = ads.filter(isRunning).length;
-  const failed = ads.filter((a) => a.status === "failed").length;
+  const ready = open.filter((a) => a.status === "ready").length;
+  const drawing = open.filter(isRunning).length;
+  const failed = open.filter((a) => a.status === "failed").length;
+  const rejected = ads.filter((a) => a.rejected_at).length;
   const parts = [
-    ready && `${ready} ready`,
     approved && `${approved} approved`,
+    ready && `${ready} to review`,
     drawing && `${drawing} drawing`,
     failed && `${failed} failed`,
+    rejected && `${rejected} rejected`,
   ].filter(Boolean);
   return parts.join(" · ") || `${ads.length} ad${ads.length === 1 ? "" : "s"}`;
 }

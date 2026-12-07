@@ -875,3 +875,17 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - **The agent** is told which ads are rejected, and to point to Restore rather than edit them. Removed products leave its campaign summary.
 - **Why:** R8 D1, D5. Batch actions keep "Reject the rest" and its Undo to one request. Guarding in the claim, not only the pre-check, avoids a race with a running edit.
 - **Not tested end to end:** the test workspace has no rendered ads, so reject and restore were only typechecked. They're tested through the UI in #119.
+
+## 2026-12-07: R8-2 To review and deciding from the card, as built (#119)
+- **Decision:**
+  - **Filters** are To review · Approved · Rejected · All. To review is the default. It holds every ad with no decision, including running and failed ones. All leaves out rejected ads.
+  - **Progress:** the campaign header says "4 of 9 reviewed · 3 approved". Reviewed means approved or rejected. Product headers say "1 approved · 2 to review · 1 drawing · 1 rejected".
+  - **Card buttons:** ✕ and ✓ in the card's bottom corner. They're always shown on a touch screen. With a mouse they show on hover or keyboard focus (Tailwind's `pointer-fine:` variant). A failed ad gets only ✕, top right, clear of its Retry bar. A rejected card is dimmed and shows Restore.
+  - **Toasts:** Approve and Reject each show a toast with Undo, since the card leaves To review. The reject toast also has Make another (D8).
+  - **Library: sonner** for toasts, through a themed wrapper in `src/components/ui/sonner.tsx` (the shadcn pattern), mounted once in the root layout.
+- **Why:**
+  - R8 D1–D3, D8.
+  - Sonner is what shadcn/ui ships for toasts. It has an action and a cancel button per toast, which fit Undo and Make another. It's small and has no other dependencies.
+  - An approve toast wasn't in D1. It was added because the approved card disappears from the default view, and Undo makes that safe.
+- **Rejected:** writing our own toast (focus, stacking and timers are fiddly); Radix Toast (no shadcn wrapper in this repo, more setup).
+- **Not tested in the browser:** the test workspace has no rendered ads, and image generation wasn't run. Only the empty campaign page was checked.
