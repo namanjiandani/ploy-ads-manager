@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, MinusCircle, MoreHorizontal, RotateCcw, XCircle } from "lucide-react";
+import { CheckCircle2, Download, MinusCircle, PlusIcon, MoreHorizontal, RotateCcw, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
-import type { LibraryAd } from "@/lib/jobs/library-types";
+import { isCampaignDone, type LibraryAd } from "@/lib/jobs/library-types";
 import { useNow } from "../use-now";
 import type { AttachedAd } from "../use-workspace-chat";
 import { AdCard, isRunning } from "./ad-card";
@@ -71,6 +71,8 @@ export function AdsLibrary({
   onBatchDone,
   attachedId,
   kitUpdatedAt = null,
+  onOpenApproved,
+  onNewCampaign,
 }: {
   brandId: string;
   /** The open campaign; null shows the newest. */
@@ -90,6 +92,10 @@ export function AdsLibrary({
   kitUpdatedAt?: string | null;
   /** The ad attached to the next chat message, ringed in the grid. */
   attachedId: string | null;
+  /** The done card's Open in Approved (R8 D6). */
+  onOpenApproved?: () => void;
+  /** The done card's New campaign. */
+  onNewCampaign?: () => void;
 }) {
   const { data, reload } = useAdsLibrary(brandId, campaignId, refreshKey);
   const [filter, setFilter] = useState<Filter>("review");
@@ -249,6 +255,7 @@ export function AdsLibrary({
   };
   const campaignRest = leftOver(ads).length;
   const activeProducts = products.filter((p) => !p.removedAt).length;
+  const done = isCampaignDone({ toReview: ads.filter(toReview).length, waiting, approved: approvedCount });
 
   // R8 D5: approved ads stay; the rest are rejected; Undo puts it all back.
   const removeProduct = async (productId: string, title: string) => {
@@ -345,6 +352,16 @@ export function AdsLibrary({
         </>
       ) : (
         <>
+          {done && (
+            <DoneCard
+              campaignId={campaign.id}
+              approved={ads.filter((a) => a.approved_version_id)}
+              products={products}
+              onOpenApproved={onOpenApproved}
+              onNewCampaign={onNewCampaign}
+            />
+          )}
+
           {/* One row that scrolls sideways on a phone instead of wrapping (R6 §3.4). */}
           <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <ToggleGroup
@@ -476,6 +493,73 @@ export function AdsLibrary({
         }}
       />
     </div>
+  );
+}
+
+/**
+ * R8 D6: shown at the top once the campaign is done. What was approved, per
+ * product, and the three ways on: download, the brand's Approved tab, or a new
+ * campaign.
+ */
+function DoneCard({
+  campaignId,
+  approved,
+  products,
+  onOpenApproved,
+  onNewCampaign,
+}: {
+  campaignId: string;
+  approved: LibraryAd[];
+  products: { id: string; title: string }[];
+  onOpenApproved?: () => void;
+  onNewCampaign?: () => void;
+}) {
+  const groups = products
+    .map((p) => ({ ...p, ads: approved.filter((a) => a.product_id === p.id) }))
+    .filter((g) => g.ads.length > 0);
+  return (
+    <section aria-label="Campaign done" className="space-y-4 rounded-xl border bg-card p-4 shadow-card">
+      <div className="flex items-center gap-2">
+        <CheckCircle2 className="size-5 text-status-ok-foreground" aria-hidden />
+        <h2 className="font-semibold">
+          Campaign done · {approved.length} approved
+        </h2>
+      </div>
+      <ul className="space-y-3">
+        {groups.map((g) => (
+          <li key={g.id} className="space-y-1.5">
+            <p className="text-sm text-muted-foreground">
+              {g.title} · {g.ads.length}
+            </p>
+            <div className="flex gap-2 overflow-x-auto">
+              {g.ads.map((a) =>
+                a.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL
+                  <img key={a.id} src={a.image_url} alt={a.headline ?? ""} className="aspect-[9/16] h-24 shrink-0 rounded-md border object-cover" />
+                ) : null,
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" asChild>
+          <a href={`/api/campaigns/${campaignId}/approved`} download>
+            <Download aria-hidden /> Download ({approved.length})
+          </a>
+        </Button>
+        {onOpenApproved && (
+          <Button size="sm" variant="outline" onClick={onOpenApproved}>
+            Open in Approved
+          </Button>
+        )}
+        {onNewCampaign && (
+          <Button size="sm" variant="outline" onClick={onNewCampaign}>
+            <PlusIcon aria-hidden /> New campaign
+          </Button>
+        )}
+      </div>
+    </section>
   );
 }
 
