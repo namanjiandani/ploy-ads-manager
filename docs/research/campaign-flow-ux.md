@@ -237,3 +237,11 @@ Each one is a decision for the owner. Nothing here is in the spec yet.
 - Deleting ads for good.
 - An agent tool that rejects ads: possible later, behind a confirm card,
   since rejecting is cheap to undo.
+
+---
+
+## Outcome (2026-12-07)
+
+The owner accepted S1–S8 as proposed. They are logged as R8 D1–D8 in
+`docs/decisions.md` and written into `docs/spec.md` §1.6, §1.7, §2.4, §3.2,
+§3.3, §3.4 and §7.

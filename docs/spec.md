@@ -214,8 +214,45 @@ right", with **Generate** and **Cancel**.
 ### 1.6 Ads library (work panel)
 
 A grid of 9:16 cards for the current campaign, grouped by product. Filters:
-**All · In progress · Ready · Approved · Failed**. Cards update live through
-Realtime on `ads` (§3.4).
+**To review · Approved · Rejected · All**, with To review the default
+[R8 D2]. To review holds ready ads with no decision, plus running and failed
+ads. Cards update live through Realtime on `ads` (§3.4).
+
+**Progress** [R8 D2]: the campaign bar says "4 of 9 reviewed · 3 approved"
+(rejected ads count as reviewed). Each product header says "1 approved · 2
+to review".
+
+**Deciding** [R8 D1, D3]:
+- Each ready card has ✓ **Approve** and ✕ **Reject**: always visible on
+  touch, on hover and focus on desktop.
+- Reject sets `ads.rejected_at`. The card leaves the grid with an Undo toast
+  that also offers **Make another** [R8 D8]: it asks the agent for one more
+  ad for that product with an untried angle, through pause 2.
+- Rejected ads appear only under Rejected, each with **Restore**. They're left
+  out of counts, "done" and every zip.
+- Reject is allowed on a ready or failed ad that isn't approved and has no
+  job running.
+
+**Reject the rest** [R8 D4]: on the campaign bar and in each product's menu,
+once something there is approved. It rejects every ad still to review in
+that scope (nothing running is touched), with Undo.
+
+**Remove from campaign** [R8 D5]: in each product's menu. A confirm dialog
+says what happens: "2 approved ads stay approved. 4 others will be
+rejected."
+- It sets `campaign_products.removed_at`, discards the product's proposed
+  briefs and rejects its unapproved ads. Jobs already running finish and
+  land rejected.
+- Approved ads stay. The section stays while it has some, marked "Removed
+  from this campaign", with **Undo**. Undo restores what the removal
+  rejected.
+- The last product can't be removed. A removed product gets no More, and the
+  agent leaves it out.
+
+**Done** [R8 D6]: a campaign is done when nothing is running, nothing is to
+review and at least one ad is approved. A summary card then sits above the
+grid: approved ads per product, **Download (n)**, **Open in Approved**, and
+**New campaign**. More or Make another makes it not done again.
 
 | Card state (`ads.status`) | What it shows |
 |---|---|
@@ -226,6 +263,7 @@ Realtime on `ads` (§3.4).
 | `failed`, no version yet | The reason in plain words, plus **Retry** and **Rewrite brief** |
 | `failed`, with a previous version (an edit failed) | The previous image, an "Edit didn't work: …" strip, **Retry** and **Dismiss** |
 | Approved | A check badge. Edit controls locked |
+| Rejected | Not in the grid; listed under Rejected with **Restore** [R8 D1] |
 | Edit or regenerate running on a ready ad | The current image with an "Updating…" overlay |
 
 Under the grid, per product: **More for Leopard** asks the agent for another
@@ -235,12 +273,20 @@ again.
 **Empty states**
 - No campaign yet: "Confirm your brand to start your first campaign" (links
   to the setup screen).
+- To review empty and the campaign not done: "Nothing left to review." With
+  the campaign done, the summary card shows instead.
 - Campaign with briefs but no ads: shows the brief editor.
 - Filter with no matches, e.g. Approved: "Nothing approved yet. Open an ad and
   click Approve when it's ready to run."
 
 **Header actions**: **New campaign** (§2.4) and **Download approved (.zip)**,
 which is disabled when nothing is approved.
+
+**The approved zip** [R8 D7], here and in the Approved tab: one folder per
+product, files named `angle-v<n>.png`, plus `ads.csv` with one row per ad:
+file, product, product URL (`<store>/products/<handle>`), angle, headline,
+CTA, offer text, offer code, approved at. The Approved tab's zip adds a
+campaign folder above the product folders.
 
 Ready cards whose current version was made before the kit's last edit
 (`ad_versions.created_at < brand_kits.kit_updated_at`) show a small "Older
@@ -266,6 +312,13 @@ kit" label [R7 D4].
   **Restore**. Restore makes that version current and generates nothing.
 - **Approve**: sets `approved_version_id` to the current version and locks
   the edit controls. **Unapprove** unlocks them [D2.3].
+- **Reject** sits beside Approve on an unapproved ad [R8 D1].
+- **Keys** [R8 D3]: **A** approves, **X** rejects, **U** undoes the last
+  decision, **← / →** move through the ads in the current filter. After a
+  decision the drawer moves to the next ad to review. The keys are printed
+  beside the buttons and ignored while typing in a field.
+- A rejected ad opened from the Rejected filter shows **Restore** instead,
+  and its edit controls are locked.
 - **Download PNG**: the current version, at full resolution. It sits beside
   Approve / Unapprove, approved or not; the safe-area toggle under the image
   is a quiet text control.
@@ -401,6 +454,7 @@ route `standing_note`, and the note's `feedback_id` points to it (E9).
   **Unarchive** clears it [R7 D8].
 - **Campaign-specific tone or rules** use a campaign-scoped standing note
   (§2.3). There are no per-campaign kit overrides [R7 D5].
+- **Reject, Reject the rest, Remove from campaign, Done** (§1.6) [R8 D1–D6].
 - **More for a product**: `writeBriefs` with `excludeAngles` set to the angles
   that product already has in this campaign, then pause 2. If every allowed
   angle has been used, the agent says so and offers to repeat angles with new
@@ -500,8 +554,9 @@ overwritten [D1.4].
 | `archived_at` | timestamptz null | Null = active. Set by Archive (§2.4) [R7 D8] |
 
 **`campaign_products`**: primary key (`campaign_id`, `product_id`); also
-`position` int, and `reason` text (the agent's one-line reason; null if the
-user picked the product).
+`position` int, `reason` text (the agent's one-line reason; null if the
+user picked the product), and `removed_at` timestamptz null: set by Remove
+from campaign, cleared by Undo [R8 D5].
 
 **`briefs`**: one per ad concept. Mutable; ad versions keep a snapshot.
 
@@ -529,6 +584,7 @@ to.
 | `current_version_id` | uuid null | FK → `ad_versions` |
 | `approved_version_id` | uuid null | Set means approved and locked [D2.3] |
 | `approved_at` | timestamptz null | |
+| `rejected_at` | timestamptz null | Set by Reject, cleared by Restore. Never set together with `approved_version_id` [R8 D1] |
 | `warning` | text null | OCR miss after two tries (§4.4) |
 | `error` | text null | Plain-language reason of the last failure |
 
@@ -619,7 +675,11 @@ where the rule came from.
 - `ready` or `failed` → `generating` (when an edit, regenerate or retry starts)
 
 Approval is not a status. It is `approved_version_id`, so an approved ad still
-has a normal job status.
+has a normal job status. Rejection is the same: `rejected_at` [R8 D1].
+
+**Review state** (derived, for the UI) [R8 D1, D2]: approved
+(`approved_version_id` set), rejected (`rejected_at` set), otherwise to
+review.
 
 **Kit and campaign transitions** [R7 D8]
 - Kit: `draft → approved` on the first Confirm. A save in the Brand kit tab
@@ -634,7 +694,7 @@ each visitor only receives their own rows.
 
 | Table | Filter | Events | Columns the UI reacts to |
 |---|---|---|---|
-| `ads` | `campaign_id=eq.{id}` | INSERT, UPDATE | `status`, `status_changed_at`, `current_version_id`, `approved_version_id`, `warning`, `error` |
+| `ads` | `campaign_id=eq.{id}` | INSERT, UPDATE | `status`, `status_changed_at`, `current_version_id`, `approved_version_id`, `rejected_at`, `warning`, `error` |
 | `ad_versions` | `ad_id=in.(…)` for the open campaign | INSERT | `image_url`, `kind`, `version_no` (version strip, new image) |
 | `brands` | `id=eq.{id}` | UPDATE | `research_status`, `research_step`, `research_warnings` |
 
@@ -1000,7 +1060,10 @@ The existing ones (CLAUDE.md), plus:
 | Cross-model edits and the taste re-test | #22 |
 | A model picker, or a draft/final switch | [D1.2] |
 | Pushing to Meta | Not planned |
-| Teams, password accounts | Not planned. Email linking is in (§3.5) [R7 D10] |
+| Teams | Not planned. Email and password accounts are in (§3.5) [R7 D10, revised] |
+| Kanban view, ratings, multi-reviewer approval, permanent delete of ads | Not planned [R8] |
+| An agent tool that rejects ads | Not planned [R8] |
+| Add a product to an existing campaign | Follow-up issue [R8 D5] |
 | Per-campaign kit overrides (tone, colours) | Campaign-scoped notes instead [R7 D5] |
 | Kit version history or rollback | A timestamp only [R7 D4] |
 | A library across brands; a brand switcher in the workspace | Not planned [R7 D7, D10] |

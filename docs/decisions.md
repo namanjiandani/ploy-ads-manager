@@ -788,3 +788,76 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   4. Once research finished and the brand kit was confirmed in the first browser, New campaign in the incognito window went straight to "What's this campaign for?", with no brand step and no new research.
   This closes R7 audit cause 2 (a new browser meant a new anonymous user).
 - **Still open:** what was accepted in the switch to email and password: the email isn't verified, and there's no password reset.
+
+## 2026-12-07: R8 D1, every ready ad gets a decision: Approve, Reject or not yet (docs/research/campaign-flow-ux.md)
+- **Decision:**
+  - New column `ads.rejected_at` (timestamptz null). Reject sets it and Restore clears it. Nothing is deleted.
+  - Reject is allowed on a ready or failed ad that isn't approved and has no job running. To reject an approved ad, unapprove it first.
+  - Rejected ads leave the default grid, the counts, the "done" check and every zip, and appear only under a "Rejected (n)" filter with **Restore**.
+  - Reject shows an Undo toast, with no confirm dialog.
+  - There is no "needs changes" state: feedback, edit and regenerate already cover it.
+  - Editing or regenerating a rejected ad is refused until it's restored. The agent sees rejected ads marked as such.
+- **Why:** R8 §1.1. "Not looked at", "fine but not the one" and "don't want it" were the same row, so a campaign never got smaller or finished. Review tools keep "no" as its own decision (Ziflow, Filestage, Lightroom), hide it first and delete later. NN/g: confirm only what can't be undone.
+- **Rejected:**
+  - Deleting ads. They can't be undone, and versions and feedback hang off them.
+  - A "needs changes" status. For one user, it duplicates editing the ad.
+
+## 2026-12-07: R8 D2, the campaign opens on "To review", with progress (docs/research/campaign-flow-ux.md)
+- **Decision:**
+  - The library's filters become **To review · Approved · Rejected · All**. To review is the default.
+  - To review holds ready ads with no decision, plus running and failed ads, because those still need the user.
+  - The campaign bar says "4 of 9 reviewed · 3 approved". Rejected ads count as reviewed but not in the total shown. Each product header says "1 approved · 2 to review".
+- **Why:** R8 §2.3. Lightroom's Unflagged filter works as the queue. NN/g: a percent-done cue tells people how much remains.
+- **Rejected:** kanban columns. With many 9:16 cards, a grid with filters fits better.
+
+## 2026-12-07: R8 D3, triage from the card and the drawer (docs/research/campaign-flow-ux.md)
+- **Decision:**
+  - Each ready card has ✓ Approve and ✕ Reject buttons: always visible on touch, shown on hover and focus on desktop.
+  - In the drawer, **A** approves, **X** rejects, **U** undoes the last decision, and **← / →** move between ads in the current filter. After a decision, the drawer moves to the next ad still to review.
+  - The keys are printed beside the buttons. Shortcuts are ignored while typing in a field.
+- **Why:** R8 §1.2: approving took opening each card. Lightroom's flag-and-advance (Shift+P/X) is the fastest known pattern for many images. Shortcuts stay visible because hidden auto-advance surprises people (R8 §2.7).
+
+## 2026-12-07: R8 D4, "Reject the rest" (docs/research/campaign-flow-ux.md)
+- **Decision:**
+  - On the campaign bar, and in each product header's menu, **Reject the rest** rejects every ad still to review there: ready or failed, not approved, nothing running. It shows an Undo toast that restores exactly those ads.
+  - It's offered only when at least one ad is approved in that scope.
+- **Why:** it answers "what do I do with the others?" in one click, like Lightroom's Refine Photos sweep, with NN/g's undo instead of a confirm.
+
+## 2026-12-07: R8 D5, remove a product from a campaign (docs/research/campaign-flow-ux.md)
+- **Decision:**
+  - The product header menu gets **Remove from campaign**. It sets a new `campaign_products.removed_at`.
+  - Its proposed briefs are discarded and its unapproved ads rejected. Jobs already running finish and land rejected.
+  - Its **approved ads are kept**: they still count, appear in the zip and in the Approved tab. Its section stays visible while it has approved ads, marked "Removed from this campaign".
+  - A confirm dialog names what happens ("2 approved ads stay approved. 4 others will be rejected."), because it changes several ads at once. **Undo** (on the removed section) clears `removed_at` and restores the ads it rejected.
+  - The last product can't be removed. **More** isn't offered for a removed product, and the agent leaves it out.
+  - **Add product** to an existing campaign is deferred to its own issue.
+- **Why:** R8 §1.3: products were fixed at Confirm. Unlinking rather than deleting follows Performance Max asset groups (remove vs pause). Approved work is never lost by tidying.
+- **Rejected:**
+  - Deleting the product's ads. That's not undoable, and it would remove approved work.
+  - Blocking removal when a product has approved ads. Keeping them is what people expect.
+
+## 2026-12-07: R8 D6, a campaign can be done (docs/research/campaign-flow-ux.md)
+- **Decision:**
+  - "Done" is derived, not stored: nothing running, nothing to review, and at least one approved ad.
+  - The switcher shows "Done · 4 approved" or "3 to review".
+  - A done campaign shows a summary card above the grid: the approved ads per product, **Download (4)**, **Open in Approved** and **New campaign**.
+  - Generating more (More, Make another) simply makes it not done again.
+- **Why:** R8 §2.6. Air's Final, Filestage closing the round and GenStudio's approved-only library all give the work an end. Derived, it can't drift from the ads.
+- **Rejected:** a stored campaign status. It would need keeping in sync with every ad change.
+
+## 2026-12-07: R8 D7, a handoff package (docs/research/campaign-flow-ux.md)
+- **Decision:**
+  - Approved zips (the campaign's, and the Approved tab's) put one folder per product, with files named `angle-v<n>.png`, plus `ads.csv`.
+  - The CSV has one row per ad: file, product, product URL (`<store>/products/<handle>`), angle, headline, CTA, offer text, offer code, approved at.
+  - The brand zip keeps one folder per campaign, with product folders inside.
+- **Why:** R8 §1.2: the zip was images only. Someone uploading to Meta needs the copy and the link next to each image. Pencil and GenStudio sell export-ready output after sign-off.
+
+## 2026-12-07: R8 D8, rejecting offers a replacement (docs/research/campaign-flow-ux.md)
+- **Decision:**
+  - The reject toast offers **Make another** next to Undo. It sends the agent "Make one more ad for <product> with an angle not tried yet." The agent writes one brief, which goes through pause 2 like More. Nothing generates without the usual Generate click.
+  - Not offered for a product removed from the campaign.
+- **Why:** Google's advice is to replace weak assets, not just remove them. Going through pause 2 keeps the one place where images are paid for.
+- **Rejected:** generating the replacement straight away. It spends money on a click meant to say "no".
+
+## 2026-12-07: R8 scope (docs/research/campaign-flow-ux.md)
+- **Out for now:** kanban view, ratings or good/poor feedback, multi-reviewer approval, permanent deletion, an agent tool that rejects ads, and Add product to an existing campaign (own issue).
