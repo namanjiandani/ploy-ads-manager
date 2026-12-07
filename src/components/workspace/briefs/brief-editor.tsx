@@ -1,13 +1,16 @@
 "use client";
 
-import { PencilIcon, PlusIcon, RotateCwIcon, Trash2Icon } from "lucide-react";
+import { ImageIcon, PencilIcon, PenLineIcon, PlusIcon, RotateCwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   addAngle,
   loadBriefEditor,
   removeBrief,
   retryProductBriefs,
+  rewriteOneBrief,
+  setBriefPhoto,
   updateBrief,
+  writeOwnBrief,
 } from "@/app/brands/[brandId]/brief-actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +30,7 @@ import type { EditorBrief, EditorData, EditorProduct } from "@/lib/briefs/editor
 import {
   ANGLE_LABELS,
   checkBriefFields,
+  scenesTooSimilar,
   TYPICAL_AD_SECONDS,
   wordCount,
   type Angle,
@@ -81,6 +86,7 @@ export function BriefEditor({
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
   const [adding, setAdding] = useState<Record<string, Angle | undefined>>({});
   const [retrying, setRetrying] = useState<Record<string, boolean>>({});
+  const [rewriting, setRewriting] = useState<Record<string, boolean>>({});
   const [groupErrors, setGroupErrors] = useState<Record<string, string | undefined>>({});
   const [reload, setReload] = useState(0);
 
@@ -202,6 +208,49 @@ export function BriefEditor({
     setProducts((ps) => ps.map((p) => (p.id === productId ? { ...p, briefs: [...p.briefs, res.brief] } : p)));
   };
 
+  const setBrief = (productId: string, brief: EditorBrief) =>
+    setProducts((ps) =>
+      ps.map((p) => (p.id === productId ? { ...p, briefs: p.briefs.map((b) => (b.id === brief.id ? brief : b)) } : p)),
+    );
+
+  /** Change photo (R9 D2): shown at once, put back if the save fails. */
+  const changePhoto = async (productId: string, brief: EditorBrief, url: string) => {
+    setBrief(productId, { ...brief, reference_image_url: url });
+    const res = await setBriefPhoto(brief.id, url).catch(() => ({ ok: false as const, error: "Couldn't change the photo. Try again." }));
+    if (!res.ok) {
+      setBrief(productId, brief);
+      setGroupErrors((e) => ({ ...e, [productId]: res.error }));
+    }
+  };
+
+  /** Rewrite one brief (R9 D5). Pending edits save first, so they can't land on top of the rewrite. */
+  const rewrite = async (productId: string, briefId: string) => {
+    setRewriting((w) => ({ ...w, [briefId]: true }));
+    setGroupErrors((e) => ({ ...e, [productId]: undefined }));
+    await flush();
+    const res = await rewriteOneBrief(brandId, briefId).catch(() => ({ ok: false as const, error: "Couldn't rewrite it. Try again." }));
+    setRewriting((w) => ({ ...w, [briefId]: false }));
+    if (!res.ok) {
+      setGroupErrors((e) => ({ ...e, [productId]: res.error }));
+      return;
+    }
+    setBrief(productId, res.brief);
+  };
+
+  /** Write my own (R9 D5): an empty brief with the picked angle. */
+  const writeOwn = async (productId: string, angle: Angle) => {
+    setGroupErrors((e) => ({ ...e, [productId]: undefined }));
+    const res = await writeOwnBrief(brandId, campaignId, productId, angle).catch(() => ({
+      ok: false as const,
+      error: "Couldn't add the brief. Try again.",
+    }));
+    if (!res.ok) {
+      setGroupErrors((e) => ({ ...e, [productId]: res.error }));
+      return;
+    }
+    setProducts((ps) => ps.map((p) => (p.id === productId ? { ...p, briefs: [...p.briefs, res.brief] } : p)));
+  };
+
   const retry = async (productId: string) => {
     setRetrying((r) => ({ ...r, [productId]: true }));
     setGroupErrors((e) => ({ ...e, [productId]: undefined }));
@@ -226,7 +275,8 @@ export function BriefEditor({
   }, [visible, data]);
   const count = visible.reduce((n, p) => n + p.briefs.length, 0);
   const invalid = [...errorsById.values()].filter((e) => Object.keys(e).length > 0).length;
-  const working = Object.values(adding).some(Boolean) || Object.values(retrying).some(Boolean);
+  const working =
+    Object.values(adding).some(Boolean) || Object.values(retrying).some(Boolean) || Object.values(rewriting).some(Boolean);
   const saveFailed = Object.keys(saveErrors).length > 0;
   const overLimit = data ? data.usedToday + count > data.dailyLimit : false;
 
@@ -305,12 +355,16 @@ export function BriefEditor({
             saveErrors={saveErrors}
             adding={adding[p.id]}
             retrying={!!retrying[p.id]}
+            rewriting={rewriting}
             groupError={groupErrors[p.id]}
             failed={p.briefs.length === 0}
             onEdit={(briefId, patch, delay) => edit(p.id, briefId, patch, delay)}
             onRemove={(briefId) => void remove(p.id, briefId)}
             onAdd={(angle) => void add(p.id, angle)}
             onRetry={() => void retry(p.id)}
+            onPhoto={(brief, url) => void changePhoto(p.id, brief, url)}
+            onRewrite={(briefId) => void rewrite(p.id, briefId)}
+            onWriteOwn={(angle) => void writeOwn(p.id, angle)}
           />
         ))}
       </div>
@@ -343,12 +397,16 @@ function ProductGroup({
   saveErrors,
   adding,
   retrying,
+  rewriting,
   groupError,
   failed,
   onEdit,
   onRemove,
   onAdd,
   onRetry,
+  onPhoto,
+  onRewrite,
+  onWriteOwn,
 }: {
   product: EditorProduct;
   allowed: Angle[];
@@ -356,12 +414,16 @@ function ProductGroup({
   saveErrors: Record<string, string>;
   adding: Angle | undefined;
   retrying: boolean;
+  rewriting: Record<string, boolean>;
   groupError: string | undefined;
   failed: boolean;
   onEdit: (briefId: string, patch: Patch, delay?: number) => void;
   onRemove: (briefId: string) => void;
   onAdd: (angle: Angle) => void;
   onRetry: () => void;
+  onPhoto: (brief: EditorBrief, url: string) => void;
+  onRewrite: (briefId: string) => void;
+  onWriteOwn: (angle: Angle) => void;
 }) {
   const used = new Set([...product.briefs.map((b) => b.angle), ...product.approvedAngles]);
   const options = allowed.filter((a) => !used.has(a));
@@ -400,6 +462,23 @@ function ProductGroup({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+        {!failed && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" disabled={full || options.length === 0 || !!adding}>
+                <PenLineIcon className="size-3.5" />
+                Write my own
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {options.map((a) => (
+                <DropdownMenuItem key={a} onSelect={() => onWriteOwn(a)}>
+                  {ANGLE_LABELS[a]}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
 
       {failed && (
@@ -418,12 +497,18 @@ function ProductGroup({
           <BriefCard
             key={b.id}
             brief={b}
+            images={product.images}
+            rewriting={!!rewriting[b.id]}
+            // R9 D5: a scene close to a sibling's would draw the same picture.
+            lookalike={product.briefs.find((o) => o.id !== b.id && scenesTooSimilar(o.scene, b.scene))?.angle ?? null}
             priceLine={product.priceLine}
             errors={errorsById.get(b.id) ?? {}}
             saveError={saveErrors[b.id]}
             canRemove={product.briefs.length > 1}
             onEdit={(patch, delay) => onEdit(b.id, patch, delay)}
             onRemove={() => onRemove(b.id)}
+            onPhoto={(url) => onPhoto(b, url)}
+            onRewrite={() => onRewrite(b.id)}
           />
         ))}
       </div>
@@ -445,31 +530,51 @@ function ProductGroup({
 
 function BriefCard({
   brief,
+  images,
+  rewriting,
+  lookalike,
   priceLine,
   errors,
   saveError,
   canRemove,
   onEdit,
   onRemove,
+  onPhoto,
+  onRewrite,
 }: {
   brief: EditorBrief;
+  images: string[];
+  rewriting: boolean;
+  /** The angle of a sibling brief whose scene is nearly the same, if any. */
+  lookalike: Angle | null;
   priceLine: string | null;
   errors: FieldErrors;
   saveError: string | undefined;
   canRemove: boolean;
   onEdit: (patch: Patch, delay?: number) => void;
   onRemove: () => void;
+  onPhoto: (url: string) => void;
+  onRewrite: () => void;
 }) {
   const id = (f: string) => `${brief.id}-${f}`;
   const ctaWords = wordCount(brief.cta);
   // The scene is a two-line preview until asked for (R6 §3.3); a problem opens it.
   const [sceneOpen, setSceneOpen] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const showScene = sceneOpen || !!errors.scene;
   return (
     // Laid out like the ad reads: angle, headline, CTA, then price and scene.
-    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card">
+    <article
+      className={cn("relative flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card", rewriting && "opacity-60")}
+      aria-busy={rewriting}
+    >
       <div className="flex items-center justify-between gap-2">
         <Badge variant="quiet">{ANGLE_LABELS[brief.angle]}</Badge>
+        <span className="flex-1" />
+        <Button variant="ghost" size="sm" onClick={onRewrite} disabled={rewriting} title="Write a new version of this brief, same angle">
+          {rewriting ? <Spinner className="size-3.5" /> : <SparklesIcon className="size-3.5" />}
+          {rewriting ? "Rewriting…" : "Rewrite"}
+        </Button>
         <Button
           variant="ghost"
           size="icon-sm"
@@ -556,6 +661,62 @@ function BriefCard({
           </Button>
         </div>
       )}
+
+      {lookalike && (
+        <p className="text-xs text-status-check-foreground">
+          This scene reads like the {ANGLE_LABELS[lookalike].toLowerCase()} brief&apos;s: the two ads may look the same.
+          Edit one, or Rewrite.
+        </p>
+      )}
+
+      {/* The product photo the image model works from (R9 D2). */}
+      <div className="flex items-center gap-2" title="The ad is drawn from this photo">
+        <div className="size-10 shrink-0 overflow-hidden rounded-md border bg-muted">
+          {brief.reference_image_url && (
+            // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN
+            <img src={brief.reference_image_url} alt="" className="size-full object-cover" />
+          )}
+        </div>
+        <p className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">Photo</p>
+        {images.length > 1 && (
+          <Button variant="outline" size="sm" disabled={rewriting} onClick={() => setChoosing(true)}>
+            <ImageIcon className="size-3.5" /> Change
+          </Button>
+        )}
+      </div>
+      <Dialog open={choosing} onOpenChange={setChoosing}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Choose the photo</DialogTitle>
+            <DialogDescription>The ad is drawn from this photo of the product.</DialogDescription>
+          </DialogHeader>
+          <ul className="grid max-h-[60vh] grid-cols-4 gap-2 overflow-y-auto p-0.5 sm:grid-cols-5">
+            {images.map((url) => {
+              const current = url === brief.reference_image_url;
+              return (
+                <li key={url}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!current) onPhoto(url);
+                      setChoosing(false);
+                    }}
+                    aria-label={current ? "Current photo" : "Use this photo"}
+                    aria-pressed={current}
+                    className={cn(
+                      "block aspect-square w-full overflow-hidden rounded-md border bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                      current ? "ring-2 ring-foreground" : "hover:border-foreground/40",
+                    )}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN */}
+                    <img src={url} alt="" className="size-full object-cover" loading="lazy" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </DialogContent>
+      </Dialog>
 
       {saveError && <p className="text-xs text-destructive">{saveError}</p>}
     </article>

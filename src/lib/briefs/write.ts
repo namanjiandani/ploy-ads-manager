@@ -11,7 +11,7 @@ import { priceText } from "@/lib/price";
 import type { createClient } from "@/lib/supabase/server";
 import { loadProductFacts, type ProductRow } from "./product-facts";
 import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, rewritePrompt, type BriefDraft, type BriefsOutput } from "./prompt";
-import { allowedAngles, checkBriefFields, type Angle } from "./rules";
+import { allowedAngles, checkBriefFields, scenesTooSimilar, type Angle } from "./rules";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -281,6 +281,16 @@ export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: strin
   const counts = new Map<Angle, number>();
   for (const d of drafts) counts.set(d.angle, (counts.get(d.angle) ?? 0) + 1);
   for (const [angle, n] of counts) if (n > 1) problems.push(`The ${angle} angle is used ${n} times; every brief needs a different angle.`);
+  // R9 D5: angle labels alone can still give lookalike images.
+  for (let i = 0; i < drafts.length; i++) {
+    for (let j = i + 1; j < drafts.length; j++) {
+      if (scenesTooSimilar(drafts[i].scene, drafts[j].scene)) {
+        problems.push(
+          `The ${drafts[i].angle} and ${drafts[j].angle} scenes are nearly the same; give each a clearly different setting (worn, in hand, flat lay; indoors or outdoors).`,
+        );
+      }
+    }
+  }
   for (const d of drafts) {
     if (!angles.includes(d.angle)) problems.push(`The ${d.angle} angle isn't allowed here. Use only: ${angles.join(", ")}.`);
     const errors = checkBriefFields(d, avoid);
@@ -290,3 +300,4 @@ export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: strin
   }
   return problems;
 }
+
