@@ -254,9 +254,8 @@ export type Database = {
         Row: {
           approved_at: string | null
           approved_version_id: string | null
-          brand_id: string | null
+          brand_id: string
           brief_id: string
-          campaign_id: string | null
           created_at: string
           current_version_id: string | null
           error: string | null
@@ -264,7 +263,7 @@ export type Database = {
           owner_id: string
           product_id: string
           rejected_at: string | null
-          run_id: string | null
+          run_id: string
           status: Database["public"]["Enums"]["ad_status"]
           status_changed_at: string
           updated_at: string
@@ -274,9 +273,8 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_version_id?: string | null
-          brand_id?: string | null
+          brand_id: string
           brief_id: string
-          campaign_id?: string | null
           created_at?: string
           current_version_id?: string | null
           error?: string | null
@@ -284,7 +282,7 @@ export type Database = {
           owner_id?: string
           product_id: string
           rejected_at?: string | null
-          run_id?: string | null
+          run_id: string
           status?: Database["public"]["Enums"]["ad_status"]
           status_changed_at?: string
           updated_at?: string
@@ -293,9 +291,8 @@ export type Database = {
         Update: {
           approved_at?: string | null
           approved_version_id?: string | null
-          brand_id?: string | null
+          brand_id?: string
           brief_id?: string
-          campaign_id?: string | null
           created_at?: string
           current_version_id?: string | null
           error?: string | null
@@ -303,7 +300,7 @@ export type Database = {
           owner_id?: string
           product_id?: string
           rejected_at?: string | null
-          run_id?: string | null
+          run_id?: string
           status?: Database["public"]["Enums"]["ad_status"]
           status_changed_at?: string
           updated_at?: string
@@ -329,13 +326,6 @@ export type Database = {
             columns: ["brief_id"]
             isOneToOne: false
             referencedRelation: "briefs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "ads_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "campaigns"
             referencedColumns: ["id"]
           },
           {
@@ -497,8 +487,7 @@ export type Database = {
       briefs: {
         Row: {
           angle: Database["public"]["Enums"]["ad_angle"]
-          brand_id: string | null
-          campaign_id: string | null
+          brand_id: string
           created_at: string
           cta: string
           headline: string
@@ -507,7 +496,7 @@ export type Database = {
           owner_id: string
           product_id: string
           reference_image_url: string | null
-          run_id: string | null
+          run_id: string
           scene: string
           set_no: number
           show_price: boolean
@@ -517,8 +506,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           angle: Database["public"]["Enums"]["ad_angle"]
-          brand_id?: string | null
-          campaign_id?: string | null
+          brand_id: string
           created_at?: string
           cta: string
           headline: string
@@ -527,7 +515,7 @@ export type Database = {
           owner_id?: string
           product_id: string
           reference_image_url?: string | null
-          run_id?: string | null
+          run_id: string
           scene: string
           set_no?: number
           show_price?: boolean
@@ -536,8 +524,7 @@ export type Database = {
         }
         Update: {
           angle?: Database["public"]["Enums"]["ad_angle"]
-          brand_id?: string | null
-          campaign_id?: string | null
+          brand_id?: string
           created_at?: string
           cta?: string
           headline?: string
@@ -546,7 +533,7 @@ export type Database = {
           owner_id?: string
           product_id?: string
           reference_image_url?: string | null
-          run_id?: string | null
+          run_id?: string
           scene?: string
           set_no?: number
           show_price?: boolean
@@ -562,13 +549,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "briefs_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "campaigns"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "briefs_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
@@ -580,109 +560,6 @@ export type Database = {
             columns: ["run_id"]
             isOneToOne: false
             referencedRelation: "ad_runs"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      campaign_products: {
-        Row: {
-          added_at: string
-          campaign_id: string
-          created_at: string
-          owner_id: string
-          position: number
-          product_id: string
-          reason: string | null
-          removed_at: string | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          added_at?: string
-          campaign_id: string
-          created_at?: string
-          owner_id?: string
-          position?: number
-          product_id: string
-          reason?: string | null
-          removed_at?: string | null
-          updated_at?: string
-        }
-        Update: {
-          added_at?: string
-          campaign_id?: string
-          created_at?: string
-          owner_id?: string
-          position?: number
-          product_id?: string
-          reason?: string | null
-          removed_at?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "campaign_products_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "campaigns"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "campaign_products_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      campaigns: {
-        Row: {
-          archived_at: string | null
-          brand_id: string
-          created_at: string
-          goal: string | null
-          goal_preset: string | null
-          id: string
-          ideas_per_product: number
-          name: string
-          offer: Json | null
-          owner_id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          archived_at?: string | null
-          brand_id: string
-          created_at?: string
-          goal?: string | null
-          goal_preset?: string | null
-          id?: string
-          ideas_per_product?: number
-          name: string
-          offer?: Json | null
-          owner_id?: string
-          updated_at?: string
-        }
-        Update: {
-          archived_at?: string | null
-          brand_id?: string
-          created_at?: string
-          goal?: string | null
-          goal_preset?: string | null
-          id?: string
-          ideas_per_product?: number
-          name?: string
-          offer?: Json | null
-          owner_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "campaigns_brand_id_fkey"
-            columns: ["brand_id"]
-            isOneToOne: false
-            referencedRelation: "brands"
             referencedColumns: ["id"]
           },
         ]
@@ -788,8 +665,7 @@ export type Database = {
       feedback: {
         Row: {
           ad_id: string | null
-          brand_id: string | null
-          campaign_id: string | null
+          brand_id: string
           created_at: string
           id: string
           owner_id: string
@@ -800,8 +676,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ad_id?: string | null
-          brand_id?: string | null
-          campaign_id?: string | null
+          brand_id: string
           created_at?: string
           id?: string
           owner_id?: string
@@ -811,8 +686,7 @@ export type Database = {
         }
         Update: {
           ad_id?: string | null
-          brand_id?: string | null
-          campaign_id?: string | null
+          brand_id?: string
           created_at?: string
           id?: string
           owner_id?: string
@@ -833,13 +707,6 @@ export type Database = {
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "brands"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "feedback_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "campaigns"
             referencedColumns: ["id"]
           },
         ]
@@ -980,7 +847,6 @@ export type Database = {
       standing_notes: {
         Row: {
           brand_id: string
-          campaign_id: string | null
           created_at: string
           feedback_id: string | null
           id: string
@@ -993,7 +859,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           brand_id: string
-          campaign_id?: string | null
           created_at?: string
           feedback_id?: string | null
           id?: string
@@ -1005,7 +870,6 @@ export type Database = {
         }
         Update: {
           brand_id?: string
-          campaign_id?: string | null
           created_at?: string
           feedback_id?: string | null
           id?: string
@@ -1024,13 +888,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "standing_notes_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "campaigns"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "standing_notes_feedback_id_fkey"
             columns: ["feedback_id"]
             isOneToOne: false
@@ -1044,7 +901,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      r10_backfill: { Args: Record<PropertyKey, never>; Returns: undefined }
+      [_ in never]: never
     }
     Enums: {
       ad_angle:
