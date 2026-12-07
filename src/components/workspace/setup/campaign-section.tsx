@@ -80,6 +80,8 @@ export function CampaignSection({
   rankedIds,
   currency,
   errors,
+  catalogNote,
+  changed,
 }: {
   campaign: CampaignDraft;
   onChange: (campaign: CampaignDraft) => void;
@@ -87,6 +89,10 @@ export function CampaignSection({
   rankedIds: string[];
   currency: string | null;
   errors: { name?: string; products?: string };
+  /** "Catalog checked 3 hours ago" on a new campaign (spec §1.4a). */
+  catalogNote?: string;
+  /** Picked products whose price or stock changed in the catalog re-read: flagged, never swapped (R7 D6). */
+  changed?: Map<string, { oldPrice: number | null; wasAvailable: boolean }>;
 }) {
   // Which card the picker replaces; "add" appends.
   const [picker, setPicker] = useState<{ mode: "swap"; index: number } | { mode: "add" } | null>(null);
@@ -155,7 +161,7 @@ export function CampaignSection({
       <Field
         label="Products"
         error={errors.products}
-        hint={`${MIN_PRODUCTS} to ${MAX_PRODUCTS} products. Each gets 3 ad ideas by default.`}
+        hint={`${MIN_PRODUCTS} to ${MAX_PRODUCTS} products. Each gets 3 ad ideas by default.${catalogNote ? ` ${catalogNote}.` : ""}`}
       >
         {/* One row per product (R6 §3.2): photo, title, price and why, then Swap and Remove. */}
         <ul className="space-y-2">
@@ -182,6 +188,15 @@ export function CampaignSection({
                     {!p.available && <Badge variant="missing">Sold out</Badge>}
                   </p>
                   <p className="text-sm text-muted-foreground tabular-nums">{priceText(p.price, p.compareAtPrice, currency) ?? "No price"}</p>
+                  {(() => {
+                    const c = changed?.get(p.id);
+                    if (!c || c.oldPrice === p.price) return null;
+                    return (
+                      <p className="text-xs text-status-missing-foreground">
+                        Price changed since the last check: was {priceText(c.oldPrice, null, currency) ?? "no price"}.
+                      </p>
+                    );
+                  })()}
                   {cp.reason && <p className="line-clamp-2 text-xs text-muted-foreground">{cp.reason}</p>}
                   {!p.available && suggestion && (
                     <button type="button" onClick={() => replace(i, suggestion.id)} className="text-left text-xs underline underline-offset-2">

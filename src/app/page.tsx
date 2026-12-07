@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { BrandCard, relativeTime, type BrandCardData } from "@/components/home/brand-card";
+import { BrandCard, type BrandCardData } from "@/components/home/brand-card";
+import { relativeTime } from "@/lib/relative-time";
 import { StartBrandForm } from "@/components/home/start-brand-form";
 import { createClient } from "@/lib/supabase/server";
 

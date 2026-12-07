@@ -707,3 +707,21 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - Archive and Unarchive buttons inside each menu row. A button inside a menu item is awkward with keyboard and screen readers. The action applies to the open campaign, so archiving another one means opening it first.
   - Hiding archived campaigns' ads from the Approved tab. R7 D8 keeps approved work findable.
+
+## 2026-12-06: R7-8 catalog re-read on the new-campaign screen, as built (#103)
+- **Decision:**
+  - **Shared sync.** `lib/store/sync.ts` holds `upsertCatalog` (research's chunked upsert, moved out of `run.ts`) and `syncCatalog`. `syncCatalog` fetches the catalog, upserts it, marks products the store no longer lists as unavailable, and stamps `catalog_synced_at`. Reads page through PostgREST's 1000-row limit.
+  - **When.** `syncCatalogIfStale` runs from the campaign-only screen after it renders, never on the brand check. It does nothing if the last read is under 24 h old (`CATALOG_STALE_MS`).
+  - **What changes on screen.** The products map is replaced, so new products join the picker. For the picks, the action compares price and stock before and after:
+    - A price change shows "was …" on the card.
+    - Sold out uses the existing badge and Swap suggestion.
+    - Nothing is swapped automatically.
+  - **Failure.** The old rows stay, and the hint says "Couldn't check the catalog".
+  - `relativeTime` moved from the Home card to `lib/relative-time.ts`, so the screen can use it too.
+- **Why:** R7 D6. Checked in the browser with the window set to 0 for one run (then restored): the screen showed at once with "Checking the catalog…". The Shopify read took about 3 to 5 s in dev, and the hint then said "Catalog checked just now". No Firecrawl or model call; the action only calls `products.json`.
+- **Known gaps:**
+  - The stamp also bumps `brands.updated_at` through its trigger, so Home's "last activity" moves after a sync. The R7 backfill avoided this by disabling the trigger, which a request can't do.
+  - A price change wasn't seen, because the store's prices hadn't moved.
+- **Rejected:**
+  - Syncing inside `loadSetup`. A large catalog (up to 10 Shopify pages) would delay the screen.
+  - Deleting products the store dropped. Old campaigns, briefs and ads reference them.

@@ -20,10 +20,12 @@ import {
   LOGO_MAX_BYTES,
   LOGO_TYPES,
   type CampaignDraft,
+  type CatalogCheck,
   type SetupData,
   type SetupMode,
   type SetupProduct,
 } from "@/lib/setup/types";
+import { CATALOG_STALE_MS, syncCatalog } from "@/lib/store/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { kitDraftFrom, kitUpdate } from "@/lib/setup/kit-draft";
 import type { Json, Tables } from "@/lib/supabase/database.types";
@@ -49,7 +51,7 @@ export async function loadSetup(brandId: string, mode: SetupMode = "brand_and_ca
   const [{ data: brand }, products, { data: campaigns }] = await Promise.all([
     supabase
       .from("brands")
-      .select("id, domain, currency, research_warnings, brand_kits(*)")
+      .select("id, domain, currency, research_warnings, catalog_synced_at, brand_kits(*)")
       .eq("id", brandId)
       .maybeSingle(),
     loadAllProducts(supabase, brandId),
@@ -106,8 +108,45 @@ export async function loadSetup(brandId: string, mode: SetupMode = "brand_and_ca
         products: picks,
       },
       firecrawlSkipped: brand.research_warnings.includes(FIRECRAWL_SKIPPED),
+      catalogSyncedAt: brand.catalog_synced_at,
     },
   };
+}
+
+/**
+ * The new-campaign screen's catalog check (spec §1.4a, R7 D6). If the last
+ * read is over 24 h old, re-read Shopify's `products.json` (no Firecrawl, no
+ * model) and return the fresh catalog, with the picked products whose price
+ * or stock changed. The screen calls this after it opens, so a large catalog
+ * never holds it up. A failed read keeps the old rows.
+ */
+export async function syncCatalogIfStale(brandId: string, pickedIds: string[]): Promise<CatalogCheck> {
+  const supabase = await createClient();
+  const { data: brand } = await supabase.from("brands").select("domain, catalog_synced_at").eq("id", brandId).maybeSingle();
+  if (!brand) return { status: "failed", syncedAt: null };
+  const last = brand.catalog_synced_at;
+  if (last && Date.now() - Date.parse(last) < CATALOG_STALE_MS) return { status: "fresh", syncedAt: last };
+
+  const ids = pickedIds.slice(0, 10);
+  const { data: before } = ids.length
+    ? await supabase.from("products").select("id, price, available").in("id", ids)
+    : { data: [] };
+  let syncedAt: string;
+  try {
+    syncedAt = await syncCatalog(supabase, brandId, brand.domain);
+  } catch (error) {
+    console.error("[setup] catalog re-read failed", error);
+    return { status: "failed", syncedAt: last };
+  }
+  const products = await loadAllProducts(supabase, brandId);
+  if (!products) return { status: "failed", syncedAt };
+  const now = new Map(products.map((p) => [p.id, p]));
+  const changed = (before ?? []).flatMap((b) => {
+    const p = now.get(b.id);
+    if (!p || (p.price === b.price && p.available === b.available)) return [];
+    return [{ id: b.id, oldPrice: b.price, wasAvailable: b.available }];
+  });
+  return { status: "synced", syncedAt, products: products.map(toSetupProduct), changed };
 }
 
 /**
