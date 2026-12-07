@@ -477,6 +477,25 @@ direction for the briefs and images of the runs that use it).
 - Runs copy an artifact's settings when they start, so editing or archiving
   one never changes past runs, briefs or ads.
 
+## The workspace shell (R10 D1, D2, D10)
+`/brands/[brandId]` is one full-width panel with no chat. While the kit is a
+draft it shows research, then the kit screen. Once the kit is approved the
+header holds the kit chip and three tabs: **Products** (the default), **Ads**
+("· N to review" when ads wait for a decision) and **Brand kit**.
+
+- **URL state.** `?view`, `?product`, `?create`, `?filter` and `?ad` are
+  search params changed with `history.pushState`
+  (`src/components/workspace/use-workspace-url.ts`). Next.js follows them
+  without asking the server, so switching tabs or opening a product or an ad
+  never reloads or remounts the workspace, and Back works.
+- **Live data.** The workspace loads the brand's ads and runs once
+  (`loadBrandLive`) and keeps them current over one Realtime channel: `ads`
+  and `ad_runs` filtered by `brand_id`. When an ad's current version changes
+  it fetches that one ad again for the new image. Every tab reads this one
+  copy (`useBrandLive`). The channel reloads everything each time it
+  (re)connects, so missed events can't leave a card stale.
+- **Home** shows each brand as "N approved ads · M products with ads".
+
 ## Runs and the run session (R10 D1, D2, D4)
 A **run** (`ad_runs`) is one Create ad on one product. It has its own chat,
 so each run is its own conversation with the agent, and any number of runs
