@@ -1105,3 +1105,12 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - Pickable products sort first; unpickable ones stay visible, disabled, with the reason.
 - **Why:** R9 D2, D3. On Fiadh, sold-out products filled the first row in catalog order.
 - **Rejected:** server-side search and paging (catalogs here are small enough; it'd add a round trip per keystroke).
+
+## 2026-12-07: R9-5 as built (#140)
+- **Decision:**
+  - **Change photo** is a dialog with a scrolling grid, not a menu: Fiadh's headband has 40+ variant photos, which broke a dropdown. The server only accepts one of the product's own image URLs.
+  - **Rewrite** reuses `rewriteBrief` with two new options: `lockAngle` (the other briefs hold the other angles) and `otherScenes` (so the rewrite moves to a new setting). It flushes pending edits first so a late save can't overwrite the rewrite.
+  - **Write my own** inserts an empty `proposed` brief (`model` null) with the kit's default CTA and the most common sibling photo. The existing field checks block Generate until it's complete, on the client and in `startGeneration`.
+  - **Distinct scenes:** `scenesTooSimilar` in `rules.ts` (shared with the browser) uses the overlap coefficient ≥ 0.65 over content words, with at least 5 words each. Measured on Fiadh: a reworded copy 0.86, a pasted near-copy 0.71, two different scenes 0.49. Jaccard was tried first and scored the reworded copy only 0.40. Brief writing treats it as a problem (one rewrite); the editor shows a warning but doesn't block.
+- **Why:** R9 D2, D5.
+- **Rejected:** blocking Generate on lookalike scenes (a word test can be wrong; the user decides).

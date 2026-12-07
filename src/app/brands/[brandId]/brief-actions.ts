@@ -10,7 +10,8 @@ import { COST_BUFFER, IMAGE_MODELS, MODELS } from "@/lib/config";
 import { markProductRetried } from "@/lib/briefs/chat-patch";
 import type { EditorBrief, EditorData } from "@/lib/briefs/editor-types";
 import { imagesUsedToday, startGeneration, type GenerateOutput, type GenerateResult } from "@/lib/briefs/generate";
-import { allowedAngles, ANGLES, type Angle } from "@/lib/briefs/rules";
+import { allowedAngles, ANGLE_LABELS, ANGLES, type Angle } from "@/lib/briefs/rules";
+import { rewriteBrief } from "@/lib/briefs/rewrite";
 import { loadBriefContext, writeBriefs, type ProductResult } from "@/lib/briefs/write";
 import { LIMITS } from "@/lib/limits";
 import { priceText } from "@/lib/price";
@@ -20,7 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 type Fail = { ok: false; error: string };
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-const BRIEF_COLUMNS = "id, product_id, angle, headline, cta, show_price, scene, status" as const;
+const BRIEF_COLUMNS = "id, product_id, angle, headline, cta, show_price, scene, reference_image_url, status" as const;
 
 export async function loadBriefEditor(brandId: string, campaignId: string): Promise<{ ok: true; data: EditorData } | Fail> {
   const supabase = await createClient();
@@ -48,6 +49,7 @@ export async function loadBriefEditor(brandId: string, campaignId: string): Prom
         id: p.id,
         title: p.title,
         image: packshotUrl(p.images),
+        images: imageUrls(p.images),
         priceLine: priceText(p.price, p.compare_at_price, ctx.currency),
         briefs: briefs.filter((b) => b.product_id === p.id && b.status === "proposed").map(toEditorBrief),
         approvedAngles: briefs.filter((b) => b.product_id === p.id && b.status === "approved").map((b) => b.angle),
@@ -126,6 +128,120 @@ export async function addAngle(
   }
   const brief = await loadBrief(supabase, result.briefIds[0]);
   return brief ? { ok: true, brief } : { ok: false, error: "Couldn't load the new brief." };
+}
+
+/**
+ * Change photo (R9 D2): the brief's reference image, which the image model
+ * gets, becomes another of the product's own photos. Nothing else is
+ * accepted, so a brief can't point the job at an arbitrary URL.
+ */
+export async function setBriefPhoto(briefId: string, url: string): Promise<{ ok: true } | Fail> {
+  const supabase = await createClient();
+  const { data: brief } = await supabase
+    .from("briefs")
+    .select("id, products(images)")
+    .eq("id", briefId)
+    .eq("status", "proposed")
+    .maybeSingle();
+  if (!brief?.products) return { ok: false, error: "This brief can't be edited any more." };
+  if (!imageUrls(brief.products.images).includes(url)) return { ok: false, error: "That photo isn't one of this product's." };
+  const { error } = await supabase.from("briefs").update({ reference_image_url: url }).eq("id", briefId).eq("status", "proposed");
+  if (error) return { ok: false, error: "Couldn't change the photo. Try again." };
+  return { ok: true };
+}
+
+/**
+ * Rewrite one brief (R9 D5): the regenerate path's brief rewrite, keeping
+ * the angle and told the product's other scenes so the new one differs.
+ * The row is updated in place; its photo stays.
+ */
+export async function rewriteOneBrief(brandId: string, briefId: string): Promise<{ ok: true; brief: EditorBrief } | Fail> {
+  const supabase = await createClient();
+  const { data: brief } = await supabase
+    .from("briefs")
+    .select(`${BRIEF_COLUMNS}, campaign_id, campaigns(brand_id)`)
+    .eq("id", briefId)
+    .eq("status", "proposed")
+    .maybeSingle();
+  if (!brief || brief.campaigns?.brand_id !== brandId) return { ok: false, error: "This brief can't be rewritten any more." };
+  const { data: siblings } = await supabase
+    .from("briefs")
+    .select("scene")
+    .eq("campaign_id", brief.campaign_id)
+    .eq("product_id", brief.product_id)
+    .eq("status", "proposed")
+    .neq("id", briefId);
+  const result = await rewriteBrief(supabase, {
+    campaignId: brief.campaign_id,
+    productId: brief.product_id,
+    current: brief,
+    feedback: "Write a fresh version of this brief with the same angle: a new headline, CTA and scene.",
+    lockAngle: true,
+    otherScenes: (siblings ?? []).map((b) => b.scene),
+  });
+  if (!result.ok) return { ok: false, error: "Couldn't rewrite it. The brief is unchanged; try again." };
+  const { headline, cta, scene, show_price } = result.brief;
+  const { data, error } = await supabase
+    .from("briefs")
+    .update({ headline, cta, scene, show_price })
+    .eq("id", briefId)
+    .eq("status", "proposed")
+    .select(BRIEF_COLUMNS)
+    .maybeSingle();
+  if (error || !data) return { ok: false, error: "Couldn't save the rewrite. Try again." };
+  return { ok: true, brief: toEditorBrief(data) };
+}
+
+/**
+ * Write my own (R9 D5): an empty brief with the angle the user picked, next
+ * to the product's other proposed briefs. The editor's usual checks keep
+ * Generate off until the headline, CTA and scene are filled in.
+ */
+export async function writeOwnBrief(
+  brandId: string,
+  campaignId: string,
+  productId: string,
+  angle: Angle,
+): Promise<{ ok: true; brief: EditorBrief } | Fail> {
+  const supabase = await createClient();
+  const ctx = await loadBriefContext(supabase, campaignId);
+  const product = ctx?.products.find((p) => p.id === productId);
+  if (!ctx || ctx.campaign.brandId !== brandId || !product) return { ok: false, error: "That product isn't in this campaign." };
+  const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
+  if (!allowed.includes(angle)) return { ok: false, error: "That angle isn't allowed for this campaign." };
+
+  const { data: existing } = await supabase
+    .from("briefs")
+    .select("angle, status, set_no, reference_image_url")
+    .eq("campaign_id", campaignId)
+    .eq("product_id", productId)
+    .in("status", ["proposed", "approved"]);
+  const proposed = (existing ?? []).filter((b) => b.status === "proposed");
+  if (proposed.some((b) => b.angle === angle)) return { ok: false, error: `${product.title} already has a ${ANGLE_LABELS[angle].toLowerCase()} brief.` };
+  if (proposed.length >= LIMITS.briefsPerProduct.max) return { ok: false, error: `Up to ${LIMITS.briefsPerProduct.max} briefs per product.` };
+  const approved = (existing ?? []).filter((b) => b.status === "approved");
+
+  const { data, error } = await supabase
+    .from("briefs")
+    .insert({
+      campaign_id: campaignId,
+      product_id: productId,
+      angle,
+      headline: "",
+      cta: ctx.kit.defaultCta ?? "",
+      scene: "",
+      show_price: false,
+      // The photo most of its siblings use (the one brief writing picked,
+      // unless the user changed several), else the packshot.
+      reference_image_url: mostCommon(proposed.map((b) => b.reference_image_url)) ?? packshotUrl(product.images),
+      status: "proposed",
+      set_no: proposed[0]?.set_no ?? Math.max(0, ...approved.map((b) => b.set_no)) + 1,
+      model: null,
+    })
+    .select(BRIEF_COLUMNS)
+    .single();
+  if (error || !data) return { ok: false, error: "Couldn't add the brief. Try again." };
+  return { ok: true, brief: toEditorBrief(data) };
 }
 
 /**
@@ -215,12 +331,44 @@ async function loadBrief(supabase: Supabase, id: string): Promise<EditorBrief | 
   return data ? toEditorBrief(data) : null;
 }
 
-function toEditorBrief(b: { id: string; angle: Angle; headline: string; cta: string; show_price: boolean; scene: string }): EditorBrief {
-  return { id: b.id, angle: b.angle, headline: b.headline, cta: b.cta, show_price: b.show_price, scene: b.scene };
+function toEditorBrief(b: {
+  id: string;
+  angle: Angle;
+  headline: string;
+  cta: string;
+  show_price: boolean;
+  scene: string;
+  reference_image_url: string | null;
+}): EditorBrief {
+  return {
+    id: b.id,
+    angle: b.angle,
+    headline: b.headline,
+    cta: b.cta,
+    show_price: b.show_price,
+    scene: b.scene,
+    reference_image_url: b.reference_image_url,
+  };
+}
+
+/** The product's photo URLs, packshots first (Change photo, R9 D2). */
+function imageUrls(images: Json): string[] {
+  if (!Array.isArray(images)) return [];
+  const list = images as { url?: string; kind?: string }[];
+  const urls = [...list.filter((i) => i?.kind === "packshot"), ...list.filter((i) => i?.kind !== "packshot")]
+    .map((i) => i?.url)
+    .filter((u): u is string => typeof u === "string");
+  return [...new Set(urls)];
 }
 
 function packshotUrl(images: Json): string | null {
   if (!Array.isArray(images)) return null;
   const list = images as { url?: string; kind?: string }[];
   return (list.find((i) => i?.kind === "packshot") ?? list[0])?.url ?? null;
+}
+
+function mostCommon(values: (string | null)[]): string | null {
+  const counts = new Map<string, number>();
+  for (const v of values) if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }

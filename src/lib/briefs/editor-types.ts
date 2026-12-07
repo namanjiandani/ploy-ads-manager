@@ -9,12 +9,16 @@ export type EditorBrief = {
   cta: string;
   show_price: boolean;
   scene: string;
+  /** The product photo the image model gets (R9 D2): Change picks another. */
+  reference_image_url: string | null;
 };
 
 export type EditorProduct = {
   id: string;
   title: string;
   image: string | null;
+  /** The product's photos, packshots first, for Change photo. */
+  images: string[];
   /** Formatted in code from Shopify (spec §4.3); null when the product has no price. */
   priceLine: string | null;
   /** The product's `proposed` briefs: the ones Generate approves. */

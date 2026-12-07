@@ -480,7 +480,9 @@ campaign's products, in parallel:
    as **More for <product>** does.
 3. **Code checks** (`rules.ts`): different angles, allowed angles, headline
    ≤ 40 characters, CTA ≤ 20 characters and 4 words, scene ≤ 700, no avoid
-   term (whole word, any case). If anything fails, the model gets one
+   term (whole word, any case), and no two scenes of one product nearly the
+   same (`scenesTooSimilar`: 65 % or more of the shorter scene's words, minus
+   small words, appear in the other; R9 D5). If anything fails, the model gets one
    rewrite with the problems listed. A brief that still repeats an angle is
    dropped; one that is still too long is kept and shows red in the editor.
 4. **Save**: the product's older `proposed` briefs are discarded and the new
@@ -502,7 +504,25 @@ applies). **Add angle** lists the allowed angles the product hasn't used yet
 (up to 6 briefs) and asks the briefs model for one brief with that angle. A
 product whose briefs failed shows "Couldn't write briefs for …" with
 **Retry**, which runs the same writer for that product only; the result in
-the chat is updated too, so the agent knows it worked. The bar at the
+the chat is updated too, so the agent knows it worked.
+
+Per brief and per product (R9 D2, D5):
+- **Photo**: each card shows the product photo the image model will get
+  (`briefs.reference_image_url`, which the job snapshots). **Change** opens
+  a grid of the product's own photos, packshots first; `setBriefPhoto`
+  refuses any URL that isn't one of them.
+- **Rewrite**: `rewriteOneBrief` saves pending edits first, then runs the
+  regenerate path's `rewriteBrief` with the angle locked and the product's
+  other scenes listed as ones to avoid. The row is updated in place; the
+  photo stays.
+- **Write my own** (next to Add angle, same angle list): `writeOwnBrief`
+  adds an empty brief with that angle, the kit's default CTA and the photo
+  most of its siblings use. It shows red until headline, CTA and scene are
+  filled, so Generate waits.
+- A card whose scene reads like a sibling's says so, with "Edit one, or
+  Rewrite". It's a warning; Generate isn't blocked.
+
+The bar at the
 bottom shows "9 ads · about 30 s · about $0.53" (per-image price × 1.2).
 Generate is disabled while a field is red, an edit didn't save, or the
 batch would go over the 60-images-a-day demo limit.

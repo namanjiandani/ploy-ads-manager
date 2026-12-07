@@ -27,7 +27,16 @@ export const REWRITE_FAILED = "Couldn't rewrite the brief. The ad is unchanged; 
 
 export async function rewriteBrief(
   supabase: Supabase,
-  input: { campaignId: string; productId: string; current: CurrentBrief; feedback: string },
+  input: {
+    campaignId: string;
+    productId: string;
+    current: CurrentBrief;
+    feedback: string;
+    /** Keep the angle (the editor's Rewrite: the product's other briefs hold the other angles). */
+    lockAngle?: boolean;
+    /** Scenes of the product's other briefs, so the new one doesn't repeat them (R9 D5). */
+    otherScenes?: string[];
+  },
 ): Promise<RewriteResult> {
   const ctx = await loadBriefContext(supabase, input.campaignId);
   const product = ctx?.products.find((p) => p.id === input.productId);
@@ -35,7 +44,11 @@ export async function rewriteBrief(
 
   // Any allowed angle: "lead with the sale" can move a lifestyle ad to offer.
   const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
-  const angles = allowed.includes(input.current.angle) ? allowed : [input.current.angle, ...allowed];
+  const angles = input.lockAngle
+    ? [input.current.angle]
+    : allowed.includes(input.current.angle)
+      ? allowed
+      : [input.current.angle, ...allowed];
 
   const facts = await loadProductFacts(supabase, ctx.storeUrl, product);
   const c = input.current;
@@ -67,6 +80,9 @@ export async function rewriteBrief(
       "FEEDBACK FROM THE MARKETER",
       `"${input.feedback}"`,
       "",
+      ...(input.otherScenes?.length
+        ? ["SCENES OF THIS PRODUCT'S OTHER ADS (use a clearly different setting)", ...input.otherScenes.map((s) => `- ${s}`), ""]
+        : []),
       "Rewrite this one brief so the new ad follows the feedback. Change what the feedback asks for, usually the scene (setting, pose, angle, how the product appears); change the headline, CTA or angle only if the feedback asks for a different message. Keep everything else as it is.",
     ].join("\n"),
   });
