@@ -5,8 +5,8 @@ import type { Database } from "@/lib/supabase/database.types";
 
 export type RunStatus = Database["public"]["Enums"]["run_status"];
 
-/** An ad of the brand: the library's card fields plus its run. */
-export type BrandAd = LibraryAd & { run_id: string | null; created_at: string };
+/** An ad of the brand: the library's card fields plus its run and current version number. */
+export type BrandAd = LibraryAd & { run_id: string | null; created_at: string; version_no: number | null };
 
 /** A run, for the product cards' status line (spec §1.4a). */
 export type BrandRun = {

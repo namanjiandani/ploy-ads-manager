@@ -62,6 +62,7 @@ export function SessionPanel({
   placeholder,
   empty,
   className,
+  locked,
 }: {
   session: Session;
   title: string;
@@ -69,6 +70,8 @@ export function SessionPanel({
   placeholder: string;
   empty?: string;
   className?: string;
+  /** Shown instead of the input, e.g. "Unapprove to change this ad"; "" hides the input with no text. */
+  locked?: string;
 }) {
   const [input, setInput] = useState("");
   const { messages, status, error, busy } = session;
@@ -101,6 +104,9 @@ export function SessionPanel({
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
+      {locked !== undefined ? (
+        locked && <p className="shrink-0 border-t px-4 py-3 text-sm text-muted-foreground">{locked}</p>
+      ) : (
       <div className="shrink-0 p-3">
         <PromptInput
           onSubmit={({ text }) => {
@@ -118,6 +124,7 @@ export function SessionPanel({
           </PromptInputFooter>
         </PromptInput>
       </div>
+      )}
     </section>
   );
 }

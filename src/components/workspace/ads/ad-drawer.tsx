@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyFieldEdit,
@@ -69,14 +69,16 @@ export function AdDrawer({
   open,
   now,
   pending,
-  busy,
-  feedbackDraft,
+  busy = false,
+  feedbackDraft = "",
   onClose,
   onRetry,
   onDismiss,
   onFeedback,
   onIterate,
   review,
+  session,
+  onOpenProduct,
 }: {
   ad: LibraryAd | null;
   open: boolean;
@@ -84,20 +86,24 @@ export function AdDrawer({
   /** A Retry or Dismiss for this ad is on its way. */
   pending: boolean;
   /** The agent is answering: the feedback box waits. */
-  busy: boolean;
+  busy?: boolean;
   /** Prefilled feedback, e.g. from Rewrite brief. */
-  feedbackDraft: string;
+  feedbackDraft?: string;
   onClose: () => void;
   onRetry: () => void;
   onDismiss: () => void;
   /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
-  onFeedback: (text: string) => void;
+  onFeedback?: (text: string) => void;
   /**
    * The Approved tab (spec §1.9): instead of the Feedback box, "Iterate in
    * chat" opens the ad's campaign with the ad attached.
    */
   onIterate?: () => void;
   review?: DrawerReview;
+  /** R10 D2: "Agent · this ad", in place of the feedback box. Rendered per ad. */
+  session?: (ad: LibraryAd) => React.ReactNode;
+  /** Opened from the Ads tab: goes to the ad's product page. */
+  onOpenProduct?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const shown = open && !!ad;
@@ -137,11 +143,11 @@ export function AdDrawer({
       className={cn(
         "@container fixed inset-0 z-40 flex flex-col bg-background outline-none",
         "animate-in duration-200 fade-in-0 slide-in-from-right-8",
-        // The header (h-12) and the chat (400 px) stay visible from md.
-        "md:top-12 md:left-[400px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)]",
+        // R10 (spec §1.7): about 500 px at the right from md; full screen on a phone.
+        "md:left-auto md:w-[500px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)]",
       )}
     >
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-full bg-background/90 pl-1 backdrop-blur">
         {review && (
           <>
             {review.position && <span className="px-1 text-xs text-muted-foreground tabular-nums">{review.position}</span>}
@@ -170,6 +176,8 @@ export function AdDrawer({
           onFeedback={onFeedback}
           onIterate={onIterate}
           review={review}
+          session={session}
+          onOpenProduct={onOpenProduct}
         />
       )}
     </div>
@@ -187,6 +195,8 @@ function DrawerBody({
   onFeedback,
   onIterate,
   review,
+  session,
+  onOpenProduct,
 }: {
   ad: LibraryAd;
   now: number;
@@ -196,9 +206,11 @@ function DrawerBody({
   onRetry: () => void;
   onDismiss: () => void;
   /** Sends the Feedback box to the agent with this ad attached (spec §2.2). */
-  onFeedback: (text: string) => void;
+  onFeedback?: (text: string) => void;
   onIterate?: () => void;
   review?: DrawerReview;
+  session?: (ad: LibraryAd) => React.ReactNode;
+  onOpenProduct?: () => void;
 }) {
   const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
   // What's drawn over the image (R6 §3.5). A placement warning opens on the band.
@@ -306,6 +318,11 @@ function DrawerBody({
               </Badge>
             )}
             {rejected && <Badge variant="outline">Rejected</Badge>}
+            {onOpenProduct && (
+              <Button variant="link" size="sm" className="h-auto px-0" onClick={onOpenProduct}>
+                Open product <ArrowRight aria-hidden />
+              </Button>
+            )}
             <p className="text-sm text-muted-foreground">
               {detail === undefined
                 ? "Loading…"
@@ -399,7 +416,7 @@ function DrawerBody({
 
           {rejected ? (
             <p className="text-sm text-muted-foreground">Rejected. Restore it to make changes.</p>
-          ) : onIterate ? (
+          ) : session ? null : onIterate ? (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">
                 Opens this ad&apos;s campaign with the ad attached to the chat. Ask for a variation, or unapprove it first to
@@ -417,7 +434,7 @@ function DrawerBody({
               e.preventDefault();
               const text = feedback.trim();
               if (!text) return;
-              onFeedback(text);
+              onFeedback?.(text);
               setFeedback("");
             }}
           >
@@ -459,6 +476,7 @@ function DrawerBody({
           </div>
         )}
         {detail === undefined && <div className="h-40 animate-pulse rounded-lg bg-muted" />}
+        {session?.(ad)}
         </div>
       </div>
 
@@ -466,18 +484,21 @@ function DrawerBody({
       {/* A failed first draw has no file, but can still be rejected from here. */}
       {(current || (review && (can.reject || can.restore))) && (
         // One row at any width: the note gives way (two lines at most), the buttons never wrap under it.
-        <footer className="flex shrink-0 items-center gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
-          <p className="line-clamp-2 min-w-0 flex-1 text-xs text-muted-foreground">
-            {running
-              ? "Updating… Approve waits until it's done."
-              : approved
-                ? "Ready to run. Unapprove to change it."
-                : review
-                  ? <span className="hidden sm:inline">
-                      <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo
-                    </span>
-                  : ""}
-          </p>
+        // In the ~500 px drawer the note takes its own line; wider, it sits left of the buttons.
+        <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-card/95 px-4 py-3 sm:px-6">
+          {(running || approved || review) && (
+            <p className={cn("line-clamp-2 min-w-0 basis-full text-xs text-muted-foreground @xl:basis-0 @xl:flex-1", !running && !approved && "hidden @xl:block")}>
+              {running ? (
+                "Updating… Approve waits until it's done."
+              ) : approved ? (
+                "Ready to run. Unapprove to change it."
+              ) : (
+                <>
+                  <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo
+                </>
+              )}
+            </p>
+          )}
           {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
           {current && detail && (
             <Button variant="outline" className="shrink-0" asChild>

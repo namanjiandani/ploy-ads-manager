@@ -23,8 +23,18 @@ import { BriefEditor, type EditorStatus } from "../briefs/brief-editor";
 import { GenerateConfirm } from "../briefs/generate-confirm";
 import { SessionPanel, useSession, type Session } from "../session/session-panel";
 
-/** Runs whose first message this tab already sent (StrictMode runs effects twice). */
-const firstSent = new Set<string>();
+/**
+ * First messages of runs started in this tab (the composer, More angles, Make
+ * another, also from the Ads tab), sent by the run's panel when it mounts so
+ * the turn streams into it.
+ */
+const firstQueue = new Map<string, string>();
+
+export function queueFirstMessage(runId: string, text: string): void {
+  firstQueue.set(runId, text);
+}
+
+const POLL_MS = 3000;
 
 export function runLabel(run: Pick<ProductRun, "artifactName" | "createdAt"> | undefined, fallbackDate?: string): string {
   const date = new Date(run?.createdAt ?? fallbackDate ?? Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -38,7 +48,6 @@ export function RunReview({
   runInfo,
   waiting,
   onSwitch,
-  firstMessage,
 }: {
   brandId: string;
   productId: string;
@@ -48,8 +57,6 @@ export function RunReview({
   /** Every run of this product still briefing or in review, newest first. */
   waiting: BrandRun[];
   onSwitch: (runId: string) => void;
-  /** Set when this page just started the run: sent as the session's first turn. */
-  firstMessage: string | null;
 }) {
   const [loaded, setLoaded] = useState<{ chatId: string; messages: UIMessage[] } | null>(null);
   const [missing, setMissing] = useState(false);
@@ -77,7 +84,7 @@ export function RunReview({
           <Skeleton className="h-80 rounded-xl" />
         </div>
       ) : (
-        <Loaded key={run.id} brandId={brandId} productId={productId} run={run} chatId={loaded.chatId} initial={loaded.messages} firstMessage={firstMessage} />
+        <Loaded key={run.id} brandId={brandId} productId={productId} run={run} chatId={loaded.chatId} initial={loaded.messages} />
       )}
     </section>
   );
@@ -179,14 +186,12 @@ function Loaded({
   run,
   chatId,
   initial,
-  firstMessage,
 }: {
   brandId: string;
   productId: string;
   run: BrandRun;
   chatId: string;
   initial: UIMessage[];
-  firstMessage: string | null;
 }) {
   const session = useSession(chatId, { chatId }, initial);
   const { sendMessage, setMessages, busy } = session;
@@ -195,23 +200,26 @@ function Loaded({
   // later: useChat stops its chat on unmount, and StrictMode's simulated
   // unmount would abort a send made straight away (the timer is cleared instead).
   useEffect(() => {
-    if (firstMessage === null || initial.length > 0 || firstSent.has(run.id)) return;
+    const text = firstQueue.get(run.id);
+    if (text === undefined || initial.length > 0) return;
     const t = setTimeout(() => {
-      firstSent.add(run.id);
-      void sendMessage({ text: firstMessage.trim() || DEFAULT_FIRST_MESSAGE });
+      firstQueue.delete(run.id);
+      void sendMessage({ text: text.trim() || DEFAULT_FIRST_MESSAGE });
     }, 0);
     return () => clearTimeout(t);
-  }, [firstMessage, initial.length, run.id, sendMessage]);
+  }, [initial.length, run.id, sendMessage]);
 
-  // A run started elsewhere (multi-select) is written by the server alone:
-  // when its status moves, read the saved turns again.
-  const lastStatus = useRef(run.status);
+  // A turn this tab isn't streaming (multi-select, another tab, or a stream
+  // cut off) is written by the server alone: the user's message is saved
+  // first, so while the newest saved message is the user's, or a run still
+  // briefing has none yet, read the saved chat every few seconds.
+  const last = session.messages.at(-1)?.role;
+  const elsewhere = !busy && (last === "user" || (run.status === "briefing" && session.messages.length === 0 && !firstQueue.has(run.id)));
   useEffect(() => {
-    if (lastStatus.current === run.status) return;
-    lastStatus.current = run.status;
-    if (busy) return;
-    void loadRunSession(run.id).then((s) => s && setMessages(s.messages));
-  }, [run.status, run.id, busy, setMessages]);
+    if (!elsewhere) return;
+    const t = setInterval(() => void loadRunSession(run.id).then((s) => s && setMessages(s.messages)), POLL_MS);
+    return () => clearInterval(t);
+  }, [elsewhere, run.id, setMessages]);
 
   const pause = useRunPauseTwo(session, run.id);
   const { version, failed } = briefsState(session.messages);

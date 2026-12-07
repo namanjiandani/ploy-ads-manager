@@ -7,16 +7,16 @@ import { ArrowLeftIcon, DownloadIcon, ExternalLinkIcon, PlusIcon } from "lucide-
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { loadProductPage, loadProductRuns, type ProductPageData, type ProductRun } from "@/app/brands/[brandId]/product-actions";
-import { startRun } from "@/app/brands/[brandId]/run-actions";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { isToReview, type BrandAd } from "@/lib/brand-live/types";
+import { isToReview } from "@/lib/brand-live/types";
 import { formatMoney } from "@/lib/price";
 import { useBrandLive } from "../use-brand-live";
 import type { AdFilter } from "../use-workspace-url";
-import { anglesUsed, defaultFilter, ProductAds } from "./product-ads";
+import { startNextRun } from "./next-run";
+import { defaultFilter, ProductAds } from "./product-ads";
 import { ProductComposer } from "./product-composer";
-import { RunReview } from "./run-review";
+import { queueFirstMessage, RunReview } from "./run-review";
 
 const WAITING = new Set(["briefing", "review"]);
 
@@ -41,7 +41,7 @@ export function ProductPage({
   /** Opens (true) or closes the composer in the URL. */
   onCreate: (open: boolean) => void;
   onBack: () => void;
-  onOpenAd: (adId: string) => void;
+  onOpenAd: (adId: string, list: string[]) => void;
   onManage: () => void;
 }) {
   const live = useBrandLive();
@@ -49,8 +49,6 @@ export function ProductPage({
   const [runInfo, setRunInfo] = useState<ProductRun[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
-  // The first message of runs this page started, sent by their session panel.
-  const [firstMessages, setFirstMessages] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -82,22 +80,16 @@ export function ProductPage({
   const composerOpen = create || (!loading && ads.length === 0 && waiting.length === 0);
 
   const started = async (runId: string, message: string) => {
-    setFirstMessages((m) => ({ ...m, [runId]: message }));
+    queueFirstMessage(runId, message);
     await live.reload();
     setPicked(runId);
     onCreate(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const newRun = async (opts: { parentRunId: string | null; excludeAngles: BrandAd["angle"][]; ideasCount?: number }) => {
+  const newRun = async (parentRunId: string | null, ideasCount?: number) => {
     setStarting(true);
-    const res = await startRun({
-      brandId,
-      productId,
-      parentRunId: opts.parentRunId,
-      excludeAngles: opts.excludeAngles.filter((a) => a !== null),
-      ideasCount: opts.ideasCount,
-    }).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
+    const res = await startNextRun({ brandId, productId, parentRunId, ads, ideasCount });
     setStarting(false);
     if (!res.ok) return void toast.error(res.error);
     await started(res.runId, "");
@@ -191,7 +183,6 @@ export function ProductPage({
               runInfo={runInfo}
               waiting={waiting}
               onSwitch={setPicked}
-              firstMessage={firstMessages[current.id] ?? null}
             />
           )}
           {ads.length > 0 && (
@@ -203,8 +194,8 @@ export function ProductPage({
               onOpenAd={onOpenAd}
               reload={live.reload}
               starting={starting}
-              onMoreAngles={() => void newRun({ parentRunId: runs[0]?.id ?? null, excludeAngles: anglesUsed(ads) })}
-              onMakeAnother={(ad) => void newRun({ parentRunId: ad.run_id, excludeAngles: anglesUsed(ads), ideasCount: 1 })}
+              onMoreAngles={() => void newRun(runs[0]?.id ?? null)}
+              onMakeAnother={(ad) => void newRun(ad.run_id, 1)}
             />
           )}
         </>

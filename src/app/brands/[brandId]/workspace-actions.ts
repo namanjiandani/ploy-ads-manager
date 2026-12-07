@@ -6,7 +6,7 @@ import type { BrandAd, BrandRun } from "@/lib/brand-live/types";
 import { createClient } from "@/lib/supabase/server";
 
 const AD_COLUMNS =
-  "id, product_id, run_id, created_at, status, status_changed_at, current_version_id, approved_version_id, rejected_at, warning, error, briefs(angle, headline), ad_versions!ads_current_version_id_fkey(image_url, created_at)" as const;
+  "id, product_id, run_id, created_at, status, status_changed_at, current_version_id, approved_version_id, rejected_at, warning, error, briefs(angle, headline), ad_versions!ads_current_version_id_fkey(image_url, created_at, version_no)" as const;
 
 type AdRow = {
   id: string;
@@ -21,7 +21,7 @@ type AdRow = {
   warning: string | null;
   error: string | null;
   briefs: { angle: BrandAd["angle"]; headline: string } | null;
-  ad_versions: { image_url: string; created_at: string } | null;
+  ad_versions: { image_url: string; created_at: string; version_no: number } | null;
 };
 
 function toBrandAd(a: AdRow): BrandAd {
@@ -32,6 +32,7 @@ function toBrandAd(a: AdRow): BrandAd {
     headline: briefs?.headline ?? null,
     image_url: ad_versions?.image_url ?? null,
     version_created_at: ad_versions?.created_at ?? null,
+    version_no: ad_versions?.version_no ?? null,
   };
 }
 
@@ -57,4 +58,18 @@ export async function loadBrandAd(adId: string): Promise<BrandAd | null> {
   const supabase = await createClient();
   const { data } = await supabase.from("ads").select(AD_COLUMNS).eq("id", adId).maybeSingle();
   return data ? toBrandAd(data as AdRow) : null;
+}
+
+/** The Ads tab's names (spec §1.9): the titles of products with ads, and every artifact name (archived too) of the brand. */
+export async function loadAdsTabNames(brandId: string): Promise<{ products: Record<string, string>; artifacts: Record<string, string> }> {
+  const supabase = await createClient();
+  const [{ data: products }, { data: artifacts }] = await Promise.all([
+    // Only products with ads (the inner join filters; it returns no ad columns).
+    supabase.from("products").select("id, title, ads!inner()").eq("brand_id", brandId),
+    supabase.from("ad_artifacts").select("id, name").eq("brand_id", brandId),
+  ]);
+  return {
+    products: Object.fromEntries((products ?? []).map((p) => [p.id, p.title])),
+    artifacts: Object.fromEntries((artifacts ?? []).map((a) => [a.id, a.name])),
+  };
 }

@@ -349,8 +349,9 @@ card (`?ad=<id>`).
 - **Open product** when opened from the Ads tab.
 - **Keys** [R8 D3]: **A** approves, **X** rejects, **U** undoes the last
   decision, **← / →** move through the ads of the grid it was opened from
-  (the product page's or the Ads tab's filtered list). After a decision the
-  drawer moves to the next ad to review. Keys are ignored while typing.
+  (the product page's or the Ads tab's filtered list, in its order when the
+  drawer opened; from a pasted link, every ad of the brand, newest first).
+  After a decision the drawer moves to the next ad to review in that order. Keys are ignored while typing.
 - **Agent · this ad** (the ad session, §2.2): its conversation so far and an
   input, "Tell the agent what to change". It replaces the feedback box and
   "Iterate in chat". On an approved ad the input says "Unapprove to change
