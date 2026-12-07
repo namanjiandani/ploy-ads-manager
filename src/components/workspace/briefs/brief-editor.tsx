@@ -65,6 +65,7 @@ const SAVE_DELAY_MS = 600;
 export function BriefEditor({
   brandId,
   campaignId,
+  productIds,
   failed: failedInfo,
   busy,
   error,
@@ -76,6 +77,8 @@ export function BriefEditor({
 }: {
   brandId: string;
   campaignId: string;
+  /** Only these products (just added to the campaign, R9 D8); undefined shows every product with waiting briefs. */
+  productIds?: string[];
   /** Products whose brief writing failed (from the writeBriefs output), and the count it asked for. */
   failed: { ids: string[]; perProduct?: number };
   /** The chat is streaming, or a Generate/Cancel is on its way. */
@@ -104,6 +107,8 @@ export function BriefEditor({
   // Read once per load: a successful Retry removes the product from the
   // failed list, and reloading then would drop the user's unsaved edits.
   const failedAtLoad = useRef(failedInfo.ids);
+  // Fixed per tool call (the editor is keyed by it); a new array each render.
+  const scope = useRef(productIds);
   useEffect(() => {
     let cancelled = false;
     void loadBriefEditor(brandId, campaignId).then((res) => {
@@ -117,7 +122,12 @@ export function BriefEditor({
       setProducts(res.data.products);
       // Shown: products with briefs waiting, plus products that failed. A
       // "More" set only has the one product.
-      setShown(res.data.products.filter((p) => p.briefs.length > 0 || failedAtLoad.current.includes(p.id)).map((p) => p.id));
+      setShown(
+        res.data.products
+          .filter((p) => !scope.current || scope.current.includes(p.id))
+          .filter((p) => p.briefs.length > 0 || failedAtLoad.current.includes(p.id))
+          .map((p) => p.id),
+      );
     });
     return () => {
       cancelled = true;

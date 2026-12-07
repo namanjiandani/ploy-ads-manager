@@ -413,6 +413,7 @@ export function Workspace({ brand: initial, initialMessages }: { brand: Workspac
                   key={pauseTwo.pending?.toolCallId}
                   brandId={brand.id}
                   campaignId={view.campaignId}
+                  productIds={pauseTwo.pending?.productIds}
                   failed={failedBriefs(chat.messages, view.campaignId)}
                   busy={chat.busy || pauseTwo.answering}
                   error={pauseTwo.error}

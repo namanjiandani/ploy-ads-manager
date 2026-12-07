@@ -286,9 +286,14 @@ export async function generateFromEditor(
   brandId: string,
   campaignId: string,
   toolCallId: string,
-  onlyBriefIds?: string[],
+  scope: { productIds?: string[]; onlyBriefIds?: string[] } = {},
 ): Promise<GenerateResult> {
-  const parsed = z.array(z.uuid()).max(LIMITS.imagesPerOwnerPerDay).optional().safeParse(onlyBriefIds);
+  const parsed = z
+    .object({
+      productIds: z.array(z.uuid()).max(LIMITS.productsPerCampaign.max).optional(),
+      onlyBriefIds: z.array(z.uuid()).max(LIMITS.imagesPerOwnerPerDay).optional(),
+    })
+    .safeParse(scope);
   if (!parsed.success) return { ok: false, error: "Those briefs aren't valid." };
   const supabase = await createClient();
   const result = await startGeneration(supabase, brandId, campaignId, parsed.data);

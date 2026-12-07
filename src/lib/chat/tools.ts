@@ -86,10 +86,16 @@ export function chatTools(supabase: Supabase, brandId: string, source: NoteSourc
       // No briefIds (spec §4.2 had them): approval reads the saved briefs,
       // which the editor can change, and in testing the model compared the
       // ids it passed with what was generated and misreported the result.
-      inputSchema: z.object({ campaignId: z.string() }),
-      async execute({ campaignId }) {
+      inputSchema: z.object({
+        campaignId: z.string(),
+        productIds: z
+          .array(z.string())
+          .optional()
+          .describe("Only these products' briefs: set it to the products just added to the campaign. Omit otherwise"),
+      }),
+      async execute({ campaignId, productIds }) {
         try {
-          const result = await startGeneration(supabase, brandId, campaignId);
+          const result = await startGeneration(supabase, brandId, campaignId, { productIds });
           if (!result.ok) return { adIds: [], error: result.error };
           return { adIds: result.adIds, perProduct: result.perProduct, summary: result.summary };
         } catch (error) {

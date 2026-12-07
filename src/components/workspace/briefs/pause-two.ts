@@ -46,7 +46,10 @@ export function usePauseTwo(chat: WorkspaceChat, brandId: string) {
           return;
         }
         if (approved) {
-          const res = await generateFromEditor(brandId, call.campaignId, call.toolCallId, onlyBriefIds);
+          const res = await generateFromEditor(brandId, call.campaignId, call.toolCallId, {
+            productIds: call.productIds,
+            onlyBriefIds,
+          });
           if (!res.ok) {
             setError(res.error);
             return;
