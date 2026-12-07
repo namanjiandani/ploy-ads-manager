@@ -70,10 +70,10 @@ opens the workspace on its newest campaign [R7 D1].
   active campaigns.
 - Kit `draft` (research done, never confirmed): the card says "Brand kit not
   approved yet" and has **Finish setup**, which opens the setup screen (§1.4).
-- **Save your work** (§3.5): a quiet link under the brand list while the user
-  is anonymous. Once an email is linked, it shows "Signed in as <email>" and
-  "Sign out". With no session, Home also offers "Already saved your work?
-  Get a sign-in link" [R7 D10].
+- **Save your work** (§3.5): a quiet link under the brand list (and on the
+  empty state) while the user is anonymous, next to "Already saved your work?
+  Sign in". Once an email is saved, it shows "Signed in as <email>" and
+  "Sign out" [R7 D10, revised 2026-12-06: email and password].
 
 **Submitting a URL** runs the server action `startBrand(url)`. It runs store
 detection before any brand or chat exists, which takes about 1 s [S1]:
@@ -661,30 +661,30 @@ user's own server actions. It doesn't change behind the user's back.
 - **Storage**: `ad-images` stays public-read with server-only writes [#5].
   Paths start with `owner_id`. Uploaded logos go to
   `{owner_id}/brands/{brand_id}/logo.{ext}`.
-- **Save your work** [R7 D10]: a new browser used to mean a new anonymous
-  user, so research and the brand check ran again. Linking an email keeps the
-  workspace across browsers.
-  - **Link**: the anonymous user enters an email, and the app calls
-    `supabase.auth.updateUser({ email })`. Supabase sends a confirmation link,
-    and once it is clicked the user is permanent.
+- **Save your work** [R7 D10, revised 2026-12-06]: a new browser used to
+  mean a new anonymous user, so research and the brand check ran again.
+  Saving an email and password keeps the workspace across browsers. No email
+  is sent in this version.
+  - **Save**: the anonymous user enters an email and a password, and the app
+    calls `supabase.auth.updateUser({ email, password })`. With "Confirm
+    email" off in Supabase Auth, the user is permanent at once.
     - The `auth.uid()` doesn't change, so every row, RLS policy and Storage
       path keeps working with no data migration.
-    - Copy: "Check your inbox to finish saving your work."
-  - **Sign in elsewhere**: "Already saved your work? Get a sign-in link" calls
-    `signInWithOtp({ email, options: { shouldCreateUser: false } })`.
+    - An email that already has a workspace is told to use Sign in.
+  - **Sign in elsewhere**: "Already saved your work? Sign in" calls
+    `signInWithPassword({ email, password })`.
     - If the current browser's anonymous user owns any brand, a dialog warns
       first: "This browser's brands (Loopy) will be left behind." Their data
       isn't merged.
-    - Unknown emails get the same "Check your inbox" message, so the form
+    - A wrong password and an unknown email get the same message, so the form
       doesn't reveal which emails exist.
-  - **Sign out**: only for linked users. It clears the session; the next
-    visit starts a fresh anonymous workspace.
-  - Needs: email confirmations and the confirm and magic-link templates
-    pointing at `/auth/confirm`, which exchanges the token for a session and
-    redirects to `/`.
-    - Production needs custom SMTP in Supabase Auth: the built-in sender is
-      rate-limited and meant for testing. The provider is chosen in its eng
-      issue and logged in decisions.md.
+  - **Sign out**: only for saved users. It clears the session and starts a
+    fresh anonymous workspace.
+  - Needs: "Confirm email" off in Supabase Auth (Email provider). No SMTP.
+  - **Known limits, accepted for the demo**: the email isn't verified, and
+    there's no password reset (both need email). Adding SMTP later and
+    turning confirmation on changes no data. `/auth/confirm` (token hash or
+    PKCE code) is already in place for that.
 - **Accepted risk**: an anonymous user who never links an email still loses
   the workspace when cookies are cleared.
 

@@ -92,6 +92,29 @@ throwaway brands, and lists the brands you can see. A second browser gets a
 different id and sees none of the first one's brands, even when it asks for
 one by id.
 
+**Save your work** (R7 D10, revised: email and password;
+`components/home/save-your-work.tsx`): Home's account line, on the empty
+state and under the brand list. No email is sent: "Confirm email" is off in
+Supabase Auth.
+- **Anonymous:** "Save your work" and "Already saved your work? Sign in".
+  - **Save** calls `auth.updateUser({ email, password })` on the anonymous
+    user. The same user becomes permanent at once. `auth.uid()` doesn't
+    change, so every row, policy and Storage path stays as it is.
+    - If Supabase answers with the email still pending (confirmation turned
+      back on), the form says so instead of claiming it saved.
+    - An email that already has a workspace is pointed to Sign in.
+  - **Sign in** calls `signInWithPassword`. A wrong password and an unknown
+    email get the same message.
+    - If this browser's anonymous user owns brands, a dialog names them and
+      says they'll be left behind.
+- **Saved:** "Signed in as <email>" and **Sign out**. Sign out clears the
+  session and starts a fresh anonymous one (`startFreshSession` in
+  `anonymous-sign-in.tsx`).
+- **`/auth/confirm`** (`app/auth/confirm/route.ts`) is in place for when
+  email links come back. It accepts `token_hash` and `type`, or a PKCE
+  `code`, sets the session and redirects to `/`. A bad link goes to
+  `/?auth=failed`, and Home says so.
+
 ## Research
 **The workspace** (`/brands/<id>`, `src/app/brands/[brandId]/page.tsx`) has the
 chat on the left (about 400 px) and the work panel on the right. On a phone

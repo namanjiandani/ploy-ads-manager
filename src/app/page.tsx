@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { BrandCard, type BrandCardData } from "@/components/home/brand-card";
 import { relativeTime } from "@/lib/relative-time";
+import { SaveYourWork, type Account } from "@/components/home/save-your-work";
 import { StartBrandForm } from "@/components/home/start-brand-form";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,8 +17,10 @@ export default function Home() {
 }
 
 async function HomeContent() {
-  const brands = await loadBrands();
-  if (brands.length === 0) return <EmptyState />;
+  const [brands, email] = await Promise.all([loadBrands(), loadEmail()]);
+  // R7 D10: an empty Home in a new browser is where "Get a sign-in link" matters most.
+  const account: Account = { email, brandNames: brands.map((b) => b.name) };
+  if (brands.length === 0) return <EmptyState account={account} />;
 
   return (
     <div className="space-y-10">
@@ -35,11 +38,12 @@ async function HomeContent() {
           ))}
         </ul>
       </section>
+      <SaveYourWork account={account} />
     </div>
   );
 }
 
-function EmptyState() {
+function EmptyState({ account }: { account: Account }) {
   const steps = [
     ["Read", "We read your store"],
     ["Check", "You check the brand"],
@@ -58,6 +62,7 @@ function EmptyState() {
         ))}
       </ol>
       <p className="text-sm text-muted-foreground">Shopify stores only for now.</p>
+      <SaveYourWork account={account} />
     </div>
   );
 }
@@ -69,6 +74,15 @@ function HomeSkeleton() {
       <div className="h-11 animate-pulse rounded-lg bg-muted" />
     </div>
   );
+}
+
+/** The linked email (R7 D10), or null while the workspace is anonymous. */
+async function loadEmail(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims || claims.is_anonymous) return null;
+  return typeof claims.email === "string" && claims.email ? claims.email : null;
 }
 
 /** The visitor's brands, newest activity first. RLS limits this to their own. */

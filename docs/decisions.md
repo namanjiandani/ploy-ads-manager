@@ -725,3 +725,66 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
 - **Rejected:**
   - Syncing inside `loadSetup`. A large catalog (up to 10 Shopify pages) would delay the screen.
   - Deleting products the store dropped. Old campaigns, briefs and ads reference them.
+
+## 2026-12-06: R7-9 Save your work, code as built (#104, part)
+- **Decision:**
+  - **Link.** Home's "Save your work" calls `updateUser({ email })` on the anonymous user, so `auth.uid()` stays the same and no data moves (R7 D10).
+  - **Sign in elsewhere.** "Get a sign-in link" calls `signInWithOtp` with `shouldCreateUser: false`. Unknown emails get the same "Check your inbox" message. If this browser owns brands, a dialog names them before sending.
+  - **Signed in.** Linked users see "Signed in as <email>" and Sign out. Sign out starts a fresh anonymous session at once, as on a first visit.
+  - **Shown on the empty Home too**, because a new browser with no brands is where "Get a sign-in link" is needed.
+  - **`/auth/confirm`** accepts both `token_hash` and `type`, and a PKCE `code`. The code works with today's default templates in the same browser. The token-hash form works in any browser once the templates point at the route. A failed link goes to `/?auth=failed`, which Home explains. `next` is limited to same-site paths.
+- **Why:** R7 D10. Checked in the browser:
+  - Home shows both links for an anonymous user.
+  - `/auth/confirm` with no token lands on Home with the failure line.
+  - With brands in this browser, "Send link" first opens the warning naming them. Cancelled; no email was sent.
+- **Not done yet; needs the owner:**
+  - Choose the SMTP provider. Supabase's built-in sender only delivers to the project team's addresses and is rate-limited.
+  - Set Supabase Auth's Site URL and Redirect URLs for localhost, production and previews.
+  - Point the confirm-email-change and magic-link templates at `/auth/confirm?token_hash={{ .TokenHash }}&type=…`.
+  - Check that "Secure email change" fits an anonymous user who has no current email.
+  - So the cross-browser "done when" in #104 isn't verified, and this PR doesn't close it.
+- **Rejected:**
+  - A server action for the email calls. The browser client already holds the session and the PKCE verifier the link needs.
+  - Revealing "no workspace for this email". It would let anyone test which emails have used the app.
+
+## 2026-12-06: Resend as Supabase Auth's SMTP sender (#104)
+- **Decision:** Supabase Auth sends its confirmation and sign-in emails through Resend's SMTP:
+  - host `smtp.resend.com`, port 465, user `resend`, password a Resend API key
+  - the key goes into the Supabase dashboard only, never into the repo
+- **Why:**
+  - Chosen by the owner.
+  - Resend has a free tier that covers a demo.
+  - It works as plain SMTP, so Supabase needs no code or hook.
+- **Constraint:** Resend sends to anyone only from a domain verified with DNS records. The app runs on `ploy-ads-manager-three.vercel.app`, which we can't add records to. So the sender needs a domain the owner controls. Until then, Resend's test sender (`onboarding@resend.dev`) only reaches the Resend account's own email.
+- **Rejected:**
+  - Supabase's built-in sender. It only reaches the project team's addresses and is rate-limited.
+  - Postmark. It was the other option offered; it needs an account approval step before sending to outside addresses.
+
+## 2026-12-06: Save your work uses email and password, not a magic link (#104; revises R7 D10)
+- **Decision:**
+  - "Save your work" calls `updateUser({ email, password })` on the anonymous user.
+  - "Sign in" calls `signInWithPassword`.
+  - Supabase Auth's "Confirm email" is off, so no email is ever sent and no SMTP provider is needed.
+  - `auth.uid()` still doesn't change, so R7 D10's core holds: one identity follows the user across browsers.
+- **Why:**
+  - The owner has no Resend account or sending domain.
+  - Supabase's built-in sender only reaches the project team, so a reviewer could never get a magic link.
+  - Email and password is the smallest change that makes the brand kit persist across browsers in the demo.
+  - This replaces the "Resend as SMTP sender" entry above, which was logged by mistake and isn't in effect.
+- **Accepted for the demo:**
+  - The email isn't verified, so anyone can save under any address.
+  - There's no password reset.
+  - Turning on SMTP and email confirmation later changes no data. `/auth/confirm` already handles token-hash and PKCE links for that.
+- **Rejected:**
+  - A magic link through the built-in sender. It doesn't reach outside addresses.
+  - A secret "restore link" without an account. It means custom token handling, with weaker security than a password.
+
+## 2026-12-07: Save your work checked across browsers (#104)
+- **Decision:** #104 is done. Email and password with "Confirm email" off is how the demo keeps a workspace across browsers.
+- **Why:** the owner checked it by hand on localhost:
+  1. Saved an email and password in one browser.
+  2. Started research on loopycases.com.
+  3. Signed in from an incognito window: the brand appeared there (still "Researching").
+  4. Once research finished and the brand kit was confirmed in the first browser, New campaign in the incognito window went straight to "What's this campaign for?", with no brand step and no new research.
+  This closes R7 audit cause 2 (a new browser meant a new anonymous user).
+- **Still open:** what was accepted in the switch to email and password: the email isn't verified, and there's no password reset.

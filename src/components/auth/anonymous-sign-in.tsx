@@ -35,6 +35,15 @@ export function whenSignedIn(): Promise<boolean> {
   return pending;
 }
 
+/**
+ * After Sign out (R7 D10): forget the old answer and start a fresh anonymous
+ * workspace, as on a first visit.
+ */
+export function startFreshSession(): Promise<boolean> {
+  pending = ensureSession();
+  return pending;
+}
+
 export function AnonymousSignIn() {
   const router = useRouter();
 
