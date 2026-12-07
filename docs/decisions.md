@@ -1114,3 +1114,13 @@ Naman's answers to the four open questions in `docs/research/ui-craft.md` §6. N
   - **Distinct scenes:** `scenesTooSimilar` in `rules.ts` (shared with the browser) uses the overlap coefficient ≥ 0.65 over content words, with at least 5 words each. Measured on Fiadh: a reworded copy 0.86, a pasted near-copy 0.71, two different scenes 0.49. Jaccard was tried first and scored the reworded copy only 0.40. Brief writing treats it as a problem (one rewrite); the editor shows a warning but doesn't block.
 - **Why:** R9 D2, D5.
 - **Rejected:** blocking Generate on lookalike scenes (a word test can be wrong; the user decides).
+
+## 2026-12-07: R9-6 as built (#141)
+- **Decision:**
+  - The confirm lives in `usePauseTwo`, so the editor bar and the chat card's Generate both get it. The dialog is a plain shadcn `Dialog` (`generate-confirm.tsx`).
+  - Over today's limit no longer disables Generate while some images are left. The confirm offers the ones that fit; with none left Generate stays disabled as before.
+  - "The ones that fit" are the first briefs in editor order. They go through `generateFromEditor(…, onlyBriefIds)`, even when the approval is in the newest message, because an approval can't carry arguments. `startGeneration` generates only those and tells the agent how many still wait.
+  - "N drawing" joins the campaign progress line while any ad is queued, drawing or checking.
+- **Why:** R9 D4.
+- **Rejected:** asking the user to pick which briefs fit (one more screen; they can remove briefs in the editor first if order matters).
+- **Tested** with temporary local edits (Generate only opened the confirm; "left" forced to 1 and 41), reverted before commit. Nothing was generated.

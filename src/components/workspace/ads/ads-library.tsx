@@ -303,6 +303,8 @@ export function AdsLibrary({
             // R8 D2: how much is decided, not just how much exists.
             <p className="text-sm font-medium tabular-nums">
               {reviewed} of {ads.length} reviewed · {approvedCount} approved
+              {/* R9 D4: while a batch runs, how much is still drawing. */}
+              {ads.some(isRunning) && <span className="text-muted-foreground"> · {ads.filter(isRunning).length} drawing</span>}
             </p>
           )}
           {(campaign.goal || campaign.offer) && (

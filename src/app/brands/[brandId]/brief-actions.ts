@@ -276,14 +276,22 @@ export async function retryProductBriefs(
 
 /**
  * Generate for an approval that is no longer in the newest chat message (the
- * user chatted while the editor was open). The AI SDK resumes only an
+ * user chatted while the editor was open), or for only the briefs that fit
+ * today's limit (R9 D4), which the approval can't carry. The AI SDK resumes only an
  * approval in the newest message, so this runs the same work as
  * `generateAds` and closes the old call in the saved chat, like Confirm does
  * for pause 1 (decisions.md, E4).
  */
-export async function generateFromEditor(brandId: string, campaignId: string, toolCallId: string): Promise<GenerateResult> {
+export async function generateFromEditor(
+  brandId: string,
+  campaignId: string,
+  toolCallId: string,
+  onlyBriefIds?: string[],
+): Promise<GenerateResult> {
+  const parsed = z.array(z.uuid()).max(LIMITS.imagesPerOwnerPerDay).optional().safeParse(onlyBriefIds);
+  if (!parsed.success) return { ok: false, error: "Those briefs aren't valid." };
   const supabase = await createClient();
-  const result = await startGeneration(supabase, brandId, campaignId);
+  const result = await startGeneration(supabase, brandId, campaignId, parsed.data);
   if (result.ok) {
     const { adIds, perProduct, summary } = result;
     await closeApproval(supabase, brandId, toolCallId, { adIds, perProduct, summary });
