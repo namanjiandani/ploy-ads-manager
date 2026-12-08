@@ -558,21 +558,24 @@ can wait for Generate at once.
 
    The order is held in code, not only in the prompt (`runGate` in
    `src/lib/chat/gating.ts`):
-   - `briefing`: the first step can only be `writeBriefs`, and must be. So a
-     new run's turn never ends without a brief write. If the run is still
-     `briefing` after that call (a failed status update), only `askUser` is
-     left, so it can't loop.
+   - `briefing`: the first step must call `writeBriefs`, so a new run's
+     turn never ends without a brief write. `generateAds` and a brand note
+     may come in the same step: Haiku often does that, and both wait for
+     the user's approval (Generate reads the briefs saved by then). If the
+     run is still `briefing` after the write (a failed status update), only
+     `askUser` is left, so it can't loop.
    - `review`, right after a `writeBriefs` that worked or a `reviseBriefs`
-     that rewrote at least one brief: the next step must be `generateAds`,
-     so the cards always get a working Generate. (The chat already shows
-     "Wrote N briefs" and "Waiting for you: check the briefs, then
-     Generate", so the forced step loses no information.)
-   - `review` otherwise: every tool, except `generateAds` when there are no
-     waiting briefs or it was already called this turn. In the request that
-     answers the cards with Cancel, the brief tools are off until the user
-     says what to change.
-   - `generated` and `cancelled`: only `saveArtifact`,
-     `proposeStandingNote` and `askUser`.
+     that rewrote at least one brief, with briefs waiting: the next step
+     must call `generateAds` (or a brand note, for a first message that had
+     a rule in it), so the cards get a working Generate. A forced step has
+     no lead-in sentence, but the chat already shows "Wrote N briefs" and
+     "Waiting for you: check the briefs, then Generate".
+   - In the request that answers the cards with Cancel, the brief tools are
+     off until the user says what to change.
+   - Otherwise every tool, in every status, except a second `generateAds`
+     in one turn. A `generated` or `cancelled` run's tools refuse in their
+     own words; the agent eval showed that hiding them makes Haiku call them
+     anyway and then tell the user to "try again later".
 4. **No browser needed.** The route reads the model stream to the end and
    drains a copy of the UI stream in `after()`, so the reply is saved even if
    nobody reads it. Multi-select relies on this: it fires N first messages
@@ -1024,13 +1027,12 @@ notes and the kit's state are there too.
 
 **Tools bound to the ad.** `editAd`, `regenerateAd`, `proposeStandingNote`
 (always brand-wide) and `askUser`. None takes an ad id, so a session can't
-change another ad. `editAd` and `regenerateAd` are offered only while the ad
-can change (`adGate` in `src/lib/chat/gating.ts`): not approved, not
-rejected and no job running (`ready` or `failed`), and `editAd` only when
-the ad has an image. After one of them starts a job the ad is `generating`,
-so the next step of the same turn can't start a second change. The state
-block tells the model why ("locked until the user clicks Unapprove"), so it
-can still say so.
+change another ad. One change per turn (`adGate` in
+`src/lib/chat/gating.ts`): once `editAd` or `regenerateAd` has started a
+job, both are off for the rest of the turn. Before that they stay on even
+for an approved, rejected or updating ad, so the tool's own refusal
+("Unapprove it to make changes") reaches the user. Hiding them made Haiku
+call them anyway and answer "try again in a moment" (agent eval, #192).
 
 **Routing.** The rules, with examples, are in the ad session's fixed
 instructions:
