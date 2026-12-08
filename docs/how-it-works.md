@@ -1360,8 +1360,8 @@ really on the site, is site furniture kept out of the voice, are
 time-limited offers set aside, are the picks usable, does it resist text on
 the page that tries to give it orders, and are the colours and logo right?
 
-**How to run it.** `pnpm eval:bt research` (needs `AI_GATEWAY_API_KEY` and
-`BRAINTRUST_API_KEY`). It runs 6 stores × 3 attempts, about 7 minutes and
+**How to run it.** `EVAL_LOCAL=1 pnpm eval:bt research` (needs
+`AI_GATEWAY_API_KEY`; Braintrust is paused, decisions.md 2026-12-08). It runs 6 stores × 3 attempts, about 7 minutes and
 $4.50 on Fable, and writes its own row in `evals/out/summary.md`.
 `evals/README.md` lists the options.
 

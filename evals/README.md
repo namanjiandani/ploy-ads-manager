@@ -16,6 +16,11 @@ touches Supabase. A full `agents` run is 114 cases × 3 = 342 turns, about
 90 seconds and about $0.08 on Haiku. `EVAL_MODEL=<id>` does the same as
 `--model`.
 
+> **Braintrust is paused** (decisions.md, 2026-12-08): the org's monthly
+> score quota is used up, so every row with scores is rejected. Run
+> `pnpm eval:bt <suite>` with `EVAL_LOCAL=1` (nothing is sent) until the
+> owner turns it back on. `evals/out/` is the record.
+
 ### Braintrust (#218)
 
 The same suite, logged as a Braintrust experiment in the project
@@ -44,8 +49,8 @@ Offline only: the app never imports Braintrust (`decisions.md`, 2026-12-08).
 ## The research suite (#85)
 
 ```bash
-pnpm eval:bt research                                                        # MODELS.research, 3 runs per store
-EVAL_MODEL=anthropic/claude-sonnet-5.5 EVAL_EXP=research-bakeoff-claude-sonnet-5.5 pnpm eval:bt research
+EVAL_LOCAL=1 pnpm eval:bt research                                           # MODELS.research, 3 runs per store (local while Braintrust is paused)
+EVAL_LOCAL=1 EVAL_MODEL=anthropic/claude-sonnet-5.5 EVAL_EXP=research-bakeoff-claude-sonnet-5.5 pnpm eval:bt research
 EVAL_ONLY=dieux EVAL_RUNS=1 EVAL_LOCAL=1 EVAL_NO_WRITE=1 pnpm eval:bt research  # smoke test, nothing sent or written
 ```
 
@@ -54,7 +59,7 @@ Braintrust only: the wrapper writes its own row in `out/summary.md`
 attempt (the kit, the picks, the dropped quotes, each check's reason), so
 there's no separate local pass (decisions.md, 2026-12-08). `EVAL_ONLY` takes
 a store prefix, `stores` or `k2`; `EVAL_NO_WRITE=1` skips the row and the
-`.jsonl`. Needs `AI_GATEWAY_API_KEY` and `BRAINTRUST_API_KEY`. A full run is
+`.jsonl`. Needs `AI_GATEWAY_API_KEY` (and `BRAINTRUST_API_KEY` without `EVAL_LOCAL`). With `EVAL_LOCAL=1` the row and `.jsonl` are still written, and the experiment shows as `(local)`. A full run is
 6 stores × 3 = 18 research calls, about 7 minutes and $4.50 on Fable (2 at a
 time: `maxConcurrency: 2`). The model's fallback is off, so a bake-off sees
 each candidate's own failures.
