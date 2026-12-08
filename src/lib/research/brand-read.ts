@@ -21,8 +21,8 @@ import { scrapeHomepage, type FirecrawlBranding, type HomepageScrape, type Scrap
 import { LIMITS } from "@/lib/limits";
 import type { createClient } from "@/lib/supabase/server";
 import { candidateLine, rankCandidates, type CandidateProduct } from "./candidates";
-import { absoluteHttps, findOgImage, measureCandidates, probeImageSize } from "./logo";
-import { colorsFrom, fontsFrom } from "./look";
+import { absoluteHttps, findOgImage, measureCandidates, probeLogo, type LogoProbe } from "./logo";
+import { colorsFrom, fontsFrom, orderLogoCandidates } from "./look";
 import { quotableText, RESEARCH_INSTRUCTIONS, researchPrompt, ResearchOutput, type ResearchSources } from "./prompt";
 import { normalizeForQuote, quoteIsIn } from "./quotes";
 
@@ -60,10 +60,10 @@ export type BrandLook = {
 export type LookDeps = {
   scrape: (url: string) => Promise<ScrapeResult>;
   findOg: (url: string) => Promise<string | null>;
-  probe: (url: string) => Promise<{ width: number; height: number } | null>;
+  probe: (url: string) => Promise<LogoProbe | null>;
 };
 
-const NETWORK: LookDeps = { scrape: scrapeHomepage, findOg: findOgImage, probe: probeImageSize };
+const NETWORK: LookDeps = { scrape: scrapeHomepage, findOg: findOgImage, probe: probeLogo };
 
 /** Firecrawl's homepage scrape and the logo candidates, in parallel (30 s each). */
 export async function readBrandLook(storeUrl: string, deps: LookDeps = NETWORK): Promise<BrandLook> {
@@ -72,11 +72,12 @@ export async function readBrandLook(storeUrl: string, deps: LookDeps = NETWORK):
   const branding = page?.branding ?? null;
   const headerLogo = branding?.logo ?? branding?.images?.logo ?? null;
   const ogLogo = ogFromHtml ?? branding?.images?.ogImage ?? null;
+  // Header first unless it's a seasonal file; blank images dropped (#223).
   const logoCandidates = await measureCandidates(
-    [
-      ogLogo && { url: absoluteHttps(ogLogo, storeUrl), source: "og" as const },
-      headerLogo && { url: absoluteHttps(headerLogo, storeUrl), source: "header" as const },
-    ].filter((c): c is { url: string; source: "og" | "header" } => !!c && !!c.url),
+    orderLogoCandidates(
+      ogLogo ? absoluteHttps(ogLogo, storeUrl) : null,
+      headerLogo ? absoluteHttps(headerLogo, storeUrl) : null,
+    ),
     deps.probe,
   );
   return {

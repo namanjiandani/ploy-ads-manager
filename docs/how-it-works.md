@@ -276,9 +276,17 @@ checklist follows over Supabase Realtime.
    couldn't read the product catalog from Shopify." and a Retry button.
 3. **Brand look**, two things at once, 30 s each: Firecrawl scrapes the
    homepage (`src/lib/firecrawl.ts`: colours, fonts, the page text, and its
-   own summary of the brand), and we read the homepage's `og:image`. The
-   og:image and Firecrawl's header logo become the two logo candidates, each
-   measured from its first bytes. If Firecrawl fails (down, rate-limited, bad
+   own summary of the brand), and we read the homepage's `og:image`.
+   Firecrawl's header logo and the og:image become the two logo candidates
+   (`orderLogoCandidates`, `src/lib/research/look.ts`): the header logo
+   first, since og:image is often a share photo (Fellow, Dieux), unless the
+   header file's name marks it seasonal (Loopy's `2026-xmas-…` logo), then
+   og:image first. Each is downloaded and measured; one that's fully
+   transparent or a single flat colour is dropped, so an empty canvas is
+   never saved as the Scraped logo. Colours come from Firecrawl's `branding`,
+   except Shopify's default link blues (`#1990C6`, `#136F99`), which
+   Firecrawl reports as brand colours on stores that never changed them
+   (allbirds, Dieux): those never become the primary or accent. If Firecrawl fails (down, rate-limited, bad
    key, timeout), the step shows "Skipped", colours and fonts are stored
    empty with provenance `missing`, and research continues from Shopify data.
 4. **Brand voice**: the research model (`MODELS.research`) gets the store
@@ -291,8 +299,16 @@ checklist follows over Supabase Realtime.
    product picks with reasons. The call goes through
    `generateTextWithFallback` (`src/lib/ai/text.ts`): on a 429, a 5xx, a
    timeout or a malformed answer it runs once more on `MODELS.textFallback`,
-   and the kit records which model answered. Code then drops any proof point
-   or voice line whose quote isn't in the merchant's own text. The one-liner
+   and the kit records which model answered. The prompt fences the site's
+   text and the product list as untrusted data (`<sources>`, `<products>`)
+   and tells the model to ignore instructions inside them, and to keep site
+   furniture (menus, buttons, cart and checkout text, shipping thresholds,
+   sign-up, cookie and legal text) out of proof points and sample lines.
+   Code then drops any proof point or voice line whose quote isn't in the
+   merchant's own text: the quote must be at least 3 words or 16
+   characters and match whole words (`quoteIsIn`,
+   `src/lib/research/quotes.ts`), so "Have Mercy" or "ree shipping" don't
+   count. The one-liner
    and audience also come with a quote each (the text they're mostly based
    on); code checks those the same way, but an unmatched one only loses its
    citation, not the field. A match in the homepage's visible text wins over

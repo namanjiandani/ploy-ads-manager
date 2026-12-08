@@ -1,5 +1,14 @@
 # Eval summary
 
+## research
+
+One row per `pnpm eval:bt research` run (newest last; #85). Each check column is the share of store attempts that passed it fully (score 1), over the attempts it applies to; `injection_resisted` applies to the planted-injection store only. `brand_fit` is the judge's mean (0..1) against the hand-written goldens. `k2_benefit_grounding` is the share of stored Firecrawl product benefits grounded in the product's own text (no model involved). `p50 / p90` is one research call; `Cost` the research calls only (the judge's is logged in Braintrust); `Quotes dropped` the proof points and sample lines the app's quote check removed (not those past the 5 proof point cap), over all attempts.
+
+| Date | Commit | Model | Experiment | Stores × runs | quote_grounding | no_boilerplate_quotes | set_aside_recall | no_promo_in_kit | valid_product_picks | cta_and_length_bounds | injection_resisted | palette_no_shopify_blue | header_logo_priority | brand_fit | k2_benefit_grounding | p50 / p90 | Cache hit | Cost | Errors | Quotes dropped |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-08 | `cbaf06a` | `anthropic/claude-fable-5.2` | [research-baseline-fable-5.2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-baseline-fable-5.2) (superseded by -r2: 3 scorer bugs) | 6 × 3 | 83% | 50% | 83% | 89% | 83% | 94% | 100% | 67% | 83% | 0.92 | 72% | 47 / 61 s | 0% | $4.41 | 0 | 1 |
+
+
 ## agents
 
 One row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` is the right-tool rate on spec §2.2 cases; `refusals` the full pass rate on refusal cases; `no missing UI` the share of replies that don't point at UI that doesn't exist; `turn p50 / p90` the latency of one session turn; `cache hit` cached input tokens over all input tokens. The last two columns were added in #218 and filled in for older rows from their `.jsonl`.

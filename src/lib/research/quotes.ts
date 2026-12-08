@@ -1,6 +1,6 @@
 // The S3 quote check (spec §4.3 step 4): every proof point and voice sample
 // line must quote its source, and code drops any whose quote isn't in the
-// source text. Pure functions.
+// source text. Pure functions (unit tests in quotes.test.ts).
 
 /**
  * Lowercase, drop ®/™/©, straighten curly quotes and dashes, strip markdown
@@ -27,11 +27,24 @@ function trimEdges(s: string): string {
   return s.replace(/^[\s"'.,!?;:-]+|[\s"'.,!?;:-]+$/g, "");
 }
 
+/** Shorter quotes match too much by chance ("Shop now", "Have Mercy"). */
+export const MIN_QUOTE_CHARS = 16;
+export const MIN_QUOTE_WORDS = 3;
+
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+
 /**
- * Is `quote` in `source` once both are normalized? Quotes shorter than 8
- * characters don't count: they match almost anything.
+ * Is `quote` in `source` once both are normalized? It must be at least 16
+ * characters or 3 words, and match whole words: a quote that starts or
+ * ends inside a word ("ree shipping", "100% cotto") doesn't count (#223).
  */
 export function quoteIsIn(quote: string, normalizedSource: string): boolean {
   const q = trimEdges(normalizeForQuote(quote));
-  return q.length >= 8 && normalizedSource.includes(q);
+  if (q.length < MIN_QUOTE_CHARS && q.split(" ").length < MIN_QUOTE_WORDS) return false;
+  for (let i = normalizedSource.indexOf(q); i >= 0; i = normalizedSource.indexOf(q, i + 1)) {
+    const before = normalizedSource[i - 1];
+    const after = normalizedSource[i + q.length];
+    if ((!before || !WORD_CHAR.test(before)) && (!after || !WORD_CHAR.test(after))) return true;
+  }
+  return false;
 }

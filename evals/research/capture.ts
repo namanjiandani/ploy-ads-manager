@@ -1,20 +1,20 @@
 // Freeze the research eval's inputs (#85). Run once per store, by hand:
-//   node --env-file-if-exists=.env.local --import ./evals/register.mjs --import tsx evals/research/capture.ts [domain ...]
+//   node --env-file-if-exists=.env.local --import ./evals/register.mjs --import tsx evals/research/capture.ts [domain ... | stores | k2 | probes]
 //
 // For each store: the stored kit's Firecrawl `branding` and `json` and the
 // Shopify `meta` (brand_kits.sources), the product rows, then the homepage
 // markdown and metadata from the app's own `scrapeHomepage` (the stored kit
 // doesn't keep the markdown), the og:image from `findOgImage`, and each logo
-// candidate's size from `probeImageSize`. Also the K2 rows: stored
+// candidate's size and blank check from `probeLogo`. Also the K2 rows: stored
 // `products.page_copy`, the Shopify description from `/products/<handle>.js`
 // and the product page's markdown (one Firecrawl scrape each).
 //
 // Supabase is read with GETs only. Eval runs read the files this writes and
 // never scrape or touch the database.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { scrapeHomepage } from "@/lib/firecrawl";
-import { absoluteHttps, findOgImage, probeImageSize } from "@/lib/research/logo";
+import { absoluteHttps, findOgImage, probeLogo } from "@/lib/research/logo";
 import type { StoreFixture, K2Row } from "./fixtures";
 
 /** The brand row each fixture is read from: the newest Fable kit per store on 2026-12-08. */
@@ -58,7 +58,7 @@ async function captureStore(domain: string, brandId: string) {
     .map((u) => (u ? absoluteHttps(u, storeUrl) : null))
     .filter((u): u is string => !!u);
   const probes: StoreFixture["probes"] = {};
-  for (const u of new Set(candidateUrls)) probes[u] = await probeImageSize(u);
+  for (const u of new Set(candidateUrls)) probes[u] = await probeLogo(u);
 
   const fixture: StoreFixture = {
     domain,
@@ -138,9 +138,23 @@ async function productMarkdown(pageUrl: string): Promise<string | null> {
   return body.data?.markdown ?? null;
 }
 
+/** `capture.ts probes`: measure the stored fixtures' logo candidates again, changing nothing else. */
+function reprobe() {
+  return Promise.all(
+    Object.keys(STORES).map(async (domain) => {
+      const file = join(DIR, `${domain}.json`);
+      const f = JSON.parse(readFileSync(file, "utf8")) as StoreFixture;
+      for (const u of Object.keys(f.probes)) f.probes[u] = await probeLogo(u);
+      writeFileSync(file, JSON.stringify(f, null, 1) + "\n");
+      console.log(`${domain}: ${JSON.stringify(f.probes)}`);
+    }),
+  );
+}
+
 async function main() {
   mkdirSync(DIR, { recursive: true });
   const only = process.argv.slice(2);
+  if (only.includes("probes")) return reprobe();
   for (const [domain, id] of Object.entries(STORES)) {
     if (only.length && !only.includes(domain) && !only.includes("stores")) continue;
     await captureStore(domain, id);

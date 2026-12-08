@@ -369,7 +369,8 @@
  "probes": {
   "https://www.dieuxskin.com/cdn/shop/files/SocialShareImage_1.png?v=1791905110&width=1200": {
    "width": 1200,
-   "height": 628
+   "height": 628,
+   "blank": false
   }
  },
  "products": [

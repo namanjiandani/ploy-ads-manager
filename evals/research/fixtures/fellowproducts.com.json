@@ -178,7 +178,8 @@
  "probes": {
   "https://fellowproducts.com/cdn/shop/files/Fellow-Web-Share-v2.jpg?v=1773786600": {
    "width": 2400,
-   "height": 1256
+   "height": 1256,
+   "blank": false
   },
   "https://fellowproducts.com/cdn/shop/files/Fellow_Wordmark.svg?v=1770319887&width=600": null
  },

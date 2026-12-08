@@ -175,11 +175,13 @@
  "probes": {
   "https://cdn.shopify.com/s/files/1/0445/5199/5560/files/fishwife_logo_tiny_tiny_3c998728-0d98-44d1-8237-11c85b785c13.png?v=1607101745": {
    "width": 3840,
-   "height": 2160
+   "height": 2160,
+   "blank": false
   },
   "https://eatfishwife.com/cdn/shop/files/fishwife-logo.png?v=1741361529&width=360": {
    "width": 360,
-   "height": 117
+   "height": 117,
+   "blank": false
   }
  },
  "products": [

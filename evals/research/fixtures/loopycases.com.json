@@ -286,11 +286,13 @@
  "probes": {
   "https://www.loopycases.com/cdn/shop/files/shopify_logo_dark_45b7479c-726f-4557-96ed-6360d61e0744.png?v=1704216422": {
    "width": 1000,
-   "height": 200
+   "height": 200,
+   "blank": false
   },
   "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896": {
    "width": 660,
-   "height": 160
+   "height": 160,
+   "blank": false
   }
  },
  "products": [

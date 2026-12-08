@@ -152,9 +152,9 @@ with "Suggested to start". Later kit edits use §1.8 [R7 D2].
 
 | Field | Control | Source badge |
 |---|---|---|
-| Logo | Two candidates side by side (og:image first, header logo second) plus **Upload**. The user picks one | Scraped |
+| Logo | Two candidates side by side (header logo first, og:image second; og:image first when the header file's name is seasonal, e.g. `xmas`) plus **Upload**. Blank images (fully transparent or one flat colour) are not offered. The user picks one | Scraped |
 | Name | Text | Scraped |
-| Colours | Up to 4 swatches (primary, accent, background, text), each with a hex input | Scraped |
+| Colours | Up to 4 swatches (primary, accent, background, text), each with a hex input. Shopify's default link blues (`#1990C6`, `#136F99`) are never taken as primary or accent [#223] | Scraped |
 | Fonts | Read-only names (heading, body) | Scraped |
 | One-liner | Text, max 120 characters, with its source quote | Inferred: check this |
 | Audience | Summary plus segment chips, with its source quote | Inferred: check this |
@@ -1145,7 +1145,8 @@ R9 `generateFromEditor` path, scoped to the run).
 3. In parallel, each with a 30 s timeout:
    - Firecrawl `scrape` of the homepage with `branding`, `json` (schema: voice,
      value prop, audience, proof points) and `images`
-   - The logo candidates: og:image and the header image
+   - The logo candidates: the header image and og:image, header first
+     unless its file name is seasonal; blank images dropped [#223]
 4. The research model writes the inferred kit fields as structured output.
    - Inputs: Firecrawl's output, the `/meta.json` description, and a compact
      list of up to 60 candidate products (available, with a packshot).
@@ -1153,8 +1154,13 @@ R9 `generateFromEditor` path, scoped to the run).
      newest.
    - The prompt tells it to set time-limited promotions, discounts and
      seasonal campaigns aside, into `set_aside` [D1.8].
+   - SOURCES and PRODUCTS are fenced as untrusted website data; the model
+     is told to ignore instructions in them and to keep site furniture
+     (nav, buttons, cart, checkout, shipping thresholds, sign-up,
+     cookie/legal text) out of proof points and sample lines [#223].
    - Every proof point and voice sample line must quote its source (S3
-     method). Code drops any that don't match the source text.
+     method). Code drops any that don't match the source text as whole
+     words, or that are shorter than 3 words and 16 characters [#223].
    - The one-liner and audience each come with a source quote, checked the
      same way. An unmatched quote drops the citation, not the field. A quote
      found in the homepage's visible text is preferred over the store

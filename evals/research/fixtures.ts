@@ -22,8 +22,8 @@ export type StoreFixture = {
   homepage: { url: string; markdown: string; metadata: Record<string, string | null> };
   /** What findOgImage returned. */
   ogFromHtml: string | null;
-  /** probeImageSize for every logo candidate URL. */
-  probes: Record<string, { width: number; height: number } | null>;
+  /** probeLogo (size and blank check) for every logo candidate URL. */
+  probes: Record<string, { width: number; height: number; blank?: boolean } | null>;
   products: CandidateProduct[];
 };
 

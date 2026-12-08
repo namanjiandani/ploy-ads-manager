@@ -1,8 +1,11 @@
-// Logo candidates (spec §1.4, §4.3 step 3): og:image first (the year-round
-// logo on Loopy), the header logo second (seasonal on Loopy, S1). The user
-// picks one on the setup screen, so research only finds and measures them.
+// Logo candidates (spec §1.4, §4.3 step 3): the header logo first, unless
+// its file name marks it seasonal (Loopy's 2026-xmas logo, S1), then
+// og:image (#223, `orderLogoCandidates` in look.ts). The user picks one on
+// the setup screen, so research only finds, measures and screens them.
 import "server-only";
+import sharp from "sharp";
 import { LIMITS } from "@/lib/limits";
+import { looksBlank } from "./look";
 
 export type LogoCandidate = { url: string; width: number | null; height: number | null; source: "og" | "header" };
 
@@ -23,10 +26,16 @@ export async function findOgImage(origin: string): Promise<string | null> {
   }
 }
 
-/** Measure each candidate. Unmeasurable ones are kept with null sizes. */
+export type LogoProbe = { width: number; height: number; blank?: boolean };
+
+/**
+ * Measure each candidate. Unmeasurable ones are kept with null sizes; blank
+ * ones (fully transparent or one flat colour) are dropped, so an empty
+ * canvas is never saved as the Scraped logo (#223).
+ */
 export async function measureCandidates(
   candidates: { url: string; source: LogoCandidate["source"] }[],
-  probe: (url: string) => Promise<{ width: number; height: number } | null> = probeImageSize,
+  probe: (url: string) => Promise<LogoProbe | null> = probeLogo,
 ): Promise<LogoCandidate[]> {
   const seen = new Set<string>();
   const unique = candidates.filter((c) => {
@@ -35,12 +44,51 @@ export async function measureCandidates(
     seen.add(key);
     return true;
   });
-  return Promise.all(
+  const measured = await Promise.all(
     unique.map(async (c) => {
       const size = await probe(c.url);
-      return { ...c, width: size?.width ?? null, height: size?.height ?? null };
+      return { c: { ...c, width: size?.width ?? null, height: size?.height ?? null }, blank: !!size?.blank };
     }),
   );
+  return measured.filter((m) => !m.blank).map((m) => m.c);
+}
+
+const LOGO_MAX_BYTES = 5_000_000;
+
+/**
+ * A candidate's pixel size and whether it's blank. Downloads the image (up
+ * to 5 MB, 10 s): the size from its header as `probeImageSize` reads it,
+ * then sharp's per-channel stats for the blank check. SVGs and anything
+ * sharp can't decode count as not blank. Null when the image can't be read.
+ */
+export async function probeLogo(url: string): Promise<LogoProbe | null> {
+  let buf: Buffer;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000), cache: "no-store" });
+    if (!res.ok || !res.body) return null;
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (total < LOGO_MAX_BYTES) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      total += value.length;
+    }
+    await reader.cancel().catch(() => {});
+    buf = Buffer.concat(chunks);
+  } catch {
+    return null;
+  }
+  const size = imageSize(buf.subarray(0, 65_536));
+  if (!size) return null;
+  let blank = false;
+  try {
+    const img = sharp(buf);
+    const [meta, stats] = await Promise.all([img.metadata(), img.stats()]);
+    blank = looksBlank(stats, !!meta.hasAlpha);
+  } catch {}
+  return { ...size, blank };
 }
 
 function metaContent(html: string, property: string): string | null {
