@@ -1,5 +1,7 @@
 # Eval summary
 
+## agents
+
 One row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` is the right-tool rate on spec §2.2 cases; `refusals` the full pass rate on refusal cases; `no missing UI` the share of replies that don't point at UI that doesn't exist; `turn p50 / p90` the latency of one session turn; `cache hit` cached input tokens over all input tokens. The last two columns were added in #218 and filled in for older rows from their `.jsonl`.
 
 | Date | Commit | Model | Prompt hashes | Cases × runs | Pass | Run session | Ad session | §2.2 route | Refusals | No missing UI | Cost | Time | Turn p50 / p90 | Cache hit |

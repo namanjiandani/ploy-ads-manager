@@ -26,6 +26,7 @@ export async function findOgImage(origin: string): Promise<string | null> {
 /** Measure each candidate. Unmeasurable ones are kept with null sizes. */
 export async function measureCandidates(
   candidates: { url: string; source: LogoCandidate["source"] }[],
+  probe: (url: string) => Promise<{ width: number; height: number } | null> = probeImageSize,
 ): Promise<LogoCandidate[]> {
   const seen = new Set<string>();
   const unique = candidates.filter((c) => {
@@ -36,7 +37,7 @@ export async function measureCandidates(
   });
   return Promise.all(
     unique.map(async (c) => {
-      const size = await probeImageSize(c.url);
+      const size = await probe(c.url);
       return { ...c, width: size?.width ?? null, height: size?.height ?? null };
     }),
   );

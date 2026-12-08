@@ -1,0 +1,963 @@
+{
+ "domain": "dieuxskin.com",
+ "storeUrl": "https://dieuxskin.com",
+ "currency": "USD",
+ "capturedAt": "2026-12-08T06:13:04.405Z",
+ "brandId": "9d362b77-150a-4a87-ad62-5892d81b93e4",
+ "meta": {
+  "id": 29114499165,
+  "url": "https://www.dieuxskin.com",
+  "city": "Brooklyn",
+  "name": "Dieux",
+  "domain": "www.dieuxskin.com",
+  "country": "US",
+  "currency": "USD",
+  "province": "New York",
+  "description": "Discover results-driven skincare from Dieux, founded by experts and formulated in-house. Explore clinically-vetted moisturizers, serums, eye masks, & more.",
+  "money_format": "${{amount}}",
+  "myshopify_domain": "dieux-skin.myshopify.com",
+  "ships_to_countries": [
+   "AC",
+   "AD",
+   "AE",
+   "AF",
+   "AG",
+   "AI",
+   "AL",
+   "AM",
+   "AO",
+   "AR",
+   "AT",
+   "AU",
+   "AW",
+   "AZ",
+   "BA",
+   "BB",
+   "BD",
+   "BE",
+   "BF",
+   "BG",
+   "BH",
+   "BI",
+   "BJ",
+   "BL",
+   "BM",
+   "BN",
+   "BO",
+   "BR",
+   "BS",
+   "BT",
+   "BW",
+   "BY",
+   "BZ",
+   "CA",
+   "CF",
+   "CG",
+   "CH",
+   "CI",
+   "CL",
+   "CM",
+   "CN",
+   "CO",
+   "CR",
+   "CV",
+   "CY",
+   "CZ",
+   "DE",
+   "DJ",
+   "DK",
+   "DM",
+   "DO",
+   "DZ",
+   "EC",
+   "EE",
+   "EG",
+   "ER",
+   "ES",
+   "ET",
+   "FI",
+   "FJ",
+   "FO",
+   "FR",
+   "GA",
+   "GB",
+   "GD",
+   "GE",
+   "GF",
+   "GG",
+   "GH",
+   "GI",
+   "GL",
+   "GM",
+   "GN",
+   "GP",
+   "GQ",
+   "GR",
+   "GT",
+   "GW",
+   "GY",
+   "HK",
+   "HN",
+   "HR",
+   "HT",
+   "HU",
+   "ID",
+   "IE",
+   "IL",
+   "IM",
+   "IN",
+   "IQ",
+   "IS",
+   "IT",
+   "JE",
+   "JM",
+   "JO",
+   "JP",
+   "KE",
+   "KG",
+   "KH",
+   "KI",
+   "KM",
+   "KN",
+   "KR",
+   "KW",
+   "KY",
+   "KZ",
+   "LA",
+   "LB",
+   "LC",
+   "LI",
+   "LK",
+   "LR",
+   "LS",
+   "LT",
+   "LU",
+   "LV",
+   "LY",
+   "MA",
+   "MC",
+   "MD",
+   "ME",
+   "MF",
+   "MG",
+   "MK",
+   "ML",
+   "MM",
+   "MN",
+   "MO",
+   "MQ",
+   "MR",
+   "MS",
+   "MT",
+   "MU",
+   "MV",
+   "MW",
+   "MX",
+   "MY",
+   "MZ",
+   "NA",
+   "NC",
+   "NE",
+   "NG",
+   "NI",
+   "NL",
+   "NO",
+   "NP",
+   "NZ",
+   "OM",
+   "PA",
+   "PE",
+   "PF",
+   "PG",
+   "PH",
+   "PK",
+   "PL",
+   "PT",
+   "PY",
+   "QA",
+   "RE",
+   "RO",
+   "RS",
+   "RU",
+   "RW",
+   "SA",
+   "SB",
+   "SC",
+   "SE",
+   "SG",
+   "SI",
+   "SK",
+   "SL",
+   "SM",
+   "SN",
+   "SR",
+   "ST",
+   "SV",
+   "SX",
+   "SZ",
+   "TA",
+   "TC",
+   "TD",
+   "TG",
+   "TH",
+   "TJ",
+   "TL",
+   "TM",
+   "TN",
+   "TO",
+   "TR",
+   "TT",
+   "TW",
+   "TZ",
+   "UA",
+   "UG",
+   "US",
+   "UY",
+   "UZ",
+   "VC",
+   "VE",
+   "VG",
+   "VN",
+   "VU",
+   "WF",
+   "WS",
+   "XK",
+   "YE",
+   "ZA",
+   "ZM",
+   "ZW"
+  ],
+  "published_products_count": 24,
+  "published_collections_count": 61,
+  "offers_shop_pay_installments": true,
+  "shopify_pay_enabled_card_brands": [
+   "visa",
+   "master",
+   "american_express",
+   "discover",
+   "diners_club"
+  ]
+ },
+ "branding": {
+  "logo": "data:image/svg+xml;utf8,%3Csvg%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20width%3D%22132%22%20height%3D%2244%22%20viewBox%3D%220%200%20132%2044%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20data-fc-idx%3D%220%22%3E%0A%20%20%3Cpath%20d%3D%22M69.8017%2031.7959c-6.6159%200%20-11.0828%20-4.2604%20-11.0828%20-10.9702h0v-8.9619c0.2065%20-1.6422%201.3513%20-2.3273%202.6839%20-2.6745c0%200%200.2065%20-0.0282%200.2065%20-0.244c-0.0282%20-0.244%20-0.244%20-0.2252%20-0.244%20-0.2252h-7.0663s-0.2252%20-0.0094%20-0.244%200.2252c0%200.2252%200.2065%200.244%200.2065%200.244c1.3326%200.3472%202.4774%201.0323%202.6839%202.6745v8.9619h0c0%207.2071%205.9496%2013.0535%2012.8658%2013.0535s12.8658%20-5.8464%2012.8658%20-13.0535h0v-8.9619c0.2065%20-1.6422%201.3701%20-2.3273%202.6933%20-2.6745c0%200%200.1877%20-0.0469%200.1877%20-0.244c-0.0282%20-0.2346%20-0.244%20-0.2252%20-0.244%20-0.2252h-7.0663s-0.2065%20-0.0188%20-0.244%200.2252c0%200.2346%200.2065%200.244%200.2065%200.244c1.3326%200.3472%202.468%201.0323%202.6745%202.6745v8.9619c0%206.7097%20-4.4481%2010.9702%20-11.0734%2010.9702h0Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M36.178%200.8467s0.2346%200%200.2346%20-0.2534c-0.0188%20-0.2158%20-0.2252%20-0.2252%20-0.2252%20-0.2252h-7.2446s-0.2158%200%20-0.244%200.2158c0%200.2346%200.2065%200.2534%200.2065%200.2534c1.3326%200.3472%202.4399%200.9853%202.6464%202.6276v36.0448c-0.2065%201.6422%20-1.3513%202.2804%20-2.6745%202.6276c0%200%20-0.1689%200.0375%20-0.1783%200.2346c0.0188%200.2346%200.2158%200.2346%200.2158%200.2346h7.2634s0.2346%20-0.0094%200.244%20-0.2346c-0.0094%20-0.2346%20-0.2252%20-0.244%20-0.2252%20-0.244c-1.3326%20-0.3472%20-2.4587%20-0.976%20-2.6651%20-2.6182v-36.0542c0.2065%20-1.6422%201.3232%20-2.271%202.6557%20-2.6182h0Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M5.2664%200.4151c-0.0375%200%20-0.0751%200%20-0.1126%200h-0.4035s-4.2135%200%20-4.2135%200c0%200%20-0.1971%200%20-0.1971%200.1877s0.1595%200.1783%200.1595%200.1783c1.4264%200.3754%202.7308%201.1636%202.7308%203.078v35.2659c0%201.9144%20-1.295%202.7027%20-2.7308%203.078c0%200%20-0.1689%200.0282%20-0.1689%200.1877s0.1689%200.1783%200.2065%200.1783h4.617c0.0375%200%200.0751%200%200.1126%200c12.1338%200%2021.9685%20-9.4405%2021.9685%20-21.077s-9.8347%20-21.077%20-21.9685%20-21.077h0ZM5.4916%2041.0957c-0.1689%200%20-0.0094%200%20-0.3378%200v-39.273c0.3284%200%200.1689%200%200.3378%200c11.0358%200%2019.4253%208.549%2019.4253%2019.6881s-8.3895%2019.6036%20-19.4253%2019.6036Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M73.3959%2036.3191c-2.4587%202.1302%20-5.9402%204.4481%20-11.2048%204.6077h-18.1209v-18.7309h4.4294c1.9144%200%202.7214%201.4733%203.1062%202.9091c0%200%200.0282%200.2065%200.2628%200.1971c0.2252%20-0.0469%200.2158%20-0.244%200.2158%20-0.244v-7.132s-0.0188%20-0.2346%20-0.244%20-0.244c-0.1877%200%20-0.2346%200.1877%20-0.2346%200.1877c-0.3754%201.4358%20-1.1918%202.9091%20-3.1156%202.9091h-4.4294v-18.9186h10.0317c5.2645%200.1595%208.7179%202.6839%2011.1766%204.8047c0%200%200.1595%200.122%200.3191%20-0.0282c0.1408%20-0.1408%200.0188%20-0.3097%200.0188%20-0.3097l-5.3772%20-5.9214l-20.7485%20-0.0469s-0.2158%200%20-0.2346%200.2346c0%200.2065%200.1971%200.244%200.1971%200.244c1.4264%200.3754%202.6745%201.098%202.6745%203.0123v35.2659c0%201.9144%20-1.2669%202.637%20-2.6933%203.0123c0%200%20-0.1783%200.0188%20-0.1971%200.2346c0.0188%200.2534%200.2628%200.2346%200.2628%200.2346l28.8471%20-0.0469l5.3678%20-5.9121s0.1501%20-0.1501%200%20-0.3191c-0.1408%20-0.1314%20-0.2909%20-0.0188%20-0.2909%20-0.0188h0Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M131.7188%2041.959c-3.2282%20-0.4411%20-7.4323%20-0.8821%20-11.0358%20-4.7296l-15.362%20-15.7467l14.9772%20-15.3432c3.6035%20-3.8475%208.1924%20-4.7953%2011.4206%20-5.2364c0%200%200.2346%20-0.0375%200.2346%20-0.2721s-0.2628%20-0.2721%20-0.2628%20-0.2721l-8.1643%200.0469l-19.5286%2019.735l-19.4816%20-19.735l-8.2112%20-0.0469s-0.244%200%20-0.244%200.2628s0.2252%200.2909%200.2252%200.2909c3.2282%200.4411%207.7326%201.2856%2011.3361%205.1332l15.0617%2015.4464l-15.437%2015.7467c-3.566%203.81%20-7.6669%204.2886%20-10.8763%204.7296c-0.1126%200.0188%20-0.2909%200.0751%20-0.2721%200.3848c0%200%200%200%200%200c0.0188%200.1501%200.1501%200.2628%200.3097%200.2628l8.1549%20-0.0469l19.4441%20-19.7069l19.4816%2019.7069l8.2018%200.0469s0.3097%20-0.0469%200.3097%20-0.3472s-0.2909%20-0.3003%20-0.2909%20-0.3003h0Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%3C%2Fsvg%3E",
+  "fonts": [
+   {
+    "role": "body",
+    "family": "GT America"
+   },
+   {
+    "role": "heading",
+    "family": "Perpetua MT"
+   }
+  ],
+  "colors": {
+   "link": "#1990C6",
+   "accent": "#1990C6",
+   "primary": "#404972",
+   "secondary": "#136F99",
+   "background": "#FDFAF7",
+   "textPrimary": "#2E2E2E"
+  },
+  "images": {
+   "logo": "data:image/svg+xml;utf8,%3Csvg%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20width%3D%22132%22%20height%3D%2244%22%20viewBox%3D%220%200%20132%2044%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20data-fc-idx%3D%220%22%3E%0A%20%20%3Cpath%20d%3D%22M69.8017%2031.7959c-6.6159%200%20-11.0828%20-4.2604%20-11.0828%20-10.9702h0v-8.9619c0.2065%20-1.6422%201.3513%20-2.3273%202.6839%20-2.6745c0%200%200.2065%20-0.0282%200.2065%20-0.244c-0.0282%20-0.244%20-0.244%20-0.2252%20-0.244%20-0.2252h-7.0663s-0.2252%20-0.0094%20-0.244%200.2252c0%200.2252%200.2065%200.244%200.2065%200.244c1.3326%200.3472%202.4774%201.0323%202.6839%202.6745v8.9619h0c0%207.2071%205.9496%2013.0535%2012.8658%2013.0535s12.8658%20-5.8464%2012.8658%20-13.0535h0v-8.9619c0.2065%20-1.6422%201.3701%20-2.3273%202.6933%20-2.6745c0%200%200.1877%20-0.0469%200.1877%20-0.244c-0.0282%20-0.2346%20-0.244%20-0.2252%20-0.244%20-0.2252h-7.0663s-0.2065%20-0.0188%20-0.244%200.2252c0%200.2346%200.2065%200.244%200.2065%200.244c1.3326%200.3472%202.468%201.0323%202.6745%202.6745v8.9619c0%206.7097%20-4.4481%2010.9702%20-11.0734%2010.9702h0Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M36.178%200.8467s0.2346%200%200.2346%20-0.2534c-0.0188%20-0.2158%20-0.2252%20-0.2252%20-0.2252%20-0.2252h-7.2446s-0.2158%200%20-0.244%200.2158c0%200.2346%200.2065%200.2534%200.2065%200.2534c1.3326%200.3472%202.4399%200.9853%202.6464%202.6276v36.0448c-0.2065%201.6422%20-1.3513%202.2804%20-2.6745%202.6276c0%200%20-0.1689%200.0375%20-0.1783%200.2346c0.0188%200.2346%200.2158%200.2346%200.2158%200.2346h7.2634s0.2346%20-0.0094%200.244%20-0.2346c-0.0094%20-0.2346%20-0.2252%20-0.244%20-0.2252%20-0.244c-1.3326%20-0.3472%20-2.4587%20-0.976%20-2.6651%20-2.6182v-36.0542c0.2065%20-1.6422%201.3232%20-2.271%202.6557%20-2.6182h0Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M5.2664%200.4151c-0.0375%200%20-0.0751%200%20-0.1126%200h-0.4035s-4.2135%200%20-4.2135%200c0%200%20-0.1971%200%20-0.1971%200.1877s0.1595%200.1783%200.1595%200.1783c1.4264%200.3754%202.7308%201.1636%202.7308%203.078v35.2659c0%201.9144%20-1.295%202.7027%20-2.7308%203.078c0%200%20-0.1689%200.0282%20-0.1689%200.1877s0.1689%200.1783%200.2065%200.1783h4.617c0.0375%200%200.0751%200%200.1126%200c12.1338%200%2021.9685%20-9.4405%2021.9685%20-21.077s-9.8347%20-21.077%20-21.9685%20-21.077h0ZM5.4916%2041.0957c-0.1689%200%20-0.0094%200%20-0.3378%200v-39.273c0.3284%200%200.1689%200%200.3378%200c11.0358%200%2019.4253%208.549%2019.4253%2019.6881s-8.3895%2019.6036%20-19.4253%2019.6036Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M73.3959%2036.3191c-2.4587%202.1302%20-5.9402%204.4481%20-11.2048%204.6077h-18.1209v-18.7309h4.4294c1.9144%200%202.7214%201.4733%203.1062%202.9091c0%200%200.0282%200.2065%200.2628%200.1971c0.2252%20-0.0469%200.2158%20-0.244%200.2158%20-0.244v-7.132s-0.0188%20-0.2346%20-0.244%20-0.244c-0.1877%200%20-0.2346%200.1877%20-0.2346%200.1877c-0.3754%201.4358%20-1.1918%202.9091%20-3.1156%202.9091h-4.4294v-18.9186h10.0317c5.2645%200.1595%208.7179%202.6839%2011.1766%204.8047c0%200%200.1595%200.122%200.3191%20-0.0282c0.1408%20-0.1408%200.0188%20-0.3097%200.0188%20-0.3097l-5.3772%20-5.9214l-20.7485%20-0.0469s-0.2158%200%20-0.2346%200.2346c0%200.2065%200.1971%200.244%200.1971%200.244c1.4264%200.3754%202.6745%201.098%202.6745%203.0123v35.2659c0%201.9144%20-1.2669%202.637%20-2.6933%203.0123c0%200%20-0.1783%200.0188%20-0.1971%200.2346c0.0188%200.2534%200.2628%200.2346%200.2628%200.2346l28.8471%20-0.0469l5.3678%20-5.9121s0.1501%20-0.1501%200%20-0.3191c-0.1408%20-0.1314%20-0.2909%20-0.0188%20-0.2909%20-0.0188h0Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M131.7188%2041.959c-3.2282%20-0.4411%20-7.4323%20-0.8821%20-11.0358%20-4.7296l-15.362%20-15.7467l14.9772%20-15.3432c3.6035%20-3.8475%208.1924%20-4.7953%2011.4206%20-5.2364c0%200%200.2346%20-0.0375%200.2346%20-0.2721s-0.2628%20-0.2721%20-0.2628%20-0.2721l-8.1643%200.0469l-19.5286%2019.735l-19.4816%20-19.735l-8.2112%20-0.0469s-0.244%200%20-0.244%200.2628s0.2252%200.2909%200.2252%200.2909c3.2282%200.4411%207.7326%201.2856%2011.3361%205.1332l15.0617%2015.4464l-15.437%2015.7467c-3.566%203.81%20-7.6669%204.2886%20-10.8763%204.7296c-0.1126%200.0188%20-0.2909%200.0751%20-0.2721%200.3848c0%200%200%200%200%200c0.0188%200.1501%200.1501%200.2628%200.3097%200.2628l8.1549%20-0.0469l19.4441%20-19.7069l19.4816%2019.7069l8.2018%200.0469s0.3097%20-0.0469%200.3097%20-0.3472s-0.2909%20-0.3003%20-0.2909%20-0.3003h0Z%22%20fill%3D%22currentColor%22%20style%3D%22fill%3A%20rgb(46%2C%2046%2C%2046)%20!important%3B%22%2F%3E%0A%3C%2Fsvg%3E",
+   "favicon": "https://www.dieuxskin.com/cdn/shop/files/dieux_favicon-02.png?crop=center&height=32&v=1670977998&width=32",
+   "ogImage": "https://www.dieuxskin.com/cdn/shop/files/SocialShareImage_1.png?v=1791905110&width=1200",
+   "logoHref": "/"
+  },
+  "spacing": {
+   "baseUnit": 4,
+   "borderRadius": "0px"
+  },
+  "brandName": "Dieux",
+  "components": {
+   "buttonPrimary": {
+    "shadow": "rgba(253, 250, 247, 0.7) 0px 0px 0px 1px inset",
+    "textColor": "#FDFAF7",
+    "background": "#2E2E2E",
+    "borderRadius": "0px",
+    "borderRadiusCorners": {
+     "topLeft": "0px",
+     "topRight": "0px",
+     "bottomLeft": "0px",
+     "bottomRight": "0px"
+    }
+   },
+   "buttonSecondary": {
+    "shadow": "none",
+    "textColor": "#2E2E2E",
+    "background": "#FFFFFF",
+    "borderRadius": "0px",
+    "borderRadiusCorners": {
+     "topLeft": "0px",
+     "topRight": "0px",
+     "bottomLeft": "0px",
+     "bottomRight": "0px"
+    }
+   }
+  },
+  "confidence": {
+   "colors": 0.84,
+   "buttons": 0.76,
+   "overall": 0.8
+  },
+  "typography": {
+   "fontSizes": {
+    "h1": "30px",
+    "h2": "12px",
+    "body": "13px"
+   },
+   "fontStacks": {
+    "body": [
+     "GT America",
+     "Arial",
+     "sans-serif"
+    ],
+    "heading": [
+     "Perpetua MT",
+     "Times New Roman",
+     "serif"
+    ],
+    "paragraph": [
+     "GT America",
+     "Arial",
+     "sans-serif"
+    ]
+   },
+   "fontFamilies": {
+    "heading": "Perpetua MT",
+    "primary": "GT America"
+   }
+  },
+  "colorScheme": "light",
+  "personality": {
+   "tone": "modern",
+   "energy": "low",
+   "targetAudience": "shoppers"
+  },
+  "designSystem": {
+   "framework": "custom",
+   "componentLibrary": ""
+  }
+ },
+ "json": {
+  "taglines": [
+   "Science for Strong Skin",
+   "Cult Favorite for a Reason",
+   "Have Mercy"
+  ],
+  "proofPoints": [
+   "4.6 average rating from 2,487 reviews for Instant Angel Lipid-Rich Firming Moisturizer",
+   "Clinically proven to provide powerful relief from itch, irritation, and redness",
+   "Awarded Allure Best of Beauty 2026 for Skin Mercy Recovery Cream",
+   "100% of people had improvement in skin barrier function after 24 hours"
+  ],
+  "voiceAndTone": "Informative, approachable, and transparent; example phrase: 'We make formulas for skin that feels stronger over time.'",
+  "targetAudience": "Skincare enthusiasts looking for effective and scientifically formulated products.",
+  "valueProposition": "Dieux Skin offers science-backed skincare solutions that prioritize skin health and strength."
+ },
+ "homepage": {
+  "url": "https://dieuxskin.com",
+  "markdown": "[Skip to content](https://www.dieuxskin.com/#MainContent) Opens in a new window.\n\n## Cart (0)Cart, 0 items\n\nYou're $40 away from 2 free samplesYou're $40 away from 2 free samples\n\nFree U.S. shipping on orders $60+Free U.S. shipping on orders $60+\n\nFree U.S. shipping on all ordersFree U.S. shipping on all orders\n\nYou've got free U.S. shipping! Ends Friday.You've got free U.S. shipping! Ends Friday.\n\nFree gift with Good Taste Forever Eye MaskFree gift with Good Taste Forever Eye Mask\n\n2 free samples with orders $40+2 free samples with orders $40+\n\nFree Mini Tote on orders $75+Free Mini Tote on orders $75+\n\nFree Pocket Moisturizer Duo on orders $85+Free Pocket Moisturizer Duo on orders $85+\n\nFree Everything Scarf on orders $150+Free Everything Scarf on orders $150+\n\nFree Everything Scarf on orders $150+Free Everything Scarf on orders $150+\n\nUnlock 2 free samples$40 awayFree samples$40\n\nUnlock another free sampleSamples$45\n\nUnlock another free sampleSamples$45\n\nFree U.S. shipping$60 awayShips free$60\n\nFree Mini ToteGift$75\n\nPocket Moisturizer DuoFree Duo$85\n\nThe Everything ScarfScarf$150\n\nThe Everything ScarfScarf$150\n\nDecrease quantityIncrease quantity\n\nPrice\n\nRemove\n\nChanged your mind?\nAdd back your Mini Tote![](https://www.dieuxskin.com/)\n\nChanged your mind?\nAdd back your The Everything Scarf![](https://www.dieuxskin.com/)\n\nChanged your mind?\nAdd back your The Everything Scarf![](https://www.dieuxskin.com/)\n\nChanged your mind?\nAdd back your Pocket Moisturizer Duo![](https://www.dieuxskin.com/)\n\nChanged your mind?\nAdd back your Squeeze Key![](https://www.dieuxskin.com/)\n\n### Choose 6 free samples (0 of 6 selected)\n\n![](https://www.dieuxskin.com/cdn/shop/files/instantangel3ml_cart-crop.png?v=1789663876&width=280)**Instant Angel Moisturizer Ampoule**![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/cdn/shop/files/deliverance3ml_cart-crop.png?v=1789663878&width=280)**Deliverance Repair Serum Ampoule**![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/cdn/shop/files/airangel3ml_cart-crop.png?v=1789663877&width=280)**Air Angel Gel Cream Ampoule**![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/cdn/shop/files/barrier-blanket-ampoule_cart-crop_78927b76-fe79-4f18-87f2-d49fd4d80319.png?v=1789752419&width=280)**Barrier Blanket Balm Ampoule**![](https://www.dieuxskin.com/)\n\n### Frequently Bought With\n\n[![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_25ml_cart-crop.png?v=1789674274&width=280)![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_50ml_cart-crop.png?v=1789674275&width=280)![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_100ml_cart-crop.png?v=1789674274&width=280)](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757)\n\n#### [Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757)\n\nPriceSale price$25 ~~Regular price~~PriceSale price$45 ~~Regular price~~PriceSale price$78 ~~Regular price~~\n\nChoose Instant Angel Lipid-Rich Firming Moisturizer\n\n25mL50mL100mL\n\nChoose Instant Angel Lipid-Rich Firming Moisturizer25mL50mL100mLAdd to Cart![](https://www.dieuxskin.com/)\n\n![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)\n\n[![](https://www.dieuxskin.com/cdn/shop/files/firm-revival-hydroretinal-firming-serum_cart-crop.png?v=1789455905&width=280)](https://www.dieuxskin.com/products/firm-revival-hydroretinal-firming-serum?variant=45097931472989)\n\n#### [Firm Revival HydroRetinal Firming Serum](https://www.dieuxskin.com/products/firm-revival-hydroretinal-firming-serum?variant=45097931472989)\n\nPriceSale price$42 ~~Regular price~~\n\n30mL\n\nAdd to Cart![](https://www.dieuxskin.com/)\n\n[![](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_cart-crop.png?v=1789455619&width=280)](https://www.dieuxskin.com/products/skin-mercy-recovery-cream?variant=43788008587357)\n\n#### [Skin Mercy Recovery Cream](https://www.dieuxskin.com/products/skin-mercy-recovery-cream?variant=43788008587357)\n\nPriceSale price$38 ~~Regular price~~\n\n50mL\n\nAdd to Cart![](https://www.dieuxskin.com/)\n\nYour cart is empty…for now.\n\n### Start With These\n\n[![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_25ml_cart-crop.png?v=1789674274&width=280)![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_50ml_cart-crop.png?v=1789674275&width=280)![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_100ml_cart-crop.png?v=1789674274&width=280)](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757)\n\n#### [Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757)\n\nPriceSale price$25 ~~Regular price~~PriceSale price$45 ~~Regular price~~PriceSale price$78 ~~Regular price~~\n\nChoose Instant Angel Lipid-Rich Firming Moisturizer\n\n25mL50mL100mL\n\nChoose Instant Angel Lipid-Rich Firming Moisturizer25mL50mL100mLAdd to Cart![](https://www.dieuxskin.com/)\n\n![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)[![](https://www.dieuxskin.com/cdn/shop/files/dieux-5580-8890-cart-height1059-20260922-9bad6934.png?v=1790102159&width=280)](https://www.dieuxskin.com/products/star-powered-skin-gift-set?variant=44913732681821)\n\n#### [Star-Powered Skin Kit](https://www.dieuxskin.com/products/star-powered-skin-gift-set?variant=44913732681821)\n\nPriceSale price$64 ~~Regular price$87~~\n\nAdd to Cart![](https://www.dieuxskin.com/)\n\n[Shop All](https://www.dieuxskin.com/products)\n\nAdd Promo Code\n\nApply a discount codeApply\n\nSorry! This code is invalid or can't be applied. Shipping discounts and gift cards are applied at checkout.\n\nDiscount\n\nSubtotal (0 items)\n**Sale price$0 ~~Regular price$0~~**\n\nCheck Out\n\nShipping and taxes calculated at checkout\n\n# Dieux Skin \\| Science-Backed Skincare for Strong Skin\n\n![](https://www.dieuxskin.com/cdn/shop/files/Desktop_d33567a2-5721-4049-9faf-f496ed0c997d.gif?v=1796330677&width=3000)\n\n[Shop the Holiday Capsule Collection.](https://www.dieuxskin.com/pages/holiday-2026-gift-guide)\n\nLIMITED EDITION\n\nThe Holiday Capsule Collection\n\nReturning classics. Reimagined icons. Home for the holidays.\n\nLIMITED EDITION\n\nThe Holiday Capsule Collection\n\nReturning classics. Reimagined icons. Home for the holidays.\n\n[Shop Now](https://www.dieuxskin.com/pages/holiday-2026-gift-guide)\n\n![](https://www.dieuxskin.com/cdn/shop/files/Desktop_d33567a2-5721-4049-9faf-f496ed0c997d.gif?v=1796330677&width=3000)\n\n[Shop the Holiday Capsule Collection.](https://www.dieuxskin.com/pages/holiday-2026-gift-guide)\n\nLIMITED EDITION\n\nThe Holiday Capsule Collection\n\nReturning classics. Reimagined icons. Home for the holidays.\n\nLIMITED EDITION\n\nThe Holiday Capsule Collection\n\nReturning classics. Reimagined icons. Home for the holidays.\n\n[Shop Now](https://www.dieuxskin.com/pages/holiday-2026-gift-guide)\n\n![](https://www.dieuxskin.com/cdn/shop/files/DesktopHero.png?v=1796334643&width=2160)\n\n![](https://www.dieuxskin.com/cdn/shop/files/DesktopHero2.png?v=1796334675&width=720)\n\n[Shop Skin Mercy Recovery Cream.](https://www.dieuxskin.com/products/skin-mercy-recovery-cream)\n\n## Skin Mercy Recovery Cream\n\nClinically proven to provide powerful relief from itch, irritation, and redness for calm, comfortable skin.\n\nClinically proven to provide powerful relief from itch, irritation, and redness for calm, comfortable skin.\n\n[Have Mercy](https://www.dieuxskin.com/products/skin-mercy-recovery-cream)\n\n![](https://www.dieuxskin.com/cdn/shop/files/DesktopHero.png?v=1796334643&width=2160)\n\n[Shop Skin Mercy Recovery Cream.](https://www.dieuxskin.com/products/skin-mercy-recovery-cream)\n\n## Skin Mercy Recovery Cream\n\nClinically proven to provide powerful relief from itch, irritation, and redness for calm, comfortable skin.\n\nClinically proven to provide powerful relief from itch, irritation, and redness for calm, comfortable skin.\n\n[Have Mercy](https://www.dieuxskin.com/products/skin-mercy-recovery-cream)\n\n[![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/cdn/shop/files/instantangel-50ml-card-4x5.png?v=1790713509&width=1800)Bestseller](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757)\n\n![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_card-hover.png?v=1790106796&width=1800)\n\n[![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)Bestseller](https://www.dieuxskin.com/) [![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)Bestseller](https://www.dieuxskin.com/) [![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)Bestseller](https://www.dieuxskin.com/)\n\n### [Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757)\n\n### [Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)\n\n### [Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)\n\n### [Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)\n\nRich, Never-Heavy Peptide Moisturizer\n\nRich, Never-Heavy Peptide Moisturizer\n\nRich, Never-Heavy Peptide Moisturizer\n\nRich, Never-Heavy Peptide Moisturizer\n\n[4.6 (2492 reviews)](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757#reviews)\n\n[4.6 (2492 reviews)](https://www.dieuxskin.com/) [4.6 (2492 reviews)](https://www.dieuxskin.com/) [4.6 (2492 reviews)](https://www.dieuxskin.com/)\n\n[25mL](https://www.dieuxskin.com/products/instant-angel?variant=43519116574813) [50mL](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757) [100mL](https://www.dieuxskin.com/products/instant-angel?variant=40687678226525)\n\nChoose Instant Angel Lipid-Rich Firming Moisturizer25mL50mL100mL\n\nAdd to CartAdd\n\nPrice\n\n$45Adding...![](https://www.dieuxskin.com/)$45Instant Angel Lipid-Rich Firming Moisturizer\n\nAdd to CartAdd\n\nPrice\n\n$45Adding...![](https://www.dieuxskin.com/)Add to CartAdd\n\nPrice\n\n$78Adding...![](https://www.dieuxskin.com/)Add to CartAdd\n\nPrice\n\n$25Adding...![](https://www.dieuxskin.com/)\n\n[![Star-Powered Skin Kit](https://www.dieuxskin.com/cdn/shop/files/star-powered-skin-gift-set_card-4x5-20260922-fc8d9f5a.png?v=1790097386&width=1800)Save 26%](https://www.dieuxskin.com/products/star-powered-skin-gift-set?variant=44913732681821)\n\n![](https://www.dieuxskin.com/cdn/shop/files/star-powered-skin-gift-set_card-hover-20260922-ef8bc029.png?v=1790095456&width=1800)\n\n### [Star-Powered Skin Kit](https://www.dieuxskin.com/products/star-powered-skin-gift-set?variant=44913732681821)\n\nFirm, Soothe, & Even Tone Duo\n\n[4.7 (3819 reviews)](https://www.dieuxskin.com/products/star-powered-skin-gift-set?variant=44913732681821#reviews)\n\nAdd to CartAdd\n\nSale price\n\n$64Regular price ~~$87~~Adding...![](https://www.dieuxskin.com/)$64 $87Star-Powered Skin Kit\n\n[![Firm Revival HydroRetinal Firming Serum](https://www.dieuxskin.com/cdn/shop/files/firm-revival-hydroretinal-firming-serum_card-4x5.png?v=1789455901&width=1800)![National Eczema Association Accepted](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_product-badge-national-eczema-association.png?v=1789456399&width=480)](https://www.dieuxskin.com/products/firm-revival-hydroretinal-firming-serum?variant=45097931472989)\n\n![](https://www.dieuxskin.com/cdn/shop/files/firm-revival-hydroretinal-firming-serum_card-hover-20260922.png?v=1790108003&width=1800)\n\n### [Firm Revival HydroRetinal Firming Serum](https://www.dieuxskin.com/products/firm-revival-hydroretinal-firming-serum?variant=45097931472989)\n\n0.05% Next-Gen Retinal Serum\n\n[4.9 (79 reviews)](https://www.dieuxskin.com/products/firm-revival-hydroretinal-firming-serum?variant=45097931472989#reviews)\n\nAdd to CartAdd\n\nPrice\n\n$42Adding...![](https://www.dieuxskin.com/)$42Firm Revival HydroRetinal Firming Serum\n\n[![Skin Mercy Recovery Cream](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_card-4x5.png?v=1789455615&width=1800)Award Winner![Allure Best of Beauty 2026](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_product-badge-allure-best-of-beauty-2026-v2.png?v=1789461877&width=480)![National Eczema Association Accepted](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_product-badge-national-eczema-association.png?v=1789456399&width=480)](https://www.dieuxskin.com/products/skin-mercy-recovery-cream?variant=43788008587357)\n\n![](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_card-hover.png?v=1789455609&width=1800)\n\n### [Skin Mercy Recovery Cream](https://www.dieuxskin.com/products/skin-mercy-recovery-cream?variant=43788008587357)\n\n1% Colloidal Oatmeal Treatment Moisturizer\n\n[4.9 (262 reviews)](https://www.dieuxskin.com/products/skin-mercy-recovery-cream?variant=43788008587357#reviews)\n\nAdd to CartAdd\n\nPrice\n\n$38Adding...![](https://www.dieuxskin.com/)$38Skin Mercy Recovery Cream\n\n- ![](https://www.dieuxskin.com/cdn/shop/files/home-callout-moisturizers-5610-12355-20260922-923f6701.png?v=1790095335&width=2040)\n\n\n[Shop Moisturizers](https://www.dieuxskin.com/collections/moisturizers)\n\n\n[Shop Moisturizers](https://www.dieuxskin.com/collections/moisturizers)\n\n- ![](https://www.dieuxskin.com/cdn/shop/files/home_callout-bundles.png?v=1793112106&width=2040)\n\n\n[Shop Bundles](https://www.dieuxskin.com/collections/gift-sets-bundles)\n\n\n[Shop Gift Sets](https://www.dieuxskin.com/collections/gift-sets-bundles)\n\n\n## Featured product\n\n[![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_50ml_cart-crop.png?v=1789674275&width=420)](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757)\n\n[4.6 (2492 reviews)](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757#reviews)\n\n50mL\n\nCult Favorite for a Reason\n\n[**Instant Angel Lipid-Rich Firming Moisturizer**](https://www.dieuxskin.com/products/instant-angel?variant=40687678193757)\n\nRich, Never-Heavy Peptide Moisturizer\n\n[4.6 (2492 Reviews)](https://www.dieuxskin.com/products/instant-angel#reviews)\n\nSize\n\n25mL50mL100mL\n\nChoose Size25mL50mL100mL\n\nFull Size\n\n![](https://www.dieuxskin.com/)![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)![Instant Angel Lipid-Rich Firming Moisturizer](https://www.dieuxskin.com/)![](https://www.dieuxskin.com/)\n\n![](https://www.dieuxskin.com/)\n\nAdd to Cart•PriceSale price$45 ~~Regular price~~\n\nFree Squeeze Key with purchase\n\nDetailsDetailsKey IngredientsKey IngredientsThe ClinicalsThe Clinicals\n\n### Details\n\nThis bestseller provides deep, nourishing hydration to combat dry skin. Packed with peptides, ceramides, and lipids to support and replenish the skin barrier while visibly firming and smoothing fine lines and wrinkles over time.\n\n### Key Ingredients\n\n**2.5% Peptide Blend**\n\nSmooths the appearance of wrinkles and visibly firms skin.\n\n**12.25% Cera-Lipid Firming Complex**\n\nReplenishes essential lipids for visibly firmer, more hydrated skin.\n\n**3% Moisture Complex**\n\nProvides skin with immediate and long-lasting moisture.\n\n### The Clinicals\n\n**100%**\n\nof people had improvement in skin barrier function after 24 hours\\*\n\n**100%**\n\nof people had improvement in visible plumpness after 24 hours\\*\n\n**100%**\n\nof people had a reduction in the appearance of fine lines and wrinkles after 4 weeks\\*\n\n\\*Show testing details\n\n\\*Based on a 4-week independent clinical study of 40 panelists, measured via instrumentation and expert grading.\n\n![dieux Close up of a middle aged Asian woman showing visible skin texture and minor hyperpigmentation on her cheeks.](https://www.dieuxskin.com/cdn/shop/files/instantangel-before-01.png?v=1789074861&width=2400)\nBefore\n![dieux Dieux-close-up-of-a-womans-face-showing-skin-texture-and-discoloration-01.](https://www.dieuxskin.com/cdn/shop/files/instant-angel_after-01.png?v=1789455425&width=2400)\nAfter 24 hours\n\n\nImprovement in skin barrier function\n\n![dieux Close up view of the eye area of a person showing natural skin texture and fine lines around the eye.](https://www.dieuxskin.com/cdn/shop/files/instantangel-before-02.png?v=1790801506&width=2400)\nBefore\n![dieux Close up of a human eye with a grey blue iris showing natural skin texture and fine lines.](https://www.dieuxskin.com/cdn/shop/files/instant-angel_after-02.png?v=1790800209&width=2400)\nAfter 24 hours\n\n\nImprovement in visible plumpness\n\n![dieux Close up of blue eyes and the surrounding skin showing natural texture and forehead lines.](https://www.dieuxskin.com/cdn/shop/files/instantangel-before-03.png?v=1789074861&width=2400)\nBefore\n![dieux Dieux-eyerepair-01.](https://www.dieuxskin.com/cdn/shop/files/instantangel-after-03.png?v=1789074861&width=2400)\nAfter 4 weeks\n\n\nReduction in the look of fine lines and wrinkles\n\n![](https://www.dieuxskin.com/cdn/shop/files/instant-angel_50ml_cart-crop.png?v=1789674275&width=180)\n\n1/3\n\n## Dieux on You\n\n4.7 (1320 Reviews)average rating out of 5.\n\n\"A lifesaver for my acne-prone skin. It soothes and calms my redness and helps support my barrier, speeding up the healing process after a breakout and reducing pigmentation.\"\n\n– Sab\n\n![dieux Dieux-profile-view-of-a-person-with-acne-prone-skin-01.](https://www.dieuxskin.com/cdn/shop/files/home-review-cassy-5724-5321-20260922-6b7632b2.png?v=1790117603&width=720)Before![dieux Profile view of a person wearing small silver hoop and chain earrings.](https://www.dieuxskin.com/cdn/shop/files/home-review-cassy-5976-13593-20260922-751c8c63.png?v=1790118134&width=720)After\n\n[![](https://www.dieuxskin.com/cdn/shop/files/deliverance_30ml_card-4x5.png?v=1789455744&width=720)![Allure Best of Beauty 2025](https://www.dieuxskin.com/cdn/shop/files/deliverance_product-badge-allure-best-of-beauty-2025-v2.png?v=1789461882&width=480)Deliverance 3-in-1 Repair SerumDeliverance 3-in-1 Repair SerumShop Now](https://www.dieuxskin.com/products/deliverance)\n\n## Dieux on You\n\n4.6 (2492 Reviews)average rating out of 5.\n\n\"This is the best moisturizer I’ve ever had. It absorbs into the skin beautifully & even kept me moisturized on a trans-Atlantic flight.\"\n\n– Lynnsey\n\n![dieux A woman smiling while holding a tube of Dieux Instant Angel moisturizer next to her face.](https://www.dieuxskin.com/cdn/shop/files/home-review-instantangel-5610-12360-20260922-dcabf6b0.png?v=1790095335&width=720)\n\n[![](https://www.dieuxskin.com/cdn/shop/files/instantangel-50ml-card-4x5.png?v=1790713509&width=720)Instant Angel Lipid-Rich Firming MoisturizerInstant Angel Lipid-Rich Firming MoisturizerShop Now](https://www.dieuxskin.com/products/instant-angel)\n\n## Dieux on You\n\n4.6 (694 Reviews)average rating out of 5.\n\n\"I love that these eye patches help press the products deeper in the skin and give my eyes faster results.\"\n\n– Mong B.\n\n![dieux Dieux-forever-eye-masks-01.](https://www.dieuxskin.com/cdn/shop/files/home-review-fem-5969-11675-20260922-111bd401.png?v=1790095344&width=720)\n\n[![](https://www.dieuxskin.com/cdn/shop/files/forever-eye-mask_card-4x5.png?v=1789455238&width=720)Forever Eye MaskForever Eye MaskShop Now](https://www.dieuxskin.com/products/forever-eye-mask)\n\n## Dieux on You\n\n4.9 (262 Reviews)average rating out of 5.\n\n\"This product has helped to calm my perioral dermatitis. My redness and itching has gone down so much! It's truly a miracle.\"\n\n– Kiara\n\n![dieux Close up of skin irritation and small bumps around the corner of the mouth on a person of color.](https://www.dieuxskin.com/cdn/shop/files/home-review-cassy-5976-13608-20260922-e6041c19.png?v=1790114924&width=720)Before![dieux Dieux-close-up-of-skin-on-a-persons-chin-and-cheek.](https://www.dieuxskin.com/cdn/shop/files/home-review-cassy-5976-13612-20260922-dfbf3cf8.png?v=1790114924&width=720)After\n\n[![](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_card-4x5.png?v=1789455615&width=720)![Allure Best of Beauty 2026](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_product-badge-allure-best-of-beauty-2026-v2.png?v=1789461877&width=480)![National Eczema Association Accepted](https://www.dieuxskin.com/cdn/shop/files/skin-mercy-recovery-cream_product-badge-national-eczema-association.png?v=1789456399&width=480)Skin Mercy Recovery CreamSkin Mercy Recovery CreamShop Now](https://www.dieuxskin.com/products/skin-mercy-recovery-cream)\n\n## Dieux on You\n\n4.7 (248 Reviews)average rating out of 5.\n\n\"It has cut through anything and everything easily. The first oil-based cleanser that hasn't left me with cloudy and/or burning eyes.\"\n\n– Michelle\n\n![dieux A woman with subtle eye makeup looks at the camera wearing bold fuchsia lipstick.](https://www.dieuxskin.com/cdn/shop/files/home-review-cassy-5976-13616-20260922-09fa7b9c.png?v=1790118134&width=720)Before![dieux Dieux-woman-with-bare-skin-01.](https://www.dieuxskin.com/cdn/shop/files/home-review-cassy-5976-13620-20260922-58809e5c.png?v=1790118134&width=720)After\n\n[![](https://www.dieuxskin.com/cdn/shop/files/ethereal-facial-cleansing-oil_card-4x5.png?v=1789456282&width=720)Ethereal Cleansing OilEthereal Cleansing OilShop Now](https://www.dieuxskin.com/products/ethereal-facial-cleansing-oil)\n\n![dieux Two people in lab coats working in a skincare laboratory with beakers and a small incubator.](https://www.dieuxskin.com/cdn/shop/files/home-media-accordion-5648-12656-20260922-4b196120.png?v=1790095345&width=2200)\n\n## Science for Strong Skin\n\nWe make formulas for skin that feels stronger over time. Our products are always transparently priced, rigorously researched, and explained down to the molecule.\n\n[Learn More](https://www.dieuxskin.com/pages/about)\n\n## In the Press\n\n- > “Our standards are always high for skin care, but this cosmetic chemist-cofounded brand always meets them.”\n\n![dieux Dieux-allure-logo-01.](https://www.dieuxskin.com/cdn/shop/files/press-allure-logo.png?v=1790805529&width=252)\n\n- > “Dieux Skin’s Charlotte Palermino and Joyce de Lemos are committed to empowering people with education.”\n\n![dieux Forbes logo.](https://www.dieuxskin.com/cdn/shop/files/press-feature-forbes.png?v=1784689272&width=252)\n\n- > “A beloved brand known for inclusivity, transparency, and sustainably sourced, science-driven formulas.”\n\n![dieux Who What Wear logo in black capital letters.](https://www.dieuxskin.com/cdn/shop/files/who-what-wear-logo.svg?v=1790803010&width=288)\n\n- > “Dieux does more than sell its customers skincare: It teaches them the science behind it.”\n\n![dieux Dieux-fast-company-logo-black-text-1.](https://www.dieuxskin.com/cdn/shop/files/press-fast-company-logo.svg?v=1790806161&width=384)\n\n\n- [![dieux Dieux-instant-angel-lipid-rich-firming-moisturizer-100ml-tube-01.](https://www.dieuxskin.com/cdn/shop/files/760352261-18579870013067021-1374194311664378745-n-1-5776-2792-20260922-2849cebe.png?v=1790095344&width=1200)](https://www.instagram.com/p/DbYKBRnDvDB/?img_index=1)\n- [![dieux A hand holding two green Dieux Forever Eye Masks with white text.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-34-17-pm-1-5776-2791-20260922-f1f2fbfa.png?v=1790095344&width=832)](https://www.instagram.com/reel/DcD8jcLhGKG/)\n- [![dieux Dieux-deliverance-serum-held-in-hand-01.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-38-03-pm-1-5776-2793-20260922-f1ff7443.png?v=1790118135&width=832)](https://www.instagram.com/p/DYmnU9vRNt5/)\n- [![dieux Woman in a hairnet holding four blue skincare bottles in a manufacturing facility.](https://www.dieuxskin.com/cdn/shop/files/672381880-18555069973067021-4840129509336218452-n-1-1-5776-2794-20260922-df0e532a.png?v=1790095351&width=1200)](https://www.instagram.com/p/DXg91B6lAWQ/?img_index=1)\n- [![dieux Dieux-hands-holding-clear-glass-laboratory-beaker-filled-with-water-1.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-32-05-pm-1-5776-2790-20260922-a833eff6.png?v=1790118140&width=832)](https://www.instagram.com/reel/DcOQikYxE2z/)\n- [![dieux Instant Angel Lipid Rich Facial Moisturizer tube held in a hand with text overlay reading This Viral Moisturizer Smells.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-43-16-pm-1-5776-2796-20260922-a66b14ef.png?v=1790118140&width=832)](https://www.instagram.com/p/DWEZCT-kbfb/)\n- [![dieux Dieux-instant-angel-lipid-rich-firming-moisturizer-100ml-tube-01.](https://www.dieuxskin.com/cdn/shop/files/760352261-18579870013067021-1374194311664378745-n-1-5776-2792-20260922-2849cebe.png?v=1790095344&width=1200)](https://www.instagram.com/p/DbYKBRnDvDB/?img_index=1)\n- [![dieux A hand holding two green Dieux Forever Eye Masks with white text.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-34-17-pm-1-5776-2791-20260922-f1f2fbfa.png?v=1790095344&width=832)](https://www.instagram.com/reel/DcD8jcLhGKG/)\n- [![dieux Dieux-deliverance-serum-held-in-hand-01.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-38-03-pm-1-5776-2793-20260922-f1ff7443.png?v=1790118135&width=832)](https://www.instagram.com/p/DYmnU9vRNt5/)\n- [![dieux Woman in a hairnet holding four blue skincare bottles in a manufacturing facility.](https://www.dieuxskin.com/cdn/shop/files/672381880-18555069973067021-4840129509336218452-n-1-1-5776-2794-20260922-df0e532a.png?v=1790095351&width=1200)](https://www.instagram.com/p/DXg91B6lAWQ/?img_index=1)\n- [![dieux Dieux-hands-holding-clear-glass-laboratory-beaker-filled-with-water-1.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-32-05-pm-1-5776-2790-20260922-a833eff6.png?v=1790118140&width=832)](https://www.instagram.com/reel/DcOQikYxE2z/)\n- [![dieux Instant Angel Lipid Rich Facial Moisturizer tube held in a hand with text overlay reading This Viral Moisturizer Smells.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-43-16-pm-1-5776-2796-20260922-a66b14ef.png?v=1790118140&width=832)](https://www.instagram.com/p/DWEZCT-kbfb/)\n- [![dieux Dieux-instant-angel-lipid-rich-firming-moisturizer-100ml-tube-01.](https://www.dieuxskin.com/cdn/shop/files/760352261-18579870013067021-1374194311664378745-n-1-5776-2792-20260922-2849cebe.png?v=1790095344&width=1200)](https://www.instagram.com/p/DbYKBRnDvDB/?img_index=1)\n- [![dieux A hand holding two green Dieux Forever Eye Masks with white text.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-34-17-pm-1-5776-2791-20260922-f1f2fbfa.png?v=1790095344&width=832)](https://www.instagram.com/reel/DcD8jcLhGKG/)\n- [![dieux Dieux-deliverance-serum-held-in-hand-01.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-38-03-pm-1-5776-2793-20260922-f1ff7443.png?v=1790118135&width=832)](https://www.instagram.com/p/DYmnU9vRNt5/)\n- [![dieux Woman in a hairnet holding four blue skincare bottles in a manufacturing facility.](https://www.dieuxskin.com/cdn/shop/files/672381880-18555069973067021-4840129509336218452-n-1-1-5776-2794-20260922-df0e532a.png?v=1790095351&width=1200)](https://www.instagram.com/p/DXg91B6lAWQ/?img_index=1)\n- [![dieux Dieux-hands-holding-clear-glass-laboratory-beaker-filled-with-water-1.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-32-05-pm-1-5776-2790-20260922-a833eff6.png?v=1790118140&width=832)](https://www.instagram.com/reel/DcOQikYxE2z/)\n- [![dieux Instant Angel Lipid Rich Facial Moisturizer tube held in a hand with text overlay reading This Viral Moisturizer Smells.](https://www.dieuxskin.com/cdn/shop/files/screenshot-2026-09-14-at-5-43-16-pm-1-5776-2796-20260922-a66b14ef.png?v=1790118140&width=832)](https://www.instagram.com/p/DWEZCT-kbfb/)\n\n* * *\n\n## Science For Strong Skin\n\nWe make formulas for skin that feels stronger over time. Our products are always transparently priced, rigorously researched, and explained down to the molecule.\n\n[Learn More](https://www.dieuxskin.com/pages/about)\n\n[Dieux](https://www.dieuxskin.com/)\n\nLet's Dieux This\n\nEnjoy 11% off your first order, on us.\n\nEmail\nSubmit\n\n\nBy subscribing, you agree to Dieux’s [Privacy Policy](https://www.dieuxskin.com/policies/privacy-policy) and [Terms](https://www.dieuxskin.com/policies/terms-of-service).\n\n## ShopShop\n\n- [Shop All](https://www.dieuxskin.com/products)\n- [Bestsellers](https://www.dieuxskin.com/collections/bestsellers)\n- [Moisturizers](https://www.dieuxskin.com/collections/moisturizers)\n- [Bundles & Sets](https://www.dieuxskin.com/collections/gift-sets-bundles)\n\n## LearnLearn\n\n- [FAQ](https://www.dieuxskin.com/pages/faqs)\n- [Blog](https://www.dieuxskin.com/blogs/beauty)\n- [About Us](https://www.dieuxskin.com/pages/about)\n- [Sunscreen Decoder](https://www.dieuxskin.com/pages/sunscreen-ingredient-checker)\n\n## HelpHelp\n\n- Manage Subscription\n- [Contact Us](https://www.dieuxskin.com/pages/contact-us)\n- [Shipping Policy](https://www.dieuxskin.com/pages/faqs#shipping)\n- [Refund & Return Policy](https://www.dieuxskin.com/pages/faqs#refunds-returns)\n- [Accessibility Widget](https://www.dieuxskin.com/#accessibility)\n\n## Our Promise\n\n[![Certified Plastic Negative](https://www.dieuxskin.com/cdn/shop/t/296/assets/plastic-negative-badge.png?v=126381679774980770281787346159&width=256)](https://www.dieuxskin.com/blogs/beauty/plastic-negative-certified)\n\n- © 2026 Cultskin Apothecary, Inc. All rights reserved.\n\n- [Privacy Policy](https://www.dieuxskin.com/policies/privacy-policy)\n- [Terms of Service](https://www.dieuxskin.com/policies/terms-of-service)\n- Cookie Preferences\n- Accessibility\n- [Founding Members](https://www.dieuxskin.com/pages/our-founders)\n- [Your Privacy Choices](https://www.dieuxskin.com/pages/data-sharing-opt-out)",
+  "metadata": {
+   "title": "Dieux Skin | Science-Backed Skincare for Strong Skin",
+   "description": "Discover results-driven skincare from Dieux, founded by experts and formulated in-house. Explore clinically-vetted moisturizers, serums, eye masks, &amp; more.",
+   "ogTitle": "Dieux Skin | Science-Backed Skincare for Strong Skin",
+   "ogDescription": "Discover results-driven skincare from Dieux, founded by experts and formulated in-house. Explore clinically-vetted moisturizers, serums, eye masks, &amp; more."
+  }
+ },
+ "ogFromHtml": "https://www.dieuxskin.com/cdn/shop/files/SocialShareImage_1.png?v=1791905110&width=1200",
+ "probes": {
+  "https://www.dieuxskin.com/cdn/shop/files/SocialShareImage_1.png?v=1791905110&width=1200": {
+   "width": 1200,
+   "height": 628
+  }
+ },
+ "products": [
+  {
+   "id": "0e608278-cba5-4688-b896-323c39504b29",
+   "title": "The Moisture Wardrobe Duo",
+   "price": 79,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Bundles",
+    "Glycerin",
+    "skincare"
+   ],
+   "product_type": "Virtual Bundle",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2023-12-08T04:23:41+00:00"
+  },
+  {
+   "id": "24cd8bc2-fe44-4729-b70b-9eaaf3500cbd",
+   "title": "Instant Angel Lipid-Rich Firming Moisturizer",
+   "price": 45,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Glycerin",
+    "Instant Angel",
+    "Moisturizer",
+    "Skincare"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2022-03-02T21:37:58+00:00"
+  },
+  {
+   "id": "46170524-9165-471c-a6f7-1d9c3fd5d605",
+   "title": "Digital Gift Card",
+   "price": 50,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "gift-card"
+   ],
+   "product_type": "Gift Card",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2023-12-14T21:58:06+00:00"
+  },
+  {
+   "id": "596e7938-a428-4c7c-abff-8530248fdf38",
+   "title": "The Repair & Firm Duo",
+   "price": 107,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Bundles",
+    "Niacinamide",
+    "skincare"
+   ],
+   "product_type": "Virtual Bundle",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2022-06-23T16:23:26+00:00"
+  },
+  {
+   "id": "5c83dc40-9d50-4168-8c5b-df83deb67f90",
+   "title": "Baptism Gentle Gel Cleanser (Woodsy Bergamot)",
+   "price": 34,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-28T21:17:11+00:00"
+  },
+  {
+   "id": "62c013ab-dc6e-4661-976d-8f2918664dea",
+   "title": "Star-Powered Skin Kit",
+   "price": 64,
+   "compare_at_price": 87,
+   "tags": [
+    "alttext_ai",
+    "skincare"
+   ],
+   "product_type": "Gift Set",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-01T03:00:09+00:00"
+  },
+  {
+   "id": "6ad9a94f-b950-4b8e-93c5-53a922cd9501",
+   "title": "The Glow Ritual",
+   "price": 141,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Bundles",
+    "Glycerin",
+    "Niacinamide",
+    "skincare"
+   ],
+   "product_type": "Virtual Bundle",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-10-08T21:34:34+00:00"
+  },
+  {
+   "id": "6d0932b1-c25e-46da-91d0-d45352a7795b",
+   "title": "The Glow Ritual Light",
+   "price": 130,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Bundles",
+    "Glycerin",
+    "Niacinamide",
+    "skincare"
+   ],
+   "product_type": "Virtual Bundle",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-10-08T21:34:56+00:00"
+  },
+  {
+   "id": "84f726fb-96c7-4138-9fce-bf5ea62fd547",
+   "title": "Squeeze Key",
+   "price": 2,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "skincare"
+   ],
+   "product_type": "Tool",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-06-24T04:02:29+00:00"
+  },
+  {
+   "id": "8b270bb7-39f8-418d-849f-489189d3aa1c",
+   "title": "Auracle Peptide Eye Serum",
+   "price": 44,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2022-11-22T16:03:44+00:00"
+  },
+  {
+   "id": "8bf9593e-5f20-4d37-a3d9-8a262245c514",
+   "title": "Forever Eye Mask",
+   "price": 25,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2022-04-13T22:05:12+00:00"
+  },
+  {
+   "id": "a6ab9c36-4141-43db-bda4-01b98e5c748c",
+   "title": "The Cleansing Duo",
+   "price": 62,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Bundles",
+    "skincare"
+   ],
+   "product_type": "Virtual Bundle",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-07-28T00:00:02+00:00"
+  },
+  {
+   "id": "a8ca53b1-e46f-42bc-9abc-1760ae210ace",
+   "title": "Ethereal Cleansing Oil",
+   "price": 28,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-05-14T14:19:41+00:00"
+  },
+  {
+   "id": "afd51485-e77f-4fa6-a089-b01dd4808715",
+   "title": "The Eye Revival Duo",
+   "price": 69,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Bundles",
+    "skincare"
+   ],
+   "product_type": "Virtual Bundle",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2022-11-22T16:38:08+00:00"
+  },
+  {
+   "id": "b689a9db-ad13-4b7d-bc24-5c07f0532e73",
+   "title": "Tattoo Forever Eye Mask",
+   "price": 25,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2022-04-13T22:05:49+00:00"
+  },
+  {
+   "id": "beb1cb7b-f3a7-4b29-952c-a68c6f2263b8",
+   "title": "Baptism Gentle Gel Cleanser Fragrance-Free",
+   "price": 34,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-28T21:14:24+00:00"
+  },
+  {
+   "id": "beecc3a2-29e5-4c0b-96fd-ede4c6a1d625",
+   "title": "Air Angel Peptide Plumping Gel Cream",
+   "price": 34,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2023-09-12T14:39:07+00:00"
+  },
+  {
+   "id": "d088c3d7-ca2b-4857-9bdc-b52a040c9f44",
+   "title": "Instant Angel Moisturizer 15ml",
+   "price": 0,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "gwp",
+    "hidden"
+   ],
+   "product_type": "Sample",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-14T17:11:59+00:00"
+  },
+  {
+   "id": "d3e3f796-b358-459f-86aa-4df51e2a701a",
+   "title": "The Repair & Plump Duo",
+   "price": 96,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Bundles",
+    "skincare"
+   ],
+   "product_type": "Virtual Bundle",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-05-24T12:48:37+00:00"
+  },
+  {
+   "id": "d6457e4c-fae8-40eb-a517-7534626ea24e",
+   "title": "Deliverance 3-in-1 Repair Serum",
+   "price": 62,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "deliverance",
+    "Glycerin",
+    "Niacinamide",
+    "skincare"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2021-05-13T14:41:11+00:00"
+  },
+  {
+   "id": "d968603d-753e-4d61-bf1c-b2356bb54d6a",
+   "title": "Firm Revival HydroRetinal Firming Serum",
+   "price": 42,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "HydroRetinal",
+    "Retinal",
+    "skincare"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-25T17:00:09+00:00"
+  },
+  {
+   "id": "e50acbfd-1bb0-49e4-9856-40e229af62d2",
+   "title": "Solar Return Forever Eye Mask",
+   "price": 25,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-09-13T02:02:49+00:00"
+  },
+  {
+   "id": "f5be6377-0176-45bd-8624-07dd7f8ccf9b",
+   "title": "Skin Mercy Recovery Cream",
+   "price": 38,
+   "compare_at_price": null,
+   "tags": [
+    "alttext_ai",
+    "Barrier",
+    "Moisturizer"
+   ],
+   "product_type": "Skincare",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-01-04T14:45:11+00:00"
+  },
+  {
+   "id": "fcf6cb00-9e07-4ba4-9a88-4941388694ac",
+   "title": "The Everything Ritual",
+   "price": 86,
+   "compare_at_price": 115,
+   "tags": [
+    "alttext_ai",
+    "Niacinamide",
+    "skincare"
+   ],
+   "product_type": "Gift Set",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-01T03:00:09+00:00"
+  }
+ ]
+}
