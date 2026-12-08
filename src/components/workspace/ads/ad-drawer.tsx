@@ -112,54 +112,62 @@ export function AdDrawer({
   }, [shown, adId]);
   if (!shown) return null;
   return (
-    <div
-      ref={ref}
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="ad-drawer-title"
-      tabIndex={-1}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          onClose();
-          return;
-        }
-        // R8 D3: A approves, X rejects, U undoes, ←/→ move. Shown beside the buttons.
-        if (!review || !ad || pending || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
-        const can = decisions(ad);
-        const run = (fn: (() => void) | null, allowed = true) => {
-          if (!fn || !allowed) return;
-          e.preventDefault();
-          fn();
-        };
-        if (e.key === "ArrowLeft") run(review.onPrev);
-        else if (e.key === "ArrowRight") run(review.onNext);
-        else if (e.key.toLowerCase() === "a") run(review.onApprove, can.approve);
-        else if (e.key.toLowerCase() === "x") run(review.onReject, can.reject);
-        else if (e.key.toLowerCase() === "u") run(review.onUndo);
-      }}
-      className={cn(
-        "@container fixed inset-0 z-40 flex flex-col bg-background outline-none",
-        "animate-in duration-200 fade-in-0 slide-in-from-right-8",
-        // About 500 px at the right from md, the 920 px studio from lg; full screen on a phone.
-        "md:left-auto md:w-[500px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)] lg:w-[920px]",
-      )}
-    >
-      {ad && (
-        <DrawerBody
-          key={ad.id}
-          ad={ad}
-          now={now}
-          pending={pending}
-          onClose={onClose}
-          onRetry={onRetry}
-          onDismiss={onDismiss}
-          review={review}
-          session={session}
-          onOpenProduct={onOpenProduct}
-        />
-      )}
-    </div>
+    <>
+      {/* From md the page shows beside the drawer: a scrim keeps only the drawer in focus. */}
+      <div
+        aria-hidden
+        onClick={onClose}
+        className="fixed inset-0 z-40 hidden animate-in bg-foreground/25 backdrop-blur-[2px] duration-200 fade-in-0 md:block"
+      />
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="ad-drawer-title"
+        tabIndex={-1}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation();
+            onClose();
+            return;
+          }
+          // R8 D3: A approves, X rejects, U undoes, ←/→ move. Shown beside the buttons.
+          if (!review || !ad || pending || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+          const can = decisions(ad);
+          const run = (fn: (() => void) | null, allowed = true) => {
+            if (!fn || !allowed) return;
+            e.preventDefault();
+            fn();
+          };
+          if (e.key === "ArrowLeft") run(review.onPrev);
+          else if (e.key === "ArrowRight") run(review.onNext);
+          else if (e.key.toLowerCase() === "a") run(review.onApprove, can.approve);
+          else if (e.key.toLowerCase() === "x") run(review.onReject, can.reject);
+          else if (e.key.toLowerCase() === "u") run(review.onUndo);
+        }}
+        className={cn(
+          "@container fixed inset-0 z-40 flex flex-col bg-background outline-none",
+          "animate-in duration-200 fade-in-0 slide-in-from-right-8",
+          // About 500 px at the right from md, the 920 px studio from lg; full screen on a phone.
+          "md:left-auto md:w-[500px] md:border-l md:shadow-[-8px_0_24px_-12px_rgb(33_33_33/0.18)] lg:w-[920px]",
+        )}
+      >
+        {ad && (
+          <DrawerBody
+            key={ad.id}
+            ad={ad}
+            now={now}
+            pending={pending}
+            onClose={onClose}
+            onRetry={onRetry}
+            onDismiss={onDismiss}
+            review={review}
+            session={session}
+            onOpenProduct={onOpenProduct}
+          />
+        )}
+      </div>
+    </>
   );
 }
 
@@ -547,17 +555,22 @@ function AdImage({
     <>
       {shown ? (
         // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL, full size
-        <img src={shown} alt={ad.headline ?? ""} className={cn("size-full object-cover transition-opacity", running && !comparing && "opacity-50")} />
+        <img src={shown} alt={ad.headline ?? ""} className="size-full object-cover" />
       ) : (
-        <div className="flex size-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-          {running ? `Drawing the ad · ${elapsed}` : (ad.error ?? "No image yet.")}
+        <div className={cn("flex size-full items-center justify-center p-6 text-center text-sm text-muted-foreground", running && "sweep")}>
+          {running ? (
+            <span className="rounded-full bg-card/95 px-3 py-1 font-medium text-foreground tabular-nums shadow-card">Drawing the ad · {elapsed}</span>
+          ) : (
+            (ad.error ?? "No image yet.")
+          )}
         </div>
       )}
       {!comparing && overlay === "band" && detail && <SafeBand band={detail.safeBand} />}
       {!comparing && overlay === "story" && detail && <StoryPreview brand={detail.brand} />}
       {imageUrl && running && !comparing && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="rounded-full bg-background/90 px-3 py-1 text-sm font-medium">
+        // Same as the card's: a sweep while drawing, a light veil while checking the text.
+        <div className={cn("absolute inset-0 flex items-center justify-center", ad.status === "checking_text" ? "bg-background/30" : "sweep bg-background/50")}>
+          <span className="rounded-full bg-card/95 px-3 py-1 text-sm font-medium tabular-nums shadow-card">
             {ad.status === "checking_text" ? "Checking the text" : "Updating…"} {elapsed}
           </span>
         </div>

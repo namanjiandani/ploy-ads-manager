@@ -9,6 +9,7 @@ import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps"
 import { isToReview } from "@/lib/brand-live/types";
 import { cn } from "@/lib/utils";
 import { AdDrawerHost } from "./ads/ad-drawer-host";
+import { isRunning } from "./ads/ad-card";
 import { AdsTab } from "./ads/ads-tab";
 import { BrandKitPanel } from "./brand-kit-panel";
 import { KitChip } from "./brand-tabs";
@@ -58,7 +59,9 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
     url.go({ ad });
   };
   const toProduct = (product: string) => url.go({ view: "products", product, create: false, filter: null, ad: null });
-  const toReview = live.ads?.filter(isToReview).length ?? 0;
+  // Running ads are counted apart: there is nothing to review on them yet.
+  const generating = live.ads?.filter((a) => isToReview(a) && isRunning(a)).length ?? 0;
+  const toReview = (live.ads?.filter(isToReview).length ?? 0) - generating;
   const status = brand.research_status;
 
   // Each screen (Pause 1, Products, a product, Ads, Brand kit) opens at the
@@ -93,7 +96,7 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
                 disabled={false}
                 onClick={() => url.go({ view: "kit", product: null, create: false, filter: null, ad: null })}
               />
-              <HeaderTabs view={url.view} toReview={toReview} onChange={(view) => url.go({ view, product: null, create: false, filter: null, ad: null })} />
+              <HeaderTabs view={url.view} toReview={toReview} generating={generating} onChange={(view) => url.go({ view, product: null, create: false, filter: null, ad: null })} />
             </>
           ) : (
             <span className="min-w-0 truncate font-medium">{brand.name ?? brand.domain}</span>
@@ -157,14 +160,45 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
   );
 }
 
+/** "N generating" with a pulsing dot: work is happening, nothing to review yet. */
+function GeneratingChip({ count, onDark }: { count: number; onDark: boolean }) {
+  return (
+    <span
+      className={cn(
+        "ml-1.5 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 align-[1px] text-xs tabular-nums",
+        onDark ? "bg-background/15 text-background" : "bg-muted text-foreground",
+      )}
+    >
+      <span className="relative flex size-1.5" aria-hidden>
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60 motion-reduce:animate-none" />
+        <span className="relative inline-flex size-1.5 rounded-full bg-current" />
+      </span>
+      {count} generating
+    </span>
+  );
+}
+
 const TABS: { value: WorkspaceView; label: string }[] = [
   { value: "products", label: "Products" },
   { value: "ads", label: "Ads" },
   { value: "kit", label: "Brand kit" },
 ];
 
-/** The header's tabs (spec §1.1): Products, Ads (with "· N to review"), Brand kit. */
-function HeaderTabs({ view, toReview, onChange }: { view: WorkspaceView; toReview: number; onChange: (v: WorkspaceView) => void }) {
+/**
+ * The header's tabs (spec §1.1): Products, Ads (with "· N to review", and a
+ * pulsing "N generating" chip while ads are drawing), Brand kit.
+ */
+function HeaderTabs({
+  view,
+  toReview,
+  generating,
+  onChange,
+}: {
+  view: WorkspaceView;
+  toReview: number;
+  generating: number;
+  onChange: (v: WorkspaceView) => void;
+}) {
   return (
     <nav aria-label="Brand" className="flex gap-1">
       {TABS.map((t) => (
@@ -182,6 +216,7 @@ function HeaderTabs({ view, toReview, onChange }: { view: WorkspaceView; toRevie
           {t.value === "ads" && toReview > 0 && (
             <span className={view === "ads" ? "text-background/70" : "text-muted-foreground"}> · {toReview} to review</span>
           )}
+          {t.value === "ads" && generating > 0 && <GeneratingChip count={generating} onDark={view === "ads"} />}
         </button>
       ))}
     </nav>
