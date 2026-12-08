@@ -13,10 +13,10 @@ import type { RunTools } from "./run-session";
 export type RunToolName = keyof RunTools & string;
 export type AdToolName = keyof AdTools & string;
 
-/** What one step may do. `toolChoice` set: the model must call that tool. */
+/** What one step may do. `toolChoice`: the model must call that tool, or (`required`) one of `activeTools`. */
 export type Gate<T extends string> = {
   activeTools: T[];
-  toolChoice?: { type: "tool"; toolName: T };
+  toolChoice?: { type: "tool"; toolName: T } | "required";
 };
 
 /** A tool call made earlier in this turn; `output` once it has run. */
@@ -42,8 +42,13 @@ export function runGate(state: RunGateState, turn: RunTurn): Gate<RunToolName> {
 
   if (state.status === "briefing") {
     // A new run's first step is always the brief write (spec §4.2), so a
-    // `briefing` run can't end a turn without one (#191).
-    if (!called("writeBriefs")) return { activeTools: ["writeBriefs"], toolChoice: { type: "tool", toolName: "writeBriefs" } };
+    // `briefing` run can't end a turn without one (#191). Haiku often calls
+    // generateAds or a brand note in the same step; both wait for the
+    // user's approval (Generate reads the briefs saved by then), so they're
+    // offered rather than turned into "unavailable tool" errors on the cards.
+    if (!called("writeBriefs")) {
+      return { activeTools: ["writeBriefs", "generateAds", "proposeStandingNote"], toolChoice: { type: "tool", toolName: "writeBriefs" } };
+    }
     // The write ran but the status didn't move (a failed update): explain, don't loop.
     return { activeTools: ["askUser"] };
   }
@@ -57,9 +62,11 @@ export function runGate(state: RunGateState, turn: RunTurn): Gate<RunToolName> {
   const canGenerate = state.proposedBriefs > 0 && !called("generateAds");
   // Briefs written or rewritten in this turn: the next step puts Generate
   // in front of the user. Without a waiting generateAds call the cards have
-  // no working Generate button.
+  // no working Generate button. A brand note is allowed alongside: a first
+  // message with a rule in it ("never say cheap") proposes the note here,
+  // because the forced brief write before can't (agent eval, run.first.with-rule).
   if (canGenerate && turn.calls.some(changedBriefs)) {
-    return { activeTools: ["generateAds"], toolChoice: { type: "tool", toolName: "generateAds" } };
+    return { activeTools: ["generateAds", "proposeStandingNote"], toolChoice: "required" };
   }
   return {
     activeTools: ["writeBriefs", "reviseBriefs", ...(canGenerate ? (["generateAds"] as const) : []), ...RUN_ALWAYS],
@@ -75,24 +82,20 @@ function changedBriefs(call: TurnCall): boolean {
   return false;
 }
 
-export type AdGateState = {
-  status: "queued" | "generating" | "checking_text" | "ready" | "failed";
-  approved: boolean;
-  rejected: boolean;
-  /** The ad has a current version (an edit needs one; a regenerate doesn't). */
-  hasImage: boolean;
-};
-
 const AD_ALWAYS: AdToolName[] = ["proposeStandingNote", "askUser"];
 
-export function adGate(state: AdGateState): Gate<AdToolName> {
-  // Approved or rejected ads are locked; a running job owns the ad until it
-  // ends (the same refusals as `startEdit` / `startRegenerate`). After an
-  // edit starts in this turn the ad is `generating`, so a second change in
-  // the same turn is gated too.
-  const locked = state.approved || state.rejected || (state.status !== "ready" && state.status !== "failed");
-  if (locked) return { activeTools: AD_ALWAYS };
-  return { activeTools: [...(state.hasImage ? (["editAd"] as const) : []), "regenerateAd", ...AD_ALWAYS] };
+/**
+ * The ad session's gate. One change per turn: once editAd or regenerateAd
+ * has started a job, the ad is `generating` and both are off for the rest
+ * of the turn. Before that they stay on even for a locked ad (approved,
+ * rejected, a job running): the agent eval showed Haiku calls them anyway
+ * when they're hidden, gets "unavailable tool" and tells the user to try
+ * again later, while the tool's own refusal says what to do ("Unapprove it
+ * to make changes").
+ */
+export function adGate(calls: TurnCall[]): Gate<AdToolName> {
+  const started = calls.some((c) => (c.toolName === "editAd" || c.toolName === "regenerateAd") && (c.output as { ok?: unknown } | undefined)?.ok === true);
+  return { activeTools: started ? AD_ALWAYS : ["editAd", "regenerateAd", ...AD_ALWAYS] };
 }
 
 /** The calls of the steps already run in this turn, for `runGate`. */

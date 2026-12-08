@@ -1,15 +1,18 @@
 // Unit tests for status-gated tools (#193). Run with `pnpm test`.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { adGate, isGenerateDenial, runGate, turnCalls, type AdGateState, type RunGateState, type TurnCall } from "./gating.ts";
+import { adGate, isGenerateDenial, runGate, turnCalls, type RunGateState, type TurnCall } from "./gating.ts";
 
 const run = (status: RunGateState["status"], proposedBriefs = 0): RunGateState => ({ status, proposedBriefs });
 const fresh = { calls: [] as TurnCall[], generateDenied: false };
-const forced = (name: string) => ({ activeTools: [name], toolChoice: { type: "tool", toolName: name } });
+const generateNext = { activeTools: ["generateAds", "proposeStandingNote"], toolChoice: "required" };
 
 describe("runGate", () => {
-  it("forces writeBriefs first in a briefing run", () => {
-    assert.deepEqual(runGate(run("briefing"), fresh), forced("writeBriefs"));
+  it("forces writeBriefs first in a briefing run, with Generate and a note allowed alongside", () => {
+    assert.deepEqual(runGate(run("briefing"), fresh), {
+      activeTools: ["writeBriefs", "generateAds", "proposeStandingNote"],
+      toolChoice: { type: "tool", toolName: "writeBriefs" },
+    });
   });
 
   it("doesn't force writeBriefs twice when the status didn't move", () => {
@@ -17,14 +20,14 @@ describe("runGate", () => {
     assert.deepEqual(g, { activeTools: ["askUser"] });
   });
 
-  it("forces generateAds after a successful write", () => {
+  it("requires generateAds (or a note alongside) after a successful write", () => {
     const calls = [{ toolName: "writeBriefs", output: { briefIds: ["a"], angles: ["gift"] } }];
-    assert.deepEqual(runGate(run("review", 3), { calls, generateDenied: false }), forced("generateAds"));
+    assert.deepEqual(runGate(run("review", 3), { calls, generateDenied: false }), generateNext);
   });
 
-  it("forces generateAds after a revise that rewrote a brief", () => {
+  it("requires generateAds after a revise that rewrote a brief", () => {
     const calls = [{ toolName: "reviseBriefs", output: { revised: [{ briefId: "a" }], refused: [] } }];
-    assert.deepEqual(runGate(run("review", 3), { calls, generateDenied: false }), forced("generateAds"));
+    assert.deepEqual(runGate(run("review", 3), { calls, generateDenied: false }), generateNext);
   });
 
   it("doesn't force generateAds after a failed write or a fully refused revise", () => {
@@ -69,21 +72,17 @@ describe("runGate", () => {
 });
 
 describe("adGate", () => {
-  const ad = (over: Partial<AdGateState>): AdGateState => ({ status: "ready", approved: false, rejected: false, hasImage: true, ...over });
+  const all = ["editAd", "regenerateAd", "proposeStandingNote", "askUser"];
 
-  it("offers edit and regenerate on a ready or failed ad", () => {
-    assert.deepEqual(adGate(ad({})).activeTools, ["editAd", "regenerateAd", "proposeStandingNote", "askUser"]);
-    assert.deepEqual(adGate(ad({ status: "failed" })).activeTools, ["editAd", "regenerateAd", "proposeStandingNote", "askUser"]);
+  it("offers every tool before a change starts, so a locked ad gets the tool's own refusal", () => {
+    assert.deepEqual(adGate([]).activeTools, all);
+    assert.deepEqual(adGate([{ toolName: "editAd", output: { ok: false, error: "This ad is approved. Unapprove it to make changes." } }]).activeTools, all);
   });
 
-  it("locks approved, rejected and running ads", () => {
-    for (const over of [{ approved: true }, { rejected: true }, { status: "generating" as const }, { status: "queued" as const }, { status: "checking_text" as const }]) {
-      assert.deepEqual(adGate(ad(over)), { activeTools: ["proposeStandingNote", "askUser"] });
+  it("allows one change per turn", () => {
+    for (const toolName of ["editAd", "regenerateAd"]) {
+      assert.deepEqual(adGate([{ toolName, output: { ok: true, jobId: "j" } }]), { activeTools: ["proposeStandingNote", "askUser"] });
     }
-  });
-
-  it("offers regenerate but not edit with no image", () => {
-    assert.deepEqual(adGate(ad({ status: "failed", hasImage: false })).activeTools, ["regenerateAd", "proposeStandingNote", "askUser"]);
   });
 });
 

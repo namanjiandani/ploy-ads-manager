@@ -21,8 +21,8 @@ import { MODELS } from "@/lib/config";
 import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
 import { recordClarify } from "./ad-feedback";
-import { loadAdGate, loadRunGate } from "./gate-state";
-import { adGate, isGenerateDenial, runGate, turnCalls, type Gate, type AdGateState, type TurnCall } from "./gating";
+import { loadRunGate } from "./gate-state";
+import { adGate, isGenerateDenial, runGate, turnCalls, type Gate, type TurnCall } from "./gating";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, loadAdState } from "./ad-session";
 import { settleBriefing } from "./run-stale";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, loadRunState, runInstructions, runTools } from "./run-session";
@@ -105,10 +105,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
       tools: (source) => adTools(supabase, adId, ad.brandId, source && { ...source, adId }),
       waitingNotes: AD_WAITING_NOTES,
       approvals: AD_APPROVALS,
-      gate: async (_calls, loaded) => {
-        const initial = { status: ad.status as AdGateState["status"], approved: ad.approvedVersionNo !== null, rejected: ad.rejected, hasImage: ad.versions.some((v) => v.current) };
-        return adGate(loaded ? initial : ((await loadAdGate(supabase, adId)) ?? initial));
-      },
+      gate: async (calls) => adGate(calls),
       // Feedback the agent answered with a question is stored with route `clarify` (spec §2.2).
       onSaved: async (lastUser, newUserTurn, response) => {
         if (!lastUser || !newUserTurn || !response.parts.some((p) => p.type === "tool-askUser")) return;

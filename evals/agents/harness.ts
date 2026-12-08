@@ -130,20 +130,11 @@ export async function runTurn(input: SessionInput, model: string): Promise<Traje
 /**
  * The status gate as `sessionTurn` applies it (#193). The app re-reads the
  * status from the database before each step; here it is the fixture's,
- * moved the way the real tools move it: a brief write leaves `briefing` for
- * `review`, and a started edit or regenerate makes the ad `generating`.
+ * moved the way the real tool moves it: a brief write leaves `briefing` for
+ * `review`. The ad gate needs only this turn's calls.
  */
 function gateFor(input: SessionInput, calls: TurnCall[]): Gate<string> {
-  if (input.session === "ad") {
-    const s = input.state;
-    const started = calls.some((c) => (c.toolName === "editAd" || c.toolName === "regenerateAd") && (c.output as { ok?: boolean } | undefined)?.ok);
-    return adGate({
-      status: started ? "generating" : (s.status as "ready"),
-      approved: s.approvedVersionNo !== null,
-      rejected: s.rejected,
-      hasImage: s.versions.some((v) => v.current),
-    });
-  }
+  if (input.session === "ad") return adGate(calls);
   let status = input.state.status;
   let proposedBriefs = input.state.briefs.filter((b) => b.status === "proposed").length;
   for (const c of calls) {
