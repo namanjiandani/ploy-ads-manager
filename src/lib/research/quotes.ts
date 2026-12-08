@@ -42,9 +42,13 @@ export function quoteIsIn(quote: string, normalizedSource: string): boolean {
   const q = trimEdges(normalizeForQuote(quote));
   if (q.length < MIN_QUOTE_CHARS && q.split(" ").length < MIN_QUOTE_WORDS) return false;
   for (let i = normalizedSource.indexOf(q); i >= 0; i = normalizedSource.indexOf(q, i + 1)) {
+    // An edge only needs a boundary when the quote's own edge is a letter or
+    // digit: "4.7 (1320 reviews)" may sit right before "average".
     const before = normalizedSource[i - 1];
     const after = normalizedSource[i + q.length];
-    if ((!before || !WORD_CHAR.test(before)) && (!after || !WORD_CHAR.test(after))) return true;
+    const startOk = !WORD_CHAR.test(q[0]) || !before || !WORD_CHAR.test(before);
+    const endOk = !WORD_CHAR.test(q[q.length - 1]) || !after || !WORD_CHAR.test(after);
+    if (startOk && endOk) return true;
   }
   return false;
 }

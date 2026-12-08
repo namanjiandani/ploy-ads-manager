@@ -38,6 +38,12 @@ describe("quoteIsIn: traps", () => {
     assert.equal(quoteIsIn("“Trusted since 2012”", page), true);
   });
 
+  it("needs no boundary where the quote itself ends in punctuation (Dieux, Sonnet bake-off)", () => {
+    const dieux = src("[4.7 (1320 Reviews)average rating out of 5.]");
+    assert.equal(quoteIsIn("4.7 (1320 Reviews)", dieux), true);
+    assert.equal(quoteIsIn("4.7 (1320 Review", dieux), false);
+  });
+
   it("finds a whole-word match after an earlier partial one", () => {
     assert.equal(quoteIsIn("loop and a lot more", src("loopy loop and a lot more")), true);
   });
