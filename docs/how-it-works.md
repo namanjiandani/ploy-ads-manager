@@ -644,6 +644,15 @@ without a reload.
      the editor's own product row is left out. Cards are a two-column grid.
    - Quick prompts over the run session's input (`suggestions` on
      `SessionPanel`) fill the box and focus it; nothing is sent until Enter.
+   - While the first briefs are written (`briefing`, or busy with no brief
+     write yet) the left side shows `WritingBriefs`: "Writing N briefs…"
+     (N is the run's `ideas_count`; the user's first message is added when
+     it isn't the default) over N skeleton cards shaped like brief cards.
+     The `SessionPanel` isn't rendered then, so progress shows in one place;
+     the chat (`useSession`) still lives in the parent and keeps streaming.
+     Once briefs exist the panel slides in with "Wrote N briefs" already in
+     it. The panel hides a first user message that is exactly "Write the
+     briefs.", since the app sent it for the user.
    - A run started on this page streams its first turn into the panel. The
      send waits one tick: `useChat` stops its chat when unmounted, and React's
      dev double-mount would otherwise abort it.

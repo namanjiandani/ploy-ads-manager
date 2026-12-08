@@ -19,6 +19,7 @@ import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, Pro
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ANGLE_LABELS, type Angle } from "@/lib/briefs/rules";
+import { DEFAULT_FIRST_MESSAGE } from "@/lib/chat/first-message";
 import { cn } from "@/lib/utils";
 
 /**
@@ -90,7 +91,7 @@ export function SessionPanel({
       <Conversation className="min-h-0 flex-1">
         <ConversationContent className="gap-4 p-4">
           {messages.length === 0 && empty && <p className="text-sm text-muted-foreground">{empty}</p>}
-          {messages.map((m) => (
+          {messages.filter((m, i) => !isAutoFirst(m, i)).map((m) => (
             <Message from={m.role} key={m.id}>
               <MessageContent className="text-sm">
                 {(m.parts as AnyPart[]).map((part, i) => (
@@ -154,6 +155,11 @@ export function SessionPanel({
       )}
     </section>
   );
+}
+
+/** A run's first message when the app sent the default for the user: they never typed it (#209). */
+function isAutoFirst(m: UIMessage, i: number): boolean {
+  return i === 0 && m.role === "user" && m.parts.length === 1 && m.parts[0].type === "text" && m.parts[0].text.trim() === DEFAULT_FIRST_MESSAGE;
 }
 
 function Part({ part, active, session }: { part: AnyPart; active: boolean; session: Session }) {
