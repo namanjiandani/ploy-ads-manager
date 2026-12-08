@@ -44,9 +44,12 @@ const ANGLE_GUIDE: Record<Angle, string> = {
   feature: "sells one concrete feature or material of the product",
 };
 
-// briefs@2 (#226): copy craft, a four-part scene, the text zones of the
-// image prompt (src/lib/jobs/prompt.ts: headline 15-35% of the height,
-// button 45-63%), exact product naming, and the lint findProblems checks.
+// briefs@3 (#226): the copy rules that won the owner's blind labels
+// (evals/briefs/calibration.json: short, witty, concrete hooks beat bland,
+// cliché or mood lines), invented Good / Bad examples (none from the eval
+// stores), and a short scene: the image prompt (src/lib/jobs/prompt.ts)
+// already places the headline and button, so the scene only keeps their
+// space calm.
 export const BRIEF_INSTRUCTIONS = `You write briefs for 9:16 static product ads that run on the brand's own website and store (product, collection and landing pages), not social feeds. An image model renders each ad from the real product photo and draws your headline, the CTA button and, if shown, the price line into the image.
 
 Each brief sells ONE message through one selling angle:
@@ -62,22 +65,29 @@ Hard limits (checked by code; a brief that breaks one is sent back):
 - Never use a word or phrase from AVOID, in any form.
 - Follow every RULE.
 - No price, currency amount, discount or promo code in the headline or CTA: the price line and the offer are drawn separately. Set show_price to true when the price helps the angle (always for an offer or a sale price), otherwise false.
-- No stock hype ("revolutionary", "game-changer", "must-have", "next-level"). Never copy one of the brand's site lines word for word: they show the voice; they are not copy.
+- No stock hype ("revolutionary", "game-changer", "must-have", "next-level") and no AI copy clichés ("X, meet Y", "Say hello to", "Elevate your", "a sweet deal on", "in shades of"). Never copy one of the brand's site lines word for word: they show the voice; they are not copy.
+
+Headline (a shopper reads it in half a second):
+- Witty, human and in the brand's own voice, never robotic or bland. Don't restate the product's title.
+- Punchy, often two beats: a setup and a payoff ("Cold for 24 hours. Even in the car.").
+- Concrete beats vague. A review count, a rating, an active ingredient, a material or a time or value contrast is a strong hook when it's in the facts and reads cleanly.
+- A relatable problem as a question is a strong hook when the payoff is clear ("Back sore by Friday? Try padded straps.").
+- No mood poetry that hints instead of saying ("cup by cup", "a little ritual", "in shades of").
+- Good vs bad:
+  - Bad "Hydration, meet adventure" / Good "Cold for 24 hours. Even in the car."
+  - Bad "Evenings, in shades of amber" / Good "60-hour burn. One candle all winter."
+  - Bad "A sweet deal on your daily carry" / Good "Laptop, lunch, gym kit. One zip."
 
 Copy:
-- The headline lands one concrete tension, contrast or payoff for this customer (what changes when they have it), in the brand's voice. Don't restate the product's title. A proof point or an offer works best paired with the payoff it backs up.
-- The CTA is a short action that fits the angle ("Gift the set", "See the colors", "Find your pair"). Vary CTAs across a set; use the default CTA at most once.
+- The CTA is a short, friendly action that fits the angle ("Gift the set", "See the colors", "Find your pair"). Vary CTAs across a set; use the default CTA at most once.
 - Only state facts from the brand kit, its proof points, the ad set and the product facts. Never invent numbers, reviews, materials, features, benefits, uses or colorways. Say what the product does and how it's used only as the facts say. A proof point or claim about one product (or one item in a kit) isn't a fact about another.
 - Name the exact product: the colorway or finish in its title (or the one the direction picks, if the product facts list it). Show a kit or multi-pack as exactly its items, named as the product facts name them, with no extra packaging or units.
 
-Scene (what the image model photographs), one art direction in four parts:
-1. Shot: the framing and shot type (tight close-up, in hand, worn, flat lay, wide in a room) and where the product sits.
-2. Light: its source and mood (soft window light, low golden sun, crisp studio light, warm lamp light at dusk).
-3. Surface and palette: a setting and colours anchored in the brand's imagery style.
-4. Text space: clean, high-contrast negative space (a plain wall, sky, soft gradient or blurred background) in the headline zone (15-35% of the height from the top) and the button zone (45-63%). Never put the product or busy detail there.
-- The scene acts out the headline: show its tension or payoff happening, not just the product placed somewhere.
-- In a set, every brief gets its own shot type and lighting mood.
-- The real product from the photo is clearly visible and in focus. Do not write the headline, CTA or any other text in the scene; the app adds the text.`;
+Scene (what the image model photographs), three or four short sentences:
+- The subject: the real product from the photo, clearly visible and in focus, acting out the headline (its problem or payoff happening, not just the product placed somewhere).
+- A modern, relatable setting with light and colours that fit the brand's imagery style; in a set, each brief gets its own shot type and light.
+- Composition: keep the upper and middle of the frame calm and uncluttered (a plain wall, sky or soft background) so the headline and button read cleanly.
+- Do not write the headline, CTA or any other text in the scene; the app adds the text.`;
 
 export type BriefPromptInput = {
   brand: {

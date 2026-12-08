@@ -6,6 +6,20 @@ import { asksForNewAngle, copyLint, offerCode, rewriteAngleChoices, rewriteAngle
 const ctx = { sampleLines: ["Tired of dropping your phone?", "Get in the Loop™ and StoptheDrop® today!", "Have Mercy"], offer: "20% off holiday cases, code MERRY20, ends 2026-12-24" };
 const lint = (headline: string, cta = "Get in the Loop") => copyLint({ headline, cta }, ctx).map((x) => `${x.field}: ${x.reason}`);
 
+describe("cliché lint (briefs@3)", () => {
+  const ctx = { sampleLines: [], offer: null };
+  it('flags "X, meet Y", "say hello to", "a sweet deal" and "in shades of"', () => {
+    for (const headline of ["Dry skin, meet dew", "Say hello to softer mornings", "A sweet deal on your carry", "Saturday, in shades of latte"]) {
+      assert.ok(copyLint({ headline, cta: "Shop now" }, ctx).some((p) => p.reason.includes("cliché")), headline);
+    }
+  });
+  it('passes plain lines and "Meet the maker"', () => {
+    for (const headline of ["Cold for 24 hours. Even in the car.", "Meet the maker", "Laptop, lunch, gym kit. One zip."]) {
+      assert.deepEqual(copyLint({ headline, cta: "Meet the maker" }, ctx), [], headline);
+    }
+  });
+});
+
 describe("copyLint", () => {
   it("passes plain, specific copy", () => {
     assert.deepEqual(lint("Hands full? Loop in a finger."), []);

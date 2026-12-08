@@ -18,6 +18,10 @@ const r = (x: { n: number; d: number }) => `${pct(x.n, x.d)} (${x.n}/${x.d})`;
 
 /** One table per judge model: scores from different judges don't compare. */
 export const summarySection = () => `Briefs (\`pnpm eval briefs\`), judge \`${JUDGE_MODEL}\` ${JUDGE_VERSION}`;
+/** `pnpm eval briefs --no-judge` runs: the deterministic checks, latency and cost only (judge columns n/a). */
+export const DETERMINISTIC_SECTION = "Briefs, deterministic only (`pnpm eval briefs --no-judge`)";
+export const DETERMINISTIC_INTRO =
+  "One row per `pnpm eval briefs --no-judge` run (#226): the code checks (pass, first pass, final valid, copy lint, distinct angles and scenes, angle lock), the angle mix, latency and cost, with no judge. The model under test answers with no fallback, so timeouts and schema failures count against it.";
 export const SUMMARY_INTRO =
   "One row per `pnpm eval briefs` run (#226), newest last. Pass: every deterministic check on the final briefs; `first pass` the first answer clean before the one repair; `copy lint` no price/discount/code, hype word, verbatim sample line or avoid term in the copy. Judges (the model in the heading) are means: direction, locality, grounding, creative. A `rejudge` row is a saved run scored again by this judge (`pnpm eval briefs-rejudge`), keeping its own commit and model. `hold-out` columns are the cases never used to tune the prompt. Latency is one write or rewrite, repair included; cost is the brief calls only (judges apart).";
 export const SUMMARY_COLUMNS = [

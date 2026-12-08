@@ -10,9 +10,9 @@ export const PROMPT_VERSIONS = {
   /** src/lib/research/prompt.ts */
   research: "research@3",
   /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back */
-  briefs: "briefs@2",
+  briefs: "briefs@3",
   /** src/lib/briefs/draft.ts rewrite task per mode (revise, regenerate, fresh), on top of briefs */
-  brief_rewrite: "brief_rewrite@2",
+  brief_rewrite: "brief_rewrite@3",
   /** src/lib/jobs/ocr.ts PROMPT and OcrSchema */
   ocr: "ocr@1",
   /** src/lib/jobs/prompt.ts imagePrompt, retryNote */

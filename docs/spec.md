@@ -1109,7 +1109,7 @@ message }`:
 
 Model roles are named as in §6.1. **Text fallback** means: on a Gateway 429,
 a 5xx or a timeout, the same call is made once with `textFallback` [D1.8]
-(`researchFallback` for research, §6.1).
+(`researchFallback` for research, `briefsFallback` for briefs, §6.1).
 
 **Run session**
 
@@ -1371,11 +1371,12 @@ All in `src/lib/config.ts`, server-only except the limits the UI shows.
 ```ts
 export const MODELS = {
   research:      'anthropic/claude-fable-5.2',
-  briefs:        'openai/gpt-6.2-astra',
+  briefs:        'anthropic/claude-sonnet-5.5',
   chat:          'anthropic/claude-haiku-5.5',
   ocr:           'anthropic/claude-sonnet-5.5',
   textFallback:  'openai/gpt-6-luna',
   researchFallback: 'openai/gpt-6.2-astra',
+  briefsFallback: 'openai/gpt-6.2-astra',
   imageGenerate: 'openai/gpt-image-2.6-sunburst',
   imageFallback: 'google/gemini-nano-banana-2.1',
   // Off in v1. Switches on only if #22's cross-model edit test passes [D1.5]:
@@ -1392,6 +1393,10 @@ turn can't be retried by `generateTextWithFallback` [#191].
 `researchFallback` replaces `textFallback` for the research call only: a
 provider other than `research`'s, and the best non-Anthropic model in the
 research eval bake-off (decisions.md, 2026-12-08).
+
+`briefsFallback` does the same for brief writing and rewrites: the brief
+bake-off's other finalist, from another provider (decisions.md, 2026-12-08,
+#226).
 
 The edit model is not a constant. It is `ad_versions.model` of the version
 being edited, unless `imageEditCrossModel` is set.

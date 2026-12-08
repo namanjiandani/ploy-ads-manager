@@ -19,7 +19,7 @@ import { metrics, runAgents, type Attempt } from "./agents/suite";
 import { agreement, AGREEMENT_TARGET, calibrate, calibrationReport, loadCalibration } from "./briefs/calibration";
 import { CASES } from "./briefs/cases";
 import { loadRun, pairwise, pairwiseReport, tally } from "./briefs/pairwise";
-import { briefReport, summaryRow, summarySection, SUMMARY_COLUMNS, SUMMARY_INTRO } from "./briefs/report";
+import { briefReport, DETERMINISTIC_INTRO, DETERMINISTIC_SECTION, summaryRow, summarySection, SUMMARY_COLUMNS, SUMMARY_INTRO } from "./briefs/report";
 import { JUDGE_MODEL, JUDGE_VERSION, runJudges } from "./briefs/score";
 import { runBriefs, type BriefAttempt } from "./briefs/suite";
 import { gitSha } from "./lib/git";
@@ -163,9 +163,9 @@ async function briefsMain() {
   const base = join(dir, `${date}-briefs-${sha}${suffix ? `-${suffix}` : ""}`);
   writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
   writeFileSync(`${base}.md`, briefReport(attempts, row, seconds));
-  // A run without judges is input for `briefs-rejudge`, not a summary row.
-  if (process.argv.includes("--no-judge")) return console.log(`Wrote ${base}.jsonl and ${base}.md (no judges, no summary row: score it with pnpm eval briefs-rejudge)`);
-  appendSummaryRow({ section: summarySection(), intro: SUMMARY_INTRO, columns: SUMMARY_COLUMNS, row });
+  // A run without judges goes in its own table (deterministic checks only); `briefs-rejudge` can score it later.
+  const noJudge = process.argv.includes("--no-judge");
+  appendSummaryRow({ section: noJudge ? DETERMINISTIC_SECTION : summarySection(), intro: noJudge ? DETERMINISTIC_INTRO : SUMMARY_INTRO, columns: SUMMARY_COLUMNS, row });
   console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
 }
 

@@ -8,12 +8,14 @@ export { LIMITS } from "./limits";
 // §6.1 Model roles (one constant each) [D1.2, D1.8, D2.6, D2.7]
 export const MODELS = {
   research:      'anthropic/claude-fable-5.2',
-  briefs:        'openai/gpt-6.2-astra',
+  briefs:        'anthropic/claude-sonnet-5.5',
   chat:          'anthropic/claude-haiku-5.5',
   ocr:           'anthropic/claude-sonnet-5.5',
   textFallback:  'openai/gpt-6-luna',
   // Research's own fallback: another provider, and the best non-Anthropic kit in the bake-off (decisions.md, 2026-12-08):
   researchFallback: 'openai/gpt-6.2-astra',
+  // Briefs' own fallback: the other finalist of the brief bake-off, another provider (decisions.md, 2026-12-08, #226):
+  briefsFallback: 'openai/gpt-6.2-astra',
   imageGenerate: 'openai/gpt-image-2.6-sunburst',
   imageFallback: 'google/gemini-nano-banana-2.1',
   // Off in v1. Switches on only if #22's cross-model edit test passes [D1.5]:

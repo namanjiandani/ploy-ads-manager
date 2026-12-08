@@ -29,6 +29,17 @@ export const HYPE_WORDS = [
   "unleash",
 ];
 
+/**
+ * AI copy clichés (briefs@3): the owner's blind labels picked plain, concrete
+ * lines over these. Patterns, not words, so "Meet the maker" still passes.
+ */
+export const CLICHES: { re: RegExp; name: string }[] = [
+  { re: /[\p{L}\p{N}]+,\s+meet\s/iu, name: "X, meet Y" },
+  { re: /\bsay hello to\b/i, name: "say hello to" },
+  { re: /\bsweet deal\b/i, name: "a sweet deal" },
+  { re: /\bin shades of\b/i, name: "in shades of" },
+];
+
 const PRICE = /[$€£¥₹]\s?\d|\d\s?(?:usd|eur|gbp|dollars?|bucks)\b/i;
 const DISCOUNT = /\d+\s?%\s*(?:off|discount|savings?)\b|\bsave\s+(?:up\s+to\s+)?\d+\s?%|\b(?:half|\d+\s?%)\s+off\b|\bbogo\b/i;
 const CODE = /\b(?:promo\s*code|coupon|discount\s+code|use\s+code|code\s+[A-Z0-9]{3,})\b/i;
@@ -61,6 +72,8 @@ export function copyLint(b: { headline: string; cta: string }, ctx: LintContext)
     if (CODE.test(text) || (code && text.toLowerCase().includes(code))) out.push({ field, reason: "has a promo code; leave codes out of the copy" });
     const hype = HYPE_WORDS.find((h) => new RegExp(`(?<![\\p{L}])${h}(?![\\p{L}])`, "iu").test(text));
     if (hype) out.push({ field, reason: `uses the stock phrase "${hype}"; say something specific to the product` });
+    const cliche = CLICHES.find((c) => c.re.test(text));
+    if (cliche) out.push({ field, reason: `uses the AI copy cliché "${cliche.name}"; say plainly what the shopper gets` });
     const n = norm(text);
     if (n && lines.some((l) => n === l || n.includes(l))) out.push({ field, reason: "copies a line from the brand's site word for word; write a new line in that voice" });
   }
@@ -173,11 +186,11 @@ export function rewriteAngles(i: { allowed: Angle[]; current: { angle: Angle }; 
 
 const MODE_TASK: Record<RewriteMode, string> = {
   revise:
-    "Revise this one brief to do what the instruction asks, and nothing else. Change only the fields the instruction is about and copy every other field word for word. An instruction about the words or the message keeps the scene; change a scene detail only where it would contradict the new copy. Keep the angle unless the instruction asks for a different message; then use an angle none of the product's other briefs uses.",
+    "Revise this one brief to do what the instruction asks, and nothing else. Change only the fields the instruction is about and copy every other field word for word. An instruction about the words or the message keeps the scene; change a scene detail only where it would contradict the new copy. Keep the angle unless the instruction asks for a different message; then use an angle none of the product's other briefs uses. New copy follows the headline rules above: half a second to read, concrete, no clichés.",
   regenerate:
     "The ad was drawn from this brief and the marketer wants a new picture. Rewrite the scene to fix what the feedback is about. Keep the setting, palette and light where the feedback doesn't touch them and they still fit; change them only if the feedback asks for a new look or a different picture. Keep the headline, CTA and angle word for word unless the feedback is about the words or asks for a different message.",
   fresh:
-    "Write a new execution of this brief's angle: a new headline, CTA and scene that sell the same angle another way. Don't reuse the current headline; make the scene clearly unlike the current one and the other briefs' scenes.",
+    "Write a new execution of this brief's angle: a new headline, CTA and scene that sell the same angle another way. Don't reuse the current headline; the new one follows the headline rules above. Make the scene clearly unlike the current one and the other briefs' scenes.",
 };
 
 export function rewriteTask(c: CurrentBrief, mode: RewriteMode, feedback: string, siblings: Sibling[] = []): string {
