@@ -128,6 +128,28 @@ Supabase Auth.
   `code`, sets the session and redirects to `/`. A bad link goes to
   `/?auth=failed`, and Home says so.
 
+**Model call telemetry** (`ai_calls`, #194). Every call to a model leaves a
+row: which skill made it (research, briefs, brief rewrite, OCR, image
+generate or edit, run or ad agent), the version of that skill's prompt
+(`src/lib/ai/prompt-versions.ts`), the model asked for and the model that
+answered, tokens in and out, how many input tokens came from the prompt
+cache, the Gateway's cost, how long it took, and whether it failed. Each row
+carries the ids it was for (brand, run, ad, job, chat), so cost per run or
+per ad is a sum. One helper writes them, `recordAiCalls` in
+`src/lib/ai/calls.ts`:
+- `generateTextWithFallback` takes a `trace` and records each attempt, so a
+  fallback shows as two rows: the primary failing, then Luna answering.
+  Research, brief writing, rewrites and OCR all go through it.
+- `callImageModel` records each image attempt (also still logged in
+  `jobs.attempts`).
+- The session's `streamText` gets `stepTelemetry(...)`: one row per step,
+  since each step of a turn is one model call.
+
+The write runs in `after()` with the secret key: the user never waits for
+it, and a failed write is only logged. It looks up the owner from the brand
+(cached), so call sites pass ids, not users. Visitors can read their own rows
+but not write them.
+
 ### R10 migration: expand, then contract
 The move from campaigns to Brand → Product → Ad (spec §3.6, R10 D11) is two
 migrations, so the deployed app never meets a schema it can't read.

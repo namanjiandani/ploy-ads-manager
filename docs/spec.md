@@ -736,6 +736,30 @@ session, unique) or `ad_id` (the ad session, unique). **`chat_messages`**: `chat
 (**`json`, not `jsonb`**, to keep key order for prompt caching [R4 §5]) and
 `metadata` (json).
 
+**`ai_calls`** [#194]: one row per model call, for cost, cache and
+prompt-version reports (#82) and evals. Written by the server with the
+secret key, after the call, never on the user's path: a failed write is
+logged and dropped. Every call site writes: research (both attempts), brief
+writing and its one rewrite, brief rewrites (agent revise, regenerate,
+editor Rewrite), OCR, every image generate and edit attempt, and every step
+of a run or ad session turn. Firecrawl's own extraction model is not ours
+and isn't recorded.
+
+| Column | Type | Notes |
+|---|---|---|
+| `skill` | text | `research` \| `briefs` \| `brief_rewrite` \| `ocr` \| `image_generate` \| `image_edit` \| `run_agent` \| `ad_agent` |
+| `prompt_version` | text | `PROMPT_VERSIONS[skill]` (`src/lib/ai/prompt-versions.ts`), e.g. `briefs@1`. Bumped in the PR that changes what that model is told |
+| `model_requested` | text | The role's model (§6.1) |
+| `model` | text | The model that answered or failed. Differs from `model_requested` on a fallback attempt |
+| `provider`, `generation_id` | text null | From `providerMetadata.gateway` when reported |
+| `step` | int null | Session turns: step number within the turn |
+| `brand_id`, `run_id`, `ad_id`, `job_id`, `chat_id` | uuid null | Trace ids; `on delete set null` so deleting a run keeps what it cost |
+| `input_tokens`, `output_tokens` | int null | |
+| `cached_input_tokens`, `cache_write_tokens` | int null | Prompt-cache reads and writes (`usage.inputTokenDetails`) |
+| `cost_usd` | numeric(12,6) null | Gateway cost when reported |
+| `ms` | int | Model call time. Session steps: the step's response time, without tool execution |
+| `ok`, `error` | bool, text null | One row per failed attempt too |
+
 ### 3.3 Enums
 
 | Enum | Values |
@@ -813,6 +837,9 @@ user's own server actions. It doesn't change behind the user's back.
 - **RLS on every table.** For the `authenticated` role, one policy for each of
   select, insert, update and delete: `owner_id = auth.uid()`. `anon` gets no
   policies.
+- **`ai_calls` is the exception**: `authenticated` may only select its own
+  rows. Rows are inserted by the server's secret-key client, so a browser
+  can't forge or erase telemetry.
 - **Server writes**:
   - Server actions and the chat route use `server.ts` (the user's session), so
     RLS applies.
@@ -931,7 +958,8 @@ message }`:
   `result.consumeStream()` and drains a teed copy in `after()`, so the turn
   finishes and saves even if the tab closes [R4 §5].
 - Anthropic prompt caching is set explicitly on the instructions block
-  [D1.8].
+  [D1.8]. Each step's cache reads are stored in
+  `ai_calls.cached_input_tokens` (§3.2), so whether it takes effect is measurable.
 - Resumable streams (Redis) are out of scope. Anything long-running is
   persisted to the database instead.
 

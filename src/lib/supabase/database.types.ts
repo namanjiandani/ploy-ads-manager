@@ -351,6 +351,120 @@ export type Database = {
           },
         ]
       }
+      ai_calls: {
+        Row: {
+          ad_id: string | null
+          brand_id: string | null
+          cache_write_tokens: number | null
+          cached_input_tokens: number | null
+          chat_id: string | null
+          cost_usd: number | null
+          created_at: string
+          error: string | null
+          generation_id: string | null
+          id: string
+          input_tokens: number | null
+          job_id: string | null
+          model: string
+          model_requested: string
+          ms: number
+          ok: boolean
+          output_tokens: number | null
+          owner_id: string
+          prompt_version: string
+          provider: string | null
+          run_id: string | null
+          skill: string
+          step: number | null
+        }
+        Insert: {
+          ad_id?: string | null
+          brand_id?: string | null
+          cache_write_tokens?: number | null
+          cached_input_tokens?: number | null
+          chat_id?: string | null
+          cost_usd?: number | null
+          created_at?: string
+          error?: string | null
+          generation_id?: string | null
+          id?: string
+          input_tokens?: number | null
+          job_id?: string | null
+          model: string
+          model_requested: string
+          ms: number
+          ok: boolean
+          output_tokens?: number | null
+          owner_id: string
+          prompt_version: string
+          provider?: string | null
+          run_id?: string | null
+          skill: string
+          step?: number | null
+        }
+        Update: {
+          ad_id?: string | null
+          brand_id?: string | null
+          cache_write_tokens?: number | null
+          cached_input_tokens?: number | null
+          chat_id?: string | null
+          cost_usd?: number | null
+          created_at?: string
+          error?: string | null
+          generation_id?: string | null
+          id?: string
+          input_tokens?: number | null
+          job_id?: string | null
+          model?: string
+          model_requested?: string
+          ms?: number
+          ok?: boolean
+          output_tokens?: number | null
+          owner_id?: string
+          prompt_version?: string
+          provider?: string | null
+          run_id?: string | null
+          skill?: string
+          step?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_calls_ad_id_fkey"
+            columns: ["ad_id"]
+            isOneToOne: false
+            referencedRelation: "ads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_calls_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_calls_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_calls_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_calls_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "ad_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_kits: {
         Row: {
           audience: Json | null

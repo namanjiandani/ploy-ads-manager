@@ -92,7 +92,11 @@ export async function rewriteBrief(
     generateTextWithFallback<BriefsOutput>(
       "briefs",
       { instructions: BRIEF_INSTRUCTIONS, prompt: p, output: Output.object({ schema, name: "ad_brief" }) },
-      { timeoutMs: PRIMARY_TIMEOUT_MS, fallbackTimeoutMs: FALLBACK_TIMEOUT_MS },
+      {
+        timeoutMs: PRIMARY_TIMEOUT_MS,
+        fallbackTimeoutMs: FALLBACK_TIMEOUT_MS,
+        trace: { skill: "brief_rewrite", brandId: ctx.run.brandId, runId: ctx.run.id },
+      },
     );
 
   let draft: BriefDraft;
