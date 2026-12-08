@@ -194,6 +194,17 @@ go through `sessionTurn` (`src/lib/chat/session-turn.ts`):
    (`run-session.ts` or `ad-session.ts`): a fixed block with the agent's role
    and rules, marked for Anthropic prompt caching, then the run's or the ad's
    current state.
+   Before every step, `prepareStep` decides which tools the model may call
+   (status-gated tools, #193): `src/lib/chat/gating.ts` turns the run's or
+   the ad's status into `activeTools`, and, when a step must be a given
+   tool, a forced `toolChoice`. The first step of a new user message uses
+   the state just loaded; every other step re-reads the few columns that
+   matter (`src/lib/chat/gate-state.ts`), because a tool in the step before
+   may have changed them. That includes step 0 of a request that answers an
+   approval: the approved call (Generate, Save) runs before the first step,
+   outside the gate, and may have moved the status (Generate → `generated`).
+   The tools still check the status themselves when they run, as the last
+   line of defence.
 3. The reply streams to the browser as AI SDK UI messages. When it ends, the
    reply is saved to `chat_messages` (`src/lib/chat/store.ts`; `parts` is a
    `json` column so key order is kept for caching).
@@ -502,6 +513,24 @@ can wait for Generate at once.
      may have changed them), check the daily limit, create one ad per brief
      and start the image jobs. Run → `generated`.
    - `saveArtifact`, `proposeStandingNote` (always brand-wide) and `askUser`.
+
+   The order is held in code, not only in the prompt (`runGate` in
+   `src/lib/chat/gating.ts`):
+   - `briefing`: the first step can only be `writeBriefs`, and must be. So a
+     new run's turn never ends without a brief write. If the run is still
+     `briefing` after that call (a failed status update), only `askUser` is
+     left, so it can't loop.
+   - `review`, right after a `writeBriefs` that worked or a `reviseBriefs`
+     that rewrote at least one brief: the next step must be `generateAds`,
+     so the cards always get a working Generate. (The chat already shows
+     "Wrote N briefs" and "Waiting for you: check the briefs, then
+     Generate", so the forced step loses no information.)
+   - `review` otherwise: every tool, except `generateAds` when there are no
+     waiting briefs or it was already called this turn. In the request that
+     answers the cards with Cancel, the brief tools are off until the user
+     says what to change.
+   - `generated` and `cancelled`: only `saveArtifact`,
+     `proposeStandingNote` and `askUser`.
 4. **No browser needed.** The route reads the model stream to the end and
    drains a copy of the UI stream in `after()`, so the reply is saved even if
    nobody reads it. Multi-select relies on this: it fires N first messages
@@ -953,7 +982,13 @@ notes and the kit's state are there too.
 
 **Tools bound to the ad.** `editAd`, `regenerateAd`, `proposeStandingNote`
 (always brand-wide) and `askUser`. None takes an ad id, so a session can't
-change another ad.
+change another ad. `editAd` and `regenerateAd` are offered only while the ad
+can change (`adGate` in `src/lib/chat/gating.ts`): not approved, not
+rejected and no job running (`ready` or `failed`), and `editAd` only when
+the ad has an image. After one of them starts a job the ad is `generating`,
+so the next step of the same turn can't start a second change. The state
+block tells the model why ("locked until the user clicks Unapprove"), so it
+can still say so.
 
 **Routing.** The rules, with examples, are in the ad session's fixed
 instructions:

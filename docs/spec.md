@@ -927,6 +927,22 @@ message }`:
     and review state
 - Tool arguments never carry a run or ad id: the route binds the tools to the
   chat's subject, so a session can't touch another run or ad.
+- **Status-gated tools** [#193]: `prepareStep` sets each step's
+  `activeTools` (and a forced `toolChoice` where the next step is fixed) from
+  the run's or ad's status, re-read before every step except the first of a
+  new user message (an approved call runs before step 0 and can move it). The
+  tools keep their own status checks as the last line of defence.
+  - Run `briefing`: only `writeBriefs`, forced, once per turn (if the status
+    hasn't moved after it, only `askUser`).
+  - Run `review`: after a successful `writeBriefs`, or a `reviseBriefs` that
+    rewrote a brief, the next step is `generateAds`, forced. Otherwise every
+    tool; `generateAds` only with waiting briefs and once per turn. In the
+    request that answers Pause 2 with Cancel, no brief tools.
+  - Run `generated` / `cancelled`: `saveArtifact`, `proposeStandingNote`,
+    `askUser`.
+  - Ad approved, rejected, or with a job running: `proposeStandingNote`,
+    `askUser`. Otherwise also `regenerateAd`, and `editAd` when the ad has an
+    image.
 - Saves `UIMessage[]` to `chat_messages` in `onEnd`, and calls
   `result.consumeStream()` and drains a teed copy in `after()`, so the turn
   finishes and saves even if the tab closes [R4 §5].
