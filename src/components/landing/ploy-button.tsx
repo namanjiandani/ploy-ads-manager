@@ -13,8 +13,10 @@ import { cn } from "cn";
 
 const HOVER_COLORS = ["#FFB8FC", "#C3DBFF", "#FFFA64", "#D1F48C"];
 
-// GSAP's eases as CSS linear() curves, so WAAPI can run them.
+// GSAP's eases as CSS linear() curves, so WAAPI can run them. Browsers
+// without linear() (Safari before 17.2) would throw on it, so they get ease-out.
 function toLinear(ease: (t: number) => number, steps = 48) {
+  if (typeof CSS !== "undefined" && !CSS.supports("transition-timing-function", "linear(0, 1)")) return "ease-out";
   const points = Array.from({ length: steps + 1 }, (_, i) => ease(i / steps).toFixed(4));
   return `linear(${points.join(", ")})`;
 }
