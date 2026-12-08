@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { startFreshSession } from "@/components/auth/anonymous-sign-in";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +43,16 @@ export function SaveYourWork({ account }: { account: Account }) {
   const [busy, startBusy] = useTransition();
   // `/auth/confirm` (kept for when email links come back) sends a bad link here.
   const linkFailed = useSearchParams().get("auth") === "failed";
+
+  // The landing page's nav links to #sign-in: open the sign-in form.
+  useEffect(() => {
+    const open = () => {
+      if (window.location.hash === "#sign-in") setMode("signin");
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
 
   if (account.email) {
     return (
@@ -168,7 +178,16 @@ export function SaveYourWork({ account }: { account: Account }) {
           onChange={(e) => setPassword(e.currentTarget.value)}
         />
         <div className="flex gap-2">
-          <Button type="button" variant="ghost" onClick={() => setMode("idle")} disabled={busy}>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setMode("idle");
+              // So the nav's Sign in link opens the form again next time.
+              if (window.location.hash === "#sign-in") history.replaceState(null, "", window.location.pathname);
+            }}
+            disabled={busy}
+          >
             Cancel
           </Button>
           <Button type="submit" disabled={busy || !email.trim() || password.length < MIN_PASSWORD}>

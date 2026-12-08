@@ -13,8 +13,13 @@ upload time appended as a cache-buster so a re-upload is visible.
 
 ## Home and adding a store
 **The home page** (`src/app/page.tsx`) asks for a store URL. With no brands it
-shows the headline, the three steps and "Shopify stores only for now"; with
-brands it shows the same input above one card per brand (logo, name, domain,
+shows the landing page (`src/components/landing/landing-page.tsx`): a Ploy-style
+feature page with the URL input at the top and bottom. Two small client
+components animate it: `ScrollFill` sets each word's `--fill` from the
+heading's position in the viewport (a CSS gradient clipped to the text paints
+the filled part in ink), and `Balloon` plays Ploy's balloon video only while
+it's on screen. The ads in the hero and the strip are static files in
+`public/landing/`, copied from approved ads. With brands it shows the same input above one card per brand (logo, name, domain,
 "N approved ads · M products with ads · last activity"). Cards come from one
 query of `brands` with their kit name, logo and `kit_status` and their ads
 (`ads.brand_id`). Rejected ads don't count towards "products with ads"; last

@@ -22,7 +22,8 @@ const MESSAGES: Record<Extract<StartBrandState, { status: "error" }>["reason"], 
 };
 const RETRYABLE = new Set(["unreachable", "no_session", "save_failed"]);
 
-export function StartBrandForm({ autoFocus = false }: { autoFocus?: boolean }) {
+/** `id` names the input; pages with two forms give the second its own. */
+export function StartBrandForm({ autoFocus = false, id = "store-url" }: { autoFocus?: boolean; id?: string }) {
   const [state, formAction, pending] = useActionState(startBrand, { status: "idle" });
   const [url, setUrl] = useState("");
   // Hide the last error once the user changes the address.
@@ -47,11 +48,11 @@ export function StartBrandForm({ autoFocus = false }: { autoFocus?: boolean }) {
           submit(url);
         }}
       >
-        <label htmlFor="store-url" className="sr-only">
+        <label htmlFor={id} className="sr-only">
           Your Shopify store URL
         </label>
         <Input
-          id="store-url"
+          id={id}
           name="url"
           type="text"
           inputMode="url"
@@ -66,7 +67,7 @@ export function StartBrandForm({ autoFocus = false }: { autoFocus?: boolean }) {
             setEditedSinceError(true);
           }}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "store-url-error" : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           disabled={pending}
           className="h-11 border-0 bg-transparent px-4 text-base shadow-none focus-visible:ring-0 md:text-base"
         />
@@ -85,7 +86,7 @@ export function StartBrandForm({ autoFocus = false }: { autoFocus?: boolean }) {
 
       {error ? (
         <div
-          id="store-url-error"
+          id={`${id}-error`}
           role="alert"
           className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-destructive"
         >

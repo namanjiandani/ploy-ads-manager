@@ -66,21 +66,35 @@ anonymously, so every visitor gets their own workspace [D2.4].
 
 ### 1.2 Home (`/`)
 
-**Empty state (no brands yet)**
-- Headline: "Turn your store into ads you'd actually run."
-- One input: "Your Shopify store URL", with a "Try loopycases.com" chip that
-  fills it in.
-- Three short steps below it: "We read your store → you check the brand →
-  you approve ads."
-- One honest line: "Shopify stores only for now."
+**Empty state (no brands yet): the landing page** [2026-12-08]. Home reads
+like a Ploy feature page (modelled on ploy.ai/features/ai-website-builder),
+full width, top to bottom:
+1. Nav: "ploy Ads Manager", How it works, FAQ, and **Sign in** (anonymous
+   only, not in the shared demo), which scrolls to and opens the sign-in form
+   in section 7.
+2. Hero: "New in Ploy" pill, "The AI ad maker built for stores.", "Bring the
+   store. Ship the ads.", the URL input (with the "Try loopycases.com" chip),
+   and three tilted, gently floating approved ads.
+3. Statement: "The first ad is the starting line, not the finish." Each word
+   fills from faint to ink as it scrolls through the viewport, over Ploy's
+   pink balloon video (served from Ploy's CDN).
+4. How it works: five cards, Read, Check, Make, Review, Iterate, each a title,
+   a sentence and three points.
+5. "Ads, shipped with Ploy.": a looping strip of ten approved ads made in this
+   app (`public/landing/`), each labelled with its store. Pauses on hover.
+6. Who it's for: Shopify founders; Agencies and Any store marked Coming soon.
+7. FAQ (six questions), then "Make your first ad." with the URL input again,
+   "Shopify stores only for now.", and Save your work / Sign in.
+- Reduced motion: the heading renders filled, the balloon shows its still
+  poster, and the hero ads and strip stand still.
 
 **With brands**: the same input, and below it one card per brand (logo, name,
 domain, "N approved ads · M products with ads", last activity). Clicking a
 card opens the workspace on Products [R10 D1].
 - Kit `draft` (research done, never confirmed): the card says "Brand kit not
   approved yet" and has **Finish setup**, which opens the kit screen (§1.4).
-- **Save your work** (§3.5): a quiet link under the brand list (and on the
-  empty state) while the user is anonymous, next to "Already saved your work?
+- **Save your work** (§3.5): a quiet link under the brand list (and at the
+  end of the landing page) while the user is anonymous, next to "Already saved your work?
   Sign in". Once an email is saved, it shows "Signed in as <email>" and
   "Sign out" [R7 D10, revised 2026-12-06: email and password].
   - **Hidden while the shared demo workspace is on** (§3.5, #133): every
