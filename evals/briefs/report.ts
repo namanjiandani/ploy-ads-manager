@@ -1,6 +1,6 @@
 // The `briefs` report and its summary row (#226).
 import { CASES } from "./cases";
-import { CHECKS, JUDGE_MODEL } from "./score";
+import { CHECKS, JUDGE_MODEL, JUDGE_VERSION } from "./score";
 import { briefMetrics, mixText, pct, type BriefAttempt } from "./suite";
 
 const BARS: Record<string, string> = {
@@ -17,7 +17,7 @@ const score = (j: { mean: number | null; n: number }) => (j.mean === null ? "n/a
 const r = (x: { n: number; d: number }) => `${pct(x.n, x.d)} (${x.n}/${x.d})`;
 
 /** One table per judge model: scores from different judges don't compare. */
-export const summarySection = (judge = JUDGE_MODEL) => `Briefs (\`pnpm eval briefs\`), judge \`${judge}\``;
+export const summarySection = () => `Briefs (\`pnpm eval briefs\`), judge \`${JUDGE_MODEL}\` ${JUDGE_VERSION}`;
 export const SUMMARY_INTRO =
   "One row per `pnpm eval briefs` run (#226), newest last. Pass: every deterministic check on the final briefs; `first pass` the first answer clean before the one repair; `copy lint` no price/discount/code, hype word, verbatim sample line or avoid term in the copy. Judges (the model in the heading) are means: direction, locality, grounding, creative. A `rejudge` row is a saved run scored again by this judge (`pnpm eval briefs-rejudge`), keeping its own commit and model. `hold-out` columns are the cases never used to tune the prompt. Latency is one write or rewrite, repair included; cost is the brief calls only (judges apart).";
 export const SUMMARY_COLUMNS = [

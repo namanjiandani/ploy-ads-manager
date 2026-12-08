@@ -9,7 +9,7 @@ import { join } from "node:path";
 import type { BriefDraft } from "@/lib/briefs/prompt";
 import { CASES, type BriefCase } from "./cases";
 import { loadRun, vote } from "./pairwise";
-import { caseContext, JUDGE_MODEL, JUDGE_TEMPERATURE } from "./score";
+import { caseContext, JUDGE_MODEL, JUDGE_TEMPERATURE, JUDGE_VERSION } from "./score";
 
 export const CALIBRATION_PATH = join(process.cwd(), "evals", "briefs", "calibration.json");
 /** Judge-vs-human agreement we want before trusting the judge. */
@@ -173,7 +173,7 @@ export function calibrationReport(rs: CalResult[], cost: number, unlabeled: numb
   const a = agreement(rs);
   const p = (x: number) => `${Math.round(100 * x)}%`;
   const lines = [
-    `# Briefs judge calibration: \`${JUDGE_MODEL}\` vs the person`,
+    `# Briefs judge calibration: \`${JUDGE_MODEL}\` (${JUDGE_VERSION}) vs the person`,
     "",
     `Judge at temperature ${JUDGE_TEMPERATURE}, each pair judged in both orders; its verdict is A or B only when both orders agree, else a tie. ${rs.length} labeled pairs${unlabeled ? ` (${unlabeled} not labeled yet)` : ""}. Judge cost $${cost.toFixed(2)}.`,
     "",

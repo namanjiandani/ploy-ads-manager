@@ -20,7 +20,7 @@ import { agreement, AGREEMENT_TARGET, calibrate, calibrationReport, loadCalibrat
 import { CASES } from "./briefs/cases";
 import { loadRun, pairwise, pairwiseReport, tally } from "./briefs/pairwise";
 import { briefReport, summaryRow, summarySection, SUMMARY_COLUMNS, SUMMARY_INTRO } from "./briefs/report";
-import { JUDGE_MODEL, runJudges } from "./briefs/score";
+import { JUDGE_MODEL, JUDGE_VERSION, runJudges } from "./briefs/score";
 import { runBriefs, type BriefAttempt } from "./briefs/suite";
 import { gitSha } from "./lib/git";
 import { appendSummaryRow } from "./lib/summary";
@@ -199,7 +199,7 @@ async function rejudgeMain() {
     const row = summaryRow(attempts, { date: m?.[1] ?? "?", sha: m?.[2] ?? "?", model: attempts[0]?.model ?? "?", prompt: attempts[0]?.prompt ?? "?", scope });
     console.log(`\n${file}: direction ${row[12]}, locality ${row[13]}, grounding ${row[14]}, creative ${row[15]}; hold-out ${row[16]}. Judge cost ${row[21]}, ${seconds}s.`);
     if (process.argv.includes("--no-write")) continue;
-    const base = join(process.cwd(), "evals", "out", `${file}-rejudge-${JUDGE_MODEL.split("/").pop()}`);
+    const base = join(process.cwd(), "evals", "out", `${file}-rejudge-${JUDGE_MODEL.split("/").pop()}-${JUDGE_VERSION}`);
     writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
     writeFileSync(`${base}.md`, briefReport(attempts, row, seconds));
     appendSummaryRow({ section: summarySection(), intro: SUMMARY_INTRO, columns: SUMMARY_COLUMNS, row });
@@ -224,7 +224,7 @@ async function calibrateMain() {
     console.log(`\n${r.id} ${r.case}: you ${r.human} ("${r.humanReason}"), judge ${r.judge} (AB ${r.votes[0]}, BA ${r.votes[1]})\n  AB: ${r.judgeReasons[0].slice(0, 400)}\n  BA: ${r.judgeReasons[1].slice(0, 400)}`);
   }
   if (process.argv.includes("--no-write")) return;
-  const out = join(process.cwd(), "evals", "out", `${new Date().toISOString().slice(0, 10)}-briefs-calibration-${JUDGE_MODEL.split("/").pop()}.md`);
+  const out = join(process.cwd(), "evals", "out", `${new Date().toISOString().slice(0, 10)}-briefs-calibration-${JUDGE_MODEL.split("/").pop()}-${JUDGE_VERSION}.md`);
   writeFileSync(out, calibrationReport(results, cost, unlabeled));
   console.log(`\nWrote ${out}`);
 }

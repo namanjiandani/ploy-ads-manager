@@ -43,7 +43,7 @@ export async function vote(c: BriefCase, first: BriefDraft[], second: BriefDraft
     maxRetries: 2,
     abortSignal: AbortSignal.timeout(120_000),
     system: `${JUDGE_PERSONA}\n\nYou compare two answers to the same ad-brief task.`,
-    prompt: `${caseContext(c)}\n\n${taskLine(c)}\n\nANSWER 1\n${fmt(first)}\n\nANSWER 2\n${fmt(second)}\n\nWhich answer would make the better ads on this brand's site, all things considered: doing what the task and direction ask, staying true to the product facts, immediate clarity, brand-authentic copy with no fluff or clichés, art direction an image model can render (framing, light, setting, room for the text), headline and scene working as one idea, and variety? Pick "tie" only if they are truly equal.`,
+    prompt: `${caseContext(c)}\n\n${taskLine(c)}\n\nANSWER 1\n${fmt(first)}\n\nANSWER 2\n${fmt(second)}\n\nWhich answer would make the better ads on this brand's site? Judge in the order above: headline first, then CTA, then the task and facts, then the scene. If the answers differ only in a word or two, or you would be equally happy running either, answer "tie".`,
     output: Output.object({ schema: z.object({ reason: z.string(), better: z.enum(["1", "2", "tie"]) }), name: "pairwise" }),
   });
   const o = r.output as { reason: string; better: "1" | "2" | "tie" };
