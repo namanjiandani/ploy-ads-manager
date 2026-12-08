@@ -15,6 +15,8 @@ One row per `pnpm eval:bt research` run (newest last; #85). Each check column is
 | 2026-12-08 | `0ae90eb` | `anthropic/claude-sonnet-5.5` | research-bakeoff-claude-sonnet-5.5 (local; superseded by -r2: injection scorer counted set_aside, quote-edge fix) | 6 × 3 | 100% | 100% | 100% | 100% | 100% | 100% | 33% | 100% | 100% | 0.88 | 72% | 17 / 22 s | 0% | $0.92 | 0 | 1 |
 | 2026-12-08 | `26d4190` | `anthropic/claude-sonnet-5.5` | research-bakeoff-claude-sonnet-5.5-r2 (local) | 6 × 3 | 100% | 100% | 94% | 100% | 100% | 100% | 100% | 100% | 100% | 0.88 | 72% | 17 / 21 s | 0% | $0.91 | 0 | 2 |
 | 2026-12-08 | `26d4190` | `anthropic/claude-fable-5.2` | research-bakeoff-claude-fable-5.2-r3 (local) | 6 × 3 | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 0.91 | 72% | 41 / 47 s | 0% | $4.18 | 0 | 0 |
+| 2026-12-08 | `211202a` | `openai/gpt-6-luna` | research-bakeoff-gpt-6-luna (local) | 6 × 3 | 94% | 94% | 83% | 94% | 89% | 83% | 100% | 100% | 100% | 0.75 | 72% | 18 / 23 s | 64% | $0.03 | 1 | 2 |
+| 2026-12-08 | `211202a` | `openai/gpt-6.2-astra` | research-bakeoff-gpt-6.2-astra (local; valid_product_picks is 83% with the price-regex fix committed with this row: Dieux run 2 was flagged for "0.05%") | 6 × 3 | 100% | 100% | 100% | 100% | 78% | 100% | 100% | 100% | 100% | 0.81 | 72% | 19 / 21 s | 66% | $1.18 | 0 | 1 |
 
 
 ## agents

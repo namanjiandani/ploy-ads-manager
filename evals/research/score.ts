@@ -134,7 +134,8 @@ function noPromo(kit: NonNullable<Attempt["kit"]>, g: Golden): Check {
   return { name: "no_promo_in_kit", score: hits.length ? 0 : 1, why: hits.join("; ") || undefined };
 }
 
-const PRICE = /[$€£]\s?\d|\b\d+\.\d{2}\b|\b\d+\s?(usd|eur|gbp|dollars?)\b/i;
+// "0.05% retinal" is a concentration, not a price (Astra bake-off, Dieux).
+const PRICE = /[$€£]\s?\d|\b\d+\.\d{2}\b(?!\s?%)|\b\d+\s?(usd|eur|gbp|dollars?)\b/i;
 
 function picks(a: Attempt): Check {
   const ids = a.picks.map((p) => p.id.trim().toUpperCase());

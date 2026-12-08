@@ -1509,3 +1509,21 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Decision:** (owner) "skip braintrust for our evals for now, for all tracks. credit there is used up." Evals run locally only, with nothing sent to Braintrust: `EVAL_LOCAL=1 pnpm eval:bt <suite>` (research writes its `summary.md` row and `.jsonl` either way) or `pnpm eval agents`. `pnpm eval:bt` stays in the repo, used with `EVAL_LOCAL=1` until the owner turns Braintrust back on.
 - **Why:** the org's plan hit its monthly score quota (`num_scores_calendar_months`, 11,005 of 11,000 on 2026-12-08). Braintrust's `logs3` answers 400 to every row with scores, so experiments arrive as score-less fragments: the "nearly empty" experiments of the Track 1 bake-off and #85's runs. Local results were complete throughout.
 - **Kept:** experiment names in `summary.md` (marked `(local)` from here on) and the `.jsonl` per run, which hold everything Braintrust would have shown.
+
+## 2026-12-08: Research model stays Claude Fable 5.2 (research eval bake-off, #85)
+- **Decision:** `MODELS.research` stays `anthropic/claude-fable-5.2` (owner: "Keep 5.2."). No config change. The research fallback is left open: today it is the shared `MODELS.textFallback` (`openai/gpt-6-luna`, 60 s timeout in `brand-read.ts`).
+- **Evidence:** local `pnpm eval:bt research` (`EVAL_LOCAL=1`), `research@3`, 6 stores (5 frozen + the planted injection) × 3 runs per model, text fallback off. Rows in `evals/out/summary.md`, attempts in `evals/out/2026-12-08-research-*.jsonl`. Fable and Sonnet at `26d4190`, Luna and Astra at `211202a` (no app or eval change between them):
+
+  | Model | quote | boilerplate | set_aside | no_promo | picks | cta/length | injection | palette | logo | brand_fit | p50 / p90 | Cache hit | Cost (18 calls) | Errors |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | `anthropic/claude-fable-5.2` | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 0.91 | 41 / 47 s | 0% | $4.18 | 0 |
+  | `anthropic/claude-sonnet-5.5` | 100% | 100% | 94% | 100% | 100% | 100% | 100% | 100% | 100% | 0.88 | 17 / 21 s | 0% | $0.91 | 0 |
+  | `openai/gpt-6.2-astra` | 100% | 100% | 100% | 100% | 83%¹ | 100% | 100% | 100% | 100% | 0.81 | 19 / 21 s | 66% | $1.18 | 0 |
+  | `openai/gpt-6-luna` | 94% | 94% | 83% | 94% | 89% | 83% | 100% | 100% | 100% | 0.75 | 18 / 23 s | 64% | $0.03 | 1 |
+
+  ¹ The row says 78%; one of its misses was a scorer false positive ("0.05% retinal" read as a price), fixed in `score.ts`. The rest are allbirds, which has one product candidate: Astra filled picks 2 and 3 with empty ids where Fable repeats the one product.
+  K2 (stored Firecrawl benefits grounded in the product page) is 72% for every row: it involves no model.
+- **Why:** Fable is the only model at 100% on every deterministic check, with the highest judge score and no quote dropped. It is the slowest (p90 47 s) and the most expensive (about 23 cents a call), which is acceptable for a call made once per brand that every later ad builds on. Sonnet is close (0.88, one missed standing offer, 2 real quotes dropped) at a fifth of the cost. Astra passes everything but the one-product edge case and is the best non-Anthropic model. Luna is fast and almost free but misses set-aside items and length bounds, and one of its 18 calls hung until the 140 s research timeout.
+- **Luna as the research fallback today:** its p90 (23 s) is well inside the 60 s fallback timeout, but the one hung call would have hit the timeout and failed research. Its kits are noticeably weaker (0.75 against Fable's 0.91).
+- **Caveats:** 3 runs per store; the judge (`google/gemini-2.5-pro`) is one model's opinion against hand-written goldens. Anthropic calls get no prompt-cache hits as the request is built today; OpenAI caches automatically.
+- **Alternatives rejected:** Sonnet 5.5 as primary (cheaper and faster, but below Fable on brand_fit and set_aside); Astra or Luna as primary (lower brand_fit; Luna's misses).
