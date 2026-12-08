@@ -101,13 +101,18 @@ export function researchPrompt(s: ResearchSources, candidates: CandidateLine[]):
   return `Fill in the brand kit for this store and pick 3 products.\n\nSOURCES\n\n${blocks.join("\n\n")}\n\nPRODUCTS (id | title | price | type | tags)\n${products}`;
 }
 
-/** Text that quotes are checked against: merchant text only, not the scraper's LLM summary. */
+/**
+ * Text that quotes are checked against: merchant text only, not the
+ * scraper's LLM summary. `homepage` is the page's visible text, so a quote
+ * there can be linked to; `meta` is description text no page shows (the
+ * Shopify store description and the homepage's title and meta description).
+ */
 export function quotableText(s: ResearchSources): { text: string; url: "meta" | "homepage" }[] {
   return [
-    { text: [s.storeName, s.metaDescription].filter(Boolean).join("\n"), url: "meta" as const },
     {
-      text: [s.homepageTitle, s.homepageDescription, s.homepageMarkdown].filter(Boolean).join("\n"),
-      url: "homepage" as const,
+      text: [s.storeName, s.metaDescription, s.homepageTitle, s.homepageDescription].filter(Boolean).join("\n"),
+      url: "meta" as const,
     },
+    { text: s.homepageMarkdown ?? "", url: "homepage" as const },
   ].filter((x) => x.text);
 }

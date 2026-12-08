@@ -152,8 +152,9 @@ model, so each carries the site text it was mostly based on: a quote icon by
 the label shows it on hover. Proof points are the claims ads may state as
 fact; each has a link icon that shows its quote on hover. A quote from the
 homepage opens it scrolled to and highlighting the quote (a URL text
-fragment, `#:~:text=`); one from the store description (`/meta.json`) has
-no page to open, so it shows on hover only. An edited field loses its quote.
+fragment, `#:~:text=`); one from description text no page shows (the
+Shopify store description, or the homepage's title and meta description)
+cites the store description (`/meta.json`) and shows on hover only. An edited field loses its quote.
 
 **Left out of your brand** (only shown if research flagged anything): a list of
 what the research model set aside as time-limited, for example "Toys for Tots
@@ -1051,7 +1052,9 @@ R9 `generateFromEditor` path, scoped to the run).
      method). Code drops any that don't match the source text.
    - The one-liner and audience each come with a source quote, checked the
      same way. An unmatched quote drops the citation, not the field. A quote
-     found on the homepage is preferred over the store description.
+     found in the homepage's visible text is preferred over the store
+     description; the homepage's title and meta description count as
+     description, since no page shows them.
    - The same call picks 3 products with a one-line reason each, saved to
      `brand_kits.sources.suggested_products` [R10 D9].
 5. Save the kit with provenance, set `research_status = needs_confirmation`,

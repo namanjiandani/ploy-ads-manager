@@ -274,8 +274,10 @@ checklist follows over Supabase Realtime.
    or voice line whose quote isn't in the merchant's own text. The one-liner
    and audience also come with a quote each (the text they're mostly based
    on); code checks those the same way, but an unmatched one only loses its
-   citation, not the field. A match on the homepage wins over one in the
-   store description, because the user can open the homepage and see it.
+   citation, not the field. A match in the homepage's visible text wins over
+   one in the store description, because the user can open the homepage and
+   see it. The homepage's title and meta description count as description:
+   no page shows them, so a link there would open the page at the top.
 5. **Picking products**: the model's picks are matched to real product rows;
    if it named fewer than 3 (`LIMITS.suggestedProducts`) usable
    ones, code fills in from the top of the

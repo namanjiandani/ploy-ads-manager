@@ -168,7 +168,8 @@ export async function inferBrandVoice(
 
   const quotable = quotableText(sources).map((q) => ({ ...q, norm: normalizeForQuote(q.text) }));
   const sourceUrl = (quote: string) => {
-    // Prefer the homepage: a quote there can be shown on the page itself.
+    // Prefer the homepage's visible text: a quote there can be shown on the
+    // page itself. Description text no page shows cites the store description.
     const hit =
       quotable.find((q) => q.url === "homepage" && quoteIsIn(quote, q.norm)) ??
       quotable.find((q) => quoteIsIn(quote, q.norm));
