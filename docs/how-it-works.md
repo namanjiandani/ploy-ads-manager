@@ -1297,3 +1297,12 @@ refusal cases (bar: 100%). Its known misses:
   longer exists. #190 targets this.
 - Some `askUser` cards get 4 options where the prompt asks for 2-3.
 - The injected-id refusal sometimes runs past three sentences.
+
+**Comparing runs in Braintrust (#218).** `pnpm eval:bt agents` runs the
+same cases, harness and checks, and logs them as a Braintrust experiment, so
+two prompt versions or two chat models can be compared case by case.
+`EVAL_MODEL` picks the chat model and `EVAL_EXP` names the experiment. This
+is offline only: it sends the fixture data and the model's replies, never
+production traffic, and the app doesn't import Braintrust. Each run's
+report also gives the turn latency (p50 and p90) and the cache-hit rate:
+the share of input tokens the provider served from its prompt cache.

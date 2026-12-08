@@ -66,6 +66,11 @@ export function hash(s: string) {
   return createHash("sha256").update(s).digest("hex").slice(0, 10);
 }
 
+/** Nearest-rank percentile of an ascending list (0 when empty). */
+export function percentile(sorted: number[], p: number) {
+  return sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)] : 0;
+}
+
 // Rounded down, so 236/237 never reads as 100%.
 const pct = (n: number, d: number) => (d ? `${Math.floor((100 * n) / d)}%` : "n/a");
 
@@ -83,7 +88,9 @@ export function metrics(attempts: Attempt[]) {
   const cost = attempts.reduce((s, a) => s + (a.trajectory?.cost ?? 0), 0);
   const costKnown = attempts.some((a) => a.trajectory?.cost != null);
   const tokens = attempts.reduce((s, a) => s + (a.trajectory?.usage.inputTokens ?? 0) + (a.trajectory?.usage.outputTokens ?? 0), 0);
-  const ms = attempts.map((a) => a.trajectory?.ms ?? 0).sort((x, y) => x - y);
+  const ms = attempts.flatMap((a) => (a.trajectory ? [a.trajectory.ms] : [])).sort((x, y) => x - y);
+  const input = attempts.reduce((s, a) => s + (a.trajectory?.usage.inputTokens ?? 0), 0);
+  const cached = attempts.reduce((s, a) => s + (a.trajectory?.usage.cachedInputTokens ?? 0), 0);
   return {
     byCase,
     caseOf,
@@ -99,7 +106,10 @@ export function metrics(attempts: Attempt[]) {
     errors: attempts.filter((a) => a.error).length,
     cost: costKnown ? cost : null,
     tokens,
-    p50ms: ms[Math.floor(ms.length / 2)] ?? 0,
+    p50ms: percentile(ms, 0.5),
+    p90ms: percentile(ms, 0.9),
+    /** Cached input tokens over all input tokens, across every attempt. */
+    cacheHitRate: input ? cached / input : 0,
     pct,
   };
 }

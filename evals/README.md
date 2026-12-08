@@ -12,13 +12,41 @@ pnpm eval agents --model chat=anthropic/claude-sonnet-5.5
 
 Needs `AI_GATEWAY_API_KEY` in `.env.local`. No database: the suite never
 touches Supabase. A full `agents` run is 79 cases × 3 = 237 turns, about a
-minute and about $0.05 on Haiku.
+minute and about $0.05 on Haiku. `EVAL_MODEL=<id>` does the same as
+`--model`.
+
+### Braintrust (#218)
+
+The same suite, logged as a Braintrust experiment in the project
+`ploy-ads-manager`, for comparing prompt versions and models side by side:
+
+```bash
+pnpm eval:bt agents                                                    # MODELS.chat, 3 runs per case
+EVAL_MODEL=anthropic/claude-sonnet-5.5 EVAL_EXP=agents-sonnet pnpm eval:bt agents
+EVAL_ONLY=ad.edit EVAL_RUNS=1 EVAL_LOCAL=1 pnpm eval:bt agents         # local only, nothing sent
+```
+
+Needs `BRAINTRUST_API_KEY` too (except with `EVAL_LOCAL=1`). The default
+experiment name is `agents-<model>-<sha>`. `agents/agents.eval.ts` is a thin
+wrapper over the same `CASES`, `runTurn` and `score`. Each attempt logs:
+- **output**: the trajectory
+- **metadata**: `caseId`, `session`, `group`, `table`, `refusal`, `run`,
+  `promptHash`
+- **scores**: `pass_all`, each check (null when the case doesn't run it) and
+  `cache_hit_rate`
+- **metrics**: `cost_usd`, `latency_ms` and token counts
+
+Offline only: the app never imports Braintrust (`decisions.md`, 2026-12-08).
+`evals/out/` stays the record in git. Add a row to `summary.md` with
+`pnpm eval` whenever a Braintrust run is worth keeping.
 
 ## Layout
 
 ```
 evals/
   run.ts              CLI: pnpm eval <suite> [--model chat=<id>] [--runs n] [--only x] [--no-write] [--verbose]
+  bt.ts               CLI: pnpm eval:bt <suite>, runs <suite>/<suite>.eval.ts in Braintrust
+  lib/git.ts          the short sha (+dirty) both CLIs name a run by
   register.mjs        resolves `server-only` to an empty module (lib files import it)
   lib/empty.cjs       that empty module
   agents/
@@ -27,7 +55,8 @@ evals/
     run-cases.ts      run session cases
     ad-cases.ts       ad session cases
     score.ts          checks: route, args, reply, validArgs, noMissingUi, length
-    suite.ts          runs cases × N, metrics
+    suite.ts          runs cases × N, metrics (pass rates, p50/p90 turn, cache hit)
+    agents.eval.ts    the Braintrust wrapper
   out/
     summary.md                       one row per run, newest last (committed)
     <date>-<suite>-<sha>.md          per-case report (committed)
