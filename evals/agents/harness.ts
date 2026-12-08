@@ -6,14 +6,16 @@
 //   descriptions), with each `execute` swapped for a stub that records the
 //   call and returns the case's canned output.
 // - History: UIMessages, closed and converted exactly like a real turn.
-// - The call: `generateText` with the same model role, stop condition and
-//   approvals. An approval or an `askUser` ends the turn, as in the app.
+// - The call: `generateText` with the same model role, stop condition,
+//   approvals and status gate (`prepareStep`, #193). An approval or an
+//   `askUser` ends the turn, as in the app.
 // Left out on purpose: `sessionTurn`'s `stepTelemetry` (it writes `ai_calls`
 // rows to the hosted database) and the Gateway fallback model (a fallback
 // answer would be scored as the model under test).
 import { convertToModelMessages, generateText, isStepCount, type ToolSet, type UIMessage } from "ai";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, type AdState } from "@/lib/chat/ad-session";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, runInstructions, runTools, type RunState } from "@/lib/chat/run-session";
+import { adGate, isGenerateDenial, runGate, turnCalls, type Gate, type TurnCall } from "@/lib/chat/gating";
 import { closeWaitingCalls } from "@/lib/chat/stream";
 import type { NoteRow } from "@/lib/notes/notes";
 import { REVISED } from "./fixtures";
@@ -85,6 +87,7 @@ export async function runTurn(input: SessionInput, model: string): Promise<Traje
     tools,
     stopWhen: isStepCount(12),
     toolApproval: approvals,
+    prepareStep: ({ steps }) => gateFor(input, turnCalls(steps)),
     maxRetries: 3,
   });
   const ms = Date.now() - started;
@@ -122,6 +125,26 @@ export async function runTurn(input: SessionInput, model: string): Promise<Traje
     cost: costKnown ? cost : null,
     ms,
   };
+}
+
+/**
+ * The status gate as `sessionTurn` applies it (#193). The app re-reads the
+ * status from the database before each step; here it is the fixture's,
+ * moved the way the real tool moves it: a brief write leaves `briefing` for
+ * `review`. The ad gate needs only this turn's calls.
+ */
+function gateFor(input: SessionInput, calls: TurnCall[]): Gate<string> {
+  if (input.session === "ad") return adGate(calls);
+  let status = input.state.status;
+  let proposedBriefs = input.state.briefs.filter((b) => b.status === "proposed").length;
+  for (const c of calls) {
+    const out = c.output as { briefIds?: unknown[]; error?: unknown } | undefined;
+    if (c.toolName !== "writeBriefs" || !out) continue;
+    if (status === "briefing") status = "review";
+    if (!out.error) proposedBriefs = out.briefIds?.length ?? proposedBriefs;
+  }
+  const last = input.history.at(-1);
+  return runGate({ status, proposedBriefs }, { calls, generateDenied: last?.role !== "user" && isGenerateDenial(last) });
 }
 
 /** What each tool returns when a case doesn't say: the success shape of the real tool. */

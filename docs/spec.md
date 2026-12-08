@@ -972,6 +972,26 @@ message }`:
   option when the chat model fails before answering; the server logs the
   model that answered when it isn't the chat model [#191].
 - After the turn, a run still `briefing` moves to `review` (§2.4).
+- **Status-gated tools** [#193]: `prepareStep` sets each step's
+  `activeTools`, and a forced `toolChoice` where the next step is fixed,
+  from the run's status (re-read before every step except the first of a new
+  user message, since an approved call runs before step 0 and can move it)
+  and the calls made earlier in the turn. Rule: force the next step, but
+  don't hide a tool whose own refusal explains the state. Haiku calls hidden
+  tools anyway and then can't say why they failed (agent eval, #192). The
+  tools keep their own status checks.
+  - Run `briefing`: the first step must call `writeBriefs`; `generateAds`
+    and `proposeStandingNote` may come in the same step (both wait for
+    approval). If the status hasn't moved after it, only `askUser`.
+  - Run `review`, after a successful `writeBriefs` or a `reviseBriefs` that
+    rewrote a brief, with briefs waiting: the next step must call
+    `generateAds` or `proposeStandingNote` (`toolChoice: required`).
+  - In the request that answers Pause 2 with Cancel: no brief tools.
+  - Otherwise every tool, in every status; only a second `generateAds` in
+    one turn is hidden.
+  - Ad session: every tool until `editAd` or `regenerateAd` starts a job in
+    this turn, then neither (one change per turn). A locked ad gets the
+    tool's own refusal ("Unapprove it to make changes").
 - Saves `UIMessage[]` to `chat_messages` in `onEnd`, and calls
   `result.consumeStream()` and drains a teed copy in `after()`, so the turn
   finishes and saves even if the tab closes [R4 §5].
