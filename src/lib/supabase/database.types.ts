@@ -377,6 +377,7 @@ export type Database = {
           skill: string
           step: number | null
         }
+        ComputedFields: never
         Insert: {
           ad_id?: string | null
           brand_id?: string | null
