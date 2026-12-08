@@ -135,24 +135,35 @@ with "Suggested to start". Later kit edits use §1.8 [R7 D2].
 | Name | Text | Scraped |
 | Colours | Up to 4 swatches (primary, accent, background, text), each with a hex input | Scraped |
 | Fonts | Read-only names (heading, body) | Scraped |
-| One-liner | Text, max 120 characters | Inferred: check this |
-| Audience | Summary plus segment chips | Inferred: check this |
+| One-liner | Text, max 120 characters, with its source quote | Inferred: check this |
+| Audience | Summary plus segment chips, with its source quote | Inferred: check this |
 | Voice | 3 adjective chips, sample lines quoted from the site | Inferred: check this |
 | Imagery style | Text | Inferred: check this |
 | Default CTA | Text, max 20 characters | Inferred: check this |
-| Proof points | List, max 5, each with a source link | Scraped |
+| Proof points | List, max 5, each with a source link that opens the page at the quote | Scraped |
 | Words and claims to avoid | Chips, empty by default | Asked |
 
 Each field shows a badge from its provenance: **Scraped**, **Inferred: check
 this** (highlighted), **You** (after an edit) or **Missing** (empty, highlighted).
 Editing a field sets its provenance to `user`.
 
+**Source quotes.** The one-liner and audience are written by the research
+model, so each carries the site text it was mostly based on: a quote icon by
+the label shows it on hover. Proof points are the claims ads may state as
+fact; each has a link icon that shows its quote on hover. A quote from the
+homepage opens it scrolled to and highlighting the quote (a URL text
+fragment, `#:~:text=`); one from the store description (`/meta.json`) has
+no page to open, so it shows on hover only. An edited field loses its quote.
+
 **Left out of your brand** (only shown if research flagged anything): a list of
 what the research model set aside as time-limited, for example "Toys for Tots
 holiday donation campaign (Dec 1-16)". Each item has **Save as artifact**,
 which opens an inline name field prefilled with a short title (at most 35
 characters, editable) and creates a saved artifact (§1.8) with that name and
-the item as its offer text, ready to apply on any product [R10 D5, D7].
+the item as its offer text, ready to apply on any product [R10 D5, D7]. An
+info icon by the heading explains what Save as artifact does: keeps the
+promotion as a reusable offer outside the kit, picked under Saved artifacts
+when making ads, and edited in Brand kit → Saved artifacts.
 
 | Case | Behaviour |
 |---|---|
@@ -599,7 +610,7 @@ brands ─1:1─ brand_kits
 | `imagery_style` | text | |
 | `default_cta` | text | ≤ 20 chars |
 | `set_aside` | jsonb | `[{ text, reason }]`: time-limited promotions the research model left out |
-| `provenance` | jsonb | `{ <field>: { source: 'scraped'\|'inferred'\|'user'\|'missing', url?, at } }` |
+| `provenance` | jsonb | `{ <field>: { source: 'scraped'\|'inferred'\|'user'\|'missing', url?, quote?, at } }`. `quote` (one-liner, audience): the site text research based the field on, checked to be in the merchant's text |
 | `sources` | jsonb | Raw research inputs (meta description, Firecrawl `branding` and `json`), kept for debugging and re-inference. `suggested_products` (`[{ product_id, reason }]`) feeds Suggested to start [R10 D9] |
 | `research_model` | text | The model id that actually wrote the kit (primary or fallback) |
 | `confirmed_at` | timestamptz null | Set by pause 1: the time of first approval |
@@ -1038,6 +1049,9 @@ R9 `generateFromEditor` path, scoped to the run).
      seasonal campaigns aside, into `set_aside` [D1.8].
    - Every proof point and voice sample line must quote its source (S3
      method). Code drops any that don't match the source text.
+   - The one-liner and audience each come with a source quote, checked the
+     same way. An unmatched quote drops the citation, not the field. A quote
+     found on the homepage is preferred over the store description.
    - The same call picks 3 products with a one-line reason each, saved to
      `brand_kits.sources.suggested_products` [R10 D9].
 5. Save the kit with provenance, set `research_status = needs_confirmation`,

@@ -13,6 +13,9 @@ export const ResearchOutput = z.object({
   one_liner: z
     .string()
     .describe(`What the brand sells and why it matters to the customer, at most ${LIMITS.oneLinerMaxChars} characters`),
+  one_liner_source_quote: z
+    .string()
+    .describe("Exact text copied from the SOURCES that the one-liner is mostly based on"),
   proof_points: z
     .array(
       z.object({
@@ -25,6 +28,7 @@ export const ResearchOutput = z.object({
   audience: z.object({
     summary: z.string(),
     segments: z.array(z.string()).min(1).max(4).describe("2 to 4 short segment names"),
+    source_quote: z.string().describe("Exact text copied from the SOURCES that best shows who the audience is"),
   }),
   voice: z.object({
     adjectives: z.array(z.string()).length(3).describe("Exactly 3 adjectives"),
@@ -60,6 +64,7 @@ Rules:
 - proof_points: concrete, ad-worthy claims (reviews, guarantees, years in business, tested features). Copy the supporting text exactly into source_quote.
 - voice.sample_lines: exact quotes from the SOURCES, copied character for character.
 - one_liner: plain words, says what the product does for the customer.
+- one_liner_source_quote and audience.source_quote: copy, character for character, the SOURCES text each is mostly based on, so the user can check it. Merchant text only, not the scraper extraction.
 - default_cta: short, in the brand's voice.
 - Some SOURCES are extractions by our scraper and may be wrong; prefer text the merchant wrote.
 - suggested_products: pick 3 different products from PRODUCTS that would make strong, distinct first ads (a bestseller, something on sale, something new, a clear hero product). Use their ids. Do not state prices in the reason; the app shows prices itself.`;

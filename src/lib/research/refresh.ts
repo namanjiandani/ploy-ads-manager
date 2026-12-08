@@ -3,7 +3,7 @@
 // what changed, field by field. Nothing is saved here: the user accepts
 // fields and Apply saves them through `saveKit`. The catalog isn't touched.
 import "server-only";
-import type { KitField, Provenance } from "@/lib/brand-kit";
+import type { CitedField, KitCite, KitField, Provenance } from "@/lib/brand-kit";
 import { kitDraftFrom } from "@/lib/setup/kit-draft";
 import type { KitDraft } from "@/lib/setup/types";
 import type { createClient } from "@/lib/supabase/server";
@@ -32,6 +32,8 @@ export type RefreshChange<F extends RefreshField = RefreshField> = {
   proposed: KitDraft[F];
   /** Provenance `user`: the site never overwrites it, so it can't be accepted. */
   kept: boolean;
+  /** The site quote behind the proposed one-liner or audience, saved with it on Apply. */
+  cite?: KitCite;
 };
 
 export type RefreshResult =
@@ -117,7 +119,14 @@ export async function proposeKitRefresh(supabase: Supabase, brandId: string): Pr
     if (!(field in proposed)) continue;
     const next = proposed[field];
     if (same(current[field], next)) continue;
-    changes.push({ field, current: current[field], proposed: next, kept: provenance[field]?.source === "user" } as RefreshChange);
+    const cite = voice.ok ? voice.cites[field as CitedField] : undefined;
+    changes.push({
+      field,
+      current: current[field],
+      proposed: next,
+      kept: provenance[field]?.source === "user",
+      ...(cite ? { cite } : {}),
+    } as RefreshChange);
   }
   return { ok: true, changes, warnings };
 }

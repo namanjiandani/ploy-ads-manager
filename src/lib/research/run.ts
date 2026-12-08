@@ -6,7 +6,7 @@
 // Never throws: every failure ends in a final snapshot with `ok: false` and
 // a plain-language reason, and the brand row says what happened.
 import "server-only";
-import type { KitField, Provenance, SetAsideItem, SuggestedProduct } from "@/lib/brand-kit";
+import type { CitedField, KitField, Provenance, SetAsideItem, SuggestedProduct } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/config";
 import { fetchCatalog } from "@/lib/store";
 import { upsertCatalog } from "@/lib/store/sync";
@@ -168,7 +168,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     yield snapshot({ status: "failed", ok: false, reason, productsCount, warnings: [...warnings] });
     return;
   }
-  const { output, inferred, byShortId, candidates } = voice;
+  const { output, inferred, cites, byShortId, candidates } = voice;
   const researchModel = voice.model;
   finish("inferring", "done", `Brand voice: ${inferred.one_liner ?? "written"}`);
   await setStep(supabase, brandId, { research_step: "suggesting" });
@@ -201,7 +201,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     supabase,
     brandId,
     kit,
-    { ...scraped, ...inferred, set_aside: setAside },
+    { ...scraped, ...inferred, set_aside: setAside, cites },
     {
       ...existingSources,
       firecrawl: page ? ({ branding: branding as Json, json: page.json as Json } as Json) : null,
@@ -276,7 +276,13 @@ async function saveKit(
       provenance[field] = { source: "missing", at };
     } else {
       const source = SCRAPED.includes(field) ? "scraped" : "inferred";
-      provenance[field] = { source, ...(homepageUrl && source === "scraped" ? { url: homepageUrl } : {}), at };
+      const cite = patch.cites?.[field as CitedField];
+      provenance[field] = {
+        source,
+        ...(homepageUrl && source === "scraped" ? { url: homepageUrl } : {}),
+        ...(cite ? { url: cite.url, quote: cite.quote } : {}),
+        at,
+      };
     }
   }
   row.provenance = provenance;

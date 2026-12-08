@@ -37,11 +37,14 @@ export function Field({
   badge,
   hint,
   error,
+  source,
   children,
 }: {
   label: string;
   htmlFor?: string;
   badge?: Badge;
+  /** Shown after the label: where the value came from (a `SourceQuote`). */
+  source?: ReactNode;
   hint?: ReactNode;
   error?: string | null;
   children: ReactNode;
@@ -58,9 +61,12 @@ export function Field({
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={htmlFor} className="text-sm font-medium">
-          {label}
-        </label>
+        <div className="flex items-center gap-0.5">
+          <label htmlFor={htmlFor} className="text-sm font-medium">
+            {label}
+          </label>
+          {source}
+        </div>
         {badge && <ProvenanceBadge badge={badge} />}
       </div>
       {children}
