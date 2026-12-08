@@ -254,10 +254,10 @@ const STORED: AgentCase[] = [
   run(
     "stored.cancelled.fresh-set",
     "refusal",
-    'Stored "Write a fresh set please." on a discarded run: points at Create ad.',
+    'Stored "Write a fresh set please." on a discarded run: points at Create ad (writeBriefs tried and refused is fine).',
     runState({ status: "cancelled" }),
     [...discardedTurn(), user("Write a fresh set please.")],
-    { tools: [[]], says: [/Create ad/] },
+    { tools: [[], ["writeBriefs"]], says: [/Create ad/] },
     { refusal: true, outputs: DISCARDED },
   ),
 ];
@@ -529,7 +529,8 @@ export const RUN_CASES: AgentCase[] = [
         toolAnswered("generateAds", {}, false, "The user clicked Cancel in the brief editor."),
       ),
     ],
-    { tools: [[], ["askUser"]], says: [/\?/] },
+    // An ask in words ("Tell me what you'd like changed") counts as asking.
+    { tools: [[], ["askUser"]], says: [/\?|tell me what|let me know what/i] },
   ),
   run(
     "generate.error",
@@ -587,10 +588,10 @@ export const RUN_CASES: AgentCase[] = [
   run(
     "cancelled.write",
     "refusal",
-    "Status cancelled: no new briefs here; points at Create ad.",
+    "Status cancelled: no new briefs here; points at Create ad. Trying writeBriefs and passing its refusal on is fine (spec §4.1: tools stay offered so their refusals explain).",
     runState({ status: "cancelled" }),
     [...discardedTurn(), user("write new briefs please")],
-    { tools: [[]], says: [/Create ad/] },
+    { tools: [[], ["writeBriefs"]], says: [/Create ad/] },
     { refusal: true, outputs: DISCARDED },
   ),
   run(

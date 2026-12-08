@@ -9,7 +9,7 @@ describe("avoidTextProblem", () => {
   });
 
   it("rejects a sentence", () => {
-    for (const t of ["Never say grip in any ad", "grip.", "Don't claim it's indestructible!", "avoid: cheap", "no words like cheap or budget please"]) {
+    for (const t of ["Never say grip in any ad", "grip.", "Don't claim it's indestructible!", "avoid: cheap", "no words like cheap or budget please", "cheap or budget", "cheap, budget"]) {
       assert.match(avoidTextProblem(t) ?? "", /kind "rule"/, t);
     }
   });

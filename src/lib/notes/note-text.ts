@@ -10,6 +10,7 @@ export const AVOID_MAX_WORDS = 4;
 export function avoidTextProblem(text: string): string | null {
   const t = text.trim();
   const words = t.split(/\s+/).filter(Boolean).length;
-  if (words <= AVOID_MAX_WORDS && !/[!?;:]|\.(\s|$)/.test(t)) return null;
-  return `An "avoid" note is only the word or short phrase never to use (at most ${AVOID_MAX_WORDS} words, no sentence), e.g. "grip". Pass just that term, or use kind "rule" for a sentence.`;
+  // A list ("cheap or budget", "cheap, budget") never matches copy either: one term per note.
+  if (words <= AVOID_MAX_WORDS && !/[!?;:,]|\.(\s|$)|\s(or|and)\s/i.test(t)) return null;
+  return `An "avoid" note is only the word or short phrase never to use (at most ${AVOID_MAX_WORDS} words, no sentence, one term per note), e.g. "grip". Pass just that term (one note per term), or use kind "rule" for a sentence.`;
 }
