@@ -239,7 +239,12 @@ go through `sessionTurn` (`src/lib/chat/session-turn.ts`):
    approval: the approved call (Generate, Save) runs before the first step,
    outside the gate, and may have moved the status (Generate → `generated`).
    The tools still check the status themselves when they run, as the last
-   line of defence.
+   line of defence. When the gate sets a `steer` line (a brand note the
+   model tried while it was hidden, below), it is added as one more system
+   message. `repairToolCall` trims an `askUser` with a fourth option to
+   three (#203). In production a missing `AI_APPROVAL_SECRET` fails the turn
+   with a 500 before anything is saved (#88), so approvals are never
+   unsigned; local dev only logs a warning.
 3. The reply streams to the browser as AI SDK UI messages. When it ends, the
    reply is saved to `chat_messages` (`src/lib/chat/store.ts`; `parts` is a
    `json` column so key order is kept for caching).
@@ -586,18 +591,25 @@ can wait for Generate at once.
 
    The order is held in code, not only in the prompt (`runGate` in
    `src/lib/chat/gating.ts`):
-   - `briefing`: the first step must call `writeBriefs`, so a new run's
-     turn never ends without a brief write. `generateAds` and a brand note
-     may come in the same step: Haiku often does that, and both wait for
-     the user's approval (Generate reads the briefs saved by then). If the
-     run is still `briefing` after the write (a failed status update), only
-     `askUser` is left, so it can't loop.
+   - Brief changes run before anything that waits for the user (#220). An
+     approval (Generate, a brand note, an artifact) ends the turn, so a
+     note proposed in the same step as the brief write used to leave the
+     cards with no Generate button.
+   - `briefing`: the first step offers only `writeBriefs` and must call a
+     tool, so a new run's turn never ends without a brief write. Haiku
+     still tries `generateAds` or a brand note in that step; the AI SDK
+     refuses a tool the step didn't offer, nothing runs, and the chat shows
+     nothing for it. If the run is still `briefing` after the write (a
+     failed status update), only `askUser` is left, so it can't loop.
    - `review`, right after a `writeBriefs` that worked or a `reviseBriefs`
      that rewrote at least one brief, with briefs waiting: the next step
-     must call `generateAds` (or a brand note, for a first message that had
-     a rule in it), so the cards get a working Generate. A forced step has
-     no lead-in sentence, but the chat already shows "Wrote N briefs" and
-     "Waiting for you: check the briefs, then Generate".
+     must call `generateAds`, and a brand note may come in the same step,
+     so the cards get a working Generate. If the model tried a note in the
+     write step, this step forces the note instead (Generate alongside) and
+     a system line tells the model its note didn't run: forcing Generate
+     there made Haiku drop the note. A forced step has no lead-in sentence,
+     but the chat already shows "Wrote N briefs" and "Waiting for you:
+     check the briefs, then Generate".
    - In the request that answers the cards with Cancel, the brief tools are
      off until the user says what to change.
    - Otherwise every tool, in every status, except a second `generateAds`
@@ -1136,7 +1148,13 @@ instructions:
 
 **`editAd`** (`editAdForAgent` in `src/lib/chat/ad-feedback.ts`) checks the
 ad belongs to a run and to this brand (`ads.brand_id`). If the edit changes the headline or button, the agent
-also passes the new text; it is checked like the drawer fields (length,
+also passes the new text. If the instruction quotes new text ('Change only
+the headline to "Summer ready"') and `headline` / `cta` doesn't carry it,
+the call is refused with "pass headline: "Summer ready" as well"
+(`quotedTextProblem`, `src/lib/chat/edit-text.ts`, #89): otherwise the edit's
+brief keeps the old words, the text check calls the new image a miss, and
+the retry puts the old headline back. Quoting the current text ("keep the
+headline …") is fine. The new text is checked like the drawer fields (length,
 words, avoid list) and goes into the edit's brief, so the text check expects
 it. Then it is E7's `startEdit`: refused if approved or a job is running,
 daily cap, a `feedback` row (`source: 'chat'`, `route: 'edit'`, the user's
@@ -1180,7 +1198,15 @@ session calls `proposeStandingNote` (`run-session.ts`, `ad-session.ts`)
 with the text and a kind (`noteInputSchema`):
 - **kind** `avoid` for a word or claim never to use in the copy (the text is
   just the word, "grip"), `rule` for anything else (one short sentence, "No
-  dark backgrounds").
+  dark backgrounds"). An `avoid` text of more than 4 words or with sentence
+  punctuation fails the schema (`avoidTextProblem`,
+  `src/lib/notes/note-text.ts`) before any card shows, with an error that
+  asks for the bare term or `kind: "rule"`: a sentence would never match
+  copy word for word. The agent retries; the failed call shows nothing.
+- A note on its own doesn't touch the run's current briefs; the run agent
+  revises them only when the user asks for that too, and then calls
+  `reviseBriefs` in the same step as the note (the note's card pauses the
+  turn).
 
 Direction for one run only ("for these ads, more playful") is not a note;
 the run session revises the briefs instead.

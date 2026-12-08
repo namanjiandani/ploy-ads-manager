@@ -1062,19 +1062,30 @@ message }`:
   and the calls made earlier in the turn. Rule: force the next step, but
   don't hide a tool whose own refusal explains the state. Haiku calls hidden
   tools anyway and then can't say why they failed (agent eval, #192). The
-  tools keep their own status checks.
-  - Run `briefing`: the first step must call `writeBriefs`; `generateAds`
-    and `proposeStandingNote` may come in the same step (both wait for
-    approval). If the status hasn't moved after it, only `askUser`.
+  tools keep their own status checks. One exception, for order: brief
+  changes run before any approval-gated tool in a turn [#220], because an
+  approval pauses the turn and a note proposed before the write left the
+  cards with no Generate.
+  - Run `briefing`: the first step offers only `writeBriefs`
+    (`toolChoice: required`). A hidden tool the model calls anyway is
+    refused by the SDK: nothing runs and the panel shows nothing. If the
+    status hasn't moved after the write, only `askUser`.
   - Run `review`, after a successful `writeBriefs` or a `reviseBriefs` that
     rewrote a brief, with briefs waiting: the next step must call
-    `generateAds` or `proposeStandingNote` (`toolChoice: required`).
+    `generateAds`, with `proposeStandingNote` allowed in the same step. If
+    the model tried a note in the hidden write step, that step forces
+    `proposeStandingNote` instead (with `generateAds` alongside) and adds a
+    system line saying the note didn't run.
   - In the request that answers Pause 2 with Cancel: no brief tools.
   - Otherwise every tool, in every status; only a second `generateAds` in
     one turn is hidden.
   - Ad session: every tool until `editAd` or `regenerateAd` starts a job in
     this turn, then neither (one change per turn). A locked ad gets the
     tool's own refusal ("Unapprove it to make changes").
+- `repairToolCall`: an `askUser` with more than 3 options keeps the first
+  three instead of failing the schema [#203].
+- In production the turn fails closed (500) when `AI_APPROVAL_SECRET` is
+  missing, before anything is saved [#88]; local dev only warns.
 - Saves `UIMessage[]` to `chat_messages` in `onEnd`, and calls
   `result.consumeStream()` and drains a teed copy in `after()`, so the turn
   finishes and saves even if the tab closes [R4 §5].
@@ -1097,17 +1108,17 @@ a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
 | `reviseBriefs` | `{ changes: [{ briefId, instruction }] }` | `{ revised: [{ briefId, angle, headline, cta, scene }], refused: [{ briefId, error }] }` | `briefs` (+ text fallback) | none | Rewrites the named briefs of this run with the instruction (the R9 `rewriteBrief` path), same checks. Briefs not in this run, or no longer `proposed`, are refused |
 | `generateAds` | `{}` | `{ adIds[], summary }`, returned straight away | none (starts jobs) | **Pause 2** (`toolApproval: 'user-approval'`) | Reads the run's `proposed` briefs after approval (the editor may have changed them). Checks the daily limit (§6.4) before creating anything. Sets the run `generated`. If starting a job fails, that ad is `failed` with Retry and the rest go ahead |
 | `saveArtifact` | `{ name, goalPreset?, goal?, offer?, ideasCount?, preferredAngles?, rules? }` | `{ ok, artifactId }` | none | `toolApproval` ("Save artifact '<name>' for future products?") | Omitted fields take the run's settings. A run with no artifact gets this one as its `artifact_id`. Duplicate active name: `ok: false`, the agent asks for another name |
-| `proposeStandingNote` | `{ text, kind }` | `{ ok, noteId, appliesTo }` | none | `toolApproval` | Denied: the agent asks how to change it |
-| `askUser` | `{ question, options[] }` | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
+| `proposeStandingNote` | `{ text, kind }` | `{ ok, noteId, appliesTo }` | none | `toolApproval` | An `avoid` text over 4 words or with sentence punctuation fails the schema, before any card, with an error steering to a bare term or `kind: "rule"`. Denied: the agent asks how to change it. A standalone note doesn't revise the current briefs unless the user asks; when they ask for both, `reviseBriefs` and the note go in one step |
+| `askUser` | `{ question, options[] }` (2-3 options) | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
 
 **Ad session**
 
 | Tool | Input | Output | Model | Pause | Failure behaviour |
 |---|---|---|---|---|---|
-| `editAd` | `{ instruction, feedbackText, headline?, cta? }` (E8) | `{ jobId }` | The image model that made the current version | none | Refused if the ad is approved ("Unapprove it first") or a job is running. Job failures as in §4.4 |
+| `editAd` | `{ instruction, feedbackText, headline?, cta? }` (E8) | `{ jobId }` | The image model that made the current version | none | Refused if the ad is approved ("Unapprove it first") or a job is running. Refused if `instruction` quotes a new headline or button text that `headline` / `cta` doesn't carry, with an error telling the agent to pass it [#89]; otherwise the edit's text check expects the old words and the retry undoes the edit. Job failures as in §4.4 |
 | `regenerateAd` | `{ feedbackText }` | `{ jobId, brief }` | `briefs` rewrites the brief with the feedback and the run's settings (+ text fallback), then the generate model | none | If the brief rewrite fails, the agent says so and the ad is unchanged. Image failures as in §4.4 |
 | `proposeStandingNote` | `{ text, kind }` | as above | none | `toolApproval` | as above |
-| `askUser` | `{ question, options[] }` | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
+| `askUser` | `{ question, options[] }` (2-3 options) | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
 
 Removed [R10 D3, D7, D8]: `researchStore` (research runs from its own route,
 §5.4), `confirmSetup` and `addProducts`.
@@ -1406,7 +1417,9 @@ export const LIMITS = {
 
 The existing ones (CLAUDE.md), plus:
 - `JOB_SECRET`: for the internal job route.
-- `AI_APPROVAL_SECRET`: for `experimental_toolApprovalSecret`.
+- `AI_APPROVAL_SECRET`: for `experimental_toolApprovalSecret`. Required in
+  production: the chat route answers 500 without it [#88]. Set in all three
+  Vercel environments.
 - `VERCEL_AUTOMATION_BYPASS_SECRET`: preview deployments only, if Deployment
   Protection is on.
 
