@@ -7,7 +7,7 @@ import { ScrollFill } from "./scroll-fill";
 
 // Home's empty state as a Ploy feature page (spec §1.2, decisions.md
 // 2026-12-08). Laid out like ploy.ai/features/ai-website-builder: hero,
-// scroll-fill statement, how it works, gallery, who it's for, FAQ, closing CTA.
+// scroll-fill statement, how it works, gallery, who it's for, FAQ.
 
 // Approved ads made with this app (public/landing/), 9:16.
 const ADS = [
@@ -133,7 +133,7 @@ export function LandingPage({ account }: { account: Account | null }) {
       <Gallery />
       <Audiences />
       <Faq />
-      <ClosingCta account={account} />
+      <SignIn account={account} />
     </div>
   );
 }
@@ -142,7 +142,9 @@ function Nav({ showSignIn }: { showSignIn: boolean }) {
   return (
     <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6">
       <span className="flex items-baseline gap-2">
-        <span className="text-2xl font-black tracking-tight">ploy</span>
+        <a href="https://www.ploy.ai" aria-label="Ploy" className="self-center">
+          <PloyLogo />
+        </a>
         <span className="text-sm text-muted-foreground">Ads Manager</span>
       </span>
       <nav className="flex items-center gap-1 text-sm sm:gap-5">
@@ -172,7 +174,9 @@ function Hero() {
         <h1 className="font-display text-[56px] sm:text-8xl lg:text-[112px]">
           The AI ad maker built for stores.
         </h1>
-        <p className="text-lg text-muted-foreground">Bring the store. Ship the ads.</p>
+        <p className="text-lg text-muted-foreground">
+          Ploy reads your brand and makes ads for your products, in your colours, in your voice.
+        </p>
         <div className="w-full max-w-xl">
           <StartBrandForm />
         </div>
@@ -353,24 +357,25 @@ function Faq() {
   );
 }
 
-function ClosingCta({ account }: { account: Account | null }) {
+// Shown only while the browser's workspace is anonymous; the nav's "Sign in"
+// jumps here.
+function SignIn({ account }: { account: Account | null }) {
+  if (!account) return null;
   return (
-    <section className="px-4 pt-10 pb-24 sm:px-6">
-      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
-        <h2 className="font-display text-6xl sm:text-8xl lg:text-[120px]">Make your first ad.</h2>
-        <p className="max-w-xl text-lg text-muted-foreground">
-          Drop your store URL. Ploy reads your brand and makes ads for your products, in your colours, in your voice.
-        </p>
-        <div className="w-full max-w-xl text-left">
-          <StartBrandForm id="store-url-closing" />
-        </div>
-        <p className="text-sm text-muted-foreground">Shopify stores only for now.</p>
-        {account && (
-          <div id="sign-in" className="scroll-mt-24 pt-4 text-left">
-            <SaveYourWork account={account} />
-          </div>
-        )}
-      </div>
+    <section id="sign-in" className="flex scroll-mt-24 justify-center px-4 pt-10 pb-24 sm:px-6">
+      <SaveYourWork account={account} />
     </section>
+  );
+}
+
+// The Ploy wordmark, as drawn on ploy.ai.
+function PloyLogo() {
+  return (
+    <svg width="65" height="24" viewBox="0 0 65 24" fill="currentColor" aria-hidden="true" className="h-6 w-auto">
+      <path d="M12.8046 4.90723C24.2214 4.73166 24.2187 19.2689 12.8046 19.0928C6.05132 18.9304 5.26692 15.2347 5.26175 15.21H5.02791L5.48491 24H0V5.33301H5.48491C5.48002 5.3759 5.01708 8.79697 5.02015 8.79004H5.26175C5.26015 8.78125 6.04293 5.0646 12.8046 4.90723Z" />
+      <path d="M54.9888 12.8008L58.9019 5.33301H65L55.1751 24H49.1041L52.0596 18.374L44.8709 5.33301H51.0486L54.9888 12.8008Z" />
+      <path d="M37.6376 4.90723C42.7763 4.90724 46.1836 7.73329 46.1836 12C46.1836 16.2667 42.7763 19.0928 37.6376 19.0928C32.4988 19.0928 29.0905 16.2666 29.0905 12C29.0905 7.73347 32.4988 4.90723 37.6376 4.90723Z" />
+      <path d="M27.9097 18.667H22.5315V0H27.9097V18.667Z" />
+    </svg>
   );
 }

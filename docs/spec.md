@@ -72,12 +72,14 @@ anonymously, so every visitor gets their own workspace [D2.4].
 **Empty state (no brands yet): the landing page** [2026-12-08]. Home reads
 like a Ploy feature page (modelled on ploy.ai/features/ai-website-builder),
 full width, top to bottom:
-1. Nav: "ploy Ads Manager", How it works, FAQ, and **Sign in** (anonymous
-   only, not in the shared demo), which scrolls to and opens the sign-in form
-   in section 7.
-2. Hero: "New in Ploy" pill, "The AI ad maker built for stores.", "Bring the
-   store. Ship the ads.", the URL input (with the "Try loopycases.com" chip),
-   and three tilted, gently floating approved ads.
+1. Nav: the Ploy wordmark (ploy.ai's SVG, linking to ploy.ai) then "Ads
+   Manager", How it works, FAQ, and **Sign in** (anonymous only, not in the
+   shared demo), which scrolls to and opens the sign-in form in section 7.
+2. Hero: "New in Ploy" pill, "The AI ad maker built for stores.", "Ploy reads
+   your brand and makes ads for your products, in your colours, in your
+   voice.", the URL input (with "No store handy? Pick one", a dropdown of six
+   public Shopify stores that fills the input), and three tilted, gently
+   floating approved ads.
 3. Statement: "The first ad is the starting line, not the finish." Each word
    fills from faint to ink as it scrolls through the viewport, over Ploy's
    pink balloon video (served from Ploy's CDN).
@@ -86,8 +88,8 @@ full width, top to bottom:
 5. "Ads, shipped with Ploy.": a looping strip of ten approved ads made in this
    app (`public/landing/`), each labelled with its store. Pauses on hover.
 6. Who it's for: Shopify founders; Agencies and Any store marked Coming soon.
-7. FAQ (six questions), then "Make your first ad." with the URL input again,
-   "Shopify stores only for now.", and Save your work / Sign in.
+7. FAQ (six questions), then Save your work / Sign in (anonymous only). No
+   closing URL input.
 - Reduced motion: the heading renders filled, the balloon shows its still
   poster, and the hero ads and strip stand still.
 
