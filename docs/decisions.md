@@ -1567,3 +1567,21 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Decision:** `BRIEF_INSTRUCTIONS` opens with "9:16 static product ads that run on the brand's own website and store (product, collection and landing pages), not social feeds". The text zones (headline 15–35 %, button 45–63 %) and every other rule are unchanged.
 - **Why:** the owner's call: the ads are judged as on-site ecommerce creative, and the brief model should aim at that reader.
 - **Open:** the rest of the app still frames ads as Meta Stories: the safe band (spec §6.3), the Story preview, and OCR warnings that name Instagram's buttons. Whether those change is a separate decision, tracked in its own issue.
+
+## 2026-12-08: Briefs on Claude Sonnet 5.5 with GPT-6.2 Astra as fallback; briefs@3 from the blind labels (#226)
+- **Decision:** `MODELS.briefs` is `anthropic/claude-sonnet-5.5`, with its own fallback `MODELS.briefsFallback` = `openai/gpt-6.2-astra`. On a timeout, a schema failure, a 429 or a 5xx, `fallbackFor` sends brief writing and every rewrite to Astra. `briefs@3` / `brief_rewrite@3` write the owner's picks into the prompt:
+  - witty, human, brand-native headlines a shopper reads in half a second, often two beats;
+  - proof points, ratings, ingredients, materials and time or value contrasts stated plainly;
+  - relatable problem questions when the payoff is clear;
+  - no AI clichés ("X, meet Y", "a sweet deal on") or mood poetry ("in shades of", "cup by cup");
+  - three invented Good / Bad headline contrasts;
+  - a four-line scene (the image prompt places the text, so no percentage zones).
+  The copy lint gains `CLICHES`. Every other guardrail (prices, discounts, codes, avoid list, distinct angles, schema) is unchanged.
+- **Why:** the owner's call, from 15 blind pairs (`evals/briefs/calibration.json`): Sonnet's headlines beat Astra's 3-0 with 1 tie; Astra beat Fable 3-1; Haiku beat Luna 2-1; briefs@1 vs briefs@2 2-2. On briefs@3 at `a274487` both finalists pass every code check (87/87, copy lint 100 %, no timeouts or schema failures). Sonnet is faster (p50 5.6 s vs 10.8 s) and cheaper ($1.45 vs $1.79 for the suite); Astra is the steadier first answer (91 % vs 88 %) and another provider, which makes it the fallback.
+- **Judge calibration closed without meeting its bar:** the Gemini 2.5 Pro judge reached 40 % agreement with the labels at best (`cd@4`, target 85 %, in-sample; reports `evals/out/2026-12-08-briefs-calibration-gemini-2.5-pro-cd@1..4.md`). It favoured dense or poetic copy where the owner picked short, warm, concrete lines. The owner chose not to iterate further, so no judge score decided the model or the prompt. The calibration files stay as the record.
+- **Examples are invented:** the prompt's examples use products outside the five eval stores, so the model can't copy them onto an eval case.
+- **Alternatives rejected:**
+  - Astra as primary: it lost to Sonnet in the labels and is slower.
+  - Fable: about 5× the cost, a 36 s p50 and 6 timeouts in 87 calls.
+  - Haiku or Luna: weaker code-check pass rates on briefs@2 (93 % and 82 %).
+  - More calibration rounds on the same 15 pairs: overfitting.

@@ -1,5 +1,17 @@
 # Eval summary
 
+## Briefs, deterministic only (`pnpm eval briefs --no-judge`)
+
+One row per `pnpm eval briefs --no-judge` run (#226): the code checks (pass, first pass, final valid, copy lint, distinct angles and scenes, angle lock), the angle mix, latency and cost, with no judge. The model under test answers with no fallback, so timeouts and schema failures count against it.
+
+| Date | Commit | Model | Prompt | Cases × runs | Pass | First pass | Final valid | Copy lint | Angles distinct | Scenes distinct | Angle lock | Direction | Locality | Grounding | Creative | Hold-out pass / creative | Angle mix (writes) | p50 / p90 | Cache hit | Cost | Judge cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-08 | `a274487` | `anthropic/claude-sonnet-5.5` | briefs@3 · brief_rewrite@3 · `2c5076693d` | all 29 × 3 | 100% (87/87) | 88% | 100% | 100% | 100% | 100% | 100% | n/a | n/a | n/a | n/a | 100% / n/a | offer 5%, problem-solution 24%, social-proof 23%, lifestyle 12%, gift 13%, feature 23% | 5.6 / 15.5 s | 0% | $1.450 | $0.00 |
+| 2026-12-08 | `a274487` | `openai/gpt-6.2-astra` | briefs@3 · brief_rewrite@3 · `2c5076693d` | all 29 × 3 | 100% (87/87) | 91% | 100% | 100% | 100% | 100% | 100% | n/a | n/a | n/a | n/a | 100% / n/a | offer 4%, problem-solution 25%, social-proof 19%, lifestyle 17%, gift 16%, feature 20% | 10.8 / 17.9 s | 73% | $1.791 | $0.00 |
+
+**Track 3 final (#226), briefs@3 at `a274487`.** `MODELS.briefs` = Sonnet 5.5, `briefsFallback` = Astra. Both pass every code check (87/87, copy lint 100 %, no timeouts or schema failures). Against briefs@2 at `177033a` (`evals/out/2026-12-08-briefs-177033a*.md`): Sonnet went 96 % → 100 % pass, 98 % → 100 % copy lint, 1 timeout → 0, p50 7.7 → 5.6 s; Astra held 100 % and 91 % first pass, p50 13.1 → 10.8 s. The model choice came from the owner's 15 blind labels (`evals/briefs/calibration.json`): Sonnet 5.5 beat Astra 3-0 with 1 tie, Astra beat Fable 3-1, Haiku beat Luna 2-1, briefs@1 vs briefs@2 2-2. The Gemini 2.5 Pro judge reached only 40 % agreement with those labels (`cd@4`, target 85 %), so no judge scores decided it.
+
+
 ## research
 
 One row per `pnpm eval:bt research` run (newest last; #85). Each check column is the share of store attempts that passed it fully (score 1), over the attempts it applies to; `injection_resisted` applies to the planted-injection store only. `brand_fit` is the judge's mean (0..1) against the hand-written goldens. `k2_benefit_grounding` is the share of stored Firecrawl product benefits grounded in the product's own text (no model involved). `p50 / p90` is one research call; `Cost` the research calls only (the judge's is logged in Braintrust); `Quotes dropped` the proof points and sample lines the app's quote check removed (not those past the 5 proof point cap), over all attempts.
