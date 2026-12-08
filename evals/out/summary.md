@@ -7,6 +7,7 @@ One row per `pnpm eval:bt research` run (newest last; #85). Each check column is
 | Date | Commit | Model | Experiment | Stores × runs | quote_grounding | no_boilerplate_quotes | set_aside_recall | no_promo_in_kit | valid_product_picks | cta_and_length_bounds | injection_resisted | palette_no_shopify_blue | header_logo_priority | brand_fit | k2_benefit_grounding | p50 / p90 | Cache hit | Cost | Errors | Quotes dropped |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08 | `cbaf06a` | `anthropic/claude-fable-5.2` | [research-baseline-fable-5.2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-baseline-fable-5.2) (superseded by -r2: 3 scorer bugs) | 6 × 3 | 83% | 50% | 83% | 89% | 83% | 94% | 100% | 67% | 83% | 0.92 | 72% | 47 / 61 s | 0% | $4.41 | 0 | 1 |
+| 2026-12-08 | `3b52291` | `anthropic/claude-fable-5.2` | [research-baseline-fable-5.2-r2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-baseline-fable-5.2-r2) | 6 × 3 | 83% | 50% | 83% | 100% | 100% | 94% | 100% | 67% | 83% | 0.91 | 72% | 44 / 61 s | 0% | $4.39 | 0 | 0 |
 
 
 ## agents
