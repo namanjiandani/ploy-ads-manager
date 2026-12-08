@@ -1475,3 +1475,18 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Alternatives rejected:** prompt-only ordering ("call writeBriefs, generateAds and the note together": 0/3); offering the note in the write step (its approval ends the turn before Generate); an approval function that auto-denies an early note (the denial would persist as a "Not saved" card); trimming `askUser` options with a schema transform (the JSON schema would lose `maxItems: 3`); refusing an avoid sentence in `execute` (it would run after the user clicked Save).
 - **Case changes:** two existing cases now accept a trajectory a careful reader accepts: `run.cancelled.write` allows `writeBriefs` tried and its refusal passed on (spec §4.1 keeps tools offered so their refusals explain), and `run.generate.denied` counts "Tell me what you'd like changed" as asking. No case id was renamed.
 - **Risk accepted:** if Haiku tries a spurious note in the hidden write step and won't repeat it when forced, the forced call is an `AI_ToolChoiceViolationError` and the turn errors (1 in 342 turns at `6a59173`; the briefs are written and Retry/Generate still work from the editor). Tracked as a follow-up issue.
+
+## 2026-12-08: Chat model stays Haiku 5.5, fallback GPT-6 Luna (agent eval bake-off)
+- **Decision:** `MODELS.chat` stays `anthropic/claude-haiku-5.5` and `MODELS.textFallback` stays `openai/gpt-6-luna` (owner's decision after the bake-off on PR #222). No config change.
+- **Evidence:** local `pnpm eval agents`, the matured prompts (run `7833e5e634`, ad `c6cf2ff755`), 114 cases × 3 = 342 turns per model (`evals/out/summary.md`, reports `2026-12-08-agents-ad57be8-*.md` and `2026-12-08-agents-d9d0f1b-gpt-6-luna.md`):
+
+  | Model | Overall | Run | Ad | §2.2 route | Refusals | Turn p50 / p90 | Cache hit | Cost (342 turns) |
+  |---|---|---|---|---|---|---|---|---|
+  | `anthropic/claude-haiku-5.5` | 100% | 100% | 100% | 100% | 100% | 1.5 / 2.1 s | 83% | $0.075 |
+  | `openai/gpt-6-luna` | 98.5% | 98% | 98% | 100% | 100% | 1.6 / 2.1 s | 86% | $0.044 |
+  | `anthropic/claude-sonnet-5.5` | 93% | 94% | 92% | 96% | 97% | 1.9 / 3.2 s | 83% | $1.245 |
+  | `google/gemini-3.5-flash-lite` | 81% | 74% | 89% | 96% | 73% | 1.6 / 1.9 s | 3% | $0.394 |
+
+- **Why:** Haiku is the only model that meets every bar, at p90 2.1 s. Luna is the closest second, as fast, the cheapest, and from another provider, so it stays the fallback for Gateway failures. Its only consistent miss is a first message that also states a brand rule (it drops the note when Generate is forced), which a fallback turn can live with. Sonnet 5.5 doesn't support a forced `toolChoice` (the SDK falls back to `auto`), so the status gate's forced steps fail: 6 turns ended in `AI_ToolChoiceViolationError`, and it costs about 17× Haiku. Gemini 3.5 Flash-Lite (picked as the fourth model: the Gateway's newest low-cost Google tool-calling tier, a third provider) wrote briefs twice, missed refusal wording, and got almost no cache hits, so it cost 5× Haiku.
+- **Caveats:** the Sonnet, Luna and Gemini Braintrust experiments came back nearly empty (rows dropped on the Braintrust side, cause not found), so the local reports are the record; Haiku's is complete (`agents-bakeoff-claude-haiku-5.5`). The Luna row was re-run at `d9d0f1b` after the scoring fix that counts typographic quotes as plain ones (Luna writes "can’t"); no other model was affected. The first Gemini pick was not compared against other Google tiers.
+- **Alternatives rejected:** Sonnet 5.5 as primary (cost, and no forced tool choice); Gemini Flash-Lite as fallback (pass rate, cache); Luna as primary (98.5% vs 100%, and the gate is tuned on Haiku).
