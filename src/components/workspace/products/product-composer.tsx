@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { ARTIFACT_NAME_MAX, differsFromDefaults, runSettingsSchema, type Artifact } from "@/lib/artifacts/schema";
 import { TYPICAL_AD_SECONDS } from "@/lib/briefs/rules";
+import { tabFillsPlaceholder } from "@/lib/placeholder-fill";
 import { cn } from "@/lib/utils";
 import { EMPTY_DRAFT, GoalField, OfferFields, toDraft, VariationsField, type SettingsDraft } from "../artifacts/settings-fields";
 
@@ -224,6 +225,7 @@ export function ProductComposer({
           rows={2}
           placeholder="e.g. lean into gifting, keep it playful"
           onChange={(e) => setTell(e.currentTarget.value)}
+          onKeyDown={tabFillsPlaceholder(setTell)}
         />
       </div>
 
