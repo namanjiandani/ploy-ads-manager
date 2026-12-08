@@ -1,0 +1,107 @@
+# Evals
+
+Offline evals that call the app's **real** prompt and tool code (no copies),
+so a run measures what ships. Today there is one suite, `agents` (#192); the
+layout is the one #84 planned for the others (brand kit, briefs, fidelity).
+
+```bash
+pnpm eval agents                          # every case, 3 runs each, writes evals/out/
+pnpm eval agents --only ad.edit --runs 1 --no-write --verbose
+pnpm eval agents --model chat=anthropic/claude-sonnet-5.5
+```
+
+Needs `AI_GATEWAY_API_KEY` in `.env.local`. No database: the suite never
+touches Supabase. A full `agents` run is 79 cases × 3 = 237 turns, about a
+minute and about $0.05 on Haiku.
+
+## Layout
+
+```
+evals/
+  run.ts              CLI: pnpm eval <suite> [--model chat=<id>] [--runs n] [--only x] [--no-write] [--verbose]
+  register.mjs        resolves `server-only` to an empty module (lib files import it)
+  lib/empty.cjs       that empty module
+  agents/
+    harness.ts        one session turn, as sessionTurn runs it, with stubbed tool executes
+    fixtures.ts       RunState / AdState objects (Loopy), history builders
+    run-cases.ts      run session cases
+    ad-cases.ts       ad session cases
+    score.ts          checks: route, args, reply, validArgs, noMissingUi, length
+    suite.ts          runs cases × N, metrics
+  out/
+    summary.md                       one row per run, newest last (committed)
+    <date>-<suite>-<sha>.md          per-case report (committed)
+    <date>-<suite>-<sha>.jsonl       one line per attempt: trajectory, checks, tokens, cost (committed, < 5 MB)
+```
+
+`<sha>` is `HEAD`, with `+dirty` when `src/lib/chat` has uncommitted
+changes, so a report says which prompts it measured. The report also prints
+a hash of each session's ROLE prompt.
+
+## How the agent harness works
+
+`runTurn` (`agents/harness.ts`) does what `sessionTurn`
+(`src/lib/chat/session-turn.ts`) does, minus the database and the stream:
+
+1. System messages from the real `runInstructions` / `adInstructions` on a
+   fixture state, with the case's brand notes.
+2. Tools from the real `runTools` / `adTools`, built with no Supabase client,
+   then each `execute` swapped for a stub that records the call and returns
+   the case's canned output (or the tool's normal success shape). Schemas,
+   descriptions and `askUser` (a client tool) are untouched.
+3. The case's history (UIMessages, as `chat_messages` stores them) goes
+   through `closeWaitingCalls` and `convertToModelMessages`, like a real turn.
+4. `generateText` with `MODELS.chat` (or `--model`), `isStepCount(12)` and
+   the session's `toolApproval`. As in the app, a tool that needs the user's
+   approval or `askUser` ends the turn.
+
+The trajectory is every tool call in order (executed, paused on approval,
+client tool, or invalid input) plus the reply text.
+
+If `sessionTurn` gains an option that changes what the model sees or can
+call (for example #193's `prepareStep`), add it to `runTurn` too, or the
+eval stops measuring the app.
+
+## Scoring
+
+Every case runs the global checks:
+- **validArgs**: no tool input failed its schema.
+- **noMissingUi**: the reply (and any `askUser` question) doesn't point at UI
+  that doesn't exist. The list is `MISSING_UI` in `score.ts`; today it's the
+  Cancel button the brief cards lost in the studio UX pass.
+- **length**: at most 3 sentences (both prompts say one to three), or the
+  case's own limit.
+
+Plus its own:
+- **route**: the tool names in call order match one of the case's allowed
+  sequences (`[]` is "no tool").
+- **args**: a case function over the calls (direction passed or not, the
+  right brief ids once each, `headline` set when a new headline is quoted,
+  note kind and a bare avoid term).
+- **reply**: regexes the reply must or must not match.
+
+An attempt passes when every check passes. The report gives pass rates per
+session, the right-tool rate on spec §2.2 cases (bar ≥ 95%), the full pass
+rate on refusal cases (bar 100%), and per case k/3 with the failures.
+
+## Adding a case
+
+Add an entry to `run-cases.ts` or `ad-cases.ts` with the `run(...)` /
+`ad(...)` helper:
+
+```ts
+ad("edit.logo-smaller", "edit", "Local change: editAd, no text args.",
+  [user("make the logo smaller")],
+  { tools: [["editAd"]], args: edit() },
+  { table: true });
+```
+
+- `id` is stable: reports are compared by it, so don't rename a case.
+- Mark `table: true` for a spec §2.2 routing row and `refusal: true` when
+  the agent must refuse or pass a refusal on.
+- For a tool's failure, give `outputs: { editAd: { ok: false, error: "…" } }`.
+- For a later turn, build the history with `fixtures.ts` (`firstTurn()`,
+  `toolAnswered(...)`, `askAnswered(...)`).
+- Allow every trajectory a careful reader would accept, and no more. If a
+  case fails, read the trajectory (`--verbose`) before blaming the prompt: a
+  stub output that looks wrong to the model is a case bug.

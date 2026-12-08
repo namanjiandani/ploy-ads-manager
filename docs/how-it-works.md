@@ -1072,3 +1072,65 @@ word" or "Rule", with **Archive**. Archived notes sit below in a collapsed
 (`archiveStandingNote`) also removes the word from the kit's `voice.avoid`,
 unless another active avoid note has it. Archived notes stop applying to new
 briefs and images; ads already made don't change.
+
+## Evals: the agent trajectory eval (#192)
+
+**What it answers.** Do the two session agents call the right tools, in
+the right order, with the right arguments, and say the right thing? For
+example: a first message in a new run should write the briefs and then ask
+for Generate; "warmer" on an ad should edit it while "put it on a beach"
+should regenerate it; a quoted new headline should also be passed as
+`headline`; a refusal from a tool should reach the user in words.
+
+**How to run it.** `pnpm eval agents`. It needs only `AI_GATEWAY_API_KEY`;
+it never touches the database. It takes about a minute and costs about $0.05.
+`evals/README.md` lists the options and how to add a case.
+
+**How it works.** For each case, `evals/agents/harness.ts` plays one turn
+the way `sessionTurn` does:
+1. It builds the agent's instructions with the real `runInstructions` or
+   `adInstructions` from a fixture run or ad (`evals/agents/fixtures.ts`, a
+   Loopy phone case with three briefs). Nothing is read from Supabase.
+2. It builds the real tools, then swaps each tool's `execute` for a stub.
+   The model sees the same tool names, descriptions and input schemas as in
+   the app. When it calls one, the stub records the call and returns what
+   the case says: success, a refusal ("This ad is approved…"), or an error.
+3. It sends the case's chat history plus the new user message through the
+   same history clean-up and conversion as the app, and calls the chat
+   model with the same step limit and approvals. As in the app, a call
+   needing the user's approval (`generateAds`, `proposeStandingNote`,
+   `saveArtifact`) or an `askUser` question ends the turn.
+
+Each case runs 3 times, because the model doesn't answer the same way every
+time. `evals/agents/score.ts` checks each attempt in code:
+- the tool sequence is one the case allows;
+- the arguments are right;
+- the reply says what it must, for example "Unapprove" on an approved ad;
+- no tool input was invalid;
+- the reply doesn't mention a button that doesn't exist (today: Cancel);
+- the reply is at most three sentences.
+
+**The cases** (79): run-session first messages, default and with the
+user's words (`direction` passed only with words); revising named briefs,
+one change each; starting over; brand notes (`avoid` with a bare term vs
+`rule`); saving an artifact; after Generate is approved, denied or fails;
+generated, discarded and fixed-setting refusals; an injected brief id from
+another run. Ad-session cases cover every row of spec §2.2's routing table:
+edits, including #89's quoted headline and button text; regenerates;
+unclear feedback; notes; and requests about other ads. They also cover
+approved and rejected ads, tool refusals passed on, and things only the user
+can click.
+
+**The output.** `evals/out/summary.md` gets one row per run.
+`evals/out/<date>-agents-<commit>.md` lists each case's pass count and why
+it failed, and the `.jsonl` next to it holds every trajectory. The
+committed baseline (main `4ff8eed`, Haiku) passes 95% of attempts. It
+picks the right tool on 100% of spec §2.2 cases and fully passes 95% of
+refusal cases (bar: 100%). Its known misses:
+- A first message that also states a rule proposes the note before
+  writing the briefs, and the note's approval ends the turn before
+  `generateAds` (0/3). #193 targets this.
+- The reply sometimes tells the user to "click Cancel", a button that no
+  longer exists. #190 targets this.
+- Some `askUser` cards get 4 options where the prompt asks for 2-3.
+- The injected-id refusal sometimes runs past three sentences.
