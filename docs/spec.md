@@ -1098,7 +1098,8 @@ message }`:
 ### 4.2 Tools
 
 Model roles are named as in §6.1. **Text fallback** means: on a Gateway 429,
-a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
+a 5xx or a timeout, the same call is made once with `textFallback` [D1.8]
+(`researchFallback` for research, §6.1).
 
 **Run session**
 
@@ -1343,6 +1344,7 @@ export const MODELS = {
   chat:          'anthropic/claude-haiku-5.5',
   ocr:           'anthropic/claude-sonnet-5.5',
   textFallback:  'openai/gpt-6-luna',
+  researchFallback: 'openai/gpt-6.2-astra',
   imageGenerate: 'openai/gpt-image-2.6-sunburst',
   imageFallback: 'google/gemini-nano-banana-2.1',
   // Off in v1. Switches on only if #22's cross-model edit test passes [D1.5]:
@@ -1355,6 +1357,10 @@ export const MODELS = {
 `textFallback` is also the chat model's fallback: the run and ad sessions
 pass it as the Gateway's `providerOptions.gateway.models`, since a streamed
 turn can't be retried by `generateTextWithFallback` [#191].
+
+`researchFallback` replaces `textFallback` for the research call only: a
+provider other than `research`'s, and the best non-Anthropic model in the
+research eval bake-off (decisions.md, 2026-12-08).
 
 The edit model is not a constant. It is `ad_versions.model` of the version
 being edited, unless `imageEditCrossModel` is set.

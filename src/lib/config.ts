@@ -12,6 +12,8 @@ export const MODELS = {
   chat:          'anthropic/claude-haiku-5.5',
   ocr:           'anthropic/claude-sonnet-5.5',
   textFallback:  'openai/gpt-6-luna',
+  // Research's own fallback: another provider, and the best non-Anthropic kit in the bake-off (decisions.md, 2026-12-08):
+  researchFallback: 'openai/gpt-6.2-astra',
   imageGenerate: 'openai/gpt-image-2.6-sunburst',
   imageFallback: 'google/gemini-nano-banana-2.1',
   // Off in v1. Switches on only if #22's cross-model edit test passes [D1.5]:

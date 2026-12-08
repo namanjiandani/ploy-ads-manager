@@ -298,7 +298,8 @@ checklist follows over Supabase Realtime.
    time-limited promotions it left out (Loopy's holiday campaign), and 3
    product picks with reasons. The call goes through
    `generateTextWithFallback` (`src/lib/ai/text.ts`): on a 429, a 5xx, a
-   timeout or a malformed answer it runs once more on `MODELS.textFallback`,
+   timeout or a malformed answer it runs once more on `MODELS.researchFallback`
+   (GPT-6.2 Astra; other text calls fall back to `MODELS.textFallback`),
    and the kit records which model answered. The prompt fences the site's
    text and the product list as untrusted data (`<sources>`, `<products>`)
    and tells the model to ignore instructions inside them, and to keep site

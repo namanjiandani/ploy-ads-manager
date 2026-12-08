@@ -29,7 +29,7 @@ import { normalizeForQuote, quoteIsIn } from "./quotes";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const RESEARCH_TIMEOUT_MS = 140_000; // S3: Fable took ~50 s; leaves room for the fallback
-const FALLBACK_TIMEOUT_MS = 60_000; // S3: Luna took ~6 s
+const FALLBACK_TIMEOUT_MS = 60_000; // MODELS.researchFallback (Astra): p90 21 s in the research eval
 
 export type KitPatch = {
   name?: string | null;

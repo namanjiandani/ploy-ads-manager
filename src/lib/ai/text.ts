@@ -1,13 +1,18 @@
 // One text-model call with the text fallback (spec §4.2, D1.8): on a Gateway
-// 429, a 5xx or a timeout, the same call is made once with
-// MODELS.textFallback. Every one-shot text call (research, briefs, OCR) goes
+// 429, a 5xx or a timeout, the same call is made once on the role's fallback
+// (MODELS.researchFallback for research, MODELS.textFallback otherwise). Every one-shot text call (research, briefs, OCR) goes
 // through here, so the fallback rule lives in one place.
 import "server-only";
 import { generateText, NoObjectGeneratedError } from "ai";
 import { MODELS } from "@/lib/config";
 import { recordAiCalls, type AiCall, type AiTrace } from "./calls";
 
-type TextRole = Exclude<keyof typeof MODELS, `image${string}` | "textFallback">;
+type TextRole = Exclude<keyof typeof MODELS, `image${string}` | "textFallback" | "researchFallback">;
+
+/** The model a role falls back to: research has its own, the rest share `textFallback`. */
+export function fallbackFor(role: TextRole): string {
+  return role === "research" ? MODELS.researchFallback : MODELS.textFallback;
+}
 
 type CallOptions = Omit<Parameters<typeof generateText>[0], "model" | "abortSignal" | "maxRetries" | "tools">;
 
@@ -37,7 +42,8 @@ export class TextCallError extends Error {
 }
 
 /**
- * `generateText` for a model role, with one fallback attempt.
+ * `generateText` for a model role, with one fallback attempt on
+ * `fallbackFor(role)`.
  *
  * The primary call runs with `maxRetries: 0`: S3 saw the Gateway answer 429
  * "No access to this model at this time" for minutes, so the SDK's quick
@@ -66,6 +72,7 @@ export async function generateTextWithFallback<OUTPUT = string>(
 ): Promise<TextCallResult<OUTPUT>> {
   const attempts: TextAttempt[] = [];
   const primary = modelOverride ?? MODELS[role];
+  const fallbackModel = fallbackFor(role);
   const calls: AiCall[] = [];
   const record = () => trace && recordAiCalls(trace, calls);
 
@@ -107,16 +114,16 @@ export async function generateTextWithFallback<OUTPUT = string>(
       record();
       throw new TextCallError(`${primary} failed: ${describe(error)}`, attempts);
     }
-    console.warn(`[text] ${role}: ${primary} failed (${describe(error)}), trying ${MODELS.textFallback}`);
+    console.warn(`[text] ${role}: ${primary} failed (${describe(error)}), trying ${fallbackModel}`);
   }
 
   try {
-    const result = await attempt(MODELS.textFallback, fallbackTimeoutMs, 1);
+    const result = await attempt(fallbackModel, fallbackTimeoutMs, 1);
     record();
-    return { ...result, model: MODELS.textFallback, attempts };
+    return { ...result, model: fallbackModel, attempts };
   } catch (error) {
     record();
-    throw new TextCallError(`${primary} and ${MODELS.textFallback} both failed: ${describe(error)}`, attempts);
+    throw new TextCallError(`${primary} and ${fallbackModel} both failed: ${describe(error)}`, attempts);
   }
 }
 
