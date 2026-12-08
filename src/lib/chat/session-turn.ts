@@ -16,6 +16,7 @@ import {
   type UIMessage,
 } from "ai";
 import { after } from "next/server";
+import { stepTelemetry } from "@/lib/ai/calls";
 import { MODELS } from "@/lib/config";
 import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
@@ -33,6 +34,8 @@ const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 /** What differs between a run session and an ad session. */
 type Kind = {
   instructions: SystemModelMessage[];
+  /** `ai_calls` trace ids for this chat's model calls (spec §3.2). */
+  trace: Parameters<typeof stepTelemetry>[0];
   /** `source` empty: schemas only, to validate the history. */
   tools: (source?: NoteSource) => ToolSet;
   waitingNotes: Record<string, string>;
@@ -72,6 +75,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     if (!run) return Response.json({ error: "Run not found" }, { status: 404 });
     kind = {
       instructions: runInstructions(run, notes),
+      trace: { skill: "run_agent", brandId: run.brandId, runId, chatId },
       tools: (source) => runTools(supabase, runId, run.brandId, source),
       waitingNotes: RUN_WAITING_NOTES,
       approvals: RUN_APPROVALS,
@@ -85,6 +89,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     if (!ad) return Response.json({ error: "Ad not found" }, { status: 404 });
     kind = {
       instructions: adInstructions(ad, notes),
+      trace: { skill: "ad_agent", brandId: ad.brandId, adId, chatId },
       tools: (source) => adTools(supabase, adId, ad.brandId, source && { ...source, adId }),
       waitingNotes: AD_WAITING_NOTES,
       approvals: AD_APPROVALS,
@@ -119,6 +124,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   const newUserTurn = messages.at(-1)?.role === "user";
   const tools = kind.tools({ userText: lastUser ? userText(lastUser) : null, adId: null });
 
+  const telemetry = stepTelemetry(kind.trace, MODELS.chat);
   const result = streamText({
     model: MODELS.chat,
     instructions: kind.instructions,
@@ -131,10 +137,20 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     // The chat model's fallback (spec §6.1, #191): the Gateway retries the
     // request on MODELS.textFallback when the primary fails before answering.
     providerOptions: { gateway: { models: [MODELS.textFallback] } },
+    ...telemetry,
+    // `step.model` is the model asked for; the Gateway names the one that
+    // answered in `response.modelId`, so ai_calls records the fallback.
+    onStepEnd: (step) =>
+      telemetry.onStepEnd({
+        stepNumber: step.stepNumber,
+        model: { modelId: answeredBy(step.response.modelId) },
+        usage: step.usage,
+        providerMetadata: step.providerMetadata,
+        performance: step.performance,
+      }),
     onFinish: ({ response }) => {
-      if (response.modelId && !MODELS.chat.endsWith(response.modelId.replace(/^.*\//, ""))) {
-        console.warn(`[session] ${MODELS.chat} failed, answered by ${response.modelId}`);
-      }
+      const model = answeredBy(response.modelId);
+      if (model !== MODELS.chat) console.warn(`[session] ${MODELS.chat} failed, answered by ${model}`);
     },
   });
 
@@ -164,4 +180,16 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   const [forClient, forServer] = uiStream.tee();
   after(() => drain(forServer));
   return createUIMessageStreamResponse({ stream: forClient });
+}
+
+/**
+ * The full model id that answered a chat turn. The Gateway reports it
+ * without the provider ("gpt-6-luna"), so it is matched against the chat
+ * model and its fallback; anything else is kept as reported.
+ */
+function answeredBy(reported: string | undefined): string {
+  if (!reported) return MODELS.chat;
+  const tail = reported.replace(/^.*\//, "");
+  for (const id of [MODELS.chat, MODELS.textFallback]) if (id.replace(/^.*\//, "") === tail) return id;
+  return reported;
 }
