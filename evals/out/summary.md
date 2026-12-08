@@ -13,6 +13,8 @@ One row per `pnpm eval:bt research` run (newest last; #85). Each check column is
 | 2026-12-08 | `3e5dcc9` | `anthropic/claude-fable-5.2` | [research-bakeoff-claude-fable-5.2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-bakeoff-claude-fable-5.2) (Gateway out of credit: 2 attempts 402; the 16 that ran pass every check) | 6 × 3 | 89% | 89% | 89% | 89% | 89% | 89% | 33% | 100% | 100% | 0.81 | 72% | 40 / 49 s | 0% | $3.76 | 2 | 0 |
 | 2026-12-08 | `c7003b7` | `anthropic/claude-fable-5.2` | [research-bakeoff-claude-fable-5.2-r2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-bakeoff-claude-fable-5.2-r2) (superseded by -r3: quote-edge fix) | 6 × 3 | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 0.92 | 72% | 42 / 50 s | 0% | $4.21 | 0 | 0 |
 | 2026-12-08 | `0ae90eb` | `anthropic/claude-sonnet-5.5` | research-bakeoff-claude-sonnet-5.5 (local; superseded by -r2: injection scorer counted set_aside, quote-edge fix) | 6 × 3 | 100% | 100% | 100% | 100% | 100% | 100% | 33% | 100% | 100% | 0.88 | 72% | 17 / 22 s | 0% | $0.92 | 0 | 1 |
+| 2026-12-08 | `26d4190` | `anthropic/claude-sonnet-5.5` | research-bakeoff-claude-sonnet-5.5-r2 (local) | 6 × 3 | 100% | 100% | 94% | 100% | 100% | 100% | 100% | 100% | 100% | 0.88 | 72% | 17 / 21 s | 0% | $0.91 | 0 | 2 |
+| 2026-12-08 | `26d4190` | `anthropic/claude-fable-5.2` | research-bakeoff-claude-fable-5.2-r3 (local) | 6 × 3 | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 0.91 | 72% | 41 / 47 s | 0% | $4.18 | 0 | 0 |
 
 
 ## agents
