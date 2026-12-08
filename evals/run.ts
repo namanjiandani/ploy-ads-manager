@@ -7,12 +7,19 @@
 //   --verbose                          print each trajectory
 // Writes evals/out/<date>-<name>-<sha>.jsonl (one line per attempt) and
 // .md (the report), and appends one row to evals/out/summary.md.
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+//
+// `pnpm eval briefs` (#226) takes `--model briefs=<id>` and `--no-judge`;
+// `pnpm eval briefs-pairwise <old.jsonl> <new.jsonl>` compares two saved runs.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { metrics, runAgents, type Attempt } from "./agents/suite";
+import { loadRun, pairwise, pairwiseReport, tally } from "./briefs/pairwise";
+import { briefReport, summaryRow, SUMMARY_HEADER, SUMMARY_INTRO, SUMMARY_SECTION } from "./briefs/report";
+import { runBriefs } from "./briefs/suite";
 import { gitSha } from "./lib/git";
+import { appendSummaryRow } from "./lib/summary";
 
-const SUITES = ["agents"] as const;
+const SUITES = ["agents", "briefs", "briefs-pairwise"] as const;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -29,6 +36,8 @@ async function main() {
     console.error("AI_GATEWAY_API_KEY is not set (put it in .env.local).");
     process.exit(1);
   }
+  if (name === "briefs") return briefsMain();
+  if (name === "briefs-pairwise") return pairwiseMain();
   const model = (arg("model") ?? process.env.EVAL_MODEL)?.replace(/^chat=/, "");
   const runs = Number(arg("runs") ?? 3);
   const only = arg("only");
@@ -68,14 +77,12 @@ async function main() {
   const base = join(dir, `${date}-${name}-${sha}${only ? `-${only.replace(/[^a-z0-9.-]/gi, "_")}` : ""}`);
   writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
   writeFileSync(`${base}.md`, report(name, attempts, row, promptHashes));
-  const summary = join(dir, "summary.md");
-  if (!existsSync(summary)) {
-    writeFileSync(
-      summary,
-      "# Eval summary\n\nOne row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` is the right-tool rate on spec §2.2 cases; `refusals` the full pass rate on refusal cases; `no missing UI` the share of replies that don't point at UI that doesn't exist; `turn p50 / p90` the latency of one session turn; `cache hit` cached input tokens over all input tokens.\n\n| Date | Commit | Model | Prompt hashes | Cases × runs | Pass | Run session | Ad session | §2.2 route | Refusals | No missing UI | Cost | Time | Turn p50 / p90 | Cache hit |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
-    );
-  }
-  appendFileSync(summary, `| ${row.join(" | ")} |\n`);
+  appendSummaryRow(
+    join(dir, "summary.md"),
+    null,
+    "# Eval summary\n\nOne row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` is the right-tool rate on spec §2.2 cases; `refusals` the full pass rate on refusal cases; `no missing UI` the share of replies that don't point at UI that doesn't exist; `turn p50 / p90` the latency of one session turn; `cache hit` cached input tokens over all input tokens.\n\n| Date | Commit | Model | Prompt hashes | Cases × runs | Pass | Run session | Ad session | §2.2 route | Refusals | No missing UI | Cost | Time | Turn p50 / p90 | Cache hit |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+    `| ${row.join(" | ")} |`,
+  );
   console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
 }
 
@@ -114,6 +121,57 @@ function report(name: string, attempts: Attempt[], row: string[], promptHashes: 
   }
   lines.push("", `Prompt hashes: run \`${promptHashes.run}\`, ad \`${promptHashes.ad}\` (sha256 of each ROLE prompt, first 10 hex).`, "");
   return lines.join("\n");
+}
+
+async function briefsMain() {
+  const model = (arg("model") ?? process.env.EVAL_MODEL)?.replace(/^briefs=/, "");
+  const runs = Number(arg("runs") ?? 3);
+  const only = arg("only");
+  const write = !process.argv.includes("--no-write");
+  const started = Date.now();
+  const { attempts, prompt } = await runBriefs({
+    model,
+    runs,
+    only,
+    concurrency: Number(arg("concurrency") ?? 6),
+    judges: !process.argv.includes("--no-judge"),
+    verbose: process.argv.includes("--verbose"),
+    log: (l) => console.log(l),
+  });
+  const seconds = Math.round((Date.now() - started) / 1000);
+  const sha = gitSha(["src/lib/briefs", "src/lib/ai"]);
+  const date = new Date().toISOString().slice(0, 10);
+  const usedModel = attempts[0]?.model ?? model ?? "?";
+  const scope = only ? `${only} × ${runs}` : `all ${new Set(attempts.map((a) => a.case)).size} × ${runs}`;
+  const row = summaryRow(attempts, { date, sha, model: usedModel, prompt, scope });
+  console.log(
+    `\nPass ${row[5]}, first pass ${row[6]}, copy lint ${row[8]}; direction ${row[12]}, locality ${row[13]}, grounding ${row[14]}, creative ${row[15]}; hold-out ${row[16]}. Mix: ${row[17]}. p50/p90 ${row[18]}, cache ${row[19]}, cost ${row[20]} + judges ${row[21]}, ${seconds}s.`,
+  );
+  if (!write) return;
+  const dir = join(process.cwd(), "evals", "out");
+  mkdirSync(dir, { recursive: true });
+  const suffix = [model ? usedModel.split("/").pop() : null, only ? only.replace(/[^a-z0-9.-]/gi, "_") : null].filter(Boolean).join("-");
+  const base = join(dir, `${date}-briefs-${sha}${suffix ? `-${suffix}` : ""}`);
+  writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
+  writeFileSync(`${base}.md`, briefReport(attempts, row, seconds));
+  appendSummaryRow(join(dir, "summary.md"), SUMMARY_SECTION, `${SUMMARY_SECTION}\n\n${SUMMARY_INTRO}\n\n${SUMMARY_HEADER}\n`, `| ${row.join(" | ")} |`);
+  console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
+}
+
+async function pairwiseMain() {
+  const [oldPath, newPath] = process.argv.slice(3).filter((a) => !a.startsWith("--"));
+  if (!oldPath || !newPath) {
+    console.error("Usage: pnpm eval briefs-pairwise <old.jsonl> <new.jsonl> [--no-write]");
+    process.exit(1);
+  }
+  const { results, cost } = await pairwise(loadRun(oldPath), loadRun(newPath), { concurrency: Number(arg("concurrency") ?? 6), log: (l) => console.log(l) });
+  const t = tally(results);
+  console.log(`\nNew vs old: ${t.win} win / ${t.tie} tie / ${t.loss} loss of ${t.total}. Judge cost $${cost.toFixed(2)}.`);
+  if (process.argv.includes("--no-write")) return;
+  const name = (p: string) => p.split("/").pop()!.replace(/\.jsonl$/, "").replace(/^\d{4}-\d{2}-\d{2}-briefs-/, "");
+  const out = join(process.cwd(), "evals", "out", `${new Date().toISOString().slice(0, 10)}-briefs-pairwise-${name(newPath)}-vs-${name(oldPath)}.md`);
+  writeFileSync(out, pairwiseReport(oldPath, newPath, results, cost));
+  console.log(`Wrote ${out}`);
 }
 
 main().catch((error) => {
