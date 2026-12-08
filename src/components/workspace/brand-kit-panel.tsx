@@ -89,8 +89,9 @@ export function BrandKitPanel({
       brandId={brandId}
       brandName={brandName}
       initial={loaded}
-      onSaved={(summary, kit) => {
-        setLoaded((l) => (l ? { ...l, kit, summary } : l));
+      onSaved={(summary, kit, provenance) => {
+        // The saved provenance too, so the remounted form badges and cites what was saved.
+        setLoaded((l) => (l ? { ...l, kit, summary, provenance } : l));
         onSaved(summary);
         void listOlderKitAds(brandId).then((ids) => setOlderAds(ids.length));
       }}
@@ -109,7 +110,7 @@ function KitForm({
   brandId: string;
   brandName: string;
   initial: { kit: KitDraft; provenance: Provenance; summary: KitSummary };
-  onSaved: (summary: KitSummary, kit: KitDraft) => void;
+  onSaved: (summary: KitSummary, kit: KitDraft, provenance: Provenance) => void;
   after?: ReactNode;
 }) {
   const form = useKitForm(initial.kit, initial.provenance);
@@ -136,7 +137,7 @@ function KitForm({
         error: "We couldn't reach the server. Your edits are still here; try again.",
       }));
       if (!res.ok) return setSaveError(res.error);
-      onSaved(res.summary, kit);
+      onSaved(res.summary, kit, res.provenance);
     });
 
   return (
@@ -184,9 +185,9 @@ function KitForm({
             kit={initial.kit}
             changes={refresh.changes}
             warnings={refresh.warnings}
-            onApplied={(summary, kit) => {
+            onApplied={(summary, kit, provenance) => {
               setRefresh(null);
-              onSaved(summary, kit);
+              onSaved(summary, kit, provenance);
             }}
             onClose={() => setRefresh(null)}
           />
@@ -195,7 +196,7 @@ function KitForm({
         {/* Read-only until Edit: the same fields, disabled (R7 D3). */}
         <fieldset disabled={!editing} className={editing ? undefined : "opacity-90"}>
           <legend className="sr-only">Brand kit fields</legend>
-          <BrandSection brandId={brandId} kit={form.kit} update={form.update} badge={form.badge} errors={form.errors} />
+          <BrandSection brandId={brandId} kit={form.kit} update={form.update} badge={form.badge} cite={form.cite} errors={form.errors} />
         </fieldset>
 
         <NotesList brandId={brandId} heading={<h2 className="font-semibold">Brand notes</h2>} />

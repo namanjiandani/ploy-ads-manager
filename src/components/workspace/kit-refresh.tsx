@@ -5,6 +5,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { saveKit } from "@/app/brands/[brandId]/kit-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import type { Provenance } from "@/lib/brand-kit";
 import type { KitSummary } from "@/lib/kit-summary";
 import type { RefreshChange, RefreshField } from "@/lib/research/refresh";
 import type { KitDraft } from "@/lib/setup/types";
@@ -40,7 +41,7 @@ export function KitRefreshDiff({
   kit: KitDraft;
   changes: RefreshChange[];
   warnings: string[];
-  onApplied: (summary: KitSummary, kit: KitDraft) => void;
+  onApplied: (summary: KitSummary, kit: KitDraft, provenance: Provenance) => void;
   onClose: () => void;
 }) {
   const [accepted, setAccepted] = useState<Set<RefreshField>>(new Set());
@@ -61,12 +62,13 @@ export function KitRefreshDiff({
       const next = { ...kit };
       for (const c of changes) if (accepted.has(c.field)) (next as Record<string, unknown>)[c.field] = c.proposed;
       const clean = cleanKit(next);
-      const res = await saveKit({ brandId, kit: clean, edited: [], refreshed: [...accepted] }).catch(() => ({
+      const cites = Object.fromEntries(changes.filter((c) => accepted.has(c.field) && c.cite).map((c) => [c.field, c.cite]));
+      const res = await saveKit({ brandId, kit: clean, edited: [], refreshed: [...accepted], cites }).catch(() => ({
         ok: false as const,
         error: "We couldn't reach the server. Try again.",
       }));
       if (!res.ok) return setError(res.error);
-      onApplied(res.summary, clean);
+      onApplied(res.summary, clean, res.provenance);
     });
 
   return (

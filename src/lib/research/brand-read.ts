@@ -6,7 +6,9 @@ import "server-only";
 import { Output } from "ai";
 import { generateTextWithFallback, TextCallError } from "@/lib/ai/text";
 import type {
+  CitedField,
   KitAudience,
+  KitCite,
   KitColors,
   KitFonts,
   KitLogo,
@@ -39,6 +41,8 @@ export type KitPatch = {
   imagery_style?: string | null;
   default_cta?: string | null;
   set_aside?: SetAsideItem[];
+  /** The site quote behind each cited field, kept in its provenance. */
+  cites?: Partial<Record<CitedField, KitCite>>;
 };
 
 export type BrandLook = {
@@ -83,6 +87,8 @@ export type BrandVoice =
       /** The model's fields after code checks (quotes found in the merchant's own text, lengths). */
       inferred: Pick<KitPatch, "one_liner" | "proof_points" | "audience" | "voice" | "imagery_style" | "default_cta">;
       setAside: SetAsideItem[];
+      /** The one-liner's and audience's quotes, when found in the merchant's text. */
+      cites: Partial<Record<CitedField, KitCite>>;
       /** P1… ids in the prompt → product rows, for the suggested products. */
       byShortId: Map<string, CandidateProduct>;
       candidates: CandidateProduct[];
@@ -162,7 +168,11 @@ export async function inferBrandVoice(
 
   const quotable = quotableText(sources).map((q) => ({ ...q, norm: normalizeForQuote(q.text) }));
   const sourceUrl = (quote: string) => {
-    const hit = quotable.find((q) => quoteIsIn(quote, q.norm));
+    // Prefer the homepage's visible text: a quote there can be shown on the
+    // page itself. Description text no page shows cites the store description.
+    const hit =
+      quotable.find((q) => q.url === "homepage" && quoteIsIn(quote, q.norm)) ??
+      quotable.find((q) => quoteIsIn(quote, q.norm));
     if (!hit) return null;
     return hit.url === "meta" ? `${input.storeUrl}/meta.json` : input.storeUrl;
   };
@@ -174,6 +184,17 @@ export async function inferBrandVoice(
   const dropped = output.proof_points.length - proofPoints.length + (output.voice.sample_lines.length - sampleLines.length);
   if (dropped) console.info(`[research] dropped ${dropped} unquoted proof points / sample lines`);
 
+  // The one-liner and audience are written, not quoted, so their quote is
+  // provenance only: a missing or unmatched one drops the citation, not the field.
+  const cites: Partial<Record<CitedField, KitCite>> = {};
+  const cite = (field: CitedField, quote: string) => {
+    const url = sourceUrl(quote);
+    if (url) cites[field] = { quote: quote.trim(), url };
+  };
+  cite("one_liner", output.one_liner_source_quote);
+  cite("audience", output.audience.source_quote);
+  const audience = { summary: output.audience.summary, segments: output.audience.segments };
+
   const cta = output.default_cta.trim();
   return {
     ok: true,
@@ -182,13 +203,14 @@ export async function inferBrandVoice(
     inferred: {
       one_liner: clip(output.one_liner.trim(), LIMITS.oneLinerMaxChars) || null,
       proof_points: proofPoints,
-      audience: output.audience.summary ? (output.audience satisfies KitAudience) : null,
+      audience: audience.summary ? (audience satisfies KitAudience) : null,
       voice: { adjectives: output.voice.adjectives, sample_lines: sampleLines, avoid: input.avoid } satisfies KitVoice,
       imagery_style: output.imagery_style.trim() || null,
       default_cta:
         cta && cta.length <= LIMITS.ctaMaxChars && cta.split(/\s+/).length <= LIMITS.ctaMaxWords ? cta : null,
     },
     setAside: output.set_aside.filter((s) => s.text.trim()),
+    cites,
     byShortId,
     candidates,
   };

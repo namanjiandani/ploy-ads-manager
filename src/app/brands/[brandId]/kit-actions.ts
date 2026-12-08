@@ -42,7 +42,9 @@ export async function loadKit(
  * with an older kit (R7 D4). A draft kit is approved only by the setup
  * screen's Confirm.
  */
-export async function saveKit(raw: SaveKitInput): Promise<{ ok: true; summary: KitSummary } | Fail> {
+export async function saveKit(
+  raw: SaveKitInput,
+): Promise<{ ok: true; summary: KitSummary; provenance: Provenance } | Fail> {
   const parsed = SaveKitInput.safeParse(raw);
   if (!parsed.success) {
     console.error("[kit] invalid save input", parsed.error.issues);
@@ -66,9 +68,10 @@ export async function saveKit(raw: SaveKitInput): Promise<{ ok: true; summary: K
   }
 
   const now = new Date().toISOString();
+  const update = kitUpdate(input.kit, provenance, input.edited, now, input.refreshed, input.cites);
   const { data, error } = await supabase
     .from("brand_kits")
-    .update({ ...kitUpdate(input.kit, provenance, input.edited, now, input.refreshed), kit_updated_at: now })
+    .update({ ...update, kit_updated_at: now })
     .eq("brand_id", input.brandId)
     .select(KIT_SUMMARY_COLUMNS)
     .single();
@@ -76,7 +79,7 @@ export async function saveKit(raw: SaveKitInput): Promise<{ ok: true; summary: K
     console.error("[kit] save failed", error);
     return { ok: false, error: "We couldn't save the brand kit. Your edits are still here; try again." };
   }
-  return { ok: true, summary: kitSummaryFrom(data) };
+  return { ok: true, summary: kitSummaryFrom(data), provenance: update.provenance as Provenance };
 }
 
 /**

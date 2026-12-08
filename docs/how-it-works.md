@@ -282,14 +282,21 @@ checklist follows over Supabase Realtime.
    `generateTextWithFallback` (`src/lib/ai/text.ts`): on a 429, a 5xx, a
    timeout or a malformed answer it runs once more on `MODELS.textFallback`,
    and the kit records which model answered. Code then drops any proof point
-   or voice line whose quote isn't in the merchant's own text.
+   or voice line whose quote isn't in the merchant's own text. The one-liner
+   and audience also come with a quote each (the text they're mostly based
+   on); code checks those the same way, but an unmatched one only loses its
+   citation, not the field. A match in the homepage's visible text wins over
+   one in the store description, because the user can open the homepage and
+   see it. The homepage's title and meta description count as description:
+   no page shows them, so a link there would open the page at the top.
 5. **Picking products**: the model's picks are matched to real product rows;
    if it named fewer than 3 (`LIMITS.suggestedProducts`) usable
    ones, code fills in from the top of the
    ranked list with a plain reason ("On sale: $27.99 (was $39.99)").
 6. **Save**: the kit goes into `brand_kits` with provenance per field
    (`scraped`, `inferred` or `missing`; a field the user edited is never
-   overwritten). The picks, the model's raw answer and the step times go into
+   overwritten). The one-liner's and audience's provenance also hold their
+   checked quote and page (`quote`, `url`). The picks, the model's raw answer and the step times go into
    `brand_kits.sources`. The brand becomes `needs_confirmation`.
 
 **When things fail.** If both models fail, the Brand voice row shows "We
@@ -326,7 +333,13 @@ saved kit, its provenance and research's set-aside items. The screen has:
   plus hex), fonts (read-only), one-liner (max 120), audience (summary and
   segment chips), voice (3 adjectives, quoted sample lines), imagery style,
   default CTA (max 20), proof points (max 5, with a link to their source) and
-  words to avoid. Each field has a badge from its provenance: Scraped,
+  words to avoid. The one-liner and audience have a quote icon by the label
+  that shows research's source quote on hover (`useKitForm.cite`, gone once
+  the field is edited). Proof point links show their quote on hover too. A
+  homepage quote opens the page scrolled to it: `quoteLink` in
+  `lib/brand-kit.ts` adds a URL text fragment (`#:~:text=start,end`, the first
+  and last four words for long quotes). A store-description quote has no
+  page, so its icon only shows the quote. Each field has a badge from its provenance: Scraped,
   Inferred: check this (highlighted), Missing (empty, highlighted) or You
   (after an edit). Editing a field turns its badge to You; the words to avoid
   are always "Asked" and don't change the voice's badge.
@@ -435,7 +448,10 @@ without the catalog, and lets the user pick what to take.
   Accept.
 - **Apply** calls `saveKit` with the accepted fields as `refreshed`. Those get
   provenance `scraped` (name, logo, colours, fonts) or `inferred` (the rest),
-  not `user`, and fonts are written too. `saveKit` refuses a `refreshed` field
+  not `user`, and fonts are written too. A refreshed one-liner or audience
+  keeps its new quote: each change carries its `cite`, and Apply sends the
+  accepted ones as `cites`. `saveKit` returns the saved provenance, so the
+  tab's badges and quotes match what was saved without a reload. `saveKit` refuses a `refreshed` field
   whose saved provenance is `user`, whatever the client sends. The save moves
   `kit_updated_at`, so the older-kit offer follows like any edit.
 - The brand page sets `maxDuration = 300`, since server actions run on that

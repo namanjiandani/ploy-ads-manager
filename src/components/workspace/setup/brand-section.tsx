@@ -1,10 +1,11 @@
 "use client";
 
-import { ExternalLinkIcon, PlusIcon, XIcon } from "lucide-react";
+import { ExternalLinkIcon, PlusIcon, QuoteIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { KitColors, KitField } from "@/lib/brand-kit";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { isPageSource, plainQuote, quoteLink, type CitedField, type KitCite, type KitColors, type KitField } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/limits";
 import type { KitDraft } from "@/lib/setup/types";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export function BrandSection({
   kit,
   update,
   badge,
+  cite,
   errors,
 }: {
   brandId: string;
@@ -35,6 +37,8 @@ export function BrandSection({
   /** Change a field; `markEdited` false for changes that aren't a kit edit (voice.avoid is "Asked"). */
   update: <K extends keyof KitDraft>(field: K, value: KitDraft[K], markEdited?: boolean) => void;
   badge: (field: KitField) => Badge;
+  /** The site quote behind an inferred one-liner or audience, if research found one. */
+  cite?: (field: CitedField) => KitCite | null;
   errors: KitErrors;
 }) {
   const colorsMissing = COLOR_ROLES.some((r) => !kit.colors[r.key]);
@@ -134,6 +138,7 @@ export function BrandSection({
           label="One-liner"
           htmlFor="kit-one-liner"
           badge={badge("one_liner")}
+          source={cite?.("one_liner") && <SourceQuote cite={cite("one_liner")!} />}
           error={errors.one_liner}
           hint={<Counter value={kit.one_liner} max={LIMITS.oneLinerMaxChars} />}
         >
@@ -148,7 +153,12 @@ export function BrandSection({
           />
         </Field>
 
-        <Field label="Audience" htmlFor="kit-audience" badge={badge("audience")}>
+        <Field
+          label="Audience"
+          htmlFor="kit-audience"
+          badge={badge("audience")}
+          source={cite?.("audience") && <SourceQuote cite={cite("audience")!} />}
+        >
           <Textarea
             id="kit-audience"
             rows={2}
@@ -220,7 +230,7 @@ export function BrandSection({
           label="Proof points"
           badge={badge("proof_points")}
           error={errors.proof_points}
-          hint={`Concrete claims only, up to ${LIMITS.proofPointsMax}.`}
+          hint={`Concrete claims from your site that ads can state as fact, up to ${LIMITS.proofPointsMax}. The link opens the line it came from.`}
         >
           {kit.proof_points.length === 0 && <p className="text-sm text-muted-foreground">None found on the site.</p>}
           <ul className="space-y-2">
@@ -238,16 +248,7 @@ export function BrandSection({
                   }
                 />
                 {p.source_url && (
-                  <a
-                    href={p.source_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={`Source: "${p.source_quote}"`}
-                    className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                    aria-label="Open the source"
-                  >
-                    <ExternalLinkIcon className="size-4" />
-                  </a>
+                  <SourceQuote cite={{ quote: p.source_quote, url: p.source_url }} icon="link" />
                 )}
                 <button
                   type="button"
@@ -282,5 +283,42 @@ export function BrandSection({
         </Field>
       </div>
     </div>
+  );
+}
+
+/**
+ * Where an inferred field came from: an icon that shows the site quote on
+ * hover or focus. A quote from a page opens it scrolled to the quote
+ * (`quoteLink`); one from the store description has no page to open.
+ */
+function SourceQuote({ cite, icon = "quote" }: { cite: KitCite; icon?: "quote" | "link" }) {
+  const Icon = icon === "link" ? ExternalLinkIcon : QuoteIcon;
+  const onPage = isPageSource(cite.url);
+  const quote = plainQuote(cite.quote);
+  const className = cn(
+    "shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground",
+    // Beside a label: don't make the label row taller.
+    icon === "quote" && "-my-1.5",
+  );
+  const label = `Source: "${quote}"`;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {onPage ? (
+          <a href={quoteLink(cite.url, cite.quote)} target="_blank" rel="noreferrer" className={className} aria-label={label}>
+            <Icon className="size-4" />
+          </a>
+        ) : (
+          <button type="button" className={cn(className, "cursor-help")} aria-label={label}>
+            <QuoteIcon className="size-4" />
+          </button>
+        )}
+      </TooltipTrigger>
+      <TooltipContent side="top" className="block max-w-72 space-y-1">
+        <span className="block text-background/70">{onPage ? "From your homepage" : "From your store description"}</span>
+        <span className="block italic">&ldquo;{quote}&rdquo;</span>
+        {onPage && <span className="block text-background/70">Click to see it on the page.</span>}
+      </TooltipContent>
+    </Tooltip>
   );
 }

@@ -5,7 +5,7 @@
 // screen (spec §1.4) and the Brand kit tab (spec §1.8, R7 D3), so both badge
 // and validate the kit the same way.
 import { useMemo, useState } from "react";
-import type { KitField, Provenance } from "@/lib/brand-kit";
+import type { CitedField, KitCite, KitField, Provenance } from "@/lib/brand-kit";
 import type { KitDraft } from "@/lib/setup/types";
 import { HEX, type KitErrors } from "./brand-section";
 import type { Badge } from "./fields";
@@ -30,6 +30,13 @@ export function useKitForm(initial: KitDraft, provenance: Provenance) {
     return SCRAPED_FIELDS.includes(field) ? "scraped" : "inferred";
   };
 
+  /** The site quote an inferred field came from, until the user edits it. */
+  const cite = (field: CitedField): KitCite | null => {
+    const p = provenance[field];
+    if (edited.has(field) || p?.source !== "inferred" || !p.quote || !p.url) return null;
+    return { quote: p.quote, url: p.url };
+  };
+
   const errors = useMemo(() => validateKit(kit), [kit]);
   const reset = (next: KitDraft) => {
     setKit(next);
@@ -41,6 +48,7 @@ export function useKitForm(initial: KitDraft, provenance: Provenance) {
     edited,
     update,
     badge,
+    cite,
     errors,
     reset,
     toCheck: KIT_FIELDS.filter((f) => badge(f) === "inferred").length,

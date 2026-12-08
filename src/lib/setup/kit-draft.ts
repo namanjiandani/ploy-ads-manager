@@ -2,7 +2,9 @@
 // Confirm and the Brand kit tab's Save (R7 D3) so both write the kit the
 // same way. No server-only imports: plain mapping.
 import type {
+  CitedField,
   KitAudience,
+  KitCite,
   KitColors,
   KitField,
   KitFonts,
@@ -58,9 +60,13 @@ export function kitUpdate(
   edited: KitField[],
   now: string,
   refreshed: KitField[] = [],
+  cites: Partial<Record<CitedField, KitCite>> = {},
 ): TablesUpdate<"brand_kits"> {
   const next = { ...provenance };
-  for (const field of refreshed) next[field] = { source: SCRAPED.includes(field) ? "scraped" : "inferred", at: now };
+  for (const field of refreshed) {
+    const cite = cites[field as CitedField];
+    next[field] = { source: SCRAPED.includes(field) ? "scraped" : "inferred", ...cite, at: now };
+  }
   for (const field of edited) next[field] = { source: "user", at: now };
   return {
     ...(refreshed.includes("fonts") ? { fonts: kit.fonts as unknown as Json } : {}),

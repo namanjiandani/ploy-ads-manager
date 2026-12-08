@@ -8,7 +8,7 @@
 // is easy to see in review and the files below stay as they are.
 export const PROMPT_VERSIONS = {
   /** src/lib/research/prompt.ts */
-  research: "research@1",
+  research: "research@2",
   /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) */
   briefs: "briefs@1",
   /** src/lib/briefs/rewrite.ts task text, on top of briefs */

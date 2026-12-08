@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkPlusIcon, CheckIcon, ChevronDownIcon } from "lucide-react";
+import { BookmarkPlusIcon, CheckIcon, ChevronDownIcon, InfoIcon } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { createBrandArtifact } from "@/app/brands/[brandId]/artifact-actions";
 import { confirmKit, loadKitScreen } from "@/app/brands/[brandId]/setup-actions";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Spinner } from "@/components/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ARTIFACT_NAME_MAX } from "@/lib/artifacts/schema";
 import type { SetAsideItem } from "@/lib/brand-kit";
 import type { KitScreenData } from "@/lib/setup/types";
@@ -68,7 +69,7 @@ export function KitScreen({ brandId, onConfirmed }: { brandId: string; onConfirm
 }
 
 function KitForm({ data, onConfirmed }: { data: KitScreenData; onConfirmed: () => void }) {
-  const { kit, edited, update, badge, errors, toCheck, missing } = useKitForm(data.kit, data.provenance);
+  const { kit, edited, update, badge, cite, errors, toCheck, missing } = useKitForm(data.kit, data.provenance);
   const [saving, startSaving] = useTransition();
   const [saveError, setSaveError] = useState<string | null>(null);
   const problems = Object.values(errors).filter(Boolean) as string[];
@@ -98,7 +99,7 @@ function KitForm({ data, onConfirmed }: { data: KitScreenData; onConfirmed: () =
         </div>
         <section className="space-y-3">
           <h2 className="font-semibold">Brand</h2>
-          <BrandSection brandId={data.brandId} kit={kit} update={update} badge={badge} errors={errors} />
+          <BrandSection brandId={data.brandId} kit={kit} update={update} badge={badge} cite={cite} errors={errors} />
         </section>
         <SetAsideList brandId={data.brandId} items={data.setAside} />
       </div>
@@ -124,6 +125,33 @@ function KitForm({ data, onConfirmed }: { data: KitScreenData; onConfirmed: () =
 
 const SET_ASIDE_SHOWN = 2;
 
+/** What Save as artifact does, for a user who hasn't met artifacts yet. */
+function SaveAsArtifactInfo() {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          className="-my-1 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="What does Save as artifact do?"
+        >
+          <InfoIcon className="size-3.5" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="top" className="block max-w-72 space-y-1">
+        <span className="block font-medium">Save as artifact</span>
+        <span className="block">
+          Keeps this promotion as a reusable offer, outside your brand kit, so it never leaks into everyday ads.
+        </span>
+        <span className="block text-background/70">
+          When you make ads for a product, pick it under Saved artifacts to run the promotion on just those ads. Find and
+          edit it later in Brand kit → Saved artifacts.
+        </span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
  * "Left out of your brand" (spec §1.4, R10 D5, D7): time-limited promotions
  * research set aside. Each can become a saved artifact with the item as its
@@ -135,7 +163,10 @@ function SetAsideList({ brandId, items }: { brandId: string; items: SetAsideItem
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
       <div className="space-y-1">
-        <h2 className="text-sm font-semibold">Left out of your brand</h2>
+        <div className="flex items-center gap-1">
+          <h2 className="text-sm font-semibold">Left out of your brand</h2>
+          <SaveAsArtifactInfo />
+        </div>
         <p className="text-sm text-muted-foreground">
           These looked time-limited, so we kept them out of the brand profile. Save one as an artifact to use it as the
           offer on any product.

@@ -2,6 +2,7 @@
 // Confirm sends back. Shared by the server actions and the browser, so no
 // server-only imports here.
 import { z } from "zod";
+import { CITED_FIELDS } from "@/lib/brand-kit";
 import type {
   KitAudience,
   KitColors,
@@ -127,6 +128,10 @@ export const SaveKitInput = z.object({
   edited: z.array(z.enum(EDITABLE)),
   /** Fields accepted from Refresh from site (R7 D6): never one the user edited. */
   refreshed: z.array(z.enum(EDITABLE)).default([]),
+  /** The site quotes behind refreshed one-liner / audience, for their provenance. */
+  cites: z
+    .partialRecord(z.enum(CITED_FIELDS), z.object({ quote: z.string().max(2000), url: z.url({ protocol: /^https?$/ }) }))
+    .default({}),
 });
 export type SaveKitInput = z.input<typeof SaveKitInput>;
 
