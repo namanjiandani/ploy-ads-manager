@@ -16,6 +16,7 @@ import {
   type UIMessage,
 } from "ai";
 import { after } from "next/server";
+import { stepTelemetry } from "@/lib/ai/calls";
 import { MODELS } from "@/lib/config";
 import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
@@ -32,6 +33,8 @@ const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 /** What differs between a run session and an ad session. */
 type Kind = {
   instructions: SystemModelMessage[];
+  /** `ai_calls` trace ids for this chat's model calls (spec §3.2). */
+  trace: Parameters<typeof stepTelemetry>[0];
   /** `source` empty: schemas only, to validate the history. */
   tools: (source?: NoteSource) => ToolSet;
   waitingNotes: Record<string, string>;
@@ -69,6 +72,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     if (!run) return Response.json({ error: "Run not found" }, { status: 404 });
     kind = {
       instructions: runInstructions(run, notes),
+      trace: { skill: "run_agent", brandId: run.brandId, runId, chatId },
       tools: (source) => runTools(supabase, runId, run.brandId, source),
       waitingNotes: RUN_WAITING_NOTES,
       approvals: RUN_APPROVALS,
@@ -79,6 +83,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     if (!ad) return Response.json({ error: "Ad not found" }, { status: 404 });
     kind = {
       instructions: adInstructions(ad, notes),
+      trace: { skill: "ad_agent", brandId: ad.brandId, adId, chatId },
       tools: (source) => adTools(supabase, adId, ad.brandId, source && { ...source, adId }),
       waitingNotes: AD_WAITING_NOTES,
       approvals: AD_APPROVALS,
@@ -122,6 +127,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     // Pause 2 and the cards (spec §2.1): signed, so a client can't forge an approval [R4 §5].
     toolApproval: kind.approvals,
     experimental_toolApprovalSecret: approvalSecret(),
+    ...stepTelemetry(kind.trace, MODELS.chat),
   });
 
   // Finish the turn even with no browser attached (multi-select sends N

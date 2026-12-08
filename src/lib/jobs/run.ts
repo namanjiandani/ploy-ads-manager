@@ -8,6 +8,7 @@
 // phase wrote, so each could become a Workflow `'use step'` later (D2.5).
 import "server-only";
 import { randomUUID } from "node:crypto";
+import type { AiTrace } from "@/lib/ai/calls";
 import type { TextAttempt } from "@/lib/ai/text";
 import type { KitColors, KitFonts, KitVoice } from "@/lib/brand-kit";
 import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
@@ -94,6 +95,9 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     await sweepStaleJobs(admin, owner);
     const input = job.input as unknown as JobInput;
     const ctx = await loadJobContext(admin, owner, job.ad_id, input);
+    // ai_calls trace ids for this job's image and OCR calls (spec §3.2).
+    const trace = { ownerId: owner, brandId: ctx.brandId, runId: ctx.runId, adId: job.ad_id, jobId };
+    const imageTrace: AiTrace = { ...trace, skill: job.kind === "edit" ? "image_edit" : "image_generate" };
     const plan = job.kind === "edit" ? await editPlan(admin, owner, job.ad_id, input, ctx) : await generatePlan(ctx);
     attempts.push({ phase: "prepare", ms: Date.now() - t0, ok: true });
     if (!(await beat("generating"))) return;
@@ -101,7 +105,7 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     // --- image, upload, ocr (first try) -----------------------------------
     const expected = { headline: ctx.promptInput.brief.headline, cta: ctx.promptInput.brief.cta };
     const draw = async (note: string | null, models?: ImageModelId[]): Promise<Drawn> => {
-      const image = await drawWithFallback(plan, note, remaining, attempts, models);
+      const image = await drawWithFallback(plan, note, remaining, attempts, imageTrace, models);
       if (!(await beat())) throw new SweptError();
       const versionId = randomUUID();
       const path = `${owner}/${job.ad_id}/${versionId}.png`;
@@ -112,7 +116,7 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const check = async (d: Drawn) => {
       if (!(await beat("checking_text"))) throw new SweptError();
       const t = Date.now();
-      const r = await checkText(d.image.png, expected);
+      const r = await checkText(d.image.png, expected, trace);
       logText(attempts, r.attempts, Date.now() - t, r.ok ? r.result.cost_usd : null, r.ok ? undefined : r.error);
       if (r.ok) attempts.at(-1)!.problems = r.result.problems;
       d.ocr = r.ok ? r.result : null;
@@ -297,6 +301,7 @@ async function drawWithFallback(
   note: string | null,
   remaining: () => number,
   attempts: Attempt[],
+  trace: AiTrace,
   models = plan.models,
 ): Promise<ImageResult> {
   let lastError: ImageCallError | null = null;
@@ -306,7 +311,7 @@ async function drawWithFallback(
       throw new JobFailure(lastError ? messageFor(lastError) : MESSAGES.tooLong);
     }
     try {
-      const image = await callImageModel(model, plan.prompt(model, note), plan.images);
+      const image = await callImageModel(model, plan.prompt(model, note), plan.images, { ...trace, modelRequested: plan.models[0] });
       attempts.push({ phase: "image", model, ms: image.ms, ok: true, warnings: image.warnings.length ? image.warnings : undefined, cost_usd: image.costUsd });
       if (image.warnings.length) console.warn(`[job] ${model} warnings`, image.warnings);
       return image;
@@ -349,6 +354,8 @@ function logText(attempts: Attempt[], text: TextAttempt[], ms: number, cost: num
 type PromptBase = Omit<ImagePromptInput, "size">;
 
 type JobContext = {
+  brandId: string;
+  runId: string | null;
   snapshot: JobInput["brief_snapshot"];
   referenceUrl: string | null;
   currentVersionId: string | null;
@@ -395,6 +402,8 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const voice = (kit?.voice ?? null) as KitVoice | null;
   const p = ad.products;
   return {
+    brandId,
+    runId: ad.run_id,
     snapshot: brief,
     referenceUrl: brief.reference_image_url ?? packshotUrl(p.images),
     currentVersionId: ad.current_version_id,

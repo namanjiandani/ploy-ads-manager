@@ -7,6 +7,7 @@ import "server-only";
 import { Output } from "ai";
 import sharp from "sharp";
 import { z } from "zod";
+import type { AiTrace } from "@/lib/ai/calls";
 import { generateTextWithFallback, TextCallError, type TextAttempt } from "@/lib/ai/text";
 import { SAFE_BAND } from "@/lib/config";
 
@@ -60,7 +61,11 @@ export type OcrOutcome = { ok: true; result: OcrResult; attempts: TextAttempt[] 
  * Reads the image and checks it against the brief. `ok: false` means both
  * OCR models failed: the ad is then shown with "Text not checked".
  */
-export async function checkText(png: Buffer, expected: { headline: string; cta: string }): Promise<OcrOutcome> {
+export async function checkText(
+  png: Buffer,
+  expected: { headline: string; cta: string },
+  trace?: Omit<AiTrace, "skill">,
+): Promise<OcrOutcome> {
   // S2 sent 720x1280 JPEGs: well under the vision model's image limits, and
   // enough for type set at ad sizes.
   const jpg = await sharp(png).resize({ width: 720 }).jpeg({ quality: 90 }).toBuffer();
@@ -80,7 +85,7 @@ export async function checkText(png: Buffer, expected: { headline: string; cta: 
         temperature: 0,
         output: Output.object({ schema: OcrSchema, name: "ocr" }),
       },
-      { timeoutMs: 45_000, fallbackTimeoutMs: 30_000 },
+      { timeoutMs: 45_000, fallbackTimeoutMs: 30_000, trace: trace && { ...trace, skill: "ocr" } },
     );
     return { ok: true, result: compare(r.output, expected, r.model, r.costUsd), attempts: r.attempts };
   } catch (error) {
