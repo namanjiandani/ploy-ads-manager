@@ -226,6 +226,10 @@ export function ProductsTab({
           brandId={brandId}
           productIds={selected}
           onClear={() => setSelected([])}
+          onCreate={(id) => {
+            setSelected([]);
+            onCreate(id);
+          }}
           onStarted={() => {
             setSelected([]);
             void live.reload();
@@ -388,16 +392,22 @@ function Suggested({
   );
 }
 
-/** The multi-select bar (spec §1.4a, R10 D4): one run per product, the same settings. */
+/**
+ * The multi-select bar (spec §1.4a, R10 D4): one run per product, the same
+ * settings. With one product selected it opens that product's Create ad flow
+ * instead, like Suggested to start (the composer has its own artifact picker).
+ */
 function SelectionBar({
   brandId,
   productIds,
   onClear,
+  onCreate,
   onStarted,
 }: {
   brandId: string;
   productIds: string[];
   onClear: () => void;
+  onCreate: (productId: string) => void;
   onStarted: () => void;
 }) {
   const [artifacts, setArtifacts] = useState<Artifact[]>([]);
@@ -405,6 +415,7 @@ function SelectionBar({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const n = productIds.length;
+  const single = n === 1;
 
   useEffect(() => {
     let cancelled = false;
@@ -416,7 +427,8 @@ function SelectionBar({
     };
   }, [brandId]);
 
-  const create = () =>
+  const create = () => {
+    if (single) return onCreate(productIds[0]);
     start(async () => {
       setError(null);
       const res = await startRunsForProducts({
@@ -428,6 +440,7 @@ function SelectionBar({
       for (const run of res.runs) sendFirstMessage(run.chatId);
       onStarted();
     });
+  };
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
@@ -440,7 +453,7 @@ function SelectionBar({
         <button type="button" onClick={onClear} className="text-background/70 underline-offset-2 hover:underline">
           Clear
         </button>
-        {artifacts.length > 0 && (
+        {!single && artifacts.length > 0 && (
           <Select value={artifactId} onValueChange={setArtifactId}>
             <SelectTrigger size="sm" className="h-8 border-0 bg-background/15 text-background" aria-label="Use saved artifact">
               <SelectValue />
@@ -457,7 +470,7 @@ function SelectionBar({
         )}
         <Button size="sm" variant="secondary" onClick={create} disabled={pending}>
           {pending && <Spinner />}
-          Create ads for {n} product{n === 1 ? "" : "s"}
+          {single ? "Create ad" : `Create ads for ${n} products`}
         </Button>
         {error && <span className="w-full text-xs text-red-300">{error}</span>}
       </div>

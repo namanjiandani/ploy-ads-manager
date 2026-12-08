@@ -54,6 +54,11 @@ a hash of each session's ROLE prompt.
 4. `generateText` with `MODELS.chat` (or `--model`), `isStepCount(12)` and
    the session's `toolApproval`. As in the app, a tool that needs the user's
    approval or `askUser` ends the turn.
+5. The same status gate as the app (`prepareStep` with `runGate` / `adGate`
+   from `src/lib/chat/gating.ts`, #193). The fixture's status stands in for
+   the database and moves as the real tools move it: a brief write takes a
+   `briefing` run to `review`, a started edit or regenerate makes the ad
+   `generating`.
 
 The trajectory is every tool call in order (executed, paused on approval,
 client tool, or invalid input) plus the reply text.
