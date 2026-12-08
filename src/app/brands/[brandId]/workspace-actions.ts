@@ -2,9 +2,11 @@
 
 // Reads for the workspace shell (spec §1.1, §3.4). They run as the visitor,
 // so RLS applies.
+import { z } from "zod";
 import type { BrandAd, BrandRun } from "@/lib/brand-live/types";
 import { sweepStaleBriefing } from "@/lib/chat/run-stale";
 import { sweepStaleJobs } from "@/lib/jobs/sweep";
+import { packshotUrl } from "@/lib/products/catalog";
 import { createClient } from "@/lib/supabase/server";
 
 const AD_COLUMNS =
@@ -52,7 +54,7 @@ export async function loadBrandLive(brandId: string): Promise<{ ads: BrandAd[]; 
     supabase.from("ads").select(AD_COLUMNS).eq("brand_id", brandId).order("created_at").order("id").range(0, 4999),
     supabase
       .from("ad_runs")
-      .select("id, product_id, status, artifact_id, created_at")
+      .select("id, product_id, status, artifact_id, created_at, ideas_count")
       .eq("brand_id", brandId)
       .order("created_at")
       .range(0, 4999),
@@ -81,4 +83,27 @@ export async function loadAdsTabNames(brandId: string): Promise<{ products: Reco
     products: Object.fromEntries((products ?? []).map((p) => [p.id, p.title])),
     artifacts: Object.fromEntries((artifacts ?? []).map((a) => [a.id, a.name])),
   };
+}
+
+/** What an In progress row shows beside its state (spec §1.5, §1.9): the run's product and label. */
+export type RunRowInfo = { productId: string; productTitle: string; packshot: string | null; artifactName: string | null; createdAt: string };
+
+/** The In progress rows' product and artifact names, for these runs of the visitor's. */
+export async function loadRunRows(runIds: string[]): Promise<Record<string, RunRowInfo>> {
+  const ids = runIds.filter((id) => z.uuid().safeParse(id).success).slice(0, 200);
+  if (!ids.length) return {};
+  const supabase = await createClient();
+  const { data } = await supabase.from("ad_runs").select("id, created_at, product_id, products(title, images), ad_artifacts(name)").in("id", ids);
+  return Object.fromEntries(
+    (data ?? []).map((r) => [
+      r.id,
+      {
+        productId: r.product_id,
+        productTitle: r.products?.title ?? "",
+        packshot: r.products ? packshotUrl(r.products.images) : null,
+        artifactName: r.ad_artifacts?.name ?? null,
+        createdAt: r.created_at,
+      },
+    ]),
+  );
 }

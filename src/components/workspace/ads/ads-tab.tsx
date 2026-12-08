@@ -1,7 +1,7 @@
 "use client";
 
-// Ads tab (spec §1.9, R10 D1): every ad of the brand, newest first, with
-// status pills, Product / Angle / Artifact menus, Select + Download (.zip)
+// Ads tab (spec §1.9, R10 D1, #211): every ad of the brand, newest first,
+// under In progress (the brand's open runs), with status pills, Product / Angle / Artifact menus, Select + Download (.zip)
 // and Create ad. Cards decide in place; a click opens the drawer over the tab.
 import { CheckIcon, DownloadIcon, PlusIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -13,6 +13,7 @@ import type { BrandAd } from "@/lib/brand-live/types";
 import { ANGLE_LABELS } from "@/lib/briefs/rules";
 import type { AdAngle } from "@/lib/jobs/library-types";
 import { cn } from "@/lib/utils";
+import { InProgress, openRuns } from "../products/in-progress";
 import { EMPTY, matches } from "../products/product-ads";
 import { PickProductSheet } from "../products/pick-product-sheet";
 import { startNextRun } from "../products/next-run";
@@ -40,7 +41,7 @@ export function AdsTab({
   onFilter,
   onOpenAd,
   onCreate,
-  onRunStarted,
+  onOpenRun,
 }: {
   brandId: string;
   /** `?filter`, or null for the default (Approved when anything is approved). */
@@ -50,8 +51,8 @@ export function AdsTab({
   onOpenAd: (adId: string, list: string[]) => void;
   /** A product was picked in the sheet (spec §1.4b). */
   onCreate: (productId: string) => void;
-  /** Make another started a run: its product page shows it. */
-  onRunStarted: (productId: string) => void;
+  /** A run's view, back link "← Ads": Open on an In progress row, or Make another. */
+  onOpenRun: (runId: string) => void;
 }) {
   const live = useBrandLive();
   const [picking, setPicking] = useState(false);
@@ -65,6 +66,8 @@ export function AdsTab({
   const ads = useMemo(() => [...(live.ads ?? [])].reverse(), [live.ads]);
   const artifactOf = useMemo(() => new Map((live.runs ?? []).map((r) => [r.id, r.artifact_id])), [live.runs]);
   const now = useNow(ads.some(isRunning));
+  const inProgress = useMemo(() => openRuns(live.runs, live.ads), [live.runs, live.ads]);
+  const progress = <InProgress rows={inProgress} showProduct max={5} onOpen={onOpenRun} />;
 
   // Names for the cards and menus: read again when a product or artifact shows up that isn't known yet.
   // Keyed on the unknown ids, not a boolean: an ad for another new product
@@ -92,7 +95,12 @@ export function AdsTab({
     const res = await startNextRun({ brandId, productId: ad.product_id, parentRunId: ad.run_id, ads, ideasCount: 1 });
     if (!res.ok) return void toast.error(res.error);
     await live.reload();
-    onRunStarted(ad.product_id);
+    onOpenRun(res.runId);
+  };
+  // The tab stays mounted (hidden) under the run view, so the sheet closes itself.
+  const pick = (productId: string) => {
+    setPicking(false);
+    onCreate(productId);
   };
   const decide = useDecide(live.reload, (ad) => void makeAnother(ad));
 
@@ -127,12 +135,15 @@ export function AdsTab({
 
   if (live.ads && ads.length === 0) {
     return (
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 p-10 text-center">
+      <div className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6">
+        {progress}
+        <div className="flex flex-col items-center gap-4 p-6 text-center">
         <p className="max-w-sm text-sm text-muted-foreground">No ads yet. Pick a product to generate your first set of on-brand ads.</p>
         <Button onClick={() => setPicking(true)}>
           <PlusIcon aria-hidden /> Create ad
         </Button>
-        <PickProductSheet brandId={brandId} open={picking} onOpenChange={setPicking} onPick={onCreate} />
+        </div>
+        <PickProductSheet brandId={brandId} open={picking} onOpenChange={setPicking} onPick={pick} />
       </div>
     );
   }
@@ -166,7 +177,9 @@ export function AdsTab({
           <PlusIcon aria-hidden /> Create ad
         </Button>
       </div>
-      <PickProductSheet brandId={brandId} open={picking} onOpenChange={setPicking} onPick={onCreate} />
+      <PickProductSheet brandId={brandId} open={picking} onOpenChange={setPicking} onPick={pick} />
+
+      {progress}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Status">
