@@ -3,11 +3,11 @@
 // stubs `server-only` and `@/` paths resolve the way `pnpm eval` does.
 export {};
 
-const SUITES = ["agents"] as const;
+const SUITES = ["agents", "research"] as const;
 
 const name = process.argv[2];
 if (!SUITES.includes(name as (typeof SUITES)[number])) {
-  console.error(`Usage: pnpm eval:bt <${SUITES.join("|")}>  (env: EVAL_MODEL, EVAL_EXP, EVAL_RUNS, EVAL_ONLY, EVAL_LOCAL)`);
+  console.error(`Usage: pnpm eval:bt <${SUITES.join("|")}>  (env: EVAL_MODEL, EVAL_EXP, EVAL_RUNS, EVAL_ONLY, EVAL_LOCAL, EVAL_NO_WRITE)`);
   process.exit(1);
 }
 for (const key of ["AI_GATEWAY_API_KEY", ...(process.env.EVAL_LOCAL ? [] : ["BRAINTRUST_API_KEY"])]) {

@@ -4,7 +4,8 @@
 // read the site the same way.
 import "server-only";
 import { Output } from "ai";
-import { generateTextWithFallback, TextCallError } from "@/lib/ai/text";
+import type { AiTrace } from "@/lib/ai/calls";
+import { generateTextWithFallback, TextCallError, type TextAttempt } from "@/lib/ai/text";
 import type {
   CitedField,
   KitAudience,
@@ -16,18 +17,19 @@ import type {
   ProofPoint,
   SetAsideItem,
 } from "@/lib/brand-kit";
-import { scrapeHomepage, type FirecrawlBranding, type HomepageScrape } from "@/lib/firecrawl";
+import { scrapeHomepage, type FirecrawlBranding, type HomepageScrape, type ScrapeResult } from "@/lib/firecrawl";
 import { LIMITS } from "@/lib/limits";
 import type { createClient } from "@/lib/supabase/server";
 import { candidateLine, rankCandidates, type CandidateProduct } from "./candidates";
-import { absoluteHttps, findOgImage, measureCandidates } from "./logo";
+import { absoluteHttps, findOgImage, measureCandidates, probeLogo, type LogoProbe } from "./logo";
+import { colorsFrom, fontsFrom, orderLogoCandidates } from "./look";
 import { quotableText, RESEARCH_INSTRUCTIONS, researchPrompt, ResearchOutput, type ResearchSources } from "./prompt";
 import { normalizeForQuote, quoteIsIn } from "./quotes";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const RESEARCH_TIMEOUT_MS = 140_000; // S3: Fable took ~50 s; leaves room for the fallback
-const FALLBACK_TIMEOUT_MS = 60_000; // S3: Luna took ~6 s
+const FALLBACK_TIMEOUT_MS = 60_000; // MODELS.researchFallback (Astra): p90 21 s in the research eval
 
 export type KitPatch = {
   name?: string | null;
@@ -54,18 +56,29 @@ export type BrandLook = {
   scraped: Pick<KitPatch, "logo" | "colors" | "fonts">;
 };
 
+/** The network calls `readBrandLook` makes. Evals pass frozen ones (#85). */
+export type LookDeps = {
+  scrape: (url: string) => Promise<ScrapeResult>;
+  findOg: (url: string) => Promise<string | null>;
+  probe: (url: string) => Promise<LogoProbe | null>;
+};
+
+const NETWORK: LookDeps = { scrape: scrapeHomepage, findOg: findOgImage, probe: probeLogo };
+
 /** Firecrawl's homepage scrape and the logo candidates, in parallel (30 s each). */
-export async function readBrandLook(storeUrl: string): Promise<BrandLook> {
-  const [scrape, ogFromHtml] = await Promise.all([scrapeHomepage(storeUrl), findOgImage(storeUrl)]);
+export async function readBrandLook(storeUrl: string, deps: LookDeps = NETWORK): Promise<BrandLook> {
+  const [scrape, ogFromHtml] = await Promise.all([deps.scrape(storeUrl), deps.findOg(storeUrl)]);
   const page: HomepageScrape | null = scrape.ok ? scrape.page : null;
   const branding = page?.branding ?? null;
   const headerLogo = branding?.logo ?? branding?.images?.logo ?? null;
   const ogLogo = ogFromHtml ?? branding?.images?.ogImage ?? null;
+  // Header first unless it's a seasonal file; blank images dropped (#223).
   const logoCandidates = await measureCandidates(
-    [
-      ogLogo && { url: absoluteHttps(ogLogo, storeUrl), source: "og" as const },
-      headerLogo && { url: absoluteHttps(headerLogo, storeUrl), source: "header" as const },
-    ].filter((c): c is { url: string; source: "og" | "header" } => !!c && !!c.url),
+    orderLogoCandidates(
+      ogLogo ? absoluteHttps(ogLogo, storeUrl) : null,
+      headerLogo ? absoluteHttps(headerLogo, storeUrl) : null,
+    ),
+    deps.probe,
   );
   return {
     page,
@@ -92,28 +105,19 @@ export type BrandVoice =
       /** P1… ids in the prompt → product rows, for the suggested products. */
       byShortId: Map<string, CandidateProduct>;
       candidates: CandidateProduct[];
+      /** The call that answered: cost, tokens and every attempt (evals log them). */
+      call: { costUsd: number | null; usage: { inputTokens: number; outputTokens: number; cachedInputTokens: number }; attempts: TextAttempt[] };
     }
-  | { ok: false };
+  | { ok: false; error: string; attempts: TextAttempt[] };
 
 /**
- * The research model writes the voice, audience, proof points and picks
- * from the site's text and the ranked catalog. Proof points and sample lines
- * whose quote isn't in the merchant's own text are dropped (S3 method).
+ * The research model's reading of the brand, for a stored brand: loads its
+ * products, then `readBrandVoice`.
  */
 export async function inferBrandVoice(
   supabase: Supabase,
-  input: {
-    brandId: string;
-    storeUrl: string;
-    currency: string | null;
-    storeName: string | null;
-    meta: Record<string, unknown> | null;
-    look: BrandLook;
-    /** The user's avoid list, kept as is. */
-    avoid: string[];
-  },
+  input: Omit<VoiceInput, "products" | "trace"> & { brandId: string },
 ): Promise<BrandVoice> {
-  const { page, branding } = input.look;
   // PostgREST returns at most 1000 rows per request, so page (R9 D9).
   const productRows: CandidateProduct[] = [];
   for (let from = 0; ; from += 1000) {
@@ -126,23 +130,42 @@ export async function inferBrandVoice(
     productRows.push(...((data ?? []) as CandidateProduct[]));
     if (!data || data.length < 1000) break;
   }
-  const candidates = rankCandidates(productRows);
+  return readBrandVoice({ ...input, products: productRows, trace: { skill: "research", brandId: input.brandId } });
+}
+
+export type VoiceInput = {
+  storeUrl: string;
+  currency: string | null;
+  storeName: string | null;
+  meta: Record<string, unknown> | null;
+  look: Pick<BrandLook, "page" | "branding">;
+  /** The user's avoid list, kept as is. */
+  avoid: string[];
+  /** Every product row of the brand; ranked here. */
+  products: CandidateProduct[];
+  trace?: AiTrace;
+  /** Evals only (#85): another model than MODELS.research, and no fallback. */
+  model?: string;
+  fallback?: boolean;
+};
+
+/**
+ * The research model writes the voice, audience, proof points and picks
+ * from the site's text and the ranked catalog. Proof points and sample lines
+ * whose quote isn't in the merchant's own text are dropped (S3 method).
+ * No database: the eval calls exactly this (#85).
+ */
+export async function readBrandVoice(input: VoiceInput): Promise<BrandVoice> {
+  const candidates = rankCandidates(input.products);
   const byShortId = new Map(candidates.map((p, i) => [`P${i + 1}`, p]));
 
-  const sources: ResearchSources = {
-    storeName: input.storeName ?? branding?.brandName ?? null,
-    metaDescription: str(input.meta?.description),
-    homepageTitle: str(page?.metadata.title) ?? str(page?.metadata.ogTitle),
-    homepageDescription: str(page?.metadata.description) ?? str(page?.metadata.ogDescription),
-    homepageMarkdown: page?.markdown ? page.markdown.slice(0, 20_000) : null,
-    scraperExtraction: page?.json ?? null,
-    firecrawlSkipped: !page,
-  };
+  const sources = researchSources(input);
 
   let output: ResearchOutput;
   let model: string;
+  let call: Extract<BrandVoice, { ok: true }>["call"];
   try {
-    const call = await generateTextWithFallback<ResearchOutput>(
+    const result = await generateTextWithFallback<ResearchOutput>(
       "research",
       {
         instructions: RESEARCH_INSTRUCTIONS,
@@ -155,15 +178,18 @@ export async function inferBrandVoice(
       {
         timeoutMs: RESEARCH_TIMEOUT_MS,
         fallbackTimeoutMs: FALLBACK_TIMEOUT_MS,
-        trace: { skill: "research", brandId: input.brandId },
+        trace: input.trace,
+        model: input.model,
+        fallback: input.fallback,
       },
     );
-    output = call.output;
-    model = call.model;
-    console.info("[research] model attempts", JSON.stringify(call.attempts));
+    output = result.output;
+    model = result.model;
+    call = { costUsd: result.costUsd, usage: result.usage, attempts: result.attempts };
+    console.info("[research] model attempts", JSON.stringify(result.attempts));
   } catch (error) {
     console.error("[research] brand voice failed", error instanceof TextCallError ? error.attempts : error);
-    return { ok: false };
+    return { ok: false, error: String(error), attempts: error instanceof TextCallError ? error.attempts : [] };
   }
 
   const quotable = quotableText(sources).map((q) => ({ ...q, norm: normalizeForQuote(q.text) }));
@@ -213,37 +239,26 @@ export async function inferBrandVoice(
     cites,
     byShortId,
     candidates,
+    call,
   };
 }
+
+/** The SOURCES block of the research prompt, from what was read. */
+export function researchSources(input: Pick<VoiceInput, "storeName" | "meta" | "look">): ResearchSources {
+  const { page, branding } = input.look;
+  return {
+    storeName: input.storeName ?? branding?.brandName ?? null,
+    metaDescription: str(input.meta?.description),
+    homepageTitle: str(page?.metadata.title) ?? str(page?.metadata.ogTitle),
+    homepageDescription: str(page?.metadata.description) ?? str(page?.metadata.ogDescription),
+    homepageMarkdown: page?.markdown ? page.markdown.slice(0, 20_000) : null,
+    scraperExtraction: page?.json ?? null,
+    firecrawlSkipped: !page,
+  };
+}
+
 
 // --- mapping ---------------------------------------------------------------
-
-function colorsFrom(b: FirecrawlBranding | null): KitColors | null {
-  const c = b?.colors ?? {};
-  // #abc → #AABBCC: the kit form and the save both take six-digit hex only.
-  const hex = (x: unknown) => {
-    if (typeof x !== "string" || !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(x)) return null;
-    const h = x.length === 4 ? `#${[...x.slice(1)].map((c) => c + c).join("")}` : x;
-    return h.toUpperCase();
-  };
-  const out: KitColors = {
-    primary: hex(c.primary),
-    accent: hex(c.accent) ?? hex(c.secondary),
-    background: hex(c.background),
-    text: hex(c.textPrimary) ?? hex(c.text),
-  };
-  return Object.values(out).some(Boolean) ? out : null;
-}
-
-function fontsFrom(b: FirecrawlBranding | null): KitFonts | null {
-  const byRole = (role: string) => b?.fonts?.find((f) => f.role === role)?.family ?? null;
-  const fam = b?.typography?.fontFamilies ?? {};
-  const out: KitFonts = {
-    heading: byRole("heading") ?? fam.heading ?? null,
-    body: byRole("body") ?? fam.primary ?? fam.body ?? null,
-  };
-  return out.heading || out.body ? out : null;
-}
 
 function clip(s: string, max: number): string {
   if (s.length <= max) return s;

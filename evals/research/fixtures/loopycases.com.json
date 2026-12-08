@@ -1,0 +1,6153 @@
+{
+ "domain": "loopycases.com",
+ "storeUrl": "https://loopycases.com",
+ "currency": "USD",
+ "capturedAt": "2026-12-08T06:12:46.713Z",
+ "brandId": "87511aa3-99da-49fa-b049-3ed54cacd57f",
+ "meta": {
+  "id": 1997596,
+  "url": "https://www.loopycases.com",
+  "city": "Griffith",
+  "name": "Loopy®Cases",
+  "domain": "www.loopycases.com",
+  "country": "US",
+  "currency": "USD",
+  "province": "Indiana",
+  "description": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty!  Tired of dropping your phone?  Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®!  Get in the Loop™ and StoptheDrop® today!",
+  "money_format": "${{amount}}",
+  "myshopify_domain": "loopy-store.myshopify.com",
+  "ships_to_countries": [
+   "AG",
+   "AI",
+   "AM",
+   "AR",
+   "AT",
+   "AU",
+   "AW",
+   "BB",
+   "BE",
+   "BG",
+   "BM",
+   "BS",
+   "BZ",
+   "CA",
+   "CH",
+   "CY",
+   "CZ",
+   "DK",
+   "DO",
+   "EE",
+   "ES",
+   "FI",
+   "FR",
+   "GB",
+   "GD",
+   "GE",
+   "GG",
+   "GL",
+   "GP",
+   "GR",
+   "GT",
+   "HN",
+   "HR",
+   "HT",
+   "HU",
+   "IE",
+   "IM",
+   "IS",
+   "IT",
+   "JE",
+   "JM",
+   "LI",
+   "LT",
+   "LU",
+   "LV",
+   "MC",
+   "MD",
+   "ME",
+   "MK",
+   "MT",
+   "MX",
+   "NI",
+   "NL",
+   "NO",
+   "NZ",
+   "PA",
+   "PH",
+   "PL",
+   "PT",
+   "RE",
+   "RO",
+   "RS",
+   "SE",
+   "SG",
+   "SK",
+   "SM",
+   "SV",
+   "TC",
+   "TV",
+   "US",
+   "VA",
+   "VG"
+  ],
+  "published_products_count": 238,
+  "published_collections_count": 56,
+  "offers_shop_pay_installments": true,
+  "shopify_pay_enabled_card_brands": [
+   "visa",
+   "master",
+   "american_express",
+   "discover",
+   "diners_club"
+  ]
+ },
+ "branding": {
+  "logo": "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896",
+  "fonts": [
+   {
+    "role": "body",
+    "family": "Roboto"
+   },
+   {
+    "role": "heading",
+    "family": "Exo2"
+   }
+  ],
+  "colors": {
+   "link": "#8FE8B3",
+   "accent": "#8FE8B3",
+   "primary": "#8FE8B3",
+   "background": "#FFFFFF",
+   "textPrimary": "#000000"
+  },
+  "images": {
+   "logo": "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896",
+   "favicon": "https://www.loopycases.com/cdn/shop/files/favicon_small_green_2024.png?crop=center&height=32&v=1721160913&width=32",
+   "logoAlt": "Go to the homepage",
+   "ogImage": "http://www.loopycases.com/cdn/shop/files/shopify_logo_dark_45b7479c-726f-4557-96ed-6360d61e0744.png?v=1704216422",
+   "logoHref": "/"
+  },
+  "spacing": {
+   "baseUnit": 4,
+   "borderRadius": "6px"
+  },
+  "brandName": "Loopy®Cases",
+  "components": {
+   "input": {
+    "shadow": "none",
+    "textColor": "#000000",
+    "background": "#FFFFFF",
+    "borderColor": "#9F9F9F",
+    "borderRadius": "300px",
+    "borderRadiusCorners": {
+     "topLeft": "300px",
+     "topRight": "300px",
+     "bottomLeft": "300px",
+     "bottomRight": "300px"
+    }
+   },
+   "buttonPrimary": {
+    "shadow": "none",
+    "textColor": "#2C2B23",
+    "background": "#8FE8B3",
+    "borderColor": "#8FE8B3",
+    "borderRadius": "300px",
+    "borderRadiusCorners": {
+     "topLeft": "300px",
+     "topRight": "300px",
+     "bottomLeft": "300px",
+     "bottomRight": "300px"
+    }
+   },
+   "buttonSecondary": {
+    "shadow": "none",
+    "textColor": "#000000",
+    "background": "#000000",
+    "borderRadius": "0px",
+    "borderRadiusCorners": {
+     "topLeft": "0px",
+     "topRight": "0px",
+     "bottomLeft": "0px",
+     "bottomRight": "0px"
+    }
+   }
+  },
+  "confidence": {
+   "colors": 0.8966666666666666,
+   "buttons": 0.94,
+   "overall": 0.9183333333333332
+  },
+  "typography": {
+   "fontSizes": {
+    "h1": "50px",
+    "h2": "32px",
+    "body": "32px"
+   },
+   "fontStacks": {
+    "body": [
+     "Roboto",
+     "sans-serif",
+     "ui-sans-serif",
+     "system-ui",
+     "-apple-system",
+     "Segoe UI",
+     "Ubuntu",
+     "Cantarell",
+     "Noto Sans",
+     "BlinkMacSystemFont",
+     "Helvetica Neue",
+     "Arial",
+     "Apple Color Emoji",
+     "Segoe UI Emoji",
+     "Segoe UI Symbol",
+     "Noto Color Emoji"
+    ],
+    "heading": [
+     "Exo2",
+     "ui-sans-serif",
+     "system-ui",
+     "-apple-system",
+     "Segoe UI",
+     "Roboto",
+     "Ubuntu",
+     "Cantarell",
+     "Noto Sans",
+     "sans-serif",
+     "BlinkMacSystemFont",
+     "Helvetica Neue",
+     "Arial",
+     "Apple Color Emoji",
+     "Segoe UI Emoji",
+     "Segoe UI Symbol",
+     "Noto Color Emoji"
+    ],
+    "paragraph": [
+     "Roboto",
+     "sans-serif",
+     "ui-sans-serif",
+     "system-ui",
+     "-apple-system",
+     "Segoe UI",
+     "Ubuntu",
+     "Cantarell",
+     "Noto Sans",
+     "BlinkMacSystemFont",
+     "Helvetica Neue",
+     "Arial",
+     "Apple Color Emoji",
+     "Segoe UI Emoji",
+     "Segoe UI Symbol",
+     "Noto Color Emoji"
+    ]
+   },
+   "fontFamilies": {
+    "heading": "Exo2",
+    "primary": "Roboto"
+   }
+  },
+  "colorScheme": "light",
+  "personality": {
+   "tone": "playful",
+   "energy": "medium",
+   "targetAudience": "shoppers"
+  },
+  "designSystem": {
+   "framework": "tailwind",
+   "componentLibrary": ""
+  }
+ },
+ "json": {
+  "taglines": [
+   "Shop with Purpose",
+   "StoptheDrop®",
+   "Gift a Loopy, help give a toy."
+  ],
+  "proofPoints": [
+   "Over 70,000 5-star reviews",
+   "30-day risk-free trial",
+   "Lifetime Loopy Guarantee",
+   "Worldwide shipping availability"
+  ],
+  "voiceAndTone": "Friendly and supportive; Example: 'Help us spread the holiday magic! ♥️'",
+  "targetAudience": "Stylish individuals who prioritize functionality and safety for their phones while also valuing charitable giving.",
+  "valueProposition": "Loopy Cases combines style and function to prevent phone drops while helping to raise money for charitable initiatives."
+ },
+ "homepage": {
+  "url": "https://loopycases.com",
+  "markdown": "[Skip to content](https://www.loopycases.com/#MainContent)\n\n![](https://www.loopycases.com/cdn/shop/files/holiday-deals-slider.jpg?v=1796246929&width=3840)\n\n### Limited-time Holiday Deals are here! 🎁 🛍️ ☃️\n\n[See the Deals](https://www.loopycases.com/pages/holiday-deals-2026)\n\n![](https://www.loopycases.com/cdn/shop/files/giving-tuesday-banner-mobile.jpg?v=1796098016&width=3840)\n\n**Shop with Purpose** 🎁\n\nFrom December 1- 16, we’re donating a portion of all sales to Marine Toys for Tots, **with a goal of raising $20,000**.\n\nTogether, we can help put a brand-new toy under the tree for roughly **2,500 children** this Christmas.\n\nShop your favorites and help us spread the holiday magic! ♥️\n\nGift a Loopy, help give a toy. Help support **Toys for Tots** now through Dec. 16. Our limited-time Holiday Deals help give back _**and**_ save!\n\n[See the Deals](https://www.loopycases.com/pages/bfcm-2026) [How We Give Back](https://www.loopycases.com/pages/giving-back)\n\n## New Releases & Restocks!\n\n[View all](https://www.loopycases.com/collections/newest-releases-restocks)\n\n[Skip new releases & restocks! carousel](https://www.loopycases.com/#FeaturedCollection-template--19750826377399__featured_collection_p6xPzz)\n\n[![A woman holding a Lace Floral Loopy Case.](https://www.loopycases.com/cdn/shop/files/lace-floral-1_f58fefc9-3cc3-4860-9c0f-a7ad5742c24d.jpg?v=1794519354&width=720)![A woman holding a Lace Floral Loopy Case.](https://www.loopycases.com/cdn/shop/files/lace-3.jpg?v=1794548411&width=720)](https://www.loopycases.com/products/lace-floral)\n\nNEW\n\nQuick View\n\n### [Lace Floral](https://www.loopycases.com/products/lace-floral)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A Ruby Ribbons Loopy Case.](https://www.loopycases.com/cdn/shop/files/ribbons-3.jpg?v=1794592458&width=720)![A woman holding a Ruby Ribbons Loopy Case.](https://www.loopycases.com/cdn/shop/files/ruby-2.jpg?v=1794548411&width=720)](https://www.loopycases.com/products/ruby-ribbons)\n\nNEW\n\nQuick View\n\n### [Ruby Ribbons](https://www.loopycases.com/products/ruby-ribbons)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A woman holding a Blonde Tortoise Loopy Case. ](https://www.loopycases.com/cdn/shop/files/blonde-tort-2.jpg?v=1791387807&width=720)![A Blonde Tortoise Loopy Case on a journal. ](https://www.loopycases.com/cdn/shop/files/blonde-tort-1.jpg?v=1791387807&width=720)](https://www.loopycases.com/products/blonde-tortoise)\n\nBEST SELLER\n\nQuick View\n\n### [Blonde Tortoise](https://www.loopycases.com/products/blonde-tortoise)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A woman holding a Brown Croc Loopy Case.](https://www.loopycases.com/cdn/shop/files/brown-croc-1.jpg?v=1794519214&width=720)![A woman holding a Brown Croc Loopy Case.](https://www.loopycases.com/cdn/shop/files/brown-croc-2.jpg?v=1794519214&width=720)](https://www.loopycases.com/products/brown-croc)\n\nNEW\n\nQuick View\n\n### [Brown Croc](https://www.loopycases.com/products/brown-croc)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A woman holding a Cocoa Checkered Loopy Case. ](https://www.loopycases.com/cdn/shop/files/hero-images4_a596a5b5-7a72-4448-9078-8e2d29b9763e.jpg?v=1755882904&width=720)![A woman holding a Cocoa Checkered Loopy Case. ](https://www.loopycases.com/cdn/shop/files/hero-images7_0a12f71e-4ad8-4bc6-b558-f3b3f64d3599.jpg?v=1756478775&width=720)](https://www.loopycases.com/products/cocoa-checkered)\n\nBEST SELLER\n\nQuick View\n\n### [Cocoa Checkered](https://www.loopycases.com/products/cocoa-checkered)\n\nRegular price$39.99\n\nRegular price $39.99\n\n[![A Gingerbread Lane Loopy Case. ](https://www.loopycases.com/cdn/shop/files/gingerbread-1.jpg?v=1793421733&width=720)![A woman holding a Gingerbread Lane Loopy Case. ](https://www.loopycases.com/cdn/shop/files/gingerbread2.jpg?v=1793421733&width=720)](https://www.loopycases.com/products/gingerbread-lane)\n\nNEW\n\nQuick View\n\n### [Gingerbread Lane](https://www.loopycases.com/products/gingerbread-lane)\n\nRegular price$39.99\n\nRegular price $39.99\n\n[![A woman holding a Blue Polka Dots Loopy Case. ](https://www.loopycases.com/cdn/shop/files/hero-images-blue-polka-dot-1.jpg?v=1784235712&width=720)![A woman holding a Blue Polka Dots Loopy Case. ](https://www.loopycases.com/cdn/shop/files/hero-images-blue-polka-dot-3.jpg?v=1784235712&width=720)](https://www.loopycases.com/products/blue-polka-dot)\n\nQuick View\n\n### [Blue Polka Dot](https://www.loopycases.com/products/blue-polka-dot)\n\nRegular price$39.99\n\nRegular price $39.99\n\n[![A woman holding a Teal Wave Loopy Case.](https://www.loopycases.com/cdn/shop/files/teal-wave-1_4ad484f9-437d-4dd0-b722-ee28a6d9b5c8.jpg?v=1796621446&width=720)![A close up of the shimmer detail on a Teal Wave Loopy Case.](https://www.loopycases.com/cdn/shop/files/wave-5.jpg?v=1796621476&width=720)](https://www.loopycases.com/products/teal-wave)\n\nNEW\n\nQuick View\n\n### [Teal Wave](https://www.loopycases.com/products/teal-wave)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A woman holding a Java Dots Loopy Case. ](https://www.loopycases.com/cdn/shop/files/java-2.jpg?v=1791308730&width=720)![A woman holding a Java Dots Loopy Case. ](https://www.loopycases.com/cdn/shop/files/java-3.jpg?v=1791308729&width=720)](https://www.loopycases.com/products/java-dots)\n\nNEW\n\nQuick View\n\n### [Java Dots](https://www.loopycases.com/products/java-dots)\n\nRegular price$39.99\n\nRegular price $39.99\n\n[![A woman holding a Chocolate Tortoise Loopy Case. ](https://www.loopycases.com/cdn/shop/files/tort-hero-4.jpg?v=1789009732&width=720)![A woman holding a Chocolate Tortoise Loopy Case. ](https://www.loopycases.com/cdn/shop/files/tort-hero-1.jpg?v=1789009732&width=720)](https://www.loopycases.com/products/chocolate-tortoise)\n\nQuick View\n\n### [Chocolate Tortoise](https://www.loopycases.com/products/chocolate-tortoise)\n\nRegular price$42.99\n\nRegular price $42.99\n\n## **70,000+ 5-Star Reviews**\n\n![A person holding a Blonde Tortoise Loopy Case,](https://www.loopycases.com/cdn/shop/files/rev-1-1.webp?v=1771848051&width=900)\n\n★★★★★\n\n### By Far My Fav! 🤎 🤍\n\nThis would be my 6th loopy purchase and this has been my favorite by far! Love how comfortable they feel in my hand and the protection they offer. I will always be loyal to Loopy!!\n\nLissette V.\\|Verified buyer\n\n![The iPhone 16 Pro Max Blonde Tortoise Loopy Case.](https://www.loopycases.com/cdn/shop/files/17-6.9-Pro-Blonde-Tortoise_e0576c7e-3e7e-4949-a176-3adaa727aa35.jpg?v=1791390455&width=160)\n\nBlonde Tortoise\n\n[Shop Now](https://www.loopycases.com/products/blonde-tortoise)\n\n![A woman taking a selfie in a mirror in front of a closet filled with clothes, with a Plum Loopy Case.](https://www.loopycases.com/cdn/shop/files/rev-2-1.webp?v=1771848187&width=900)\n\n★★★★★\n\n### Once you go loopy…\n\nYou never go back! This is my 4th loopy case. Been a fan since 2019! Having a loopy case on my phone is a non negotiable. Also, the customer service is unmatched.\n\nKacye L.\\|Verified buyer\n\n![The iPhone 17 Pro Max Dusty Plum Loopy Case.](https://www.loopycases.com/cdn/shop/files/17-6.9-Pro-Dusty-Plum.jpg?v=1761328486&width=160)\n\nDusty Plum\n\n[Shop Now](https://www.loopycases.com/products/dusty-plum)\n\n![A woman taking a selfie in a mirror wearing a red cardigan with pink hearts, holding a Berry Stripes Loopy Case.](https://www.loopycases.com/cdn/shop/files/rev-2.webp?v=1771360532&width=900)\n\n★★★★★\n\n### perfect as always\n\nI love my loopy case! It is so easy to use and CUTE!\n\nKelly F.\\|Verified buyer\n\n![The iPhone 17 Pro Max Berry Stripes Loopy Case.](https://www.loopycases.com/cdn/shop/files/17-6.9-Pro-Berry-Stripes.jpg?v=1767643112&width=160)\n\nBerry Stripes\n\n[Shop Now](https://www.loopycases.com/products/berry-stripes)\n\n![A woman holding a White Opal Shell Loopy Case.](https://www.loopycases.com/cdn/shop/files/rev-6.webp?v=1771361085&width=900)\n\n★★★★★\n\n### Love my loopy!\n\nThe white opal shell goes beautifully with the new blue iPhone 17 Pro Max! The case is thick and durable yet stylish and sooo pretty!\n\nChelsea S.\\|Verified buyer\n\n![The iPhone 17 Pro Max White Opal Shell Loopy Case.](https://www.loopycases.com/cdn/shop/files/17-6.9-Pro-White-Opal-Shell.gif?v=1764361573&width=160)\n\nWhite Opal Shell\n\n[Shop Now](https://www.loopycases.com/products/white-opal-shell)\n\n![A woman taking a selfie in a bathroom mirror with a Tree Camo Loopy Case.](https://www.loopycases.com/cdn/shop/files/rev-1.webp?v=1771360426&width=900)\n\n★★★★★\n\n### Cutest case ever!!\n\nLove this case!\n\nSydney W.\\|Verified buyer\n\n![The iPhone 17 Pro Max Tree Camo Loopy Case.](https://www.loopycases.com/cdn/shop/files/17-6.9-Pro-Tree-Camo.jpg?v=1765419635&width=160)\n\nTree Camo\n\n[Shop Now](https://www.loopycases.com/products/tree-camo)\n\n![A photo of a Galentine's Day Gingham Loopy Case and matching bag on a couch.](https://www.loopycases.com/cdn/shop/files/rev-3.webp?v=1771360685&width=900)\n\n★★★★★\n\n### Love !!\n\nJust in time for Valentine’s month!! I got the matching loop too.\n\nSerina B.\\|Verified buyer\n\n![The iPhone 17 Pro Max Galentine's Gingham Loopy Case.](https://www.loopycases.com/cdn/shop/files/17-6.9-Pro-Galentine_s-Gingham.jpg?v=1767883082&width=160)\n\nGalentine's Gingham\n\n[Shop Now](https://www.loopycases.com/products/galentines-gingham)\n\n![Berry Stripes Loopy Case with a Valentine's Day Super Loop.](https://www.loopycases.com/cdn/shop/files/rev-7.webp?v=1771936686&width=900)\n\n★★★★★\n\n### Red & Pink Stripes!\n\nOmgeee! Love the design, the colors, the glossy finish! Home run!\n\nKimberly B.\\|Verified buyer\n\n![The iPhone 17 Pro Max Berry Stripes Loopy Case.](https://www.loopycases.com/cdn/shop/files/17-6.9-Pro-Berry-Stripes.jpg?v=1767643112&width=160)\n\nBerry Stripes\n\n[Shop Now](https://www.loopycases.com/products/berry-stripes)\n\n* * *\n\n## Popular Categories\n\n[![](https://www.loopycases.com/cdn/shop/files/apple_17b949a7-ca81-4f99-b2d9-8e4a72e2ab77.jpg?v=1717083663&width=750)\\\\\n\\\\\n**Shop All Cases**](https://www.loopycases.com/collections/all-cases) [![](https://www.loopycases.com/cdn/shop/files/loops_bfaf118a-6f6a-4b2e-adfb-b581b197a503.gif?v=1721073194&width=750)\\\\\n\\\\\n**Shop Loops**](https://www.loopycases.com/collections/loops) [![](https://www.loopycases.com/cdn/shop/files/shop-screen-glass.jpg?v=1723566522&width=750)\\\\\n\\\\\n**Shop Tempered Glass**](https://www.loopycases.com/collections/all-tempered-glass/products/tempered-glass) [![](https://www.loopycases.com/cdn/shop/files/camera-TG.jpg?v=1739205943&width=750)\\\\\n\\\\\n**Shop Camera Tempered Glass**](https://www.loopycases.com/collections/camera-tempered-glass) [![](https://www.loopycases.com/cdn/shop/files/watchbands_aec467b6-2df6-4aa7-9ec8-113cb42564b7.jpg?v=1761669897&width=750)\\\\\n\\\\\n**Shop Watch Bands**](https://www.loopycases.com/products/watch-bands) [![](https://www.loopycases.com/cdn/shop/files/hero-images-wristlets-4.jpg?v=1769189576&width=750)\\\\\n\\\\\n**Shop Wristlets**](https://www.loopycases.com/products/wristlets) [![](https://www.loopycases.com/cdn/shop/files/loop-pack-hero-square.jpg?v=1767888710&width=750)\\\\\n\\\\\n**Shop Loop Packs**](https://www.loopycases.com/products/loop-packs) [![](https://www.loopycases.com/cdn/shop/files/cords.jpg?v=1739206133&width=750)\\\\\n\\\\\n**Shop Charging Cables**](https://www.loopycases.com/collections/charging-cables)\n\n### **Our Story**\n\n![A woman holding a Blonde Tortoise Loopy Case with a black backpack.](https://www.loopycases.com/cdn/shop/files/ajp-loopydeserttortoise-39.jpg?v=1775666369&width=3840)\n\n### **Our Story**\n\nLoopy was founded in 2012 by three brothers and their dad with one goal: to build the best product possible to StoptheDrop®️. After our dad cracked his phone by refusing a bulky case, we asked ourselves why drop it in the first place?\n\nBeing family-owned, we’ve spent over a decade obsessed with treating our customers exactly how we’d want to be treated.  We truly hope you love what we’ve made, and with thousands of 5-star reviews that include the word \"love,\" we hope you will too.\n\n[Learn More](https://www.loopycases.com/pages/aboutus)\n\n![A woman holding a Blonde Tortoise Loopy Case with a wristlet, and a hair clip.](https://www.loopycases.com/cdn/shop/files/Collage-tiles-tort.jpg?v=1783697429&width=3840)\n\n## **It's time to StoptheDrop®**\n\nIn the USA, a phone breaks every 2 seconds _(Source: SquareTrade),_ and screen repairs can cost upwards of $200!  With Loopy®, you'll not only StoptheDrop®, but you'll also make your phone far more functional and comfortable to use than you ever imagined.\n\n[Learn More](https://www.loopycases.com/pages/everything-about-loopy)\n\n## **Sooo, what's it like to be in-the-Loop? 🤔**\n\n#### There's a reason why _**over 93%**_ of people in-the-Loop would recommend Loopy to a friend.\n\n![A woman taking a selfie with a dog, using a Midnight Leopard Loopy Case.](https://www.loopycases.com/cdn/shop/files/natural.jpg?v=1674598221&width=3840)\n\n### **No More Drops**\n\n\"I love it. **It's so natural feeling, like it is supposed to be there.** I haven't dropped my phone yet!\" _\\- Kristen F._\n\n[Shop Now](https://www.loopycases.com/collections/all-cases)\n\n![A woman holding a Tortoise Loopy Case and a water bottle.](https://www.loopycases.com/cdn/shop/files/reviews5.png?v=1770142343&width=3840)\n\n### **MultiGrasp®**\n\n\"I don't know how I managed without my Loopy! I tend to try and carry everything at once and always dropped my phone when grabbing it. **I can honestly say I've never dropped my phone in the 4 months I've had my Loopy case.**\" _- Liz W._\n\n[Learn More](https://www.loopycases.com/pages/everything-about-loopy)\n\n![A woman reaching across her phone screen with her thumb, sitting at a table with a coffee cup and sunglasses.](https://www.loopycases.com/cdn/shop/files/reach_bef07c06-7665-48fb-9188-021561cde7e1.jpg?v=1694381713&width=3840)\n\n### **Reach EVERYTHING**\n\n\"It feels so comfortable and secure in my hand, and **it let's me reach parts of the screen I never could before.** Great case!\" _- Colton L._\n\n![A Midnight Leopard Loopy Case with a variety of purple Super Loops laying on top.](https://www.loopycases.com/cdn/shop/files/loops.jpg?v=1675794779&width=3840)\n\n### **Interchangeable Loops**\n\n\"I love how much a simple color change can **change the entire phone case**. ❤️\" \\- _Natasha W._\n\n[Shop Loops](https://www.loopycases.com/collections/loops)\n\n![A Cheetah Loopy Case inside a jean pocket.](https://www.loopycases.com/cdn/shop/files/cheetah--28.jpg?v=1769036638&width=3840)\n\n### **Pocketable**\n\n\"I LOVE IT!! **Love how the loop flattens to fit in my pocket SUPER easily!!**\" _\\- Olivia S._\n\n[Shop Now](https://www.loopycases.com/collections/all-cases)\n\n![Two women taking a selfie with winter hats on inside a car, with a Matte Clear Loopy Case.](https://www.loopycases.com/cdn/shop/files/featuredwide-stopthedrop3.jpg?v=1674595544&width=3840)\n\n## \"I love this case! I'm never going back!\"\n\nFind your perfect Loopy®\n\n[Shop Now](https://www.loopycases.com/collections/all-cases)\n\n![A logo with text 30 day guarantee or your money back](https://www.loopycases.com/cdn/shop/files/30-day.png?v=1761672177&width=750)\n\nRisk-Free 30 Day Trial\n\n![A logo of a shipping truck with fake green flames, representing super fast shipping.](https://www.loopycases.com/cdn/shop/files/fast-ship_f19b7098-495f-409f-bbd6-167401bc094f.png?v=1761672157&width=750)\n\nSuper Fast Shipping\n\n![A logo of the globe with an airplane, representing that Loopy Cases ships worldwide.](https://www.loopycases.com/cdn/shop/files/ship-worldwide.png?v=1770142905&width=750)\n\nWorldwide Shipping\n\n![An infinity logo, representing our lifetime guarantee.](https://www.loopycases.com/cdn/shop/files/guarantee_26d3f55f-c578-4de0-bcf3-d191f287ffa5.png?v=1761672177&width=750)\n\nLifetime Loopy® Guarantee",
+  "metadata": {
+   "title": "LoopyCases® | The Original Finger Grip Case to StoptheDrop® – Loopy®Cases",
+   "description": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty! Tired of dropping your phone? Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®! Get in the Loop™ and StoptheDrop® today!",
+   "ogTitle": "LoopyCases® | The Original Finger Grip Case to StoptheDrop®",
+   "ogDescription": "Trusted since 2012, Loopy® has 70,000+ five star reviews, risk-free returns, and a lifetime warranty! Tired of dropping your phone? Loopy® has a comfy finger loop that prevents drops, increases grip and reach, and can help you grab and go safely by Multigrasping®! Get in the Loop™ and StoptheDrop® today!"
+  }
+ },
+ "ogFromHtml": "https://www.loopycases.com/cdn/shop/files/shopify_logo_dark_45b7479c-726f-4557-96ed-6360d61e0744.png?v=1704216422",
+ "probes": {
+  "https://www.loopycases.com/cdn/shop/files/shopify_logo_dark_45b7479c-726f-4557-96ed-6360d61e0744.png?v=1704216422": {
+   "width": 1000,
+   "height": 200,
+   "blank": false
+  },
+  "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896": {
+   "width": 660,
+   "height": 160,
+   "blank": false
+  }
+ },
+ "products": [
+  {
+   "id": "0055e40f-f3dd-41f2-afef-f4fe3887cd1d",
+   "title": "Gardenia",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:03+00:00"
+  },
+  {
+   "id": "01b3b2b9-4b51-4ac1-9130-a4a2284a42aa",
+   "title": "Sparkle Super Loops",
+   "price": 6.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-15T16:49:31+00:00"
+  },
+  {
+   "id": "029d8775-15d8-4879-b207-7b8c2af13cc5",
+   "title": "Navy",
+   "price": 31.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:10+00:00"
+  },
+  {
+   "id": "030d553d-40c9-4c91-98f3-cadb8fa4d669",
+   "title": "Sparkle Turquoise",
+   "price": 37.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i10 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-13T20:17:17+00:00"
+  },
+  {
+   "id": "03a6b985-e762-4f8b-bc62-42c537ea1bf4",
+   "title": "Clear Pearl Paradise",
+   "price": 39.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:13+00:00"
+  },
+  {
+   "id": "03d31c91-ec42-42d0-a8b4-1fc8824a0f37",
+   "title": "Plaid",
+   "price": 31.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "Contains i12 5.4",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:32+00:00"
+  },
+  {
+   "id": "03e62761-c79e-4df1-b0d8-594e34ebd7d0",
+   "title": "Thin Super Loops",
+   "price": 6.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "LTE",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-02-06T22:01:56+00:00"
+  },
+  {
+   "id": "04791dc3-497e-4001-87d8-aa8300454c19",
+   "title": "Metallic Monstera",
+   "price": 36.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-09T03:00:46+00:00"
+  },
+  {
+   "id": "0622e53e-532e-44e8-b2fa-ee39fc91c471",
+   "title": "Clear Sparkle Silver",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:43+00:00"
+  },
+  {
+   "id": "074cf49f-9ba0-443c-b7e9-52548127ad3f",
+   "title": "Loopy Charging Cables - Type C (1.1m / 3.6ft)",
+   "price": 9.99,
+   "compare_at_price": 19.99,
+   "tags": [
+    "cables"
+   ],
+   "product_type": "Charging Cables",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:54:46+00:00"
+  },
+  {
+   "id": "07e5f788-a645-4c7d-88cb-f84119d857c4",
+   "title": "Picnic Check",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-05-15T03:00:58+00:00"
+  },
+  {
+   "id": "08c68962-9b0f-42b4-adeb-628b9ef716e7",
+   "title": "Cocoa Dots",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-02-13T04:00:14+00:00"
+  },
+  {
+   "id": "09e1158a-1eaa-438d-8ba8-f9fa1f6687b2",
+   "title": "Cheetah",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-01-23T04:00:40+00:00"
+  },
+  {
+   "id": "0b55292f-f137-4595-a4e3-a7e700a8d9e2",
+   "title": "Cosmic Confetti",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-11-25T10:59:47+00:00"
+  },
+  {
+   "id": "0d019c80-2c7a-4a67-b3bb-df6f255ea7fa",
+   "title": "Loopy Apparel",
+   "price": 29.99,
+   "compare_at_price": null,
+   "tags": [
+    "shirt"
+   ],
+   "product_type": "Apparel",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-31T17:55:16+00:00"
+  },
+  {
+   "id": "0ddf6d68-a3a2-4707-9119-02fa08e4c21e",
+   "title": "Hydrangeas",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-27T03:00:44+00:00"
+  },
+  {
+   "id": "0f525937-eef6-4c83-a5e0-72ae3df994d9",
+   "title": "Spearmint Stripes",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-04-10T03:00:13+00:00"
+  },
+  {
+   "id": "1174d602-edf6-4b08-b8f5-2df201523be8",
+   "title": "Boogie Bones",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "limited"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-09-18T03:00:25+00:00"
+  },
+  {
+   "id": "1314d99a-20a6-41e8-8ce1-e5263418fca4",
+   "title": "Sweetheart Sparkle",
+   "price": 33.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:02+00:00"
+  },
+  {
+   "id": "15581645-7ad4-4322-ad9d-e07c51e1e81f",
+   "title": "Sierra Blue",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-02-21T03:58:59+00:00"
+  },
+  {
+   "id": "161f143d-83ed-4753-b90d-69a004911694",
+   "title": "Berry Stripes",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp",
+    "restocked"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-01-09T03:59:36+00:00"
+  },
+  {
+   "id": "1641f5f8-5a95-4716-a2a3-b37cd107beca",
+   "title": "White Shimmer",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "limited",
+    "testpromo"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-11-14T04:00:28+00:00"
+  },
+  {
+   "id": "174f5843-c3cb-4bde-b46a-7f63ec19b484",
+   "title": "Clear Sparkle Pink",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-10-03T03:00:14+00:00"
+  },
+  {
+   "id": "1a30c744-177e-41c0-b2af-7cbfba216ec1",
+   "title": "Cool Gray",
+   "price": 37.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:38+00:00"
+  },
+  {
+   "id": "1aafc98c-130d-4e4f-95c4-e6269d03d18d",
+   "title": "Hot Pink Leopard",
+   "price": 36.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "Contains i13 5.4",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:53+00:00"
+  },
+  {
+   "id": "1bb1c9c5-38bd-4d1d-a8ba-fe9f07e3c390",
+   "title": "Cowgirl Charm",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-05-16T02:59:34+00:00"
+  },
+  {
+   "id": "1c8d422a-3869-4d51-bf1a-9851ed8887b1",
+   "title": "Butterflies",
+   "price": 39.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:26+00:00"
+  },
+  {
+   "id": "1d213525-9a85-4fe3-b7c5-da61e9a7c2ef",
+   "title": "Brown Gingham",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-18T03:00:47+00:00"
+  },
+  {
+   "id": "1d3713c9-4b30-458a-b3a1-bdb5f9fbeae0",
+   "title": "Bandana Blues",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-05-16T02:59:14+00:00"
+  },
+  {
+   "id": "1d5153b2-8420-4aa3-89da-6664a556ab05",
+   "title": "Violet Quartz",
+   "price": 36.99,
+   "compare_at_price": 43.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-13T20:17:52+00:00"
+  },
+  {
+   "id": "1d66e690-db25-4709-bbda-37fb9411f818",
+   "title": "Ruby Ribbons",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-24T11:01:04+00:00"
+  },
+  {
+   "id": "205057e8-77c6-4d76-ad92-b3cd6a59fa98",
+   "title": "Tortoise",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-06-11T15:50:13+00:00"
+  },
+  {
+   "id": "205d5f9b-2169-4bac-b43a-801310c1bd5e",
+   "title": "Lavender Pearl",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-25T03:00:11+00:00"
+  },
+  {
+   "id": "21fce596-e6aa-40e6-9d04-762b18116ca3",
+   "title": "Ocean",
+   "price": 29.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:30+00:00"
+  },
+  {
+   "id": "2208e025-da00-4796-a163-e2ebcf8045e7",
+   "title": "Green Tartan",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-06T04:00:12+00:00"
+  },
+  {
+   "id": "23c5627d-8585-4a03-b306-eef8ec8a7d85",
+   "title": "Carbon",
+   "price": 29.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:28+00:00"
+  },
+  {
+   "id": "24565e94-9ab5-4bae-82e8-afd1fa7e1f44",
+   "title": "Witchy Wonder",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "limited"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-09-18T03:00:41+00:00"
+  },
+  {
+   "id": "25d57669-4663-426c-84aa-d93fba3c0e04",
+   "title": "Freedom Stars",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "limited"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-05-21T03:00:20+00:00"
+  },
+  {
+   "id": "262c4f9a-f671-43da-8b50-76fa68ca26f0",
+   "title": "Blush Checkered",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-04-11T03:00:30+00:00"
+  },
+  {
+   "id": "26b26ec4-232b-4404-bc3b-48239926e60e",
+   "title": "Brown Cow Print",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:35+00:00"
+  },
+  {
+   "id": "282f18fc-63dd-45ea-811e-55b052092353",
+   "title": "White Opal Shell",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:30:01+00:00"
+  },
+  {
+   "id": "2904b8e4-0b34-4c33-a944-1f5bca485834",
+   "title": "Art Print Super Loops",
+   "price": 6.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "halloween",
+    "LTE",
+    "SpecialEdition",
+    "spooky",
+    "super loops",
+    "usa"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-15T16:49:30+00:00"
+  },
+  {
+   "id": "2c623731-0253-4e8a-a354-0b8c4782c75f",
+   "title": "Boo Crew",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "limited",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-08-28T03:01:18+00:00"
+  },
+  {
+   "id": "31cd85b8-71c5-4fec-8a57-82a2ae691a93",
+   "title": "Dusty Plum",
+   "price": 45.99,
+   "compare_at_price": null,
+   "tags": [
+    "Leather-feel-plum"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-10-31T00:59:52+00:00"
+  },
+  {
+   "id": "320c1b8f-6d0e-4444-b6a2-85a0fc17be90",
+   "title": "Zebra",
+   "price": 37.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:28+00:00"
+  },
+  {
+   "id": "32a4ec5f-4c77-434b-9d36-182b09d74583",
+   "title": "Orange Blossom X Amber Massey",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-04-24T03:00:25+00:00"
+  },
+  {
+   "id": "33232283-3de7-45d9-b850-197ad31b5696",
+   "title": "Neon Cyan",
+   "price": 37.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:40+00:00"
+  },
+  {
+   "id": "35f2278c-944e-43a1-8247-4d63dfbd5b4c",
+   "title": "Spring Meadow",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:16+00:00"
+  },
+  {
+   "id": "3774c7af-6649-4541-99d0-974f726bec7d",
+   "title": "Ivy Stripes",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-10-30T03:00:10+00:00"
+  },
+  {
+   "id": "37d60541-6a9b-43f9-bc53-50e754be4b54",
+   "title": "Watch Bands",
+   "price": 32.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "Apple Watch",
+    "Bands",
+    "Watch",
+    "Watch Bands"
+   ],
+   "product_type": "Watch Bands",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-17T14:29:45+00:00"
+  },
+  {
+   "id": "38a3b36a-abc5-4778-ab73-fb9d803dcbb5",
+   "title": "Marble Super Loops",
+   "price": 4.99,
+   "compare_at_price": 6.99,
+   "tags": [
+    "accessories",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-15T16:49:35+00:00"
+  },
+  {
+   "id": "38fb1cd0-c661-4569-bc66-597ed92149e3",
+   "title": "Enchanted Rose",
+   "price": 36.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-01-10T15:50:09+00:00"
+  },
+  {
+   "id": "3ba8be75-ec3c-4537-a3ec-5b637f84316d",
+   "title": "Desert Bliss",
+   "price": 33.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:36+00:00"
+  },
+  {
+   "id": "3cfa5394-ce95-4736-b3a4-049fca0c1c7b",
+   "title": "Apricot Blooms",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-13T03:00:14+00:00"
+  },
+  {
+   "id": "3d1ef717-0ef4-46c2-918a-3e7c335a2655",
+   "title": "Pearl",
+   "price": 31.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 5.4",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:45+00:00"
+  },
+  {
+   "id": "3d5ab4ad-b3e6-4c92-bb78-322df5923972",
+   "title": "Butter Yellow",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-02-27T04:00:11+00:00"
+  },
+  {
+   "id": "3e7d8b39-62da-4377-a37f-0373e5020968",
+   "title": "Pastel Petals",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-03-14T03:01:23+00:00"
+  },
+  {
+   "id": "4250befb-502a-4d32-b6ae-fae9530c7bc0",
+   "title": "Black Bows",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "best seller",
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-26T06:02:29+00:00"
+  },
+  {
+   "id": "429cda73-9b13-44a6-8de1-c294d38843d2",
+   "title": "Black Rose Marble Metallic",
+   "price": 33.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i10 6.1",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-28T16:36:09+00:00"
+  },
+  {
+   "id": "43f70bf7-1c48-4568-ace9-1be3b1dcd654",
+   "title": "Painted Paisley",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-08-08T03:00:29+00:00"
+  },
+  {
+   "id": "472734d5-21a3-446f-9832-0431cbd083f3",
+   "title": "Talavera",
+   "price": 36.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-26T03:01:11+00:00"
+  },
+  {
+   "id": "485b4e78-63df-4b5d-a1b1-3cbe346b8543",
+   "title": "Opal",
+   "price": 31.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-12T16:48:27+00:00"
+  },
+  {
+   "id": "49b3cc0a-7e00-44ee-a220-2df68f191437",
+   "title": "Black Marble",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-28T16:35:47+00:00"
+  },
+  {
+   "id": "4af0ccc6-a541-43c4-bb71-8bde41efe874",
+   "title": "Camo",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:09+00:00"
+  },
+  {
+   "id": "4b3b2a92-6527-4961-8c66-bdf935ac45e9",
+   "title": "Daydream Blur",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-06-19T03:00:32+00:00"
+  },
+  {
+   "id": "4d04a7cc-b64a-4aac-bc86-24bfdfb739c1",
+   "title": "Noir Dots",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-03-28T03:00:09+00:00"
+  },
+  {
+   "id": "4d0ee118-db2d-4174-8591-38a64d992c03",
+   "title": "Smileys",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:52+00:00"
+  },
+  {
+   "id": "4dea12c1-49f8-4b9f-a29f-05004e20815a",
+   "title": "Pink Boots",
+   "price": 33.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:34+00:00"
+  },
+  {
+   "id": "5091c36f-a5a0-4f2c-8183-c212bbe533eb",
+   "title": "Cactus",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-02T17:44:41+00:00"
+  },
+  {
+   "id": "50a49c4c-d315-4435-99e6-4d7039318112",
+   "title": "Blue Gingham",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-27T03:00:13+00:00"
+  },
+  {
+   "id": "52f451a2-eb3a-45d8-965a-4daa1cff22f5",
+   "title": "Be Mine",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-01-10T15:50:05+00:00"
+  },
+  {
+   "id": "52f7c6fc-fb4b-4492-a485-5d19589426c6",
+   "title": "Stealth Black",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 5.4",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:22+00:00"
+  },
+  {
+   "id": "5536e1fa-541b-4520-87ef-3bddf93fcef4",
+   "title": "Peonies",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i12 6.7",
+    "Contains i13 5.4",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:16+00:00"
+  },
+  {
+   "id": "5569ccb0-9b3d-4855-bf4b-9c9e8a1fb78e",
+   "title": "Sparkle Hot Pink",
+   "price": 33.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-12T16:55:20+00:00"
+  },
+  {
+   "id": "56f03f8a-a8db-4586-a7d9-e15977ecca40",
+   "title": "Sherbet Swirl",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-04-10T03:00:31+00:00"
+  },
+  {
+   "id": "57a7b3ac-d6a1-4c1c-b4dd-bd5da480d288",
+   "title": "Groovy Sage Checkered",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i13 5.4",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:17+00:00"
+  },
+  {
+   "id": "5a23c973-a67f-42bd-9bf3-a334b80d121e",
+   "title": "Teakwood",
+   "price": 29.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:29+00:00"
+  },
+  {
+   "id": "5b8ebc74-fc1f-4981-a528-c1ace6af9d24",
+   "title": "Mint Splash",
+   "price": 33.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "last call",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-06T03:00:40+00:00"
+  },
+  {
+   "id": "5c191b0e-5d62-4acf-aa67-1283acfa10b6",
+   "title": "Monstera",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-28T16:37:06+00:00"
+  },
+  {
+   "id": "5c570386-8c60-4480-a587-9c0727c822af",
+   "title": "Gingerbread Lane",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-06T04:00:26+00:00"
+  },
+  {
+   "id": "5cd1480a-c9d0-42a1-b394-6aa589070787",
+   "title": "Glow Super Loops",
+   "price": 6.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:49:34+00:00"
+  },
+  {
+   "id": "5e3802be-f956-4780-8840-23117c61e24b",
+   "title": "Sparkle Black",
+   "price": 35.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:31+00:00"
+  },
+  {
+   "id": "5f3f2b59-2865-4500-9615-1d78d8b2138b",
+   "title": "Turquoise",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-12T16:34:13+00:00"
+  },
+  {
+   "id": "6178d386-291a-420a-b58f-490cc5a757ca",
+   "title": "Daisy Daze",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-07-25T03:00:19+00:00"
+  },
+  {
+   "id": "669a0778-4398-469c-9c56-335c4e0426f9",
+   "title": "Abalone",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:47+00:00"
+  },
+  {
+   "id": "67b9899e-2b4e-479c-8f6f-336f6541264b",
+   "title": "Clear Neon Pink",
+   "price": 36.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:03+00:00"
+  },
+  {
+   "id": "67d6902a-e2e8-403c-9ebf-f5bdec87c13a",
+   "title": "Cow Print",
+   "price": 37.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:09+00:00"
+  },
+  {
+   "id": "68771cd2-d572-47db-a7f2-9a4382235ed8",
+   "title": "Last Call Watch Bands",
+   "price": 12.99,
+   "compare_at_price": 32.99,
+   "tags": [
+    "accessories",
+    "Apple Watch",
+    "Bands",
+    "Watch",
+    "Watch Bands"
+   ],
+   "product_type": "Watch Bands",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2026-12-01T15:47:39+00:00"
+  },
+  {
+   "id": "69581a76-b483-456d-a6fa-214a7160e2e1",
+   "title": "Daisies",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-28T16:36:52+00:00"
+  },
+  {
+   "id": "6986584a-25ba-4982-ad0e-f83f714a31ac",
+   "title": "Chloe Floral",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-08-21T03:00:07+00:00"
+  },
+  {
+   "id": "6a490f9e-8b16-470a-89ab-a1b2100ec0c3",
+   "title": "Limoncello Stripes",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-06-05T03:00:32+00:00"
+  },
+  {
+   "id": "6c007a17-b74c-4aec-b3f6-eed3defc2dc7",
+   "title": "Cocoa Checkered",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "best seller",
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-09-05T03:00:13+00:00"
+  },
+  {
+   "id": "6e5d6590-79a3-4524-aa34-f7f951fcc287",
+   "title": "Terracotta Dreams",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-26T06:02:43+00:00"
+  },
+  {
+   "id": "6ed000c2-66c5-451e-b5ae-59c8e316c342",
+   "title": "Mint Leopard",
+   "price": 38.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "Contains i12 6.7",
+    "Contains i13 5.4",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:08+00:00"
+  },
+  {
+   "id": "6f8cd353-5624-43c5-b101-46ff66f22b9e",
+   "title": "Itsy Bitsy",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "limited",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-08-28T03:00:52+00:00"
+  },
+  {
+   "id": "6fd86e81-2e47-4008-8f4a-ba13e58b2468",
+   "title": "Blossom",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11 6.1",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-28T16:36:34+00:00"
+  },
+  {
+   "id": "6fdfc830-b53f-4901-94fa-48b60ba4ea0c",
+   "title": "Rose Marble Metallic",
+   "price": 37.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-12T16:54:02+00:00"
+  },
+  {
+   "id": "700d70cf-239a-4d9a-8ef1-062f0c34894a",
+   "title": "Merry & Bright",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "limited",
+    "testpromo"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-11-14T04:00:11+00:00"
+  },
+  {
+   "id": "703ab178-b46a-4744-b915-9eddea899509",
+   "title": "Rosewood Meadow",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-09-12T03:00:13+00:00"
+  },
+  {
+   "id": "70877cdf-9364-4963-a21a-c7925ac64f4d",
+   "title": "Solid Camera Tempered Glass",
+   "price": 19.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "camera",
+    "clear",
+    "iPhone",
+    "screen protector",
+    "tempered glass"
+   ],
+   "product_type": "Camera Tempered Glass",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-15T16:56:07+00:00"
+  },
+  {
+   "id": "70f9cba9-c277-4730-bd96-854dfb454314",
+   "title": "Wine Opal Shell",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-11-25T11:00:13+00:00"
+  },
+  {
+   "id": "710b8b17-93be-4727-81db-614660eb8a93",
+   "title": "Denim",
+   "price": 45.99,
+   "compare_at_price": null,
+   "tags": [
+    "Leather-feel-denim"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-10-31T00:59:32+00:00"
+  },
+  {
+   "id": "738e64ee-19b0-45e1-b4dc-99463b5ad080",
+   "title": "Honeybee",
+   "price": 35.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i10 6.1",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-26T03:01:18+00:00"
+  },
+  {
+   "id": "739353fb-ac11-49be-9307-a03598c1dcf1",
+   "title": "Full Coverage Diamond Cut Camera Tempered Glass",
+   "price": 24.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories"
+   ],
+   "product_type": "Camera Tempered Glass",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-12-23T19:22:56+00:00"
+  },
+  {
+   "id": "74d1a526-59c7-48e0-acae-040c47d1fa54",
+   "title": "Pony Up",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-05-16T02:59:52+00:00"
+  },
+  {
+   "id": "757edf69-e252-482a-9613-3d81b4d9fc19",
+   "title": "Wristlets",
+   "price": 25.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories"
+   ],
+   "product_type": "wristlet",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2025-05-21T20:31:37+00:00"
+  },
+  {
+   "id": "76ef97af-ae0f-48b2-8d19-44c01e3237bb",
+   "title": "Sparkle Silver",
+   "price": 33.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:06+00:00"
+  },
+  {
+   "id": "7757d27a-6082-45b9-b4cc-d26d3389f616",
+   "title": "Blonde Tortoise",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "best seller",
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-01-31T04:01:17+00:00"
+  },
+  {
+   "id": "775ae327-db19-4673-a028-5a09b3f4cf75",
+   "title": "Wine",
+   "price": 37.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:21+00:00"
+  },
+  {
+   "id": "776be449-b4a7-4f5d-89b8-63efa6b50afd",
+   "title": "Platinum Sparkle",
+   "price": 37.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-10-18T03:01:03+00:00"
+  },
+  {
+   "id": "786cd188-ab02-49f8-9bc0-62d90254d3dc",
+   "title": "White Ombre",
+   "price": 31.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-12T21:21:00+00:00"
+  },
+  {
+   "id": "7a98b2dc-4dcb-4958-88e4-e6eec4852e36",
+   "title": "Blue Polka Dot",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-07-24T03:00:24+00:00"
+  },
+  {
+   "id": "7ba24eb8-90bf-4ab4-8db9-8e73f9841688",
+   "title": "Pineapple",
+   "price": 33.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 6.7",
+    "Contains i13 5.4",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:18+00:00"
+  },
+  {
+   "id": "7c56f1a5-9bf5-4274-b35b-53215152381b",
+   "title": "Espresso",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-26T06:01:51+00:00"
+  },
+  {
+   "id": "7de64920-a678-43a3-b465-4e0db07958c5",
+   "title": "Blush",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i12 5.4",
+    "Contains i13 6.7",
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:04+00:00"
+  },
+  {
+   "id": "7f61533d-b402-472c-b9ea-9a184a1a8098",
+   "title": "Jasper",
+   "price": 37.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i10 6.1",
+    "Contains i12 5.4",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:05+00:00"
+  },
+  {
+   "id": "7fbddb5d-3042-474e-998b-cb69e30f5852",
+   "title": "Navy Polka Dot",
+   "price": 31.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-12T16:28:35+00:00"
+  },
+  {
+   "id": "8032bf98-6bb5-43bf-b1d3-94b878512949",
+   "title": "Teal Wave",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-24T11:00:48+00:00"
+  },
+  {
+   "id": "8284a24b-0a47-4516-94e8-f1afc3b05f58",
+   "title": "Mocha Dots",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:27+00:00"
+  },
+  {
+   "id": "83054831-b702-4587-be89-904d61401069",
+   "title": "Auburn Daisies",
+   "price": 33.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:51+00:00"
+  },
+  {
+   "id": "840728cd-0da0-4b68-9a6f-2ba0093e20eb",
+   "title": "Emerald Sparkle",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-15T04:00:46+00:00"
+  },
+  {
+   "id": "84187754-43e8-40c2-87de-55feb743847d",
+   "title": "Buttercup Blossom X Krista Horton",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "limited"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-07-11T04:00:11+00:00"
+  },
+  {
+   "id": "846f164c-5548-4095-955a-2438f865dad3",
+   "title": "Lime Ombre",
+   "price": 37.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:40+00:00"
+  },
+  {
+   "id": "85b90eca-7e1e-4102-a997-5797b2a6ad4f",
+   "title": "Pearl Checkered",
+   "price": 39.99,
+   "compare_at_price": 43.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:55+00:00"
+  },
+  {
+   "id": "85cd5248-8df3-491e-b276-c207a37dc488",
+   "title": "Midnight Checkered",
+   "price": 37.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:15+00:00"
+  },
+  {
+   "id": "87bdeab2-4e4f-4ff3-bf7a-ea49b1f199f3",
+   "title": "Cranberry Stripes",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-10-30T03:00:30+00:00"
+  },
+  {
+   "id": "891dd5ce-c0de-4234-aea6-987c70866a99",
+   "title": "Vintage Blooms",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-09-12T03:41:17+00:00"
+  },
+  {
+   "id": "8973b996-2ec2-4af2-addc-0c52543bb8a9",
+   "title": "Neon Magenta",
+   "price": 37.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:41+00:00"
+  },
+  {
+   "id": "8a3047ca-b10a-4110-a697-a954d8563b25",
+   "title": "Sunset",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-28T16:37:29+00:00"
+  },
+  {
+   "id": "8a78c356-f340-46a6-a21e-dada005644a6",
+   "title": "Ice Blue",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-11T03:00:30+00:00"
+  },
+  {
+   "id": "8b0bde2c-7e32-47d9-8b39-fa745aaac450",
+   "title": "Clear Sea Glass Floral",
+   "price": 35.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:24+00:00"
+  },
+  {
+   "id": "8c503bd7-3468-408a-8c11-186e71efb5de",
+   "title": "Saddle Brown",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:49+00:00"
+  },
+  {
+   "id": "8ce32197-bf10-4221-9281-546b9e1e2b72",
+   "title": "Sunset Stripes",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-05-01T03:01:32+00:00"
+  },
+  {
+   "id": "8d537146-bb57-40db-a6ef-9a4cc80c4380",
+   "title": "Pink Lemonade Ombre",
+   "price": 37.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:39+00:00"
+  },
+  {
+   "id": "8ee32645-b40b-4b6a-b718-c2fa7559ac43",
+   "title": "Cappuccino",
+   "price": 45.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-02-13T04:00:17+00:00"
+  },
+  {
+   "id": "8fc13ef6-6d0d-405c-b10e-61e08696847b",
+   "title": "Cherry Cute X Krista Horton",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "limited"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:00+00:00"
+  },
+  {
+   "id": "91a92c9d-89a5-4ec4-be57-5c99f8bd4b32",
+   "title": "Periwinkle",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-12T16:29:51+00:00"
+  },
+  {
+   "id": "93d11c92-0c56-4bda-83ef-ad08a74c6b41",
+   "title": "Last Call Super Loops",
+   "price": 4.99,
+   "compare_at_price": 5.99,
+   "tags": [
+    "accessories",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2026-05-02T16:40:32+00:00"
+  },
+  {
+   "id": "95e9b65f-dc08-400c-8eb8-192ae4bb7d95",
+   "title": "Dark Cherry",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-08-21T03:00:25+00:00"
+  },
+  {
+   "id": "972b2732-4c25-4364-be66-cb57a57f1db8",
+   "title": "Cotton Candy Swirl",
+   "price": 35.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:44+00:00"
+  },
+  {
+   "id": "974b1237-a25f-4aa1-ac85-d48d32393002",
+   "title": "Night Sky",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-25T03:00:29+00:00"
+  },
+  {
+   "id": "9a2b9eac-b04d-4fb7-a464-f4a28440df15",
+   "title": "Snakeskin",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:19+00:00"
+  },
+  {
+   "id": "9a3a1ec7-fbef-4821-b327-e993f84a45e7",
+   "title": "Loopy Green",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:25+00:00"
+  },
+  {
+   "id": "9c10a95b-25d1-4b29-ab47-c4ed5b601450",
+   "title": "Peach Fizz",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-06-19T03:00:12+00:00"
+  },
+  {
+   "id": "9c55ac60-40ac-4a9d-ad46-b6b15fe3890c",
+   "title": "Neon Violet",
+   "price": 37.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:42+00:00"
+  },
+  {
+   "id": "9ce81edf-b9e1-4ab3-bb76-86e30450e7c1",
+   "title": "Translucent Super Loops",
+   "price": 6.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-15T16:49:28+00:00"
+  },
+  {
+   "id": "9ced9704-b6ea-4a4c-9b3c-7710e25eebba",
+   "title": "Champagne Sparkle",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:15+00:00"
+  },
+  {
+   "id": "9e27d80b-683a-45bf-94a7-ad22fe662140",
+   "title": "Lovely Lace",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-05-15T03:00:36+00:00"
+  },
+  {
+   "id": "9ec3184e-536c-4960-a09d-226e4dcba65b",
+   "title": "Sienna Sketches",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-27T03:00:08+00:00"
+  },
+  {
+   "id": "9ee595c0-1540-4745-99fb-05c5ae1b9b3d",
+   "title": "Tropical Hibiscus",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-12-18T19:26:50+00:00"
+  },
+  {
+   "id": "a0007e88-dae1-47da-9d19-5d20f31e0178",
+   "title": "Supernova Shimmer",
+   "price": 39.99,
+   "compare_at_price": 43.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:34+00:00"
+  },
+  {
+   "id": "a06d99eb-c288-40ff-8d5d-1603d8ff800e",
+   "title": "Bubblegum Pink",
+   "price": 33.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:47+00:00"
+  },
+  {
+   "id": "a12d07fc-71ec-441c-8be9-86876f3c39b8",
+   "title": "Blue Willow",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-27T03:00:26+00:00"
+  },
+  {
+   "id": "a37b71c7-4512-4205-b0ef-5a5acefafb0a",
+   "title": "Loopy® E-Gift Card",
+   "price": 25,
+   "compare_at_price": null,
+   "tags": [
+    "card",
+    "cards",
+    "gift",
+    "gift card",
+    "gift cards",
+    "pc-glbe-giftcard"
+   ],
+   "product_type": "Gift Card",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2015-12-01T18:37:00+00:00"
+  },
+  {
+   "id": "a3a019c6-5873-4554-ab90-e1de2eba9be2",
+   "title": "Galentine's Gingham",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-01-09T03:59:55+00:00"
+  },
+  {
+   "id": "a3e603eb-fdce-4e4d-82a7-54f970638128",
+   "title": "Red",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "best seller",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-05-22T00:01:44+00:00"
+  },
+  {
+   "id": "a4dd4ef4-d4e7-4828-bbc6-8561174f0fe1",
+   "title": "Tempered Glass",
+   "price": 19.99,
+   "compare_at_price": null,
+   "tags": [
+    "auto-select:off"
+   ],
+   "product_type": "Screen Tempered Glass",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:56:26+00:00"
+  },
+  {
+   "id": "a5792e83-53cb-4e0c-89c8-687113f21d55",
+   "title": "Green Checkered",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-07-25T03:00:03+00:00"
+  },
+  {
+   "id": "a58366d8-6874-479b-b7d3-af1cbfdd2108",
+   "title": "Periwinkle Leopard",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:07+00:00"
+  },
+  {
+   "id": "a5b67fcc-bff6-40de-a516-4cc97bda000f",
+   "title": "Blue Stripes",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-04-11T03:00:25+00:00"
+  },
+  {
+   "id": "a5b9481d-62ad-428e-8827-518601e4b82a",
+   "title": "Whispering Wildflowers",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-09-12T03:40:59+00:00"
+  },
+  {
+   "id": "aa008d4b-991f-45ef-8ba8-1529ac28a7e9",
+   "title": "Brown Croc",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-24T11:00:30+00:00"
+  },
+  {
+   "id": "ac20148d-f29f-4417-9685-90047020acca",
+   "title": "Solid Super Loops",
+   "price": 5.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-15T16:49:36+00:00"
+  },
+  {
+   "id": "acd4c112-56ab-4141-a42f-fb12974be6e4",
+   "title": "Chocolate Tortoise",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-11T03:00:13+00:00"
+  },
+  {
+   "id": "ad642153-db4d-41d6-a7a9-6ff4380993de",
+   "title": "Aquamarine Dream",
+   "price": 31.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:37+00:00"
+  },
+  {
+   "id": "ad802fe7-e2ae-4cba-8a6c-fdbae050f99d",
+   "title": "Tree Camo",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-12-11T04:00:26+00:00"
+  },
+  {
+   "id": "adcbbc5c-91d9-47ba-be02-41c595b27bf4",
+   "title": "Leopard",
+   "price": 27.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:11+00:00"
+  },
+  {
+   "id": "ae3e69c6-6729-4f06-92d7-c09418bca890",
+   "title": "Black & White Checkered",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 6.7",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:51+00:00"
+  },
+  {
+   "id": "aef4bea3-20b1-4e0d-9bd8-265629a36896",
+   "title": "Tropical Blooms",
+   "price": 29.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:37+00:00"
+  },
+  {
+   "id": "b175c1ca-e113-41f5-9ef6-45f32f0e7472",
+   "title": "Clear Opal",
+   "price": 38.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-12-25T04:01:16+00:00"
+  },
+  {
+   "id": "b18e0833-9e1c-403e-b71c-470af24d47f0",
+   "title": "Close the Loop Label",
+   "price": 5,
+   "compare_at_price": null,
+   "tags": [],
+   "product_type": "label",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2026-04-17T18:04:08+00:00"
+  },
+  {
+   "id": "b241e43a-eaec-492a-bdf5-244a796e5c76",
+   "title": "Floral Burst",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:30:05+00:00"
+  },
+  {
+   "id": "b301857f-191a-4ec6-8df1-39314469abea",
+   "title": "Lilac",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:26+00:00"
+  },
+  {
+   "id": "b5158112-4c8f-4617-95c4-a099ff6cf249",
+   "title": "Lilac Fields",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-07-10T03:00:18+00:00"
+  },
+  {
+   "id": "b52aad6f-42bb-46ce-9568-6009e3613bbf",
+   "title": "Sunflowers",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:20+00:00"
+  },
+  {
+   "id": "b5daf66d-6466-4e80-94d3-3762ed4ef183",
+   "title": "Caramel Checkered",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-07-24T03:00:08+00:00"
+  },
+  {
+   "id": "b6193483-a49d-46e5-ab86-6e3d4fe42a06",
+   "title": "Lucky Girl Club x Krista Horton",
+   "price": 44.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "limited",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-08-07T03:00:05+00:00"
+  },
+  {
+   "id": "b7d1141e-a5c8-4c01-9f2c-cf1fe144b066",
+   "title": "Pink Monstera",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-02T17:44:35+00:00"
+  },
+  {
+   "id": "b84da06e-3316-47d8-ac93-3a865a876926",
+   "title": "Olive",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-12-06T04:00:54+00:00"
+  },
+  {
+   "id": "b86ad5b4-867b-432f-b8c7-0157918bca1a",
+   "title": "Coastal Shells",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "limited"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-05-01T03:02:00+00:00"
+  },
+  {
+   "id": "ba805952-ed13-420f-a25e-9deb0ce23007",
+   "title": "Sunkissed Shores",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-06-05T03:00:16+00:00"
+  },
+  {
+   "id": "baa8e06c-6c66-45d5-b248-1224f9db12ac",
+   "title": "Alpine Green",
+   "price": 45.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-06T04:00:21+00:00"
+  },
+  {
+   "id": "bad0c9a6-f4bf-4898-bf20-99a69a71bf12",
+   "title": "Sandstone",
+   "price": 33.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:54+00:00"
+  },
+  {
+   "id": "bcadbb33-362f-4db7-986e-241459711399",
+   "title": "Desert Metallic",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-01-31T04:02:01+00:00"
+  },
+  {
+   "id": "bd198afa-6f30-4297-bbb7-571b2702421b",
+   "title": "Lavender Sparkle",
+   "price": 37.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-10-18T03:00:44+00:00"
+  },
+  {
+   "id": "bd86b46d-72f7-45ee-af7d-c4269061a9d4",
+   "title": "Blush Moonstone",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-13T03:00:16+00:00"
+  },
+  {
+   "id": "bf5af0d1-c844-4a6b-bda3-c7b8ce7ea4cc",
+   "title": "Aurora Palms",
+   "price": 33.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:08+00:00"
+  },
+  {
+   "id": "bf606252-90b7-49d8-8bb7-9e9380ce3102",
+   "title": "Matcha Green",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-27T03:00:28+00:00"
+  },
+  {
+   "id": "c06c44f1-499a-4a94-b5f1-05da66f12900",
+   "title": "Pink Bows",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-01T03:01:21+00:00"
+  },
+  {
+   "id": "c0a713a4-1dab-462b-a14e-e8abb9a0ead5",
+   "title": "Midnight Hearts",
+   "price": 31.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:24+00:00"
+  },
+  {
+   "id": "c10baf44-4826-4a77-aaf3-ade78a11cbd3",
+   "title": "Loop Packs",
+   "price": 19.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2025-05-13T14:14:24+00:00"
+  },
+  {
+   "id": "c213807d-ce17-4020-ab31-0ce101302b4a",
+   "title": "Limited Super Loops",
+   "price": 5.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2026-05-02T15:42:51+00:00"
+  },
+  {
+   "id": "c37b7e92-b6b2-420d-a013-efb45c2de450",
+   "title": "Diamond Cut Camera Tempered Glass",
+   "price": 21.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "camera",
+    "clear",
+    "iPhone",
+    "screen protector",
+    "tempered glass"
+   ],
+   "product_type": "Camera Tempered Glass",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:55:05+00:00"
+  },
+  {
+   "id": "c41bbbd4-467c-4cde-b9e0-0bc4db8206cf",
+   "title": "Sage",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "last call",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:48+00:00"
+  },
+  {
+   "id": "c5a91932-3f1a-4033-97fc-d140a0c08e1f",
+   "title": "Lemon Grove",
+   "price": 37.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-04-25T03:00:31+00:00"
+  },
+  {
+   "id": "c5ea74f4-04f1-48e1-87b4-ebf1f1e84bb1",
+   "title": "Opal Leopard",
+   "price": 32.99,
+   "compare_at_price": 43.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:33+00:00"
+  },
+  {
+   "id": "c5ee9241-81b7-4069-8ae5-cbe79a36385b",
+   "title": "Frickin' Bats",
+   "price": 36.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-09-27T03:02:45+00:00"
+  },
+  {
+   "id": "c6e5a492-f725-43dc-a9d3-30cc288e68eb",
+   "title": "Fizzy Fun",
+   "price": 37.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-11-25T11:00:06+00:00"
+  },
+  {
+   "id": "c93f1547-2b7f-4b02-9016-b752d45b27dd",
+   "title": "Orange Shimmer",
+   "price": 37.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-12-11T04:00:45+00:00"
+  },
+  {
+   "id": "cce61cf4-bc38-4b2d-8e32-8dffa83cda9b",
+   "title": "Loopy Charging Cables - Lightning to USB-A (1.1m / 3.6ft)",
+   "price": 6.99,
+   "compare_at_price": 19.99,
+   "tags": [
+    "cables",
+    "is-apple"
+   ],
+   "product_type": "Charging Cables",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:54:30+00:00"
+  },
+  {
+   "id": "ceabb1fd-4556-4f60-848e-f34712dbb082",
+   "title": "Terracotta Stripes",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-08-08T03:00:46+00:00"
+  },
+  {
+   "id": "ceaef080-c2c7-48b8-b048-5ac0ec66737d",
+   "title": "Sage Floral",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-03-14T03:01:22+00:00"
+  },
+  {
+   "id": "cfc6c78d-040e-4c69-8d4a-729861bf4d0f",
+   "title": "Pink Checkered",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:56+00:00"
+  },
+  {
+   "id": "d590d259-1aba-4c6c-b3e2-dd8d69d29bc9",
+   "title": "Sand Dollar Checkered",
+   "price": 33.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:30:03+00:00"
+  },
+  {
+   "id": "d6dde7d6-92ef-4a6b-8b27-2c58c12fc60c",
+   "title": "Etched Super Loops",
+   "price": 6.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "LTE",
+    "SpecialEdition",
+    "super loops",
+    "usa"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-15T16:49:33+00:00"
+  },
+  {
+   "id": "dae63151-9869-4630-b096-576a11d03cd5",
+   "title": "Beige Blossoms",
+   "price": 33.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "last call",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:19+00:00"
+  },
+  {
+   "id": "dbc1cac1-8cb1-469e-99ea-9a755f26aff2",
+   "title": "Maroon Shimmer",
+   "price": 35.99,
+   "compare_at_price": 41.99,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:46+00:00"
+  },
+  {
+   "id": "dc06e57a-fe42-44a7-9a2c-8e0bbab3446c",
+   "title": "Blue Bows",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "limited"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-05-02T02:55:35+00:00"
+  },
+  {
+   "id": "dc38b061-b097-40d6-b750-0bcda3fbdbdd",
+   "title": "Coral Leopard",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13 5.4",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:07+00:00"
+  },
+  {
+   "id": "dc72dbed-690e-4e61-9d12-efbc384cc028",
+   "title": "Pink Toile",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-23T03:01:28+00:00"
+  },
+  {
+   "id": "dd7f1e4a-573f-4873-9df1-96de0c5e9926",
+   "title": "Berry Pink",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-06T03:00:21+00:00"
+  },
+  {
+   "id": "df0e590a-f42d-48e8-94b2-f736b4919558",
+   "title": "Blue Opal Shell",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:49+00:00"
+  },
+  {
+   "id": "e0aedaa0-c6db-41bc-9666-273788a55842",
+   "title": "Midnight Leopard",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 5.4",
+    "Contains i13 6.7",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-06-19T16:40:06+00:00"
+  },
+  {
+   "id": "e0be2375-3c56-443c-aec8-66ce013ef1ea",
+   "title": "Pink Opal Shell",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:30:00+00:00"
+  },
+  {
+   "id": "e11f264a-cf2c-4acd-9c1c-cd02180b8935",
+   "title": "Lace Floral",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-24T11:07:02+00:00"
+  },
+  {
+   "id": "e134a7ce-162e-44e5-b803-3f1233dcd740",
+   "title": "UV Color Changing Super Loops",
+   "price": 6.99,
+   "compare_at_price": null,
+   "tags": [
+    "accessories",
+    "super loops"
+   ],
+   "product_type": "Loops",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:49:37+00:00"
+  },
+  {
+   "id": "e1ce76e7-7589-4f2e-b627-64ec2ef2ef97",
+   "title": "Taupe Leopard",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-26T06:01:24+00:00"
+  },
+  {
+   "id": "e26aeb2d-d774-4e93-89ba-f1d7dcaa9961",
+   "title": "Clear Neon Purple",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-09-26T03:00:22+00:00"
+  },
+  {
+   "id": "e67f20c3-03ad-4536-8d0e-c1ac2631f1e7",
+   "title": "AirPods/AirPods Pro Cases",
+   "price": 8.99,
+   "compare_at_price": 19.99,
+   "tags": [
+    "accessories",
+    "airpods",
+    "apod"
+   ],
+   "product_type": "AirPods",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2024-07-15T16:55:28+00:00"
+  },
+  {
+   "id": "e76a978a-6458-458e-b759-81de72a808d8",
+   "title": "White Marble",
+   "price": 31.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "Contains i13 6.7",
+    "Contains i13/i12 6.7 UNI",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:12+00:00"
+  },
+  {
+   "id": "e8ae9d1c-2ead-4b85-bed1-2d42a0323a63",
+   "title": "Stone",
+   "price": 45.99,
+   "compare_at_price": null,
+   "tags": [
+    "Leather-feel-stone",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-10-31T01:00:10+00:00"
+  },
+  {
+   "id": "ec26d44a-a57e-44de-90fe-fc486ba4a73a",
+   "title": "Gold Leopard",
+   "price": 43.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i12 5.4",
+    "Contains i13 5.4",
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:58+00:00"
+  },
+  {
+   "id": "ecaae015-00fb-4d00-b822-a9675bba87a4",
+   "title": "Seaside Stamps",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-06T03:00:55+00:00"
+  },
+  {
+   "id": "ee64eff6-8469-4bfd-8331-04b2af3b010a",
+   "title": "Berries & Bows",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-04-25T03:00:12+00:00"
+  },
+  {
+   "id": "eef41ad9-890b-457e-a3a9-cb0f16fe605d",
+   "title": "Java Dots",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-10-09T03:00:33+00:00"
+  },
+  {
+   "id": "f186013e-b057-43c1-9730-77c12a263632",
+   "title": "Blue Toile",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-23T03:01:56+00:00"
+  },
+  {
+   "id": "f1e0d7ea-71b5-496e-b3be-3cf5a6099fe5",
+   "title": "Pawprints",
+   "price": 37.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "Contains i12 5.4",
+    "Contains i12 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:25+00:00"
+  },
+  {
+   "id": "f2156c47-9f9d-477f-8de7-69e8e9301d8d",
+   "title": "Black Ombre",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-12T16:47:18+00:00"
+  },
+  {
+   "id": "f41f5d46-b92d-41ed-8a57-ab6c816ed006",
+   "title": "Black Cherry",
+   "price": 35.99,
+   "compare_at_price": 42.99,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "last call",
+    "pf-plp-exp"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-11-25T10:59:53+00:00"
+  },
+  {
+   "id": "f59c1638-d1da-4ee6-b64b-c206faff25ed",
+   "title": "Whimsy Garden",
+   "price": 39.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-02-27T04:00:44+00:00"
+  },
+  {
+   "id": "f5ada6e5-731e-469f-a274-ea7bf77446df",
+   "title": "Teal",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:10+00:00"
+  },
+  {
+   "id": "f6c8e6eb-bc56-43e4-933a-115cf7e9156a",
+   "title": "Onyx",
+   "price": 45.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "leather-feel-onyx"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-01-23T04:00:15+00:00"
+  },
+  {
+   "id": "f840c0c6-20f6-4bd8-9150-46f8950da1eb",
+   "title": "Raspberry Dots",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-10-09T03:00:50+00:00"
+  },
+  {
+   "id": "f9de8a22-a01f-454c-bdc8-25dd7e94a2fe",
+   "title": "Red Tartan Plaid",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i12 5.4",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:11+00:00"
+  },
+  {
+   "id": "f9f12df2-291b-40b4-8b27-e94d718d81fa",
+   "title": "Matte Clear",
+   "price": 42.99,
+   "compare_at_price": null,
+   "tags": [
+    "contains i11/i10 6.1 UNI",
+    "Contains i13/i12 5.4 UNI",
+    "Contains i13/i12 6.7 UNI",
+    "contains i16"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:53+00:00"
+  },
+  {
+   "id": "fa711bae-3aba-4f7c-bb37-dc081b7b0b59",
+   "title": "Pink Ombre",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i10 6.1",
+    "contains i11 6.1",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-12T16:31:27+00:00"
+  },
+  {
+   "id": "fe9224e5-ba15-41d0-ba8c-29cb92185faa",
+   "title": "Rose Gold",
+   "price": 35.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "Contains i12 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-15T16:29:05+00:00"
+  },
+  {
+   "id": "feeb1a51-73b3-42cb-a1f0-ff1880c0afea",
+   "title": "Tie Dye",
+   "price": 31.99,
+   "compare_at_price": 39.99,
+   "tags": [
+    "contains i11 6.1",
+    "Contains i12 6.7",
+    "last call"
+   ],
+   "product_type": "cases",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-12T16:56:10+00:00"
+  }
+ ]
+}
