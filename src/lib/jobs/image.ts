@@ -4,6 +4,7 @@
 import "server-only";
 import { generateImage, generateText, NoImageGeneratedError } from "ai";
 import sharp from "sharp";
+import { recordAiCalls, type AiTrace } from "@/lib/ai/calls";
 import { describe, gatewayCost, isTimeout, statusCode } from "@/lib/ai/text";
 import { IMAGE_MODELS } from "@/lib/config";
 import { LIMITS } from "@/lib/limits";
@@ -37,11 +38,22 @@ export class ImageCallError extends Error {
 /**
  * Draws one image. `images` are the input pictures: the product packshot for
  * a generate, the current version for an edit. 120 s abort timeout and the
- * SDK's 2 retries (spec §4.4).
+ * SDK's 2 retries (spec §4.4). With `trace`, the call is recorded in
+ * `ai_calls` (spec §3.2).
  */
-export async function callImageModel(model: ImageModelId, prompt: string, images: Buffer[]): Promise<ImageResult> {
+export async function callImageModel(
+  model: ImageModelId,
+  prompt: string,
+  images: Buffer[],
+  trace?: AiTrace,
+): Promise<ImageResult> {
   const settings = IMAGE_MODELS[model];
   const t0 = Date.now();
+  let usage: { inputTokens?: number; outputTokens?: number } | undefined;
+  let providerMetadata: unknown;
+  const record = (ok: boolean, error?: string) =>
+    trace &&
+    recordAiCalls(trace, [{ modelRequested: trace.modelRequested ?? model, model, ms: Date.now() - t0, ok, error, usage, providerMetadata }]);
   const abortSignal = AbortSignal.timeout(LIMITS.job.imageCallTimeoutMs);
   try {
     let bytes: Uint8Array;
@@ -57,6 +69,8 @@ export async function callImageModel(model: ImageModelId, prompt: string, images
         maxRetries: 2,
         abortSignal,
       });
+      usage = r.usage;
+      providerMetadata = r.providerMetadata;
       bytes = r.image.uint8Array;
       warnings = r.warnings ?? [];
       costUsd = gatewayCost(r.providerMetadata);
@@ -76,6 +90,8 @@ export async function callImageModel(model: ImageModelId, prompt: string, images
         maxRetries: 2,
         abortSignal,
       });
+      usage = r.usage;
+      providerMetadata = r.providerMetadata;
       const file = r.files.find((f) => f.mediaType?.startsWith("image/"));
       // A Gemini model that won't draw the brief answers with text only.
       if (!file) throw new ImageCallError(`No image returned: ${r.text.slice(0, 200)}`, "refused", model, Date.now() - t0);
@@ -87,6 +103,7 @@ export async function callImageModel(model: ImageModelId, prompt: string, images
     const image = sharp(bytes);
     const meta = await image.metadata();
     const png = meta.format === "png" ? Buffer.from(bytes) : await image.png().toBuffer();
+    record(true);
     return {
       model,
       png,
@@ -97,8 +114,12 @@ export async function callImageModel(model: ImageModelId, prompt: string, images
       warnings: warnings.map((w) => JSON.stringify(w)),
     };
   } catch (error) {
-    if (error instanceof ImageCallError) throw error;
-    throw new ImageCallError(describe(error), isRefusal(error) ? "refused" : "busy", model, Date.now() - t0);
+    const e =
+      error instanceof ImageCallError
+        ? error
+        : new ImageCallError(describe(error), isRefusal(error) ? "refused" : "busy", model, Date.now() - t0);
+    record(false, `${e.kind}: ${e.message}`);
+    throw e;
   }
 }
 

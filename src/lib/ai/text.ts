@@ -5,6 +5,7 @@
 import "server-only";
 import { generateText, NoObjectGeneratedError } from "ai";
 import { MODELS } from "@/lib/config";
+import { recordAiCalls, type AiCall, type AiTrace } from "./calls";
 
 type TextRole = Exclude<keyof typeof MODELS, `image${string}` | "textFallback">;
 
@@ -42,14 +43,23 @@ export class TextCallError extends Error {
  *
  * Throws `TextCallError` when the fallback fails too, or when the primary
  * fails with an error a different model wouldn't fix (bad request, auth).
+ *
+ * With `trace`, every attempt is recorded in `ai_calls` (spec §3.2), after
+ * the call and off the caller's path.
  */
 export async function generateTextWithFallback<OUTPUT = string>(
   role: TextRole,
   options: CallOptions,
-  { timeoutMs, fallbackTimeoutMs = timeoutMs }: { timeoutMs: number; fallbackTimeoutMs?: number },
+  {
+    timeoutMs,
+    fallbackTimeoutMs = timeoutMs,
+    trace,
+  }: { timeoutMs: number; fallbackTimeoutMs?: number; trace?: AiTrace },
 ): Promise<TextCallResult<OUTPUT>> {
   const attempts: TextAttempt[] = [];
   const primary = MODELS[role];
+  const calls: AiCall[] = [];
+  const record = () => trace && recordAiCalls(trace, calls);
 
   const attempt = async (model: string, ms: number, maxRetries: number) => {
     const t0 = Date.now();
@@ -64,18 +74,24 @@ export async function generateTextWithFallback<OUTPUT = string>(
       // failure and triggers the fallback.
       const output = (options.output ? result.output : result.text) as OUTPUT;
       attempts.push({ model, ms: Date.now() - t0, ok: true });
+      calls.push({ modelRequested: primary, model, ms: Date.now() - t0, ok: true, usage: result.usage, providerMetadata: result.providerMetadata });
       return { output, text: result.text, costUsd: gatewayCost(result.providerMetadata) };
     } catch (error) {
       attempts.push({ model, ms: Date.now() - t0, ok: false, error: describe(error) });
+      // A schema failure was still a billed call: keep its usage.
+      const response = NoObjectGeneratedError.isInstance(error) ? error : undefined;
+      calls.push({ modelRequested: primary, model, ms: Date.now() - t0, ok: false, error: describe(error), usage: response?.usage });
       throw error;
     }
   };
 
   try {
     const result = await attempt(primary, timeoutMs, 0);
+    record();
     return { ...result, model: primary, attempts };
   } catch (error) {
     if (!shouldFallBack(error)) {
+      record();
       throw new TextCallError(`${primary} failed: ${describe(error)}`, attempts);
     }
     console.warn(`[text] ${role}: ${primary} failed (${describe(error)}), trying ${MODELS.textFallback}`);
@@ -83,8 +99,10 @@ export async function generateTextWithFallback<OUTPUT = string>(
 
   try {
     const result = await attempt(MODELS.textFallback, fallbackTimeoutMs, 1);
+    record();
     return { ...result, model: MODELS.textFallback, attempts };
   } catch (error) {
+    record();
     throw new TextCallError(`${primary} and ${MODELS.textFallback} both failed: ${describe(error)}`, attempts);
   }
 }

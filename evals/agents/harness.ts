@@ -8,6 +8,9 @@
 // - History: UIMessages, closed and converted exactly like a real turn.
 // - The call: `generateText` with the same model role, stop condition and
 //   approvals. An approval or an `askUser` ends the turn, as in the app.
+// Left out on purpose: `sessionTurn`'s `stepTelemetry` (it writes `ai_calls`
+// rows to the hosted database) and the Gateway fallback model (a fallback
+// answer would be scored as the model under test).
 import { convertToModelMessages, generateText, isStepCount, type ToolSet, type UIMessage } from "ai";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, type AdState } from "@/lib/chat/ad-session";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, runInstructions, runTools, type RunState } from "@/lib/chat/run-session";

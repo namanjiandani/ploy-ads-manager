@@ -128,6 +128,31 @@ Supabase Auth.
   `code`, sets the session and redirects to `/`. A bad link goes to
   `/?auth=failed`, and Home says so.
 
+**Model call telemetry** (`ai_calls`, #194). Every call to a model leaves a
+row: which skill made it (research, briefs, brief rewrite, OCR, image
+generate or edit, run or ad agent), the version of that skill's prompt
+(`src/lib/ai/prompt-versions.ts`), the model asked for and the model that
+answered, tokens in and out, how many input tokens came from the prompt
+cache, the Gateway's cost, how long it took, and whether it failed. Each row
+carries the ids it was for (brand, run, ad, job, chat), so cost per run or
+per ad is a sum. One helper writes them, `recordAiCalls` in
+`src/lib/ai/calls.ts`:
+- `generateTextWithFallback` takes a `trace` and records each attempt, so a
+  fallback shows as two rows: the primary failing, then Luna answering.
+  Research, brief writing, rewrites and OCR all go through it.
+- `callImageModel` records each image attempt (also still logged in
+  `jobs.attempts`).
+- The session's `streamText` gets `stepTelemetry(...)`: one row per step,
+  since each step of a turn is one model call. A step the Gateway answered on the
+  chat fallback is recorded with `model` = `MODELS.textFallback` and
+  `model_requested` = `MODELS.chat`: `sessionTurn` reads the answering model
+  from the step's `response.modelId`, since `step.model` is the one asked for.
+
+The write runs in `after()` with the secret key: the user never waits for
+it, and a failed write is only logged. It looks up the owner from the brand
+(cached), so call sites pass ids, not users. Visitors can read their own rows
+but not write them.
+
 ### R10 migration: expand, then contract
 The move from campaigns to Brand → Product → Ad (spec §3.6, R10 D11) is two
 migrations, so the deployed app never meets a schema it can't read.
@@ -193,13 +218,30 @@ go through `sessionTurn` (`src/lib/chat/session-turn.ts`):
    tools, at most 12 steps, and instructions built for this turn
    (`run-session.ts` or `ad-session.ts`): a fixed block with the agent's role
    and rules, marked for Anthropic prompt caching, then the run's or the ad's
-   current state.
+   current state. If the chat model fails before it answers (an
+   outage, a 429), AI Gateway runs the same request once on
+   `MODELS.textFallback`: the call passes it in
+   `providerOptions.gateway.models`, because a streamed turn can't simply be
+   retried like the one-shot calls in `src/lib/ai/text.ts`. The server logs a
+   warning naming the model that answered when it wasn't the chat model.
 3. The reply streams to the browser as AI SDK UI messages. When it ends, the
    reply is saved to `chat_messages` (`src/lib/chat/store.ts`; `parts` is a
    `json` column so key order is kept for caching).
 4. If the browser goes away mid-reply, the server carries on:
    `consumeStream()` keeps the model running, and a second copy of the reply
    stream is read to the end inside `after()`, so the save still happens.
+5. **A run never stays "writing briefs"** (`src/lib/chat/run-stale.ts`).
+   Only the `writeBriefs` tool moves a run from `briefing` to `review`. So
+   when a run session's turn ends, saved or errored, a run still `briefing`
+   is moved to `review` (`settleBriefing`): the model replied without
+   writing, or both models failed. If the instance died mid-turn there is no
+   end to hook, so a stale rule covers it: `sweepStaleBriefing` moves a
+   `briefing` run to `review` when the run and its newest chat message are
+   both older than 330 s (a turn can't outlive the route's 300 s). It runs
+   when the brand's live data loads (next to the job sweep) and each time the
+   run panel polls its saved chat. Either way the run has no briefs, so the
+   editor shows the product with Retry, which writes them as a failed write
+   would (`retryProductBriefs`).
 
 **The research run** (`runResearch`, `src/lib/research/run.ts`) is an
 async generator. Each `yield` is a progress snapshot, which the starter
