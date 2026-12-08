@@ -1,9 +1,16 @@
 // Status-gated tools (#193, spec §4.1): before every step of a session
 // turn, `prepareStep` asks these functions which tools the model may call,
-// from the run's or ad's status read from the database. The workflow order
-// the prompts describe (write briefs, then ask for Generate; no edits to a
-// locked ad) is then held in code, not only in prose for a small model.
-// The tools' own status checks stay as the last line of defence.
+// from the run's status read from the database and the calls made earlier
+// in the turn. The workflow order the prompts describe (write briefs, then
+// ask for Generate; one ad change per turn) is then held in code, not only
+// in prose for a small model.
+//
+// The rule, from the agent eval (#192): force the next step, but don't hide
+// a tool whose own refusal explains the state. Haiku calls hidden tools
+// anyway, gets "unavailable tool", and then tells the user to try again
+// later, where the tool's refusal says what to do ("Unapprove it first").
+// So outside the forced steps a tool is hidden only when this turn has
+// already ruled it out. The tools' status checks stay the last line of defence.
 //
 // Pure functions, no database and no `server-only`, so they can be unit
 // tested with `node --test` (gating.test.ts).
@@ -34,7 +41,7 @@ export type RunTurn = {
   generateDenied: boolean;
 };
 
-/** Tools that never change the run's briefs or ads; offered in every status. */
+/** Tools that never change the run's briefs or ads. */
 const RUN_ALWAYS: RunToolName[] = ["saveArtifact", "proposeStandingNote", "askUser"];
 
 export function runGate(state: RunGateState, turn: RunTurn): Gate<RunToolName> {
@@ -53,13 +60,10 @@ export function runGate(state: RunGateState, turn: RunTurn): Gate<RunToolName> {
     return { activeTools: ["askUser"] };
   }
 
-  // `generated` and `cancelled`: the briefs and ads of this run are final.
-  if (state.status !== "review") return { activeTools: RUN_ALWAYS };
-
   // After Cancel, ask what to change; brief tools wait for the user's answer.
-  if (turn.generateDenied) return { activeTools: RUN_ALWAYS };
+  if (state.status === "review" && turn.generateDenied) return { activeTools: RUN_ALWAYS };
 
-  const canGenerate = state.proposedBriefs > 0 && !called("generateAds");
+  const canGenerate = state.status === "review" && state.proposedBriefs > 0 && !called("generateAds");
   // Briefs written or rewritten in this turn: the next step puts Generate
   // in front of the user. Without a waiting generateAds call the cards have
   // no working Generate button. A brand note is allowed alongside: a first
@@ -68,9 +72,10 @@ export function runGate(state: RunGateState, turn: RunTurn): Gate<RunToolName> {
   if (canGenerate && turn.calls.some(changedBriefs)) {
     return { activeTools: ["generateAds", "proposeStandingNote"], toolChoice: "required" };
   }
-  return {
-    activeTools: ["writeBriefs", "reviseBriefs", ...(canGenerate ? (["generateAds"] as const) : []), ...RUN_ALWAYS],
-  };
+  // Otherwise every tool, in every status: the tools refuse a closed run
+  // themselves ("This run was discarded."), and Haiku calls a hidden tool
+  // anyway. Only a second generateAds in one turn is hidden.
+  return { activeTools: ["writeBriefs", "reviseBriefs", ...(called("generateAds") ? [] : (["generateAds"] as const)), ...RUN_ALWAYS] };
 }
 
 /** A writeBriefs without an error, or a reviseBriefs that rewrote at least one brief. */

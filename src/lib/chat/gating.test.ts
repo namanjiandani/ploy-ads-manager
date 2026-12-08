@@ -41,16 +41,17 @@ describe("runGate", () => {
     }
   });
 
-  it("offers no generateAds with no waiting briefs (a failed write leaves review with none)", () => {
-    const g = runGate(run("review", 0), fresh);
-    assert.ok(!g.activeTools.includes("generateAds"));
-    assert.ok(g.activeTools.includes("writeBriefs"));
+  it("doesn't force generateAds with no waiting briefs", () => {
+    const calls = [{ toolName: "writeBriefs", output: { briefIds: [], angles: [] } }];
+    assert.equal(runGate(run("review", 0), { calls, generateDenied: false }).toolChoice, undefined);
   });
 
-  it("offers every tool in review with waiting briefs", () => {
-    const g = runGate(run("review", 2), fresh);
-    assert.deepEqual(new Set(g.activeTools), new Set(["writeBriefs", "reviseBriefs", "generateAds", "saveArtifact", "proposeStandingNote", "askUser"]));
-    assert.equal(g.toolChoice, undefined);
+  it("offers every tool otherwise, in every status, so a closed run gets the tools' own refusals", () => {
+    for (const state of [run("review", 2), run("review", 0), run("generated"), run("cancelled")]) {
+      const g = runGate(state, fresh);
+      assert.deepEqual(new Set(g.activeTools), new Set(["writeBriefs", "reviseBriefs", "generateAds", "saveArtifact", "proposeStandingNote", "askUser"]));
+      assert.equal(g.toolChoice, undefined);
+    }
   });
 
   it("doesn't offer generateAds twice in one turn", () => {
@@ -62,12 +63,6 @@ describe("runGate", () => {
 
   it("after Cancel, offers no brief tools until the user answers", () => {
     assert.deepEqual(runGate(run("review", 3), { calls: [], generateDenied: true }), { activeTools: ["saveArtifact", "proposeStandingNote", "askUser"] });
-  });
-
-  it("closes brief tools in generated and cancelled runs", () => {
-    for (const status of ["generated", "cancelled"] as const) {
-      assert.deepEqual(runGate(run(status, 0), fresh), { activeTools: ["saveArtifact", "proposeStandingNote", "askUser"] });
-    }
   });
 });
 
