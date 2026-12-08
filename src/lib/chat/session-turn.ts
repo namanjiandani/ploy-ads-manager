@@ -21,6 +21,8 @@ import { MODELS } from "@/lib/config";
 import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
 import { recordClarify } from "./ad-feedback";
+import { loadRunGate } from "./gate-state";
+import { adGate, isGenerateDenial, runGate, turnCalls, type Gate, type TurnCall } from "./gating";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, loadAdState } from "./ad-session";
 import { settleBriefing } from "./run-stale";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, loadRunState, runInstructions, runTools } from "./run-session";
@@ -40,6 +42,11 @@ type Kind = {
   tools: (source?: NoteSource) => ToolSet;
   waitingNotes: Record<string, string>;
   approvals: Record<string, "user-approval">;
+  /**
+   * The tools the next step may call (#193). `loaded`: the state loaded for
+   * the instructions is still current; otherwise it is re-read.
+   */
+  gate: (calls: TurnCall[], loaded: boolean, generateDenied: boolean) => Promise<Gate<string>>;
   /** After the reply is saved: the ad session records `clarify` feedback. */
   onSaved?: (lastUser: UIMessage | undefined, newUserTurn: boolean, response: UIMessage) => Promise<void>;
   /** After every turn, saved or not: the run session settles a run left `briefing`. */
@@ -79,6 +86,11 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
       tools: (source) => runTools(supabase, runId, run.brandId, source),
       waitingNotes: RUN_WAITING_NOTES,
       approvals: RUN_APPROVALS,
+      gate: async (calls, loaded, generateDenied) => {
+        const initial = { status: run.status, proposedBriefs: run.briefs.filter((b) => b.status === "proposed").length };
+        const state = loaded ? initial : ((await loadRunGate(supabase, runId)) ?? initial);
+        return runGate(state, { calls, generateDenied });
+      },
       // A turn that ended without writeBriefs (a text-only reply, or the chat
       // model failed) leaves `briefing` for review with Retry (#191).
       onEnded: () => settleBriefing(supabase, runId),
@@ -93,6 +105,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
       tools: (source) => adTools(supabase, adId, ad.brandId, source && { ...source, adId }),
       waitingNotes: AD_WAITING_NOTES,
       approvals: AD_APPROVALS,
+      gate: async (calls) => adGate(calls),
       // Feedback the agent answered with a question is stored with route `clarify` (spec §2.2).
       onSaved: async (lastUser, newUserTurn, response) => {
         if (!lastUser || !newUserTurn || !response.parts.some((p) => p.type === "tool-askUser")) return;
@@ -123,6 +136,8 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   const lastUser = messages.findLast((m) => m.role === "user");
   const newUserTurn = messages.at(-1)?.role === "user";
   const tools = kind.tools({ userText: lastUser ? userText(lastUser) : null, adId: null });
+  // The client's Cancel on the brief cards, answered in this request.
+  const generateDenied = !newUserTurn && isGenerateDenial(messages.at(-1));
 
   const telemetry = stepTelemetry(kind.trace, MODELS.chat);
   const result = streamText({
@@ -131,6 +146,11 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     messages: await convertToModelMessages(closeWaitingCalls(messages, kind.waitingNotes), { tools }),
     tools,
     stopWhen: isStepCount(12),
+    // Status-gated tools (#193, spec §4.1): which tools each step may call,
+    // and the step a run must take next, follow the run's or ad's status.
+    // The state loaded above holds only for the first step of a new user
+    // message: an approved call (Generate) runs before step 0 and changes it.
+    prepareStep: ({ steps, stepNumber }) => kind.gate(turnCalls(steps), stepNumber === 0 && newUserTurn, generateDenied),
     // Pause 2 and the cards (spec §2.1): signed, so a client can't forge an approval [R4 §5].
     toolApproval: kind.approvals,
     experimental_toolApprovalSecret: approvalSecret(),
