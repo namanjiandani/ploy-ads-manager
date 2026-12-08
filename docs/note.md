@@ -45,6 +45,8 @@ Each run makes three ads per product, each built on a different selling angle (t
 
 While the briefs are being written, progress shows in one place: placeholder cards shaped like the briefs to come. The run's chat appears once there are briefs to talk about, since there is nothing to say to it before then.
 
+Briefs are written for 9:16 product ads on the brand's own site (product, collection and landing pages), not for social feeds, so the copy aims at a shopper who is already there. We measure brief quality with a local eval of 29 frozen cases from five real stores. Its judge is a model from a different family than every model we compare, briefed as a DTC creative director. Before it picks a model, the owner labels 15 blind pairs and we check that the judge agrees with those labels at least 85 % of the time.
+
 Why not 20? Reviewing 20 ads is triage, not steering. Three ads that each make a different argument are more useful to a marketer than many that only look different.
 
 Images take about 30 seconds each, so they run in the background, one job per ad. Each card shows its own progress, the page survives a reload, and if one ad fails it gets its own retry button while the others finish.

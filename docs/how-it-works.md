@@ -1404,8 +1404,23 @@ tuned cases shows up as a gap.
 can't grade itself): the first answer clean before the repair, the final
 set valid, the copy lint, avoid terms, distinct angles and scenes (a
 rewrite against its siblings), and a rewrite keeping its angle unless
-asked. Then four judges (Claude Sonnet 5.5): direction adherence, revise
-locality, product grounding, and creative quality (hook, art direction,
-scene acting out the headline, variety). The pairwise compare shows a
-judge two runs' answers to the same case twice, in both orders, and counts
-a win only when both orders agree.
+asked. Then four judges: direction adherence, revise locality, product
+grounding, and creative quality (hook, art direction, scene acting out the
+headline, variety). The judge is Gemini 2.5 Pro at temperature 0, from a
+different family than every model in the bake-off, briefed as a senior
+DTC ecommerce creative director looking at 9:16 product ads on the
+brand's own site. The pairwise compare shows the judge two runs' answers
+to the same case twice, in both orders, and counts a win only when both
+orders agree. `pnpm eval briefs-rejudge` scores a saved run again with the
+current judge, so older runs can be compared without writing new briefs.
+
+**Checking the judge against a person.** A judge is only useful if it
+agrees with the person who will use the ads. `pnpm eval:label briefs`
+builds 15 pairs of differing answers from saved runs and opens a local
+page that hides which run or model wrote each side. The owner picks A, B
+or Tie (keys 1, 2, 3) and types a one-line reason; each label is saved at
+once to `evals/briefs/calibration.json`. `pnpm eval briefs --calibrate`
+then asks the judge about the same pairs, in both orders, and reports how
+often its verdict matches the label (target 85 %), with every
+disagreement and both sides' reasons, so the judge's prompt can be fixed
+before it picks a model.
