@@ -1,7 +1,8 @@
 // The briefs harness (#226): one case through the real brief code with no
 // database. Write cases call `draftBriefs` with the angles `writeBriefs`
 // would pick; rewrite cases call `draftRewrite` with the arguments its
-// caller passes (run chat, ad chat or the editor's Rewrite). The model under
+// caller passes (run chat, ad chat or the editor's Rewrite). The baseline
+// (briefs@1, commit 65e5897) mapped modes to the old callers' arguments. The model under
 // test answers with no fallback, so a schema failure counts against it.
 import { createHash } from "node:crypto";
 import { PROMPT_VERSIONS } from "@/lib/ai/prompt-versions";
@@ -33,20 +34,15 @@ export type CaseOutput = {
   prompt: string;
 };
 
-/** The editor's Rewrite button's fixed feedback (brief-actions.ts `rewriteOneBrief`). */
-const FRESH_FEEDBACK = "Write a fresh version of this brief with the same angle: a new headline, CTA and scene.";
-
-/** How each caller calls `rewriteBrief` today. */
+/** What each caller passes `rewriteBrief` (#226): its mode, the user's words, the run's direction and the product's other briefs. */
 export function rewriteArgs(c: RewriteCase): Omit<RewriteInput, "base" | "allowed"> {
-  const otherScenes = c.siblings.map((s) => s.scene);
-  switch (c.mode) {
-    case "revise": // run-session.ts reviseBriefs: the run's other waiting briefs' scenes, any angle
-      return { current: c.current, feedback: c.instruction, otherScenes };
-    case "regenerate": // jobs/regenerate.ts: the feedback only
-      return { current: c.current, feedback: c.instruction };
-    case "fresh": // brief-actions.ts rewriteOneBrief
-      return { current: c.current, feedback: FRESH_FEEDBACK, lockAngle: true, otherScenes };
-  }
+  return {
+    mode: c.mode,
+    current: c.current,
+    feedback: c.mode === "fresh" ? "" : c.instruction,
+    direction: c.direction ?? null,
+    siblings: c.siblings.map(({ angle, scene }) => ({ angle, scene })),
+  };
 }
 
 export async function runCase(c: BriefCase, model: string): Promise<CaseOutput> {
@@ -95,7 +91,8 @@ export async function runCase(c: BriefCase, model: string): Promise<CaseOutput> 
 
 /** Which prompt a run measured: the versions plus a hash of the instructions and the rewrite task. */
 export function promptId(): string {
-  const sample = rewriteTask({ angle: "feature", headline: "h", cta: "c", show_price: false, scene: "s" }, "f", ["o"]);
+  const cur = { angle: "feature" as const, headline: "h", cta: "c", show_price: false, scene: "s" };
+  const sample = (["revise", "regenerate", "fresh"] as const).map((m) => rewriteTask(cur, m, "f", [{ angle: "gift", scene: "o" }])).join("\n");
   const hash = createHash("sha256").update(BRIEF_INSTRUCTIONS + "\n---\n" + sample).digest("hex").slice(0, 10);
   return `${PROMPT_VERSIONS.briefs} · ${PROMPT_VERSIONS.brief_rewrite} · \`${hash}\``;
 }

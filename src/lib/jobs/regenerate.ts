@@ -45,11 +45,21 @@ export async function startRegenerate(
   }
 
   const current = ad.briefs;
+  // The run's other briefs for this product (its other ads), so the new scene doesn't repeat theirs.
+  const { data: siblings } = await supabase
+    .from("briefs")
+    .select("angle, scene")
+    .eq("run_id", ad.run_id)
+    .eq("product_id", ad.product_id)
+    .neq("status", "discarded")
+    .neq("id", current.id);
   const rewrite = await rewriteBrief(supabase, {
     subject: { runId: ad.run_id },
     productId: ad.product_id,
     current,
+    mode: "regenerate",
     feedback: input.feedbackText,
+    siblings: siblings ?? [],
   });
   if (!rewrite.ok) return rewrite;
 

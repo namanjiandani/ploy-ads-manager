@@ -8,7 +8,11 @@ import { Output, type LanguageModelUsage } from "ai";
 import type { AiTrace } from "@/lib/ai/calls";
 import { generateTextWithFallback, TextCallError, type TextAttempt } from "@/lib/ai/text";
 import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, rewritePrompt, type BriefDraft, type BriefPromptInput, type BriefsOutput } from "./prompt";
-import { checkBriefFields, scenesTooSimilar, type Angle } from "./rules";
+import { copyLint, rewriteAngles, rewriteTask, scenesTooSimilar, siblingProblems, type CurrentBrief, type LintContext, type RewriteMode, type Sibling } from "./lint";
+import { checkBriefFields, type Angle } from "./rules";
+
+export { rewriteAngles, rewriteTask } from "./lint";
+export type { CurrentBrief, RewriteMode, Sibling } from "./lint";
 
 // Astra writes a product's briefs in about 5-12 s (S3).
 const PRIMARY_TIMEOUT_MS = 60_000;
@@ -108,13 +112,11 @@ export async function draftBriefs(input: BriefPromptInput, opts: DraftOptions = 
     angles,
     input.count,
     "ad_briefs",
-    (d) => findProblems(d, angles, input.avoid, required),
+    (d) => findProblems(d, angles, input.avoid, required, lintContext(input)),
     "briefs",
     opts,
   );
 }
-
-export type CurrentBrief = { angle: Angle; headline: string; cta: string; show_price: boolean; scene: string };
 
 /** What brief writing and a rewrite share: the brand, the run, the product and the brand's notes. */
 export type BriefBase = Pick<BriefPromptInput, "brand" | "run" | "product" | "avoid" | "rules">;
@@ -124,53 +126,48 @@ export type RewriteInput = {
   /** `allowedAngles` for this run (offer and proof points). */
   allowed: Angle[];
   current: CurrentBrief;
+  /** Which caller (lint.ts `RewriteMode`): it decides the task text and the angle rule. */
+  mode: RewriteMode;
+  /** The user's words: the instruction (revise) or feedback (regenerate). Empty for fresh. */
   feedback: string;
-  /** Keep the angle (the editor's Rewrite: the product's other briefs hold the other angles). */
-  lockAngle?: boolean;
-  /** Scenes of the product's other briefs, so the new one doesn't repeat them (R9 D5). */
-  otherScenes?: string[];
+  /** The run's saved direction (`ad_runs.direction`), if any. */
+  direction?: string | null;
+  /** The product's other briefs in the run, so the new one differs from them (R9 D5, #226). */
+  siblings?: Sibling[];
 };
 
-/** The angles a rewrite may use. Any allowed angle: "lead with the sale" can move a lifestyle ad to offer. */
-export function rewriteAngles(allowed: Angle[], current: Angle, lockAngle?: boolean): Angle[] {
-  return lockAngle ? [current] : allowed.includes(current) ? allowed : [current, ...allowed];
-}
-
-export function rewriteTask(c: CurrentBrief, feedback: string, otherScenes?: string[]): string {
-  return [
-    "CURRENT BRIEF (the ad as it is now)",
-    `Angle: ${c.angle}`,
-    `Headline: ${c.headline}`,
-    `CTA: ${c.cta}`,
-    `Show price: ${c.show_price}`,
-    `Scene: ${c.scene}`,
-    "",
-    "FEEDBACK FROM THE MARKETER",
-    `"${feedback}"`,
-    "",
-    ...(otherScenes?.length
-      ? ["SCENES OF THIS PRODUCT'S OTHER ADS (use a clearly different setting)", ...otherScenes.map((s) => `- ${s}`), ""]
-      : []),
-    "Rewrite this one brief so the new ad follows the feedback. Change what the feedback asks for, usually the scene (setting, pose, angle, how the product appears); change the headline, CTA or angle only if the feedback asks for a different message. Keep everything else as it is.",
-  ].join("\n");
-}
-
-/** One brief rewritten with feedback. `finalProblems` empty means it can be used. */
+/** One brief rewritten for its caller's mode. `finalProblems` empty means it can be used. */
 export async function draftRewrite(i: RewriteInput, opts: DraftOptions = {}): Promise<DraftRun & { angles: Angle[]; finalProblems: string[] }> {
-  const angles = rewriteAngles(i.allowed, i.current.angle, i.lockAngle);
+  const angles = rewriteAngles(i);
+  const siblings = i.siblings ?? [];
   const prompt = briefPrompt({
     ...i.base,
     allowedAngles: angles,
     count: 1,
-    task: rewriteTask(i.current, i.feedback, i.otherScenes),
+    direction: i.direction ?? undefined,
+    task: rewriteTask(i.current, i.mode, i.feedback, siblings),
   });
-  const check: Check = (d) => findProblems(d, angles, i.base.avoid);
+  // The repair fixes everything below; only the hard checks (limits, avoid,
+  // angle) block the rewrite after it, as before (spec §4.3).
+  const hard: Check = (d) => findProblems(d, angles, i.base.avoid);
+  const check: Check = (d) => [
+    ...findProblems(d, angles, i.base.avoid, [], lintContext(i.base)),
+    ...d.flatMap((x) => siblingProblems(x, i.current, siblings, i.mode)),
+  ];
   const run = await draftWithRepair(prompt, angles, 1, "ad_brief", check, "rewrite", opts);
-  return { ...run, angles, finalProblems: check(run.drafts) };
+  return { ...run, angles, finalProblems: hard(run.drafts) };
 }
 
-/** The code checks of spec §4.3, as sentences the model can act on. */
-export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[], required: Angle[] = []): string[] {
+function lintContext(i: Pick<BriefPromptInput, "brand" | "run">): LintContext {
+  return { sampleLines: i.brand.sampleLines, offer: i.run.offer };
+}
+
+/**
+ * The code checks of spec §4.3, as sentences the model can act on. With
+ * `lint`, also the copy lint (#226): prices, discounts and codes, stock
+ * hype, copied brand lines, a CTA with no words.
+ */
+export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[], required: Angle[] = [], lint?: LintContext): string[] {
   const problems: string[] = [];
   const missing = required.filter((a) => !drafts.some((d) => d.angle === a));
   if (missing.length) problems.push(`Use these preferred angles: ${missing.join(", ")}.`);
@@ -192,6 +189,9 @@ export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: strin
     const errors = checkBriefFields(d, avoid);
     for (const [field, reason] of Object.entries(errors)) {
       problems.push(`${d.angle} brief, ${field}: ${reason}${field === "headline" ? ` ("${d.headline}")` : field === "cta" ? ` ("${d.cta}")` : ""}`);
+    }
+    if (lint) {
+      for (const x of copyLint(d, lint)) problems.push(`${d.angle} brief, ${x.field} ("${d[x.field]}") ${x.reason}.`);
     }
   }
   return problems;

@@ -121,7 +121,7 @@ export function adState(over: Partial<AdState> = {}): AdState {
       scene: "A hand mid-scroll on a crowded subway, the loop around one finger, phone tilted toward the camera.",
     },
     versions: [{ no: 1, kind: "generate", label: null, current: true }],
-    run: { goal: "Steady sales all year", offer: null, rules: [], artifactName: null },
+    run: { goal: "Steady sales all year", offer: null, rules: [], direction: null, artifactName: null },
     ...over,
   };
 }

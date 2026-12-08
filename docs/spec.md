@@ -739,6 +739,7 @@ only as the "Run · …" label.
 | `rules` | text[] | Snapshot |
 | `reference_image_url` | text null | The composer's photo; briefs copy it |
 | `exclude_angles` | `ad_angle[]` | More angles / Make another |
+| `direction` | text null | The user's own words for the run's briefs, saved by `writeBriefs` when it gets them (#226). Later brief sets, every rewrite of the run's briefs and the ad chat see it |
 
 **`briefs`**: one per ad concept. Mutable; ad versions keep a snapshot.
 
@@ -1104,8 +1105,8 @@ a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
 
 | Tool | Input | Output | Model | Pause | Failure behaviour |
 |---|---|---|---|---|---|
-| `writeBriefs` | `{ count?, excludeAngles?, direction? }` (count defaults to the run's; `direction` is the user's own words, e.g. the composer's "Tell the agent what you want") | `{ briefIds[], angles[], error? }` | `briefs` (+ text fallback) | none | Writes the run's briefs for its one product from the run settings (offer, goal, rules, preferred angles, reference photo). Code checks (§4.3) reject a bad brief, and the model rewrites it once. On failure: `error`, run stays `review` with Retry. Sets the run `briefing` → `review` |
-| `reviseBriefs` | `{ changes: [{ briefId, instruction }] }` | `{ revised: [{ briefId, angle, headline, cta, scene }], refused: [{ briefId, error }] }` | `briefs` (+ text fallback) | none | Rewrites the named briefs of this run with the instruction (the R9 `rewriteBrief` path), same checks. Briefs not in this run, or no longer `proposed`, are refused |
+| `writeBriefs` | `{ count?, excludeAngles?, direction? }` (count defaults to the run's; `direction` is the user's own words, e.g. the composer's "Tell the agent what you want") | `{ briefIds[], angles[], error? }` | `briefs` (+ text fallback) | none | Writes the run's briefs for its one product from the run settings (offer, goal, rules, preferred angles, reference photo). A `direction` is saved on the run (`ad_runs.direction`); without one, the run's saved direction is used [#226]. Code checks (§4.3) reject a bad brief, and the model rewrites it once. On failure: `error`, run stays `review` with Retry. Sets the run `briefing` → `review` |
+| `reviseBriefs` | `{ changes: [{ briefId, instruction }] }` | `{ revised: [{ briefId, angle, headline, cta, scene }], refused: [{ briefId, error }] }` | `briefs` (+ text fallback) | none | Rewrites the named briefs of this run with the instruction (the R9 `rewriteBrief` path, mode `revise`: untouched fields stay word for word; the angle stays unless the instruction asks for another message, and never takes a sibling's angle), same checks. Briefs not in this run, or no longer `proposed`, are refused |
 | `generateAds` | `{}` | `{ adIds[], summary }`, returned straight away | none (starts jobs) | **Pause 2** (`toolApproval: 'user-approval'`) | Reads the run's `proposed` briefs after approval (the editor may have changed them). Checks the daily limit (§6.4) before creating anything. Sets the run `generated`. If starting a job fails, that ad is `failed` with Retry and the rest go ahead |
 | `saveArtifact` | `{ name, goalPreset?, goal?, offer?, ideasCount?, preferredAngles?, rules? }` | `{ ok, artifactId }` | none | `toolApproval` ("Save artifact '<name>' for future products?") | Omitted fields take the run's settings. A run with no artifact gets this one as its `artifact_id`. Duplicate active name: `ok: false`, the agent asks for another name |
 | `proposeStandingNote` | `{ text, kind }` | `{ ok, noteId, appliesTo }` | none | `toolApproval` | An `avoid` text over 4 words or with sentence punctuation fails the schema, before any card, with an error steering to a bare term or `kind: "rule"`. Denied: the agent asks how to change it. A standalone note doesn't revise the current briefs unless the user asks; when they ask for both, `reviseBriefs` and the note go in one step |
@@ -1178,13 +1179,34 @@ Firecrawl-only path can be added later (#24) [D1.3].
   `show_price` and `scene`.
 - `preferred_angles` from the run are used first, in order; the model picks
   the rest.
-- Checks in code:
+- Checks in code (any miss gets the one rewrite):
   - all angles distinct
   - `offer` allowed only if the run has offer text
   - `social-proof` allowed only if the kit has proof points
   - length limits
   - no avoid terms
   - scenes not too similar (R9-5)
+  - copy lint in the headline and CTA [#226]: no currency amount, price,
+    discount percentage or promo code (the price line and offer are drawn
+    by code); no stock hype ("game-changer", "revolutionary"…); no brand
+    sample line copied word for word; a CTA with at least one word
+- The `scene` is a four-part art direction [#226]: shot framing, lighting,
+  a brand-anchored surface and palette, and clean negative space for the
+  headline (top) and CTA (lower middle). Each brief in a set uses its own
+  shot type and lighting mood, and its scene acts out its headline.
+
+**Brief rewrites** (`rewriteBrief`, one brief) take a mode per caller [#226]:
+- `revise` (run chat's `reviseBriefs`): change only what the instruction
+  asks; other fields stay word for word. The angle stays unless the
+  instruction asks for a different message.
+- `regenerate` (ad chat's `regenerateAd`): a new visual concept for the same
+  message; headline and CTA stay unless the feedback is about them.
+- `fresh` (the editor's Rewrite): a new execution of the same angle, with a
+  new headline, CTA and scene.
+Every mode gets the run's `direction` and the scenes of the product's other
+briefs in the run. In code, inside the one rewrite: the new scene must not be
+too similar to any of theirs, and in `revise` a changed angle must not be one
+another proposed brief of the run already has.
 - `price_text` is formatted by code, never by the model: "$27.99 (was
   $39.99)" when on sale, otherwise "$42.99" [S3].
 

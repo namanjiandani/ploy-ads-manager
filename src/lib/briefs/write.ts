@@ -23,7 +23,16 @@ export type BriefSubject = { runId: string };
 /** Everything about a run that brief writing and the editor's checks need. */
 export type BriefContext = {
   /** `name` is the run's artifact name, if it came from one. */
-  run: { id: string; brandId: string; name: string | null; goal: string | null; offer: string | null; ideasPerProduct: number };
+  run: {
+    id: string;
+    brandId: string;
+    name: string | null;
+    goal: string | null;
+    offer: string | null;
+    ideasPerProduct: number;
+    /** The user's saved words for this run's briefs (`ad_runs.direction`, #226). */
+    direction: string | null;
+  };
   storeUrl: string;
   currency: string | null;
   kit: {
@@ -58,7 +67,7 @@ export async function loadBriefContext(supabase: Supabase, subject: BriefSubject
   const { data: run } = await supabase
     .from("ad_runs")
     .select(
-      `id, brand_id, goal, offer, ideas_count, preferred_angles, rules, reference_image_url, exclude_angles, ad_artifacts(name), brands(${KIT_COLUMNS}), products(${PRODUCT_COLUMNS})`,
+      `id, brand_id, goal, offer, ideas_count, direction, preferred_angles, rules, reference_image_url, exclude_angles, ad_artifacts(name), brands(${KIT_COLUMNS}), products(${PRODUCT_COLUMNS})`,
     )
     .eq("id", subject.runId)
     .maybeSingle();
@@ -73,6 +82,7 @@ export async function loadBriefContext(supabase: Supabase, subject: BriefSubject
       goal: run.goal,
       offer: offerLine(run.offer),
       ideasPerProduct: run.ideas_count,
+      direction: run.direction,
     },
     ...parts,
     rules: [...parts.rules, ...run.rules],
@@ -146,7 +156,10 @@ export type WriteBriefsInput = {
   excludeAngles?: Angle[];
   /** Add angle in the editor: write one brief with exactly this angle, next to the existing ones. */
   angle?: Angle;
-  /** The user's own words about what they want (a run's first message, R10-5). */
+  /**
+   * The user's own words about what they want (a run's first message, R10-5).
+   * Saved on the run; without it, the run's saved direction is used (#226).
+   */
   direction?: string;
 };
 
@@ -161,9 +174,16 @@ export async function writeBriefs(supabase: Supabase, brandId: string, input: Wr
     : ctx.products;
   if (!products.length) return { ok: false, briefIds: [], perProduct: [], error: "That product isn't in this run." };
 
+  // New words replace the run's direction; later sets and rewrites reuse it (#226).
+  const direction = input.direction?.trim() || ctx.run.direction || undefined;
+  if (input.direction?.trim() && input.direction.trim() !== ctx.run.direction) {
+    const { error } = await supabase.from("ad_runs").update({ direction: input.direction.trim() }).eq("id", ctx.run.id);
+    if (error) console.error("[briefs] saving the direction failed", error);
+  }
+
   // The call can ask for a count; else the run's setting (R9 D5).
   const perProduct = clamp(input.perProduct ?? ctx.run.ideasPerProduct);
-  const results = await Promise.all(products.map((p) => writeForProduct(supabase, ctx, p, perProduct, input)));
+  const results = await Promise.all(products.map((p) => writeForProduct(supabase, ctx, p, perProduct, { ...input, direction })));
   return {
     ok: results.some((r) => !r.error),
     briefIds: results.flatMap((r) => r.briefIds),

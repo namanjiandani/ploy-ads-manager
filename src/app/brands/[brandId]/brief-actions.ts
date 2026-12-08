@@ -152,8 +152,8 @@ export async function setBriefPhoto(briefId: string, url: string): Promise<{ ok:
 }
 
 /**
- * Rewrite one brief (R9 D5): the regenerate path's brief rewrite, keeping
- * the angle and told the product's other scenes so the new one differs.
+ * Rewrite one brief (R9 D5): `rewriteBrief` in `fresh` mode (#226), a new
+ * execution of the same angle, unlike the product's other briefs.
  * The row is updated in place; its photo stays.
  */
 export async function rewriteOneBrief(brandId: string, briefId: string): Promise<{ ok: true; brief: EditorBrief } | Fail> {
@@ -168,7 +168,7 @@ export async function rewriteOneBrief(brandId: string, briefId: string): Promise
   const subject: EditorSubject = { runId: brief.run_id };
   const { data: siblings } = await supabase
     .from("briefs")
-    .select("scene")
+    .select("angle, scene")
     .eq("run_id", brief.run_id)
     .eq("product_id", brief.product_id)
     .eq("status", "proposed")
@@ -177,9 +177,9 @@ export async function rewriteOneBrief(brandId: string, briefId: string): Promise
     subject,
     productId: brief.product_id,
     current: brief,
-    feedback: "Write a fresh version of this brief with the same angle: a new headline, CTA and scene.",
-    lockAngle: true,
-    otherScenes: (siblings ?? []).map((b) => b.scene),
+    mode: "fresh",
+    feedback: "",
+    siblings: siblings ?? [],
   });
   if (!result.ok) return { ok: false, error: "Couldn't rewrite it. The brief is unchanged; try again." };
   const { headline, cta, scene, show_price } = result.brief;

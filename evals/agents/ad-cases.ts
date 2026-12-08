@@ -89,7 +89,7 @@ const conceptChanges: [string, string, RegExp][] = [
 ];
 
 /** The run has an offer, so "lead with the sale" has a sale to lead with. */
-const SALE = adState({ run: { goal: "Holiday sale", offer: { text: "20% off sitewide", code: "LOOP20" }, rules: [], artifactName: null } });
+const SALE = adState({ run: { goal: "Holiday sale", offer: { text: "20% off sitewide", code: "LOOP20" }, rules: [], direction: null, artifactName: null } });
 
 const unclear: [string, string][] = [
   ["pop", "make it pop"],

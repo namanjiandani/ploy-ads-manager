@@ -1,12 +1,16 @@
-// A regenerate's brief rewrite (spec §2.2, §4.2 `regenerateAd`): the briefs
-// model gets the same context as brief writing, plus the ad's current brief
-// and the user's feedback, and returns one brief. The same code checks as
-// brief writing run, with one rewrite on a miss (draft.ts). Nothing is saved here.
+// One brief's rewrite (spec §4.3 "Brief rewrites"), for three callers, each
+// with its mode: the run chat's reviseBriefs (`revise`), the ad chat's
+// regenerateAd (`regenerate`) and the editor's Rewrite (`fresh`). The briefs
+// model gets the same context as brief writing (with the run's saved
+// direction), the current brief, the user's words and the product's other
+// briefs, and returns one brief. The same code checks as brief writing run,
+// plus the sibling checks, with one rewrite on a miss (draft.ts). Nothing is
+// saved here.
 import "server-only";
 import { TextCallError } from "@/lib/ai/text";
 import { priceText } from "@/lib/price";
 import type { createClient } from "@/lib/supabase/server";
-import { draftRewrite, type CurrentBrief } from "./draft";
+import { draftRewrite, type CurrentBrief, type RewriteMode, type Sibling } from "./draft";
 import { loadProductFacts } from "./product-facts";
 import type { BriefDraft } from "./prompt";
 import { allowedAngles } from "./rules";
@@ -29,11 +33,11 @@ export async function rewriteBrief(
     subject: BriefSubject;
     productId: string;
     current: CurrentBrief;
+    mode: RewriteMode;
+    /** The user's words (revise, regenerate); empty for fresh. */
     feedback: string;
-    /** Keep the angle (the editor's Rewrite: the product's other briefs hold the other angles). */
-    lockAngle?: boolean;
-    /** Scenes of the product's other briefs, so the new one doesn't repeat them (R9 D5). */
-    otherScenes?: string[];
+    /** The product's other briefs in the run, so the new one doesn't repeat them (R9 D5, #226). */
+    siblings?: Sibling[];
   },
 ): Promise<RewriteResult> {
   const ctx = await loadBriefContext(supabase, input.subject);
@@ -64,9 +68,10 @@ export async function rewriteBrief(
         },
         allowed: allowedAngles({ hasOffer: !!ctx.run.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 }),
         current: input.current,
+        mode: input.mode,
         feedback: input.feedback,
-        lockAngle: input.lockAngle,
-        otherScenes: input.otherScenes,
+        direction: ctx.run.direction,
+        siblings: input.siblings,
       },
       { trace: { skill: "brief_rewrite", brandId: ctx.run.brandId, runId: ctx.run.id }, label: product.title },
     );

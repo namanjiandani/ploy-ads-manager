@@ -1,8 +1,9 @@
 # Evals
 
 Offline evals that call the app's **real** prompt and tool code (no copies),
-so a run measures what ships. Today there is one suite, `agents` (#192); the
-layout is the one #84 planned for the others (brand kit, briefs, fidelity).
+so a run measures what ships. Two suites: `agents` (#192) and `briefs`
+(#226); the layout is the one #84 planned for the others (brand kit,
+fidelity).
 
 ```bash
 pnpm eval agents                          # every case, 3 runs each, writes evals/out/
@@ -151,3 +152,74 @@ ad("edit.logo-smaller", "edit", "Local change: editAd, no text args.",
 - Allow every trajectory a careful reader would accept, and no more. If a
   case fails, read the trajectory (`--verbose`) before blaming the prompt: a
   stub output that looks wrong to the model is a case bug.
+
+## The `briefs` suite (#226)
+
+Brief writing (K3) and the three brief rewrites (K4), local only (no
+Braintrust: its score quota is used up).
+
+```bash
+pnpm eval briefs                                     # 29 cases × 3, Sonnet judges, writes evals/out/
+pnpm eval briefs --model briefs=anthropic/claude-haiku-5.5
+pnpm eval briefs --only rewrite.revise --runs 1 --no-write --verbose
+pnpm eval briefs --only holdout                      # also: tuned, write, rewrite, a group, an id prefix
+pnpm eval briefs --no-judge                          # deterministic checks only, much cheaper
+pnpm eval briefs-pairwise evals/out/<old>.jsonl evals/out/<new>.jsonl
+```
+
+A full run is 87 brief calls (plus repairs) and about 300 judge calls:
+about $3 of brief calls on Astra and $2-3 of judges, 15-20 minutes at the
+default concurrency of 6.
+
+**Harness** (`briefs/harness.ts`). Calls `draftBriefs` / `draftRewrite`
+(`src/lib/briefs/draft.ts`): the exact production prompt, schema, code
+checks and one repair, with no database. The model under test answers
+with no fallback (`noFallback`), so a schema failure counts against it and
+is recorded as an errored attempt. Write cases pick angles with the same
+`setAngles` as `writeBriefs`; rewrite cases pass what their caller passes
+(run chat `revise`, ad chat `regenerate`, editor Rewrite `fresh`).
+
+**Fixtures** (`briefs/fixtures.ts`, `fixture-data.json`). 17 products from
+the five test stores (Loopy, Fishwife, Dieux, Allbirds, Fellow): brand
+kits, the Loopy brand's two standing notes, `products.page_copy`, and
+stored briefs for the rewrite cases. Read once on 2026-12-08 with
+read-only selects; five products with no page copy use the public Shopify
+`/products/<handle>.js` description, as the app does when the scrape
+fails. Public store data only.
+
+**Cases** (`briefs/cases.ts`): 18 write (plain, offer, thin copy, kits and
+multi-packs, colorways, standing notes and avoid lists, direction, 4-5
+briefs with preferred angles) and 11 rewrite (5 revise, 3 regenerate, 3
+fresh), each with the product's other briefs as siblings. 7 are
+`holdout: true`: reported apart and never used to tune the prompt.
+
+**Deterministic checks** (`briefs/score.ts`, the eval's own rules, not
+`findProblems`, so a lint change can't move its own goalposts):
+`first_pass_clean` (the first answer, before the repair, passes every check
+below), `final_valid` (count, allowed and preferred angles, length limits,
+a CTA with words), `no_price_or_discount_in_copy`, `no_hype_words`,
+`no_sample_line_copy`, `avoid_respected` (headline, CTA and scene),
+`angles_distinct` and `scenes_distinct` (within a set; a rewrite against
+its siblings), `angle_locked_on_revise` (a rewrite keeps its angle, or
+takes the one its instruction asks for). An attempt passes when every
+check but `first_pass_clean` passes; `copy lint` is the four copy checks.
+
+**Judges** (`anthropic/claude-sonnet-5.5`; the Gateway ignores
+`temperature` for it, so scores carry some noise), structured output with
+the reason first: `direction_adherence` (0 / 0.5 / 1; write cases with a
+direction and rewrites with an instruction), `revise_locality` (0 / 0.5 /
+1; revise and regenerate: only the asked-for change), `product_grounding`
+(0 / 1; no invented colorway, claim or misnamed kit component) and
+`creative_quality` (mean of four yes/no checks: hook specificity,
+art-direction depth, headline-scene synergy, visual variety in the set or
+against siblings). Sonnet is also a bake-off candidate; read its own
+scores as possibly self-favoured.
+
+**Pairwise** (`briefs/pairwise.ts`). For each case and attempt both runs
+have, the judge compares the two outputs twice, in both orders. A win or
+loss needs both orders to agree; anything else is a tie.
+
+**Output.** `evals/out/<date>-briefs-<sha>[-<model>].md` (metrics overall,
+tuned and hold-out, every check, the angle mix, per-case failures and
+judge reasons, and each case's first answer), the `.jsonl` of every
+attempt, and a row in `summary.md`'s Briefs table.

@@ -88,30 +88,5 @@ function escapeRegExp(s: string): string {
 /** Totals bar (spec §1.5): about 30 s whatever the count, since ads render in parallel [D1.6, S2]. */
 export const TYPICAL_AD_SECONDS = 30;
 
-const SCENE_STOPWORDS = new Set(
-  "the a an and or of in on at with to for from by its it is are as this that their they them into onto over under near while".split(" "),
-);
-/**
- * Share of the shorter scene's words that the other one also has (overlap
- * coefficient). Jaccard missed paraphrases, since long scenes dilute it: on
- * Fiadh's headband briefs a reworded copy scored 0.40 Jaccard but 0.86 here,
- * while two really different scenes scored 0.49. Both under 5 words: no call.
- */
-const SCENE_OVERLAP = 0.65;
-const SCENE_MIN_WORDS = 5;
-
-export function scenesTooSimilar(a: string, b: string): boolean {
-  const words = (s: string) =>
-    new Set(
-      s
-        .toLowerCase()
-        .split(/[^\p{L}\p{N}]+/u)
-        .filter((w) => w.length > 2 && !SCENE_STOPWORDS.has(w)),
-    );
-  const wa = words(a);
-  const wb = words(b);
-  if (Math.min(wa.size, wb.size) < SCENE_MIN_WORDS) return false;
-  let shared = 0;
-  for (const w of wa) if (wb.has(w)) shared++;
-  return shared / Math.min(wa.size, wb.size) >= SCENE_OVERLAP;
-}
+// Moved to lint.ts (no value imports, so `pnpm test` can load it); re-exported for the editor.
+export { scenesTooSimilar } from "./lint";

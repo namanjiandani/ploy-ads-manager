@@ -9,10 +9,10 @@
 export const PROMPT_VERSIONS = {
   /** src/lib/research/prompt.ts */
   research: "research@2",
-  /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) */
-  briefs: "briefs@1",
-  /** src/lib/briefs/rewrite.ts task text, on top of briefs */
-  brief_rewrite: "brief_rewrite@1",
+  /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back */
+  briefs: "briefs@2",
+  /** src/lib/briefs/draft.ts rewrite task per mode (revise, regenerate, fresh), on top of briefs */
+  brief_rewrite: "brief_rewrite@2",
   /** src/lib/jobs/ocr.ts PROMPT and OcrSchema */
   ocr: "ocr@1",
   /** src/lib/jobs/prompt.ts imagePrompt, retryNote */
@@ -22,7 +22,7 @@ export const PROMPT_VERSIONS = {
   /** src/lib/chat/run-session.ts instructions, state and tools */
   run_agent: "run_agent@2",
   /** src/lib/chat/ad-session.ts instructions, state and tools */
-  ad_agent: "ad_agent@2",
+  ad_agent: "ad_agent@3",
 } as const;
 
 export type Skill = keyof typeof PROMPT_VERSIONS;
