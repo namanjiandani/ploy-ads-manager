@@ -42,7 +42,11 @@ export function score(t: Trajectory, e: Expect): Check[] {
   const calls = t.calls.filter((c) => c.how !== "gated");
   const names = calls.map((c) => c.tool);
   // What the user reads: the reply, plus an askUser card's question and options.
-  const shown = [t.text, ...calls.filter((c) => c.tool === "askUser").flatMap((c) => [String(c.input.question ?? ""), ...((c.input.options as string[]) ?? [])])].join("\n");
+  // Typographic quotes count as plain ones ("I can’t" is "I can't"): the case regexes use plain ones (found in the bake-off: gpt-6-luna writes ’).
+  const shown = [t.text, ...calls.filter((c) => c.tool === "askUser").flatMap((c) => [String(c.input.question ?? ""), ...((c.input.options as string[]) ?? [])])]
+    .join("\n")
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"');
   const checks: Check[] = [];
 
   const route = e.tools.some((seq) => seq.length === names.length && seq.every((n, i) => n === names[i]));
