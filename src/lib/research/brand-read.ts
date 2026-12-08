@@ -146,7 +146,11 @@ export async function inferBrandVoice(
         ),
         output: Output.object({ schema: ResearchOutput, name: "brand_kit" }),
       },
-      { timeoutMs: RESEARCH_TIMEOUT_MS, fallbackTimeoutMs: FALLBACK_TIMEOUT_MS },
+      {
+        timeoutMs: RESEARCH_TIMEOUT_MS,
+        fallbackTimeoutMs: FALLBACK_TIMEOUT_MS,
+        trace: { skill: "research", brandId: input.brandId },
+      },
     );
     output = call.output;
     model = call.model;

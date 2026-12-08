@@ -128,6 +128,31 @@ Supabase Auth.
   `code`, sets the session and redirects to `/`. A bad link goes to
   `/?auth=failed`, and Home says so.
 
+**Model call telemetry** (`ai_calls`, #194). Every call to a model leaves a
+row: which skill made it (research, briefs, brief rewrite, OCR, image
+generate or edit, run or ad agent), the version of that skill's prompt
+(`src/lib/ai/prompt-versions.ts`), the model asked for and the model that
+answered, tokens in and out, how many input tokens came from the prompt
+cache, the Gateway's cost, how long it took, and whether it failed. Each row
+carries the ids it was for (brand, run, ad, job, chat), so cost per run or
+per ad is a sum. One helper writes them, `recordAiCalls` in
+`src/lib/ai/calls.ts`:
+- `generateTextWithFallback` takes a `trace` and records each attempt, so a
+  fallback shows as two rows: the primary failing, then Luna answering.
+  Research, brief writing, rewrites and OCR all go through it.
+- `callImageModel` records each image attempt (also still logged in
+  `jobs.attempts`).
+- The session's `streamText` gets `stepTelemetry(...)`: one row per step,
+  since each step of a turn is one model call. A step the Gateway answered on the
+  chat fallback is recorded with `model` = `MODELS.textFallback` and
+  `model_requested` = `MODELS.chat`: `sessionTurn` reads the answering model
+  from the step's `response.modelId`, since `step.model` is the one asked for.
+
+The write runs in `after()` with the secret key: the user never waits for
+it, and a failed write is only logged. It looks up the owner from the brand
+(cached), so call sites pass ids, not users. Visitors can read their own rows
+but not write them.
+
 ### R10 migration: expand, then contract
 The move from campaigns to Brand → Product → Ad (spec §3.6, R10 D11) is two
 migrations, so the deployed app never meets a schema it can't read.
@@ -193,7 +218,12 @@ go through `sessionTurn` (`src/lib/chat/session-turn.ts`):
    tools, at most 12 steps, and instructions built for this turn
    (`run-session.ts` or `ad-session.ts`): a fixed block with the agent's role
    and rules, marked for Anthropic prompt caching, then the run's or the ad's
-   current state.
+   current state. If the chat model fails before it answers (an
+   outage, a 429), AI Gateway runs the same request once on
+   `MODELS.textFallback`: the call passes it in
+   `providerOptions.gateway.models`, because a streamed turn can't simply be
+   retried like the one-shot calls in `src/lib/ai/text.ts`. The server logs a
+   warning naming the model that answered when it wasn't the chat model.
    Before every step, `prepareStep` decides which tools the model may call
    (status-gated tools, #193): `src/lib/chat/gating.ts` turns the run's or
    the ad's status into `activeTools`, and, when a step must be a given
@@ -211,6 +241,18 @@ go through `sessionTurn` (`src/lib/chat/session-turn.ts`):
 4. If the browser goes away mid-reply, the server carries on:
    `consumeStream()` keeps the model running, and a second copy of the reply
    stream is read to the end inside `after()`, so the save still happens.
+5. **A run never stays "writing briefs"** (`src/lib/chat/run-stale.ts`).
+   Only the `writeBriefs` tool moves a run from `briefing` to `review`. So
+   when a run session's turn ends, saved or errored, a run still `briefing`
+   is moved to `review` (`settleBriefing`): the model replied without
+   writing, or both models failed. If the instance died mid-turn there is no
+   end to hook, so a stale rule covers it: `sweepStaleBriefing` moves a
+   `briefing` run to `review` when the run and its newest chat message are
+   both older than 330 s (a turn can't outlive the route's 300 s). It runs
+   when the brand's live data loads (next to the job sweep) and each time the
+   run panel polls its saved chat. Either way the run has no briefs, so the
+   editor shows the product with Retry, which writes them as a failed write
+   would (`retryProductBriefs`).
 
 **The research run** (`runResearch`, `src/lib/research/run.ts`) is an
 async generator. Each `yield` is a progress snapshot, which the starter
@@ -1107,3 +1149,65 @@ word" or "Rule", with **Archive**. Archived notes sit below in a collapsed
 (`archiveStandingNote`) also removes the word from the kit's `voice.avoid`,
 unless another active avoid note has it. Archived notes stop applying to new
 briefs and images; ads already made don't change.
+
+## Evals: the agent trajectory eval (#192)
+
+**What it answers.** Do the two session agents call the right tools, in
+the right order, with the right arguments, and say the right thing? For
+example: a first message in a new run should write the briefs and then ask
+for Generate; "warmer" on an ad should edit it while "put it on a beach"
+should regenerate it; a quoted new headline should also be passed as
+`headline`; a refusal from a tool should reach the user in words.
+
+**How to run it.** `pnpm eval agents`. It needs only `AI_GATEWAY_API_KEY`;
+it never touches the database. It takes about a minute and costs about $0.05.
+`evals/README.md` lists the options and how to add a case.
+
+**How it works.** For each case, `evals/agents/harness.ts` plays one turn
+the way `sessionTurn` does:
+1. It builds the agent's instructions with the real `runInstructions` or
+   `adInstructions` from a fixture run or ad (`evals/agents/fixtures.ts`, a
+   Loopy phone case with three briefs). Nothing is read from Supabase.
+2. It builds the real tools, then swaps each tool's `execute` for a stub.
+   The model sees the same tool names, descriptions and input schemas as in
+   the app. When it calls one, the stub records the call and returns what
+   the case says: success, a refusal ("This ad is approved…"), or an error.
+3. It sends the case's chat history plus the new user message through the
+   same history clean-up and conversion as the app, and calls the chat
+   model with the same step limit and approvals. As in the app, a call
+   needing the user's approval (`generateAds`, `proposeStandingNote`,
+   `saveArtifact`) or an `askUser` question ends the turn.
+
+Each case runs 3 times, because the model doesn't answer the same way every
+time. `evals/agents/score.ts` checks each attempt in code:
+- the tool sequence is one the case allows;
+- the arguments are right;
+- the reply says what it must, for example "Unapprove" on an approved ad;
+- no tool input was invalid;
+- the reply doesn't mention a button that doesn't exist (today: Cancel);
+- the reply is at most three sentences.
+
+**The cases** (79): run-session first messages, default and with the
+user's words (`direction` passed only with words); revising named briefs,
+one change each; starting over; brand notes (`avoid` with a bare term vs
+`rule`); saving an artifact; after Generate is approved, denied or fails;
+generated, discarded and fixed-setting refusals; an injected brief id from
+another run. Ad-session cases cover every row of spec §2.2's routing table:
+edits, including #89's quoted headline and button text; regenerates;
+unclear feedback; notes; and requests about other ads. They also cover
+approved and rejected ads, tool refusals passed on, and things only the user
+can click.
+
+**The output.** `evals/out/summary.md` gets one row per run.
+`evals/out/<date>-agents-<commit>.md` lists each case's pass count and why
+it failed, and the `.jsonl` next to it holds every trajectory. The
+committed baseline (main `4ff8eed`, Haiku) passes 95% of attempts. It
+picks the right tool on 100% of spec §2.2 cases and fully passes 95% of
+refusal cases (bar: 100%). Its known misses:
+- A first message that also states a rule proposes the note before
+  writing the briefs, and the note's approval ends the turn before
+  `generateAds` (0/3). #193 targets this.
+- The reply sometimes tells the user to "click Cancel", a button that no
+  longer exists. #190 targets this.
+- Some `askUser` cards get 4 options where the prompt asks for 2-3.
+- The injected-id refusal sometimes runs past three sentences.

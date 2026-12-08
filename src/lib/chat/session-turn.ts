@@ -16,6 +16,7 @@ import {
   type UIMessage,
 } from "ai";
 import { after } from "next/server";
+import { stepTelemetry } from "@/lib/ai/calls";
 import { MODELS } from "@/lib/config";
 import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
@@ -23,6 +24,7 @@ import { recordClarify } from "./ad-feedback";
 import { loadAdGate, loadRunGate } from "./gate-state";
 import { adGate, isGenerateDenial, runGate, turnCalls, type Gate, type AdGateState, type TurnCall } from "./gating";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, loadAdState } from "./ad-session";
+import { settleBriefing } from "./run-stale";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, loadRunState, runInstructions, runTools } from "./run-session";
 import { loadMessages, loadSession, saveMessages } from "./store";
 import { approvalSecret, closeWaitingCalls, drain, userText } from "./stream";
@@ -34,6 +36,8 @@ const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 /** What differs between a run session and an ad session. */
 type Kind = {
   instructions: SystemModelMessage[];
+  /** `ai_calls` trace ids for this chat's model calls (spec §3.2). */
+  trace: Parameters<typeof stepTelemetry>[0];
   /** `source` empty: schemas only, to validate the history. */
   tools: (source?: NoteSource) => ToolSet;
   waitingNotes: Record<string, string>;
@@ -45,6 +49,8 @@ type Kind = {
   gate: (calls: TurnCall[], loaded: boolean, generateDenied: boolean) => Promise<Gate<string>>;
   /** After the reply is saved: the ad session records `clarify` feedback. */
   onSaved?: (lastUser: UIMessage | undefined, newUserTurn: boolean, response: UIMessage) => Promise<void>;
+  /** After every turn, saved or not: the run session settles a run left `briefing`. */
+  onEnded?: () => Promise<void>;
 };
 
 /**
@@ -76,6 +82,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     if (!run) return Response.json({ error: "Run not found" }, { status: 404 });
     kind = {
       instructions: runInstructions(run, notes),
+      trace: { skill: "run_agent", brandId: run.brandId, runId, chatId },
       tools: (source) => runTools(supabase, runId, run.brandId, source),
       waitingNotes: RUN_WAITING_NOTES,
       approvals: RUN_APPROVALS,
@@ -84,6 +91,9 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
         const state = loaded ? initial : ((await loadRunGate(supabase, runId)) ?? initial);
         return runGate(state, { calls, generateDenied });
       },
+      // A turn that ended without writeBriefs (a text-only reply, or the chat
+      // model failed) leaves `briefing` for review with Retry (#191).
+      onEnded: () => settleBriefing(supabase, runId),
     };
   } else if (session.adId) {
     const adId = session.adId;
@@ -91,6 +101,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     if (!ad) return Response.json({ error: "Ad not found" }, { status: 404 });
     kind = {
       instructions: adInstructions(ad, notes),
+      trace: { skill: "ad_agent", brandId: ad.brandId, adId, chatId },
       tools: (source) => adTools(supabase, adId, ad.brandId, source && { ...source, adId }),
       waitingNotes: AD_WAITING_NOTES,
       approvals: AD_APPROVALS,
@@ -131,6 +142,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   // The client's Cancel on the brief cards, answered in this request.
   const generateDenied = !newUserTurn && isGenerateDenial(messages.at(-1));
 
+  const telemetry = stepTelemetry(kind.trace, MODELS.chat);
   const result = streamText({
     model: MODELS.chat,
     instructions: kind.instructions,
@@ -145,6 +157,24 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     // Pause 2 and the cards (spec §2.1): signed, so a client can't forge an approval [R4 §5].
     toolApproval: kind.approvals,
     experimental_toolApprovalSecret: approvalSecret(),
+    // The chat model's fallback (spec §6.1, #191): the Gateway retries the
+    // request on MODELS.textFallback when the primary fails before answering.
+    providerOptions: { gateway: { models: [MODELS.textFallback] } },
+    ...telemetry,
+    // `step.model` is the model asked for; the Gateway names the one that
+    // answered in `response.modelId`, so ai_calls records the fallback.
+    onStepEnd: (step) =>
+      telemetry.onStepEnd({
+        stepNumber: step.stepNumber,
+        model: { modelId: answeredBy(step.response.modelId) },
+        usage: step.usage,
+        providerMetadata: step.providerMetadata,
+        performance: step.performance,
+      }),
+    onFinish: ({ response }) => {
+      const model = answeredBy(response.modelId);
+      if (model !== MODELS.chat) console.warn(`[session] ${MODELS.chat} failed, answered by ${model}`);
+    },
   });
 
   // Finish the turn even with no browser attached (multi-select sends N
@@ -167,9 +197,22 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
       } catch (error) {
         console.error("[session] save failed", error);
       }
+      await kind.onEnded?.().catch((error) => console.error("[session] onEnded failed", error));
     },
   });
   const [forClient, forServer] = uiStream.tee();
   after(() => drain(forServer));
   return createUIMessageStreamResponse({ stream: forClient });
+}
+
+/**
+ * The full model id that answered a chat turn. The Gateway reports it
+ * without the provider ("gpt-6-luna"), so it is matched against the chat
+ * model and its fallback; anything else is kept as reported.
+ */
+function answeredBy(reported: string | undefined): string {
+  if (!reported) return MODELS.chat;
+  const tail = reported.replace(/^.*\//, "");
+  for (const id of [MODELS.chat, MODELS.textFallback]) if (id.replace(/^.*\//, "") === tail) return id;
+  return reported;
 }
