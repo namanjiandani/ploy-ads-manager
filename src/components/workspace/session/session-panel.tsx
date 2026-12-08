@@ -64,6 +64,7 @@ export function SessionPanel({
   empty,
   className,
   locked,
+  paused,
   suggestions,
 }: {
   session: Session;
@@ -74,6 +75,8 @@ export function SessionPanel({
   className?: string;
   /** Shown instead of the input, e.g. "Unapprove to change this ad"; "" hides the input with no text. */
   locked?: string;
+  /** Set while a job is running, e.g. "Wait for the ad to finish drawing": the input stays but takes nothing. */
+  paused?: string;
   /** Quick prompts over the input: a click puts the text in the box, ready to edit or send. */
   suggestions?: string[];
 }) {
@@ -81,6 +84,8 @@ export function SessionPanel({
   const textRef = useRef<HTMLTextAreaElement>(null);
   const { messages, status, error, busy } = session;
   const lastId = messages.at(-1)?.id;
+  // The agent is answering, or a job it started is still running: nothing new until it ends.
+  const blocked = busy || paused !== undefined;
 
   return (
     <section className={cn("flex min-h-0 flex-col rounded-xl border bg-card", className)} aria-label={title}>
@@ -119,7 +124,7 @@ export function SessionPanel({
               <button
                 key={s}
                 type="button"
-                disabled={busy}
+                disabled={blocked}
                 onClick={() => {
                   setInput(s);
                   requestAnimationFrame(() => {
@@ -138,17 +143,17 @@ export function SessionPanel({
         )}
         <PromptInput
           onSubmit={({ text }) => {
-            if (!text.trim() || busy) return;
+            if (!text.trim() || blocked) return;
             void session.sendMessage({ text });
             setInput("");
           }}
         >
           <PromptInputBody>
-            <PromptInputTextarea ref={textRef} value={input} onChange={(e) => setInput(e.currentTarget.value)} placeholder={placeholder} className="min-h-10" />
+            <PromptInputTextarea ref={textRef} value={input} onChange={(e) => setInput(e.currentTarget.value)} placeholder={paused || placeholder} disabled={blocked} className="min-h-10" />
           </PromptInputBody>
           <PromptInputFooter>
             <PromptInputTools />
-            <PromptInputSubmit status={status} disabled={!input.trim() && !busy} />
+            <PromptInputSubmit status={status} disabled={busy ? false : !input.trim() || paused !== undefined} />
           </PromptInputFooter>
         </PromptInput>
       </div>

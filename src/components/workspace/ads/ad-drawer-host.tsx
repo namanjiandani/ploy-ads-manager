@@ -141,6 +141,7 @@ function AdSessionPanel({ ad, initial }: { ad: LibraryAd; initial: UIMessage[] }
       placeholder="Tell the agent what to change"
       empty="Ask for a change to this ad, e.g. “warmer light” or “show it on a beach”."
       locked={ad.rejected_at ? "" : ad.approved_version_id ? "Unapprove to change this ad." : undefined}
+      paused={ad.status === "queued" || ad.status === "generating" ? "Wait for the ad to finish drawing" : undefined}
       suggestions={AD_PROMPTS.concat(ad.status === "ready" && ad.warning ? ["Fix text placement"] : [])}
       // One column: a fixed height in the scrolling drawer. The studio (lg): fills the right column.
       className="h-[460px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1"

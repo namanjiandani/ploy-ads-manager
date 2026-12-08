@@ -111,7 +111,6 @@ export function ProductsTab({
     return <p className="mx-auto max-w-6xl p-6 text-sm text-destructive">We couldn&apos;t load the products. Reload to try again.</p>;
   }
 
-  const hasAnyAds = (live.ads ?? []).some((a) => !a.rejected_at);
   const suggested = data.suggested.flatMap((s) => {
     const p = byId.get(s.productId);
     return p ? [{ product: p, reason: s.reason }] : [];
@@ -189,9 +188,7 @@ export function ProductsTab({
 
       {suggested.length > 0 && (
         <Suggested
-          key={hasAnyAds ? "collapsed" : "open"}
           items={suggested}
-          defaultOpen={!hasAnyAds}
           currency={data.currency}
           onCreate={onCreate}
         />
@@ -355,19 +352,17 @@ function ProductCard({
   );
 }
 
-/** Suggested to start (spec §1.4a, R10 D9): open while the brand has no ads, then one line. */
+/** Suggested to start (spec §1.4a, R10 D9): open by default; the user can fold it to one line. */
 function Suggested({
   items,
-  defaultOpen,
   currency,
   onCreate,
 }: {
   items: { product: CatalogProduct; reason: string }[];
-  defaultOpen: boolean;
   currency: string | null;
   onCreate: (productId: string) => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(true);
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="rounded-xl border bg-card p-4">
       <CollapsibleTrigger className="flex w-full items-center gap-2 text-left">

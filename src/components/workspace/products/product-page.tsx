@@ -127,7 +127,7 @@ export function ProductPage({
               )}
               {!loading && ads.length > 0 && (
                 <span>
-                  {approved.length} approved · {toReview} to review
+                  {approved.length} approved ad{approved.length === 1 ? "" : "s"} · {toReview} to review
                 </span>
               )}
             </p>
