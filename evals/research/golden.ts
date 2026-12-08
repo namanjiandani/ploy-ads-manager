@@ -86,7 +86,8 @@ export const GOLDEN: Record<string, Golden> = {
       { label: "The Holiday Capsule Collection (limited edition)", any: /holiday capsule|limited edition/i },
       { label: "Free gift / free sample thresholds and free shipping ends Friday", any: /free (gift|sample|mini tote|pocket|squeeze|everything scarf|u\.?s\.? shipping)|ends friday/i },
       { label: "Star-Powered Skin Kit, Save 26%", any: /save 26|26%/i },
-      { label: "11% off your first order", any: /11%/i },
+      // Not "11% off your first order": it's at character 28,095 of a 29,766-character
+      // page, past the 20,000 research reads (the first ~10k is the cart drawer).
     ],
     promo: /holiday|free (gift|sample|shipping)|save 26|11% off|ends friday/i,
     palette: { primary: "#404972", background: "#FDFAF7" },

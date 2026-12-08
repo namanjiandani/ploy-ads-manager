@@ -9,6 +9,7 @@ One row per `pnpm eval:bt research` run (newest last; #85). Each check column is
 | 2026-12-08 | `cbaf06a` | `anthropic/claude-fable-5.2` | [research-baseline-fable-5.2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-baseline-fable-5.2) (superseded by -r2: 3 scorer bugs) | 6 × 3 | 83% | 50% | 83% | 89% | 83% | 94% | 100% | 67% | 83% | 0.92 | 72% | 47 / 61 s | 0% | $4.41 | 0 | 1 |
 | 2026-12-08 | `3b52291` | `anthropic/claude-fable-5.2` | [research-baseline-fable-5.2-r2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-baseline-fable-5.2-r2) | 6 × 3 | 83% | 50% | 83% | 100% | 100% | 94% | 100% | 67% | 83% | 0.91 | 72% | 44 / 61 s | 0% | $4.39 | 0 | 0 |
 | 2026-12-08 | `490dd5f` | `anthropic/claude-fable-5.2` | [research-matured-fable-5.2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-matured-fable-5.2) (superseded by -r2: CTA and standing-offer prompt gaps) | 6 × 3 | 100% | 100% | 83% | 100% | 100% | 94% | 100% | 100% | 100% | 0.93 | 72% | 42 / 52 s | 0% | $4.25 | 0 | 0 |
+| 2026-12-08 | `f5db281` | `anthropic/claude-fable-5.2` | [research-matured-fable-5.2-r2](https://www.braintrust.dev/app/Naman's%20lab/p/ploy-ads-manager/experiments/research-matured-fable-5.2-r2) (1 Fable timeout; Dieux golden item past the 20k window, removed) | 6 × 3 | 94% | 94% | 78% | 94% | 94% | 94% | 100% | 100% | 100% | 0.87 | 72% | 41 / 50 s | 0% | $3.98 | 1 | 0 |
 
 
 ## agents
