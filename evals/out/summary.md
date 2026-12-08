@@ -8,3 +8,4 @@ One row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` i
 | 2026-12-08 | `0e326a7` | `anthropic/claude-haiku-5.5` | run `fbb1318137` · ad `b86d072dfc` | all 79 × 3 | 93% (222/237) | 93% | 94% | 100% | 97% | 100% | $0.050 | 60s | 1.4 / 2.2 s | 83% |
 | 2026-12-08 | `f3182f7` | `anthropic/claude-haiku-5.5` | run `fbb1318137` · ad `b86d072dfc` | all 79 × 3 | 92% (219/237) | 89% | 95% | 100% | 93% | 100% | $0.055 | 60s | 1.4 / 2.3 s | 79% |
 | 2026-12-08 | `6a59173` | `anthropic/claude-haiku-5.5` | run `7833e5e634` · ad `c6cf2ff755` | all 114 × 3 | 99% (340/342) | 99% | 99% | 100% | 98% | 100% | $0.081 | 89s | 1.5 / 2.2 s | 80% |
+| 2026-12-08 | `2ebb9ab` | `anthropic/claude-haiku-5.5` | run `7833e5e634` · ad `c6cf2ff755` | all 114 × 3 | 100% (342/342) | 100% | 100% | 100% | 100% | 100% | $0.075 | 87s | 1.5 / 2.1 s | 83% |

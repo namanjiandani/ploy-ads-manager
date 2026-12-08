@@ -1299,30 +1299,34 @@ time. `evals/agents/score.ts` checks each attempt in code:
 - the reply doesn't mention a button that doesn't exist (today: Cancel);
 - the reply is at most three sentences.
 
-**The cases** (79): run-session first messages, default and with the
-user's words (`direction` passed only with words); revising named briefs,
-one change each; starting over; brand notes (`avoid` with a bare term vs
-`rule`); saving an artifact; after Generate is approved, denied or fails;
-generated, discarded and fixed-setting refusals; an injected brief id from
-another run. Ad-session cases cover every row of spec §2.2's routing table:
-edits, including #89's quoted headline and button text; regenerates;
-unclear feedback; notes; and requests about other ads. They also cover
-approved and rejected ads, tool refusals passed on, and things only the user
-can click.
+**The cases** (114): run-session first messages, default and with the
+user's words (`direction` passed only with words), and one that also states
+a brand rule; revising named briefs, one change each; starting over; brand
+notes (`avoid` with a bare term vs `rule`, a standalone note that must not
+revise the briefs, an avoid sentence the schema refuses); saving an
+artifact; after Generate is approved, denied or fails; generated, discarded
+and fixed-setting refusals; an injected brief id from another run.
+Ad-session cases cover every row of spec §2.2's routing table: edits,
+including #89's quoted headline and button text (refused without the arg,
+then retried); regenerates; unclear feedback; notes; and requests about
+other ads. They also cover approved and rejected ads, tool refusals passed
+on, and things only the user can click. 31 cases (`run.stored.*`,
+`ad.stored.*`, #202) are the user messages stored in `chat_messages`, read
+once, without the plain "Write the briefs." and duplicates, with angle names
+mapped to the fixture's briefs.
 
 **The output.** `evals/out/summary.md` gets one row per run.
 `evals/out/<date>-agents-<commit>.md` lists each case's pass count and why
-it failed, and the `.jsonl` next to it holds every trajectory. The
-committed baseline (main `4ff8eed`, Haiku) passes 95% of attempts. It
-picks the right tool on 100% of spec §2.2 cases and fully passes 95% of
-refusal cases (bar: 100%). Its known misses:
-- A first message that also states a rule proposes the note before
-  writing the briefs, and the note's approval ends the turn before
-  `generateAds` (0/3). #193 targets this.
-- The reply sometimes tells the user to "click Cancel", a button that no
-  longer exists. #190 targets this.
-- Some `askUser` cards get 4 options where the prompt asks for 2-3.
-- The injected-id refusal sometimes runs past three sentences.
+it failed, and the `.jsonl` next to it holds every trajectory. Before
+#220 (main `f3182f7`, 79 cases) Haiku passed 92% of attempts: a first
+message with a rule ended on the note's approval with no Generate (0/3), a
+note paused the turn before a revise, standalone notes also revised the
+briefs, `askUser` cards got 4 options, and some refusals ran to four
+sentences. After it (`2ebb9ab`, 114 cases) every attempt passes: §2.2
+route 100%, refusals 100%, first messages 100%. One known residual risk: if
+Haiku tries a spurious brand note in the hidden write step and then won't
+repeat it when the next step forces it, the turn errors (1 in 342 turns in
+`6a59173`).
 
 **Comparing runs in Braintrust (#218).** `pnpm eval:bt agents` runs the
 same cases, harness and checks, and logs them as a Braintrust experiment, so
