@@ -280,7 +280,7 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
               .eq("status", "proposed")
               .in("id", ids)
           : { data: [] };
-        const { data: all } = await supabase.from("briefs").select("id, scene").eq("run_id", runId).eq("status", "proposed");
+        const { data: all } = await supabase.from("briefs").select("id, angle, scene").eq("run_id", runId).eq("status", "proposed");
         const results = await Promise.all(
           changes.map(async (c) => {
             const brief = rows?.find((r) => r.id === c.briefId);
@@ -289,8 +289,9 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
               subject: { runId },
               productId: brief.product_id,
               current: brief,
+              mode: "revise",
               feedback: c.instruction,
-              otherScenes: (all ?? []).filter((b) => b.id !== brief.id).map((b) => b.scene),
+              siblings: (all ?? []).filter((b) => b.id !== brief.id).map((b) => ({ angle: b.angle, scene: b.scene })),
             });
             if (!r.ok) return { briefId: c.briefId, error: "Couldn't rewrite it; the brief is unchanged." };
             const { angle, headline, cta, scene, show_price } = r.brief;

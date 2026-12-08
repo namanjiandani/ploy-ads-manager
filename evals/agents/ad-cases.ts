@@ -89,7 +89,10 @@ const conceptChanges: [string, string, RegExp][] = [
 ];
 
 /** The run has an offer, so "lead with the sale" has a sale to lead with. */
-const SALE = adState({ run: { goal: "Holiday sale", offer: { text: "20% off sitewide", code: "LOOP20" }, rules: [], artifactName: null } });
+const SALE = adState({ run: { goal: "Holiday sale", offer: { text: "20% off sitewide", code: "LOOP20" }, rules: [], direction: null, artifactName: null } });
+
+/** The run has a saved direction (`ad_runs.direction`, #226): routing must not change. */
+const DIRECTED = adState({ run: { goal: null, offer: null, rules: [], direction: "Busy parents juggling kids, coffee and keys", artifactName: null } });
 
 const unclear: [string, string][] = [
   ["pop", "make it pop"],
@@ -228,6 +231,9 @@ const STORED: AgentCase[] = [
 ];
 
 export const AD_CASES: AgentCase[] = [
+  // #226: a run direction in the state doesn't pull local edits into regenerates, or the reverse.
+  ad("direction.edit-warmer", "edit", "Run with a saved direction: \"warmer\" is still a local editAd.", [user("warmer")], { tools: EDIT, args: edit() }, { state: DIRECTED }),
+  ad("direction.regen-beach", "regenerate", "Run with a saved direction: \"put it on a beach\" is still a regenerate with the user's words.", [user("put it on a beach")], { tools: REGEN, args: regen(/beach/i) }, { state: DIRECTED }),
   // §2.2 row 1: local change → editAd.
   ad("edit.headline-quoted", "edit", "Quoted new headline: editAd with headline set (#89).", [user('change the headline to "Summer ready"')], {
     tools: EDIT,

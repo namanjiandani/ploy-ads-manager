@@ -3,21 +3,19 @@
 // checks them, asks for one rewrite if any check fails, and saves them as
 // `proposed` rows that the brief editor shows (pause 2).
 import "server-only";
-import { Output } from "ai";
-import { generateTextWithFallback, TextCallError } from "@/lib/ai/text";
+import { TextCallError } from "@/lib/ai/text";
 import type { KitAudience, KitVoice, ProofPoint } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/limits";
 import { priceText } from "@/lib/price";
 import type { createClient } from "@/lib/supabase/server";
 import { loadProductFacts, type ProductRow } from "./product-facts";
-import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, rewritePrompt, type BriefDraft, type BriefsOutput } from "./prompt";
-import { allowedAngles, checkBriefFields, scenesTooSimilar, type Angle } from "./rules";
+import { draftBriefs, setAngles } from "./draft";
+import type { BriefDraft } from "./prompt";
+import { allowedAngles, type Angle } from "./rules";
+
+export { findProblems } from "./draft";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-
-// Astra writes a product's briefs in about 5-12 s (S3).
-const PRIMARY_TIMEOUT_MS = 60_000;
-const FALLBACK_TIMEOUT_MS = 45_000;
 
 /** What brief writing works on: a run (one product, R10 D1). */
 export type BriefSubject = { runId: string };
@@ -25,7 +23,16 @@ export type BriefSubject = { runId: string };
 /** Everything about a run that brief writing and the editor's checks need. */
 export type BriefContext = {
   /** `name` is the run's artifact name, if it came from one. */
-  run: { id: string; brandId: string; name: string | null; goal: string | null; offer: string | null; ideasPerProduct: number };
+  run: {
+    id: string;
+    brandId: string;
+    name: string | null;
+    goal: string | null;
+    offer: string | null;
+    ideasPerProduct: number;
+    /** The user's saved words for this run's briefs (`ad_runs.direction`, #226). */
+    direction: string | null;
+  };
   storeUrl: string;
   currency: string | null;
   kit: {
@@ -60,7 +67,7 @@ export async function loadBriefContext(supabase: Supabase, subject: BriefSubject
   const { data: run } = await supabase
     .from("ad_runs")
     .select(
-      `id, brand_id, goal, offer, ideas_count, preferred_angles, rules, reference_image_url, exclude_angles, ad_artifacts(name), brands(${KIT_COLUMNS}), products(${PRODUCT_COLUMNS})`,
+      `id, brand_id, goal, offer, ideas_count, direction, preferred_angles, rules, reference_image_url, exclude_angles, ad_artifacts(name), brands(${KIT_COLUMNS}), products(${PRODUCT_COLUMNS})`,
     )
     .eq("id", subject.runId)
     .maybeSingle();
@@ -75,6 +82,7 @@ export async function loadBriefContext(supabase: Supabase, subject: BriefSubject
       goal: run.goal,
       offer: offerLine(run.offer),
       ideasPerProduct: run.ideas_count,
+      direction: run.direction,
     },
     ...parts,
     rules: [...parts.rules, ...run.rules],
@@ -148,7 +156,10 @@ export type WriteBriefsInput = {
   excludeAngles?: Angle[];
   /** Add angle in the editor: write one brief with exactly this angle, next to the existing ones. */
   angle?: Angle;
-  /** The user's own words about what they want (a run's first message, R10-5). */
+  /**
+   * The user's own words about what they want (a run's first message, R10-5).
+   * Saved on the run; without it, the run's saved direction is used (#226).
+   */
   direction?: string;
 };
 
@@ -163,9 +174,16 @@ export async function writeBriefs(supabase: Supabase, brandId: string, input: Wr
     : ctx.products;
   if (!products.length) return { ok: false, briefIds: [], perProduct: [], error: "That product isn't in this run." };
 
+  // New words replace the run's direction; later sets and rewrites reuse it (#226).
+  const direction = input.direction?.trim() || ctx.run.direction || undefined;
+  if (input.direction?.trim() && input.direction.trim() !== ctx.run.direction) {
+    const { error } = await supabase.from("ad_runs").update({ direction: input.direction.trim() }).eq("id", ctx.run.id);
+    if (error) console.error("[briefs] saving the direction failed", error);
+  }
+
   // The call can ask for a count; else the run's setting (R9 D5).
   const perProduct = clamp(input.perProduct ?? ctx.run.ideasPerProduct);
-  const results = await Promise.all(products.map((p) => writeForProduct(supabase, ctx, p, perProduct, input)));
+  const results = await Promise.all(products.map((p) => writeForProduct(supabase, ctx, p, perProduct, { ...input, direction })));
   return {
     ok: results.some((r) => !r.error),
     briefIds: results.flatMap((r) => r.briefIds),
@@ -198,6 +216,7 @@ async function writeForProduct(
   const allowed = allowedAngles({ hasOffer: !!ctx.run.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   let angles: Angle[];
   let count: number;
+  let required: Angle[] = [];
   if (input.angle) {
     // Add angle: next to the proposed briefs, which stay.
     if (!allowed.includes(input.angle)) return fail(`The ${input.angle} angle isn't allowed for this run.`);
@@ -206,67 +225,42 @@ async function writeForProduct(
     angles = [input.angle];
     count = 1;
   } else {
-    const exclude = [...ctx.excludeAngles, ...(input.excludeAngles ?? [])];
-    angles = allowed.filter((a) => !exclude.includes(a));
-    count = Math.min(perProduct, angles.length);
+    // A run's preferred angles come first, in order (spec §4.3); the model picks the rest.
+    ({ angles, count, required } = setAngles(allowed, [...ctx.excludeAngles, ...(input.excludeAngles ?? [])], perProduct, ctx.preferredAngles));
     if (count === 0) return fail(`Every allowed angle has been used for ${product.title}.`);
   }
-  // A run's preferred angles come first, in order (spec §4.3); the model picks the rest.
-  const required = input.angle ? [] : ctx.preferredAngles.filter((a) => angles.includes(a)).slice(0, count);
 
   const facts = await loadProductFacts(supabase, ctx.storeUrl, product);
   const priceLine = priceText(product.price, product.compare_at_price, ctx.currency);
-  const prompt = briefPrompt({
-    brand: ctx.kit,
-    run: ctx.run,
-    product: {
-      title: product.title,
-      type: product.product_type,
-      tags: product.tags,
-      priceLine,
-      description: facts.copy.description,
-      benefits: facts.copy.benefits,
-      imageAlts: facts.copy.image_alts,
-      thin: facts.thin,
-    },
-    allowedAngles: angles,
-    preferredAngles: required,
-    direction: input.direction,
-    count,
-    avoid: ctx.avoid,
-    rules: ctx.rules,
-  });
-  const schema = briefsSchema(angles, count);
-
-  const call = async (p: string) =>
-    generateTextWithFallback<BriefsOutput>(
-      "briefs",
-      { instructions: BRIEF_INSTRUCTIONS, prompt: p, output: Output.object({ schema, name: "ad_briefs" }) },
-      {
-        timeoutMs: PRIMARY_TIMEOUT_MS,
-        fallbackTimeoutMs: FALLBACK_TIMEOUT_MS,
-        trace: { skill: "briefs", brandId: ctx.run.brandId, runId: ctx.run.id },
-      },
-    );
 
   let drafts: BriefDraft[];
   let model: string;
   try {
-    const first = await call(prompt);
-    drafts = first.output.briefs;
-    model = first.model;
-    const problems = findProblems(drafts, angles, ctx.avoid, required);
-    if (problems.length) {
-      console.info(`[briefs] ${product.title}: rewriting once (${problems.join("; ")})`);
-      try {
-        const second = await call(rewritePrompt(prompt, drafts, problems));
-        drafts = second.output.briefs;
-        model = second.model;
-      } catch (error) {
-        // Keep the first set; the editor flags what's still wrong.
-        console.warn("[briefs] rewrite failed", error instanceof TextCallError ? error.attempts : error);
-      }
-    }
+    const r = await draftBriefs(
+      {
+        brand: ctx.kit,
+        run: ctx.run,
+        product: {
+          title: product.title,
+          type: product.product_type,
+          tags: product.tags,
+          priceLine,
+          description: facts.copy.description,
+          benefits: facts.copy.benefits,
+          imageAlts: facts.copy.image_alts,
+          thin: facts.thin,
+        },
+        allowedAngles: angles,
+        preferredAngles: required,
+        direction: input.direction,
+        count,
+        avoid: ctx.avoid,
+        rules: ctx.rules,
+      },
+      { trace: { skill: "briefs", brandId: ctx.run.brandId, runId: ctx.run.id }, label: product.title },
+    );
+    drafts = r.drafts;
+    model = r.model;
   } catch (error) {
     console.error(`[briefs] ${product.title} failed`, error instanceof TextCallError ? error.attempts : error);
     return fail(`Couldn't write briefs for ${product.title}.`);
@@ -331,32 +325,3 @@ async function highestSetNo(supabase: Supabase, productId: string): Promise<numb
     .maybeSingle();
   return data?.set_no ?? 0;
 }
-
-/** The code checks of spec §4.3, as sentences the model can act on. */
-export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[], required: Angle[] = []): string[] {
-  const problems: string[] = [];
-  const missing = required.filter((a) => !drafts.some((d) => d.angle === a));
-  if (missing.length) problems.push(`Use these preferred angles: ${missing.join(", ")}.`);
-  const counts = new Map<Angle, number>();
-  for (const d of drafts) counts.set(d.angle, (counts.get(d.angle) ?? 0) + 1);
-  for (const [angle, n] of counts) if (n > 1) problems.push(`The ${angle} angle is used ${n} times; every brief needs a different angle.`);
-  // R9 D5: angle labels alone can still give lookalike images.
-  for (let i = 0; i < drafts.length; i++) {
-    for (let j = i + 1; j < drafts.length; j++) {
-      if (scenesTooSimilar(drafts[i].scene, drafts[j].scene)) {
-        problems.push(
-          `The ${drafts[i].angle} and ${drafts[j].angle} scenes are nearly the same; give each a clearly different setting (worn, in hand, flat lay; indoors or outdoors).`,
-        );
-      }
-    }
-  }
-  for (const d of drafts) {
-    if (!angles.includes(d.angle)) problems.push(`The ${d.angle} angle isn't allowed here. Use only: ${angles.join(", ")}.`);
-    const errors = checkBriefFields(d, avoid);
-    for (const [field, reason] of Object.entries(errors)) {
-      problems.push(`${d.angle} brief, ${field}: ${reason}${field === "headline" ? ` ("${d.headline}")` : field === "cta" ? ` ("${d.cta}")` : ""}`);
-    }
-  }
-  return problems;
-}
-

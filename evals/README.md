@@ -1,9 +1,9 @@
 # Evals
 
 Offline evals that call the app's **real** prompt and tool code (no copies),
-so a run measures what ships. Two suites: `agents` (#192) and `research`
-(#85, below); the layout is the one #84 planned for the others (briefs,
-fidelity).
+so a run measures what ships. Three suites: `agents` (#192), `research`
+(#85, below) and `briefs` (#226, below); the layout is the one #84 planned
+for the others (fidelity).
 
 ```bash
 pnpm eval agents                          # every case, 3 runs each, writes evals/out/
@@ -124,10 +124,10 @@ check at score 1:
 
 ```
 evals/
-  run.ts              CLI: pnpm eval <suite> [--model chat=<id>] [--runs n] [--only x] [--no-write] [--verbose]
+  run.ts              CLI: pnpm eval <agents|briefs|briefs-pairwise|briefs-rejudge> [--model chat=<id> | briefs=<id>] [--runs n] [--only x] [--no-write] [--verbose]
+  label.ts            CLI: pnpm eval:label briefs, the local blind-labeling page for judge calibration
   bt.ts               CLI: pnpm eval:bt <suite>, runs <suite>/<suite>.eval.ts in Braintrust
   lib/git.ts          the short sha (+dirty) both CLIs name a run by
-  lib/summary.ts      appends a suite's row to its section of out/summary.md (research uses it; agents still appends in run.ts)
   register.mjs        resolves `server-only` to an empty module (lib files import it)
   lib/empty.cjs       that empty module
   agents/
@@ -147,6 +147,19 @@ evals/
     score.ts          the deterministic checks and K2
     judge.ts          brand_fit_vs_golden
     research.eval.ts  the Braintrust wrapper; writes the summary row and .jsonl
+  briefs/             #226, local only
+    fixture-data.json frozen brand kits, products, notes and stored briefs (5 stores)
+    fixtures.ts       loads them; baseFor() builds what loadBriefContext would
+    cases.ts          18 write + 11 rewrite cases, 7 hold-out
+    harness.ts        one case through draftBriefs / draftRewrite, no fallback
+    score.ts          deterministic checks and the four judges
+    suite.ts          cases × N, metrics (overall, tuned, hold-out, angle use)
+    report.ts         the .md report and the summary row
+    pairwise.ts       two saved runs, judged in both orders
+    calibration.ts    blind pairs, labels, judge-vs-person agreement
+    label.html        the labeling page (A / B / Tie, keys 1 / 2 / 3, a reason)
+    calibration.json  the pairs, their hidden sources and the person's labels (committed)
+  lib/summary.ts      appends a row to its suite's section of out/summary.md (every suite)
   out/
     summary.md                       one row per run, newest last (committed)
     <date>-<suite>-<sha>.md          per-case report (committed)
@@ -241,3 +254,91 @@ ad("edit.logo-smaller", "edit", "Local change: editAd, no text args.",
 - Allow every trajectory a careful reader would accept, and no more. If a
   case fails, read the trajectory (`--verbose`) before blaming the prompt: a
   stub output that looks wrong to the model is a case bug.
+
+## The `briefs` suite (#226)
+
+Brief writing (K3) and the three brief rewrites (K4), local only (no
+Braintrust: its score quota is used up).
+
+```bash
+pnpm eval briefs                                     # 29 cases × 3, Gemini 2.5 Pro judges, writes evals/out/
+pnpm eval briefs --model briefs=anthropic/claude-haiku-5.5
+pnpm eval briefs --only rewrite.revise --runs 1 --no-write --verbose
+pnpm eval briefs --only holdout                      # also: tuned, write, rewrite, a group, an id prefix
+pnpm eval briefs --no-judge                          # deterministic checks only, much cheaper (no summary row)
+pnpm eval briefs-rejudge evals/out/<run>.jsonl...     # score saved runs with the current judges
+pnpm eval briefs-pairwise evals/out/<old>.jsonl evals/out/<new>.jsonl
+pnpm eval:label briefs --new --pair <old>.jsonl <new>.jsonl [--pair ...]  # build 15 blind pairs, open http://localhost:4377
+pnpm eval briefs --calibrate                         # judge vs your labels, target ≥ 85 % agreement
+```
+
+A full run is 87 brief calls (plus repairs) and about 300 judge calls:
+about $3 of brief calls on Astra and $2-3 of judges, 15-20 minutes at the
+default concurrency of 6.
+
+**Harness** (`briefs/harness.ts`). Calls `draftBriefs` / `draftRewrite`
+(`src/lib/briefs/draft.ts`): the exact production prompt, schema, code
+checks and one repair, with no database. The model under test answers
+with no fallback (`noFallback`), so a schema failure counts against it and
+is recorded as an errored attempt. Write cases pick angles with the same
+`setAngles` as `writeBriefs`; rewrite cases pass what their caller passes
+(run chat `revise`, ad chat `regenerate`, editor Rewrite `fresh`).
+
+**Fixtures** (`briefs/fixtures.ts`, `fixture-data.json`). 17 products from
+the five test stores (Loopy, Fishwife, Dieux, Allbirds, Fellow): brand
+kits, the Loopy brand's two standing notes, `products.page_copy`, and
+stored briefs for the rewrite cases. Read once on 2026-12-08 with
+read-only selects; five products with no page copy use the public Shopify
+`/products/<handle>.js` description, as the app does when the scrape
+fails. Public store data only.
+
+**Cases** (`briefs/cases.ts`): 18 write (plain, offer, thin copy, kits and
+multi-packs, colorways, standing notes and avoid lists, direction, 4-5
+briefs with preferred angles) and 11 rewrite (5 revise, 3 regenerate, 3
+fresh), each with the product's other briefs as siblings. 7 are
+`holdout: true`: reported apart and never used to tune the prompt.
+
+**Deterministic checks** (`briefs/score.ts`, the eval's own rules, not
+`findProblems`, so a lint change can't move its own goalposts):
+`first_pass_clean` (the first answer, before the repair, passes every check
+below), `final_valid` (count, allowed and preferred angles, length limits,
+a CTA with words), `no_price_or_discount_in_copy`, `no_hype_words`,
+`no_sample_line_copy`, `avoid_respected` (headline, CTA and scene),
+`angles_distinct` and `scenes_distinct` (within a set; a rewrite against
+its siblings), `angle_locked_on_revise` (a rewrite keeps its angle, or
+takes the one its instruction asks for). An attempt passes when every
+check but `first_pass_clean` passes; `copy lint` is the four copy checks.
+
+**Judges** (`google/gemini-2.5-pro` at temperature 0: out of family, so no
+bake-off candidate grades itself), prompted as a senior DTC ecommerce
+creative director judging 9:16 product ads on the brand's own site
+(`JUDGE_PERSONA`), structured output with the reason first:
+`direction_adherence` (0 / 0.5 / 1; write cases with a direction and
+rewrites with an instruction), `revise_locality` (0 / 0.5 / 1; revise and
+regenerate: only the asked-for change), `product_grounding` (0 / 1; no
+invented colorway, claim or misnamed kit component) and `creative_quality`
+(mean of four yes/no checks: hook specificity, art-direction depth,
+headline-scene synergy, visual variety in the set or against siblings).
+Runs judged by Sonnet 5.5 before the switch sit in their own summary
+table; `briefs-rejudge` scores a saved run again with the current judges.
+
+**Pairwise** (`briefs/pairwise.ts`). For each case and attempt both runs
+have, the judge compares the two outputs twice, in both orders. A win or
+loss needs both orders to agree; anything else is a tie.
+
+**Calibration** (`briefs/calibration.ts`, `label.ts`, `briefs/label.html`).
+`pnpm eval:label briefs --new --pair <old> <new> [--pair ...]` picks 15
+pairs of differing answers from the given run pairs (one per case before
+any repeats, sides shuffled with a fixed seed) and serves a local page at
+http://localhost:4377 that hides which run wrote which side. Each label
+(A, B or Tie, plus a one-line reason) is saved to
+`evals/briefs/calibration.json` at once; running it again without `--new`
+resumes. `pnpm eval briefs --calibrate` runs the pairwise judge on the
+labeled pairs in both orders and reports agreement (verdict = label, ties
+counted; target ≥ 85 %), per-vote agreement and every disagreement with
+both reasons, in `evals/out/<date>-briefs-calibration-<judge>.md`.
+
+**Output.** `evals/out/<date>-briefs-<sha>[-<model>].md` (metrics overall,
+tuned and hold-out, every check, the angle mix, per-case failures and
+judge reasons, and each case's first answer), the `.jsonl` of every
+attempt, and a row in `summary.md`'s Briefs table.

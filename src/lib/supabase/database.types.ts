@@ -76,6 +76,7 @@ export type Database = {
           artifact_id: string | null
           brand_id: string
           created_at: string
+          direction: string | null
           exclude_angles: Database["public"]["Enums"]["ad_angle"][]
           goal: string | null
           goal_preset: string | null
@@ -96,6 +97,7 @@ export type Database = {
           artifact_id?: string | null
           brand_id: string
           created_at?: string
+          direction?: string | null
           exclude_angles?: Database["public"]["Enums"]["ad_angle"][]
           goal?: string | null
           goal_preset?: string | null
@@ -115,6 +117,7 @@ export type Database = {
           artifact_id?: string | null
           brand_id?: string
           created_at?: string
+          direction?: string | null
           exclude_angles?: Database["public"]["Enums"]["ad_angle"][]
           goal?: string | null
           goal_preset?: string | null

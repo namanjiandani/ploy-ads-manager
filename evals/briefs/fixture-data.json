@@ -1,0 +1,1072 @@
+{
+  "note": "Frozen 2026-12-08 from read-only Supabase selects (brand kits, products.page_copy, standing notes, stored briefs) and public Shopify /products/<handle>.js for products with no page_copy. Public store data only; no user data.",
+  "brands": {
+    "loopy": {
+      "storeUrl": "https://loopycases.com",
+      "currency": "USD",
+      "kit": {
+        "name": "Loopy®Cases",
+        "oneLiner": "Phone cases with a comfy finger loop that stops drops and gives you better grip and reach.",
+        "audience": "People who are tired of dropping their phone and want a case that is comfortable, secure and cute. The store's photos and reviews mostly show women, many of them repeat buyers who carry a lot at once and like to swap designs and loops. Segments: Frequent phone droppers, Style-conscious women, Hands-full multitaskers, Repeat Loopy buyers",
+        "voiceAdjectives": [
+          "friendly",
+          "playful",
+          "reassuring"
+        ],
+        "sampleLines": [
+          "Tired of dropping your phone?",
+          "Get in the Loop™ and StoptheDrop® today!",
+          "Sooo, what's it like to be in-the-Loop? 🤔",
+          "After our dad cracked his phone by refusing a bulky case, we asked ourselves why drop it in the first place?"
+        ],
+        "imageryStyle": "Casual, bright lifestyle photos of women holding a patterned phone case with a finger through the loop: mirror selfies, in the car, at a table with a coffee cup and sunglasses, carrying a water bottle or backpack. Mixed with close-ups of the case on a journal, tucked in a jean pocket, or laid out with colorful interchangeable loops. Everyday settings, natural and unposed, with the case design and loop clearly visible.",
+        "defaultCta": "Get in the Loop",
+        "proofPoints": [
+          "70,000+ five-star reviews",
+          "Family-owned and stopping drops since 2012",
+          "Backed by the Lifetime Loopy® Guarantee",
+          "Try it with a risk-free 30 day trial",
+          "Over 93% of people in-the-Loop would recommend Loopy to a friend"
+        ]
+      },
+      "avoid": [],
+      "notes": {
+        "avoid": [
+          "cheap"
+        ],
+        "rules": [
+          "No dark backgrounds"
+        ]
+      }
+    },
+    "fishwife": {
+      "storeUrl": "https://eatfishwife.com",
+      "currency": "USD",
+      "kit": {
+        "name": "Fishwife",
+        "oneLiner": "Responsibly sourced, hand-packed tinned fish that makes pantry meals and snack boards bold and delicious.",
+        "audience": "North American food lovers and home cooks who want quality tinned seafood for quick pastas, rice bowls, dips and snack boards. Also hosts and gift-givers, and people new to tinned fish. Segments: Foodies and home cooks, Hosts and entertainers, Gift-givers, Tinned fish newcomers",
+        "voiceAdjectives": [
+          "playful",
+          "warm",
+          "appetizing"
+        ],
+        "sampleLines": [
+          "Meet your new pantry crush.",
+          "If you don’t like sardines, these are the sardines for you.",
+          "The result is a tin that is zippy, herby, and impossible to stop eating.",
+          "Welcome to your favorite new tuna."
+        ],
+        "imageryStyle": "Brightly designed, illustrated tins treated as art objects, shown closed and opened with fish glistening in olive oil. Tins sit beside simple, real food: pasta, rice bowls, toasted baguette, snack and grazing boards. Casual tabletop and pantry scenes with a colorful, cheerful feel, plus occasional cannery and coastal sourcing shots. No holiday props.",
+        "defaultCta": "Shop Fishwife",
+        "proofPoints": [
+          "Salmon smoked in small batches over beech, maple and birch wood, hand-packed by a fifth-generation family-run cannery",
+          "Press praise: \"stunningly designed tins that double as art\"",
+          "Always sustainably and ethically sourced",
+          "Best-selling collaboration with Fly By Jing: smoked salmon hand-packed with Sichuan Chili Crisp",
+          "Tuna packed by hand with 100% Spanish olive oil"
+        ]
+      },
+      "avoid": [],
+      "notes": {
+        "avoid": [],
+        "rules": []
+      }
+    },
+    "dieux": {
+      "storeUrl": "https://dieuxskin.com",
+      "currency": "USD",
+      "kit": {
+        "name": "Dieux",
+        "oneLiner": "Science-backed skincare formulated in-house: clinically-vetted moisturizers, serums and eye masks for strong skin.",
+        "audience": "People who want results-driven, clinically-vetted skincare, especially for dry skin, a weakened skin barrier, irritation and redness, or visible firming of fine lines. Segments: Dry skin and barrier support, Irritated, redness-prone skin, Firming and fine lines, Science-minded skincare shoppers",
+        "voiceAdjectives": [
+          "science-backed",
+          "confident",
+          "witty"
+        ],
+        "sampleLines": [
+          "Cult Favorite for a Reason",
+          "Have Mercy",
+          "Rich, Never-Heavy Peptide Moisturizer",
+          "Your cart is empty…for now."
+        ],
+        "imageryStyle": "Clean product shots of tubes and bottles, paired with honest close-ups of real faces showing natural skin texture, fine lines and redness. Before-and-after pairs and customers holding the product next to their face; skin looks real, not retouched.",
+        "defaultCta": "Shop Dieux",
+        "proofPoints": [
+          "Instant Angel moisturizer is rated 4.6 across 2,487 reviews",
+          "100% of people in Instant Angel's clinical study had improved skin barrier function after 24 hours",
+          "Skin Mercy Recovery Cream is clinically proven to relieve itch, irritation and redness",
+          "Skin Mercy Recovery Cream is rated 4.9 across 262 reviews",
+          "Founded by experts and formulated in-house"
+        ]
+      },
+      "avoid": [],
+      "notes": {
+        "avoid": [],
+        "rules": []
+      }
+    },
+    "allbirds": {
+      "storeUrl": "https://www.allbirds.com",
+      "currency": "USD",
+      "kit": {
+        "name": "Allbirds",
+        "oneLiner": "Comfortable everyday shoes made with natural materials like wool and tree fiber, for easy all-day wear.",
+        "audience": "Men and women who want easy, comfortable shoes for daily routines, weekends and travel, and who like the idea of natural materials over synthetics. Segments: Everyday comfort seekers, Eco-minded shoppers, Travelers and commuters, athleisure",
+        "voiceAdjectives": [
+          "friendly",
+          "upbeat",
+          "plainspoken"
+        ],
+        "sampleLines": [
+          "Lightweight, bouncy, and wildly comfortable, Allbirds shoes make any outing feel effortless.",
+          "Slip in, lace up, or slide them on and enjoy the comfy support.",
+          "They’re soft, breathable, and better for the planet—win, win, win."
+        ],
+        "imageryStyle": "Clean side-profile shots of a single shoe on a plain background, in muted natural colorways such as grey, off-white, mushroom and navy. Lifestyle scenes should be simple and everyday: walking, weekend plans, travel. This is inferred from image file names and color names in the sources, not from seeing the photos.",
+        "defaultCta": "Slip into comfort",
+        "proofPoints": [
+          "Made with natural materials like merino wool, eucalyptus tree fiber and sugar cane",
+          "Lightweight, bouncy and wildly comfortable",
+          "Natural alternatives replace petroleum-based synthetics wherever possible",
+          "Easy-to-wear styles for daily routines, weekends and travel",
+          "Free ground shipping on orders over $100"
+        ]
+      },
+      "avoid": [],
+      "notes": {
+        "avoid": [],
+        "rules": []
+      }
+    },
+    "fellow": {
+      "storeUrl": "https://fellowproducts.com",
+      "currency": "USD",
+      "kit": {
+        "name": "Fellow",
+        "oneLiner": "Beautifully designed coffee and kitchen tools that turn your daily brew into a small moment of joy.",
+        "audience": "Coffee lovers who care about product design and want precise, good-looking tools for brewing at home, from pour-over and espresso to matcha and cocktails. Segments: Home coffee enthusiasts, Design lovers, Home espresso makers, Matcha and tea drinkers",
+        "voiceAdjectives": [
+          "playful",
+          "design-minded",
+          "intentional"
+        ],
+        "sampleLines": [
+          "What happens when a love for coffee and a passion for product design meet up for a romantic candlelit dinner? Fellow happens.",
+          "When the simple motions of life become small moments of joy, that's Everyday Magic.™",
+          "Balanced cocktails, by design.",
+          "We believe that the act of making should be meaningful and fulfilling, done with intention and precision."
+        ],
+        "imageryStyle": "Clean, minimal product shots on plain white backgrounds. Gear comes in matte colorways such as matte green and black, with wooden handle accents and matching bases. Kettles, mugs, glasses and canisters are shown alone or in tidy pairs and sets. Lifestyle scenes show the gear in real home kitchens and creative spaces.",
+        "defaultCta": "Brew along with us",
+        "proofPoints": [
+          "Makers of the award-winning Stagg EKG Electric Pour-Over Kettle",
+          "Designed in San Francisco, used around the world",
+          "Fellow Drops: a favorite coffee by text every Tuesday, and you only pay for what you want",
+          "Coffee roasted to order",
+          "Free US shipping on orders $75+"
+        ]
+      },
+      "avoid": [],
+      "notes": {
+        "avoid": [],
+        "rules": []
+      }
+    }
+  },
+  "products": {
+    "loopy.sand-dollar-checkered": {
+      "brand": "loopy",
+      "title": "Sand Dollar Checkered",
+      "type": "cases",
+      "tags": [
+        "contains i11/i10 6.1 UNI",
+        "Contains i13 5.4",
+        "Contains i13/i12 6.7 UNI",
+        "contains i16",
+        "last call",
+        "pf-plp-exp"
+      ],
+      "price": 33.99,
+      "compareAt": 39.99,
+      "description": "The Sand Dollar Checkered case features a matte finish and comes with a Sand Dollar with White Text Super Loop along with a matching microfiber bag. It is designed for easy handling and protection for your phone.",
+      "benefits": [
+        "MultiGrasp® for easy handling and multitasking.",
+        "Allows one-handed use, ideal for large phones.",
+        "Pocket-friendly design fits into even slim pockets.",
+        "Interchangeable loops for a customizable look.",
+        "8 ft. drop tested for superior protection.",
+        "Lifetime guarantee ensuring durability beyond your next upgrade.",
+        "Super fast shipping within 24 hours of order placement.",
+        "Risk-free 30-day trial period for a full refund if not satisfied."
+      ],
+      "imageAlts": [
+        "A woman holding a Sand Dollar Checkered Loopy Case. || feature-media",
+        "A Sand Dollar Checkered Loopy Case.|| feature-media",
+        "The iPhone 11 Pro Sand Dollar Checkered Loopy Case.",
+        "The iPhone 11 Sand Dollar Checkered Loopy Case.",
+        "The iPhone 11 Pro Max Sand Dollar Checkered Loopy Case.",
+        "The iPhone 12 Sand Dollar Checkered Loopy Case.",
+        "The iPhone 13 Mini Sand Dollar Checkered Loopy Case.",
+        "The iPhone 13 Pro Max Sand Dollar Checkered Loopy Case.",
+        "The iPhone 13 Pro Sand Dollar Checkered Loopy Case.",
+        "The iPhone 14 Sand Dollar Checkered Loopy Case.",
+        "The iPhone 14 Pro Max Sand Dollar Checkered Loopy Case.",
+        "The iPhone 14 Plus Sand Dollar Checkered Loopy Case."
+      ],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "problem-solution",
+          "headline": "Hands full? Loop in a finger.",
+          "cta": "Get in the Loop",
+          "show_price": true,
+          "scene": "Bright 9:16 candid in a cream entryway. At frame center, a woman has one finger through the Sand Dollar loop while the rest of that hand holds a tote strap. Her other hand reaches for her keys. Show the checkered back and the loop around her finger clearly. Crop close, with soft daylight on her blue denim sleeve, a plain wall in the top third and the softly blurred cream tote across the lower-middle band."
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Loopy has 70,000+ five-star reviews",
+          "cta": "Meet Sand Dollar",
+          "show_price": true,
+          "scene": "Casual 9:16 café snapshot in warm window light. Across the table, a woman holds the Sand Dollar Checkered case at frame center with a finger in the matching loop, turning the screen toward herself and the patterned back toward the camera. A coffee cup and sunglasses peek in at the bottom corner. Keep the pale café wall in the top third and the softly blurred maple tabletop in the lower-middle band quiet."
+        },
+        {
+          "angle": "feature",
+          "headline": "Sand Dollar checks with a matte finish",
+          "cta": "Shop Sand Dollar",
+          "show_price": true,
+          "scene": "Vertical 9:16 close-up on a pale peach desk beside a window. The Sand Dollar Checkered case rests back-up across the corner of a closed cream journal at frame center, its matching Super Loop arched in profile. Soft sidelight falls across the checks to show the matte finish without glare. Frame the journal tightly around the case, leaving the top third and lower-middle band as uninterrupted peach desk."
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Coffee in one hand, checks in the other",
+          "cta": "Get in the Loop",
+          "show_price": true,
+          "scene": "At a café counter in soft morning light, a woman holds her phone at the center of the frame, one finger through the Sand Dollar loop. Angle the case toward the camera so the matte checks and loop are clear. Her coffee cup sits in her other hand, just off to the side. A cream tile wall fills the top third; the pale wood counter falls softly out of focus across the lower-middle band."
+        }
+      ]
+    },
+    "loopy.blonde-tortoise": {
+      "brand": "loopy",
+      "title": "Blonde Tortoise",
+      "type": "cases",
+      "tags": [
+        "best seller",
+        "contains i11/i10 6.1 UNI",
+        "Contains i13/i12 6.7 UNI",
+        "contains i16",
+        "pf-plp-exp"
+      ],
+      "price": 42.99,
+      "compareAt": null,
+      "description": "The Blonde Tortoise case features a semi-transparent design that adds a sophisticated and timeless look to your phone. It includes a gloss finish and comes with a matching microfiber bag, ensuring style without compromising functionality.",
+      "benefits": [
+        "Semi-transparent and stylish design",
+        "Gloss finish for an elegant look",
+        "Includes a matching microfiber bag",
+        "8 ft. drop tested for maximum protection",
+        "Pocket-friendly and easy to carry",
+        "Interchangeable loops for custom looks",
+        "One-handed use for easier access to your device",
+        "Lifetime guarantee for lasting durability"
+      ],
+      "imageAlts": [
+        "A woman holding a Blonde Tortoise Loopy Case. || feature-media",
+        "A video showing a Blonde Tortoise Loopy Case.",
+        "A Blonde Tortoise Loopy Case on a journal. || feature-media",
+        "A woman talking on the phone while using a Blonde Tortoise Loopy Case. || feature-media",
+        "The iPhone 16 Pro Max Blonde Tortoise Loopy Case.",
+        "The iPhone 17 Pro Blonde Tortoise Loopy Case.",
+        "The iPhone 17 Air Blonde Tortoise Loopy Case.",
+        "The iPhone 17 Blonde Tortoise Loopy Case.",
+        "The iPhone 14 Blonde Tortoise Loopy Case.",
+        "The iPhone 16 Plus Blonde Tortoise Loopy Case.",
+        "The iPhone 16 Blonde Tortoise Loopy Case.",
+        "The Samsung Galaxy S26 Plus Blonde Tortoise Loopy Case."
+      ],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "problem-solution",
+          "headline": "Phone slipping? Slip a finger in.",
+          "cta": "Get in the Loop",
+          "show_price": false,
+          "scene": "Bright 9:16 candid at a café pickup counter. A woman lifts a coffee cup with the same hand that holds her phone, one finger slipped through the loop. Center the Blonde Tortoise case at hand level, back toward camera, with the cup just to one side so the pattern and loop are easy to see. Warm window light, a plain cream wall in the top third and a softly blurred counter front across the lower-middle band."
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Loopy has 70,000+ five-star reviews",
+          "cta": "Meet Blonde Tortoise",
+          "show_price": false,
+          "scene": "Casual 9:16 mirror selfie in soft morning light. A woman in a denim shirt holds the Blonde Tortoise case at chest height in the middle of the reflection, a finger resting naturally through the loop. Focus on the case pattern and loop; catch a little of her smile off to one side. Leave pale peach wall above and softly out-of-focus denim across the lower-middle band."
+        },
+        {
+          "angle": "feature",
+          "headline": "Blonde Tortoise with a glossy finish",
+          "cta": "See the shine",
+          "show_price": false,
+          "scene": "Vertical 9:16 tabletop close-up. The Blonde Tortoise case lies back-up at a slight diagonal on a pale blue journal in the center of the frame, loop fully visible. Side light from a window leaves a narrow reflection along the glossy back without washing out the tortoise pattern. Shoot from a shallow angle, with a soft warm wall filling the top third and an uncluttered, softly blurred stretch of tabletop in the lower-middle band."
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Latte in hand, tortoise in the loop",
+          "cta": "Get in the Loop",
+          "show_price": false,
+          "scene": "Bright, candid café photo in warm morning light. A woman in a denim jacket holds a latte in one hand and her phone in the other. Frame the Blonde Tortoise case at center, back toward the camera, with her finger clearly through the translucent mocha loop. A sliver of sunlight catches the gloss on the tortoise print. Keep the latte just to the side of the case, a plain cream wall across the top third and a softly blurred pale tabletop in the lower-middle band."
+        }
+      ]
+    },
+    "loopy.gingerbread-lane": {
+      "brand": "loopy",
+      "title": "Gingerbread Lane",
+      "type": "cases",
+      "tags": [
+        "Contains i13/i12 6.7 UNI",
+        "new"
+      ],
+      "price": 39.99,
+      "compareAt": null,
+      "description": "The Gingerbread Lane case features a holiday-inspired design with a matte finish and includes a Candy Red Text Super Loop and a matching microfiber bag. Ideal for ensuring your phone is both stylish and protected, this case embraces the festive spirit while providing essential phone functionality.",
+      "benefits": [
+        "Matte finish for a sleek look",
+        "Includes Candy Red Text Super Loop for easy handling",
+        "Comes with a matching microfiber bag",
+        "8 ft. drop tested for superior protection",
+        "Designed for easy one-handed use",
+        "Pocket-friendly design fits in slim pockets",
+        "Interchangeable loops for customization",
+        "Lifetime guarantee ensures long-lasting quality"
+      ],
+      "imageAlts": [
+        "A Gingerbread Lane Loopy Case. || feature-media",
+        "A video showing a Gingerbread Lane Loopy Case.",
+        "A woman holding a Gingerbread Lane Loopy Case. || feature-media",
+        "The iPhone 13 Pro Gingerbread Lane Loopy Case.",
+        "The iPhone 13 Pro Max Gingerbread Lane Loopy Case.",
+        "The iPhone 14 Gingerbread Lane Loopy Case.",
+        "The iPhone 14 Pro Gingerbread Lane Loopy Case.",
+        "The iPhone 14 Plus Gingerbread Lane Loopy Case.",
+        "The iPhone 14 Pro Max Gingerbread Lane Loopy Case.",
+        "The iPhone 15 Gingerbread Lane Loopy Case.",
+        "The iPhone 15 Pro Gingerbread Lane Loopy Case.",
+        "The iPhone 15 Plus Gingerbread Lane Loopy Case."
+      ],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "problem-solution",
+          "headline": "Hands full? Loop a finger through.",
+          "cta": "Get in the Loop",
+          "show_price": false,
+          "scene": "Bright winter daylight at a café door. A woman holds a takeaway cup with one finger of the same hand slipped through the Candy Red Text Super Loop. The Gingerbread Lane case hangs in the center of the frame, patterned back toward the camera. Keep the cup to one side so the loop and her grip are easy to see. A pale café wall fills the top third; her softly blurred cream coat keeps the lower-middle band quiet."
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Loopy has 70,000+ five-star reviews",
+          "cta": "Get in the Loop",
+          "show_price": false,
+          "scene": "A casual mirror selfie in soft window light. A woman in a denim shirt holds the Gingerbread Lane case at chest height in the center of the reflection, one finger through the red loop. Focus on the matte holiday pattern and loop, with her smile softly out of focus to one side. Leave the top third mostly pale wall and the lower-middle band softly blurred denim."
+        },
+        {
+          "angle": "gift",
+          "headline": "For the friend who lives for December",
+          "cta": "Gift a Loopy",
+          "show_price": true,
+          "scene": "A candid gift exchange at a sunny kitchen table. Two hands enter from opposite sides as one friend passes the Gingerbread Lane case to the other in the middle of the frame. The patterned back faces the camera, with the red loop clear of their fingertips. Its matching microfiber bag rests beside an open kraft box at the far edge of the table. Warm natural light falls across the ivory wall in the top third and the smooth pale wood in the lower-middle band."
+        }
+      ]
+    },
+    "loopy.alpine-green": {
+      "brand": "loopy",
+      "title": "Alpine Green",
+      "type": "cases",
+      "tags": [
+        "Contains i13/i12 6.7 UNI",
+        "new"
+      ],
+      "price": 45.99,
+      "compareAt": null,
+      "description": "The Alpine Green case features a matte, pebbled silicone finish, complete with an Alpine Green Super Loop and a matching microfiber bag. It offers both style and functionality, providing a luxe feel while ensuring great protection for your phone.",
+      "benefits": [
+        "Matte, pebbled silicone finish for a luxurious feel.",
+        "Includes Alpine Green Super Loop for easy handling.",
+        "Interchangeable loops for customizable looks.",
+        "Designed for easy one-handed use.",
+        "Pocket-friendly design fits into slim pockets.",
+        "8 ft. drop tested for strong protection.",
+        "Super fast shipping within 24 hours.",
+        "Lifetime guarantee on the product."
+      ],
+      "imageAlts": [
+        "An Alpine Green Loopy Case. || feature-media",
+        "A video showing an Alpine Green Loopy Case.",
+        "A woman holding an Alpine Green Loopy Case. || feature-media",
+        "A close up of the pebble texture on an Alpine Green Loopy Case. || feature-media",
+        "The iPhone 18 Pro Max Alpine Green Loopy Case.",
+        "The iPhone 17 Pro Alpine Green Loopy Case.",
+        "The iPhone 17 Air Alpine Green Loopy Case.",
+        "The iPhone 17 Alpine Green Loopy Case.",
+        "The iPhone 14 Alpine Green Loopy Case.",
+        "The iPhone 16 Pro Max Alpine Green Loopy Case.",
+        "The iPhone 16 Pro Alpine Green Loopy Case.",
+        "The iPhone 16 Plus Alpine Green Loopy Case."
+      ],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "problem-solution",
+          "headline": "Hands full? Loop it, don’t drop it.",
+          "cta": "Get in the Loop",
+          "show_price": false,
+          "scene": "A candid doorway photo in bright morning light. A woman has a canvas tote over one shoulder and a water bottle tucked under her arm. At the center of the frame, her relaxed hand holds her phone with one finger slipped through the Alpine Green Super Loop. Show the full green case back and the loop around her finger. A pale wall fills the top third; soft-focus denim keeps the lower-middle band quiet."
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Loopy has 70,000+ five-star reviews",
+          "cta": "Meet Alpine Green",
+          "show_price": false,
+          "scene": "Across a sunny café table, a woman holds her phone out for a friend to see. Focus on the Alpine Green case in the middle of the portrait frame, its back facing the camera and its matching loop visible around her finger. The friend is softly out of focus at the far edge. A warm cream wall fills the top third, and the pale wood tabletop stays clear across the lower-middle band."
+        },
+        {
+          "angle": "feature",
+          "headline": "Feel that pebbled silicone",
+          "cta": "Shop Alpine Green",
+          "show_price": false,
+          "scene": "An overhead detail photo of the Alpine Green case resting back-up on a cream journal in the center of a pale oak desk. One fingertip grazes the edge of the case beside the matching green loop. Low window light catches the fine pebble texture without adding gloss to the matte finish. Frame the whole case sharply, leaving the top third and lower-middle band as softly lit, uncluttered wood."
+        }
+      ]
+    },
+    "loopy.java-dots": {
+      "brand": "loopy",
+      "title": "Java Dots",
+      "type": "cases",
+      "tags": [
+        "Contains i13/i12 6.7 UNI",
+        "new"
+      ],
+      "price": 39.99,
+      "compareAt": null,
+      "description": "The Java Dots case features a brown design adorned with black dots and a matte finish. It includes a Cocoa Brown Super Loop and a matching microfiber bag, making it both stylish and functional for everyday use.",
+      "benefits": [
+        "MultiGrasp® technology allows users to carry multiple items while securely holding their phone.",
+        "One-handed use is facilitated by the Loopy design, making it easier to handle large phones.",
+        "Pocket-friendly design ensures that the case fits easily into even slim pockets.",
+        "Interchangeable loops allow for customization and style variations.",
+        "8-foot drop tested for enhanced protection against falls.",
+        "Slim design offers robust protection without being bulky.",
+        "Super fast shipping within 24 hours of order confirmation.",
+        "Lifetime guarantee ensures durability and quality assurance."
+      ],
+      "imageAlts": [
+        "A woman holding a Java Dots Loopy Case. || feature-media",
+        "A video showing a Java Dots Loopy Case.",
+        "The iPhone 17 Pro Java Dots Loopy Case.",
+        "The iPhone 17 Air Java Dots Loopy Case.",
+        "The iPhone 16 Pro Java Dots Loopy Case.",
+        "The iPhone 14 Pro Max Java Dots Loopy Case.",
+        "The Samsung Galaxy S26 Plus Java Dots Loopy Case.",
+        "The iPhone 16 Java Dots Loopy Case.",
+        "The iPhone 13 Pro Max Java Dots Loopy Case.",
+        "The iPhone 18 Pro Max Java Dots Loopy Case.",
+        "The iPhone 17 Java Dots Loopy Case.",
+        "The iPhone 14 Java Dots Loopy Case."
+      ],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "problem-solution",
+          "headline": "Hands full? Loop your phone.",
+          "cta": "Get in the Loop",
+          "show_price": false,
+          "scene": "A woman on her way out the door hooks a water bottle handle over two fingers while her index finger slips through the Cocoa Brown Super Loop. Frame her hand at center, the Java Dots case secure against her palm with its matte brown back and black dots facing the camera. Soft morning light, a denim cuff and a pale peach entryway wall. Leave the upper third and the band just below the phone softly out of focus."
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Loopy has 70,000+ five-star reviews",
+          "cta": "Meet Java Dots",
+          "show_price": false,
+          "scene": "A candid café close-up in bright window light. A woman rests her elbow on the table, holding the Java Dots case upright at center with one finger through the Cocoa Brown Super Loop. Keep the dots and loop crisp against the softly blurred cream wall. A coffee cup and folded sunglasses peek in at the bottom edge; keep the top third and lower-middle band uncluttered."
+        },
+        {
+          "angle": "feature",
+          "headline": "Keep the dots. Swap the loop.",
+          "cta": "Shop Java Dots",
+          "show_price": false,
+          "scene": "Overhead close-up on a pale blue desk in soft afternoon light. The Java Dots case lies back-up at center on a closed cream journal, its Cocoa Brown Super Loop clearly visible against the matte dotted back. A hand enters from the side holding a colorful alternate loop beside the case, separate from it. Leave the top third and lower-middle band as quiet stretches of pale blue."
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Latte in hand. Java Dots in the other.",
+          "cta": "Get in the Loop",
+          "show_price": false,
+          "scene": "A woman pauses at a café counter in soft morning light. At the center of the frame, she holds her phone with a finger through the Cocoa Brown Super Loop. The matte brown back and black dots face the camera. A latte in her other hand peeks in from the side at the same height. A sunlit cream wall fills the top third; the pale oak counter falls softly out of focus across the lower-middle band."
+        }
+      ]
+    },
+    "loopy.midnight-leopard": {
+      "brand": "loopy",
+      "title": "Midnight Leopard",
+      "type": "cases",
+      "tags": [
+        "contains i10 6.1",
+        "contains i11/i10 6.1 UNI",
+        "Contains i12 5.4",
+        "Contains i13 6.7",
+        "Contains i13/i12 5.4 UNI",
+        "Contains i13/i12 6.7 UNI",
+        "contains i16"
+      ],
+      "price": 42.99,
+      "compareAt": null,
+      "description": "",
+      "benefits": [],
+      "imageAlts": [
+        "A woman holding a Midnight Leopard Loopy Case.|| feature-media",
+        "A video showing a Midnight Leopard Loopy Case.",
+        "A description of our partnership with Wildlife Conservation Network.|| feature-media",
+        "The iPhone 15 Pro Max Midnight Leopard Loopy Case.",
+        "The iPhone 15 Plus Midnight Leopard Loopy Case.",
+        "The iPhone 15 Pro Midnight Leopard Loopy Case.",
+        "The iPhone 15 Midnight Leopard Loopy Case.",
+        "The iPhone 14 Pro Max Midnight Leopard Loopy Case.",
+        "The iPhone 14 Midnight Leopard Loopy Case.",
+        "The iPhone 14 Pro Midnight Leopard Loopy Case.",
+        "The iPhone 14 Plus Midnight Leopard Loopy Case.",
+        "The iPhone 13 Pro Max Midnight Leopard Loopy Case."
+      ],
+      "thin": true,
+      "storedBriefs": []
+    },
+    "fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp": {
+      "brand": "fishwife",
+      "title": "Smoked Salmon with Fly By Jing Chili Crisp (3-Pack)",
+      "type": "Canned Seafood",
+      "tags": [
+        "for-ads",
+        "kitted",
+        "on-sight-storefront-3-packs"
+      ],
+      "price": 40,
+      "compareAt": null,
+      "description": "Smoked Salmon with Fly By Jing Chili Crisp is a collaboration between Fishwives and the all-natural Sichuan pantry staples brand, Fly By Jing. This product features smoked salmon brined in garlic salt and brown sugar, hand-packed into tins with Sichuan Chili Crisp, delivering a unique and flavorful experience.",
+      "benefits": [
+        "Hand-packed at a family-owned cannery on the coast of Washington State",
+        "Sourced directly from Kvarøy Arctic, a Fair Trade USA certified farm",
+        "No antibiotics or chemicals used in farming",
+        "Contains 15+ grams of protein per serving",
+        "Uses only organic and clean ingredients",
+        "Cans are BPA-free",
+        "Perfect for easy salads, mixed into rice bowls, or consumed straight from the tin",
+        "Packed with unique Sichuan flavors from Fly By Jing's chili crisp"
+      ],
+      "imageAlts": [],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "problem-solution",
+          "headline": "Plain rice? Add chili crisp salmon.",
+          "cta": "Shop Fishwife",
+          "show_price": false,
+          "scene": "Warm window light on a pale yellow kitchen table. At center, an open tin of salmon sits beside a closed illustrated pack and a blue bowl of white rice. A hand tips a forkful of smoky salmon onto the rice, leaving a little trail of red chili crisp. Frame the food tightly across the middle; leave the top third and lower-middle band as quiet stretches of yellow tabletop."
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Our best seller with Fly By Jing",
+          "cta": "Try the salmon",
+          "show_price": false,
+          "scene": "Treat the illustrated packs like little prints in a bright pantry. Two closed packs face the camera on a slim coral shelf at mid-frame; an open tin sits slightly forward between them, its salmon glistening with Sichuan chili crisp. Soft side light brings out the ripples in the fish. A plain peach pantry wall fills the top third and continues below the shelf through the lower-middle band."
+        },
+        {
+          "angle": "gift",
+          "headline": "For the host who loves a little heat",
+          "cta": "Gift the three-pack",
+          "show_price": true,
+          "scene": "A casual dinner-party handoff over a powder-blue table. At mid-frame, one pair of hands passes three illustrated salmon packs to another, fanned just enough to see all three, with the front pack fully visible. A few slices of toasted baguette peek in at the far side edge. Warm late-afternoon light falls across the packs. Keep the top third and lower-middle band clear blue tabletop, with hands entering from the sides."
+        }
+      ]
+    },
+    "fishwife.the-spicy-trio": {
+      "brand": "fishwife",
+      "title": "The Spicy Trio (3-Pack)",
+      "type": "Canned Seafood",
+      "tags": [
+        "for-ads"
+      ],
+      "price": 35,
+      "compareAt": null,
+      "description": "For those who like it hot, say hello to The Spicy Hot Trio.\nThis trio i ncludes one tin of each of our Fly By Jing Sichuan Chili Crisp Smoked Salmon, Slow Smoked Mackerel with Chili Flakes, and Sardines with Hot Pepper.",
+      "benefits": [],
+      "imageAlts": [],
+      "thin": true,
+      "storedBriefs": []
+    },
+    "dieux.instant-angel": {
+      "brand": "dieux",
+      "title": "Instant Angel Lipid-Rich Firming Moisturizer",
+      "type": "Skincare",
+      "tags": [
+        "alttext_ai",
+        "Glycerin",
+        "Instant Angel",
+        "Moisturizer",
+        "Skincare"
+      ],
+      "price": 45,
+      "compareAt": null,
+      "description": "Instant Angel Lipid-Rich Firming Moisturizer is a bestselling, peptide-rich moisturizer designed to provide deep hydration without a greasy feel. It visibly firms the skin while smoothing fine lines and leaves a dewy glow that works well under makeup.",
+      "benefits": [
+        "Rich, never-heavy texture",
+        "Contains a 2.5% Peptide Blend for firming",
+        "Non-comedogenic and non-acnegenic",
+        "Vegan and fragrance-free",
+        "Supports and replenishes the skin barrier",
+        "Helps combat age-related skin damage",
+        "Provides immediate and long-lasting moisture",
+        "Perfect for dry and mature skin types"
+      ],
+      "imageAlts": [
+        "dieux White tube of Dieux Skin Instant Angel Lipid Rich Firming Moisturizer standing upright against a light blue background.",
+        "dieux White upright tube of Dieux Skin Instant Angel Lipid Rich Firming Moisturizer with black text on a light blue background.",
+        "dieux White squeeze tube of Dieux Skin Instant Angel Lipid Rich Firming Moisturizer with black text and a centered oval logo.",
+        "dieux A person holding a tube of Dieux Skin Instant Angel Lipid Rich Firming Moisturizer near their face.",
+        "dieux A person with eyes closed applies Dieux Skin Instant Angel Lipid Rich Firming Moisturizer to their forehead and cheeks.",
+        "dieux A thick white swipe of Dieux Skin Instant Angel Lipid Rich Firming Moisturizer across a solid blue background.",
+        "dieux Close up of a person with glossy lips and skin glowing from The Glow Ritual with their mouth slightly open.",
+        "dieux White squeeze tube of Dieux Skin Instant Angel Lipid Rich Firming Moisturizer with the brand logo centered on the front.",
+        "dieux A metal tube key squeezing Instant Angel Lipid Rich Firming Moisturizer with a dollop of cream at the opening.",
+        "dieux Three white tubes of Dieux Skin Instant Angel Lipid Rich Firming Moisturizer in varying sizes standing in a row."
+      ],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "problem-solution",
+          "headline": "Dry skin? Go rich, not greasy.",
+          "cta": "Shop Instant Angel",
+          "show_price": false,
+          "scene": "Vertical beauty portrait in soft window light. A person holds the white Instant Angel tube upright at mid-frame beside their cheek, front facing the camera. A fingertip smooths a dab of cream onto the cheek; pores and fine lines stay visible. Crop close, with the face entering from one side. Leave pale blue wall in the top third and a softly blurred blue shirt across the lower-middle band."
+        },
+        {
+          "angle": "social-proof",
+          "headline": "2,487 reviews. A 4.6 rating.",
+          "cta": "Shop Dieux",
+          "show_price": false,
+          "scene": "Straight-on studio photograph of the white Instant Angel tube standing upright in the center of a seamless powder-blue set. Keep the oval logo sharp and the front of the tube evenly lit. Side light casts a single soft shadow to the right. Leave the top third open blue and the lower-middle band a smooth wash of the same color."
+        },
+        {
+          "angle": "feature",
+          "headline": "A 2.5% peptide blend for firmer skin",
+          "cta": "Shop Instant Angel",
+          "show_price": false,
+          "scene": "Overhead macro still life on matte blue. The white Instant Angel tube lies on a slight diagonal in the middle of the frame, front fully visible. A thick white swipe of moisturizer curves beside it, confined to the same central band. Raking light catches the ridge of the swipe and the contour of the tube. Keep the top third and lower-middle band uninterrupted blue."
+        }
+      ]
+    },
+    "dieux.star-powered-skin-gift-set": {
+      "brand": "dieux",
+      "title": "Star-Powered Skin Kit",
+      "type": "Gift Set",
+      "tags": [
+        "alttext_ai",
+        "skincare"
+      ],
+      "price": 64,
+      "compareAt": 87,
+      "description": "The Star-Powered Skin Kit is a limited-edition gift set that includes two award-winning skincare bestsellers: a full-size Deliverance 3-in-1 Repair Serum and a mini Instant Angel Lipid-Rich Firming Moisturizer, designed to soothe, even out skin tone, and visibly firm the skin.",
+      "benefits": [
+        "Contains two award-winning products for a complete skincare routine.",
+        "The Deliverance Serum reduces redness, wrinkles, and dark spots.",
+        "The Instant Angel Moisturizer replenishes the skin barrier and provides long-lasting hydration.",
+        "Both products are vegan, fragrance-free, non-comedogenic, and ophthalmologist-tested.",
+        "The texture of the Instant Angel is rich yet lightweight, providing a dewy finish without pilling under makeup.",
+        "Complements a variety of skin concerns, including sensitivity, uneven skin tone, and fine lines.",
+        "Includes a free Squeeze Key for maximizing product use.",
+        "100% recyclable packaging made from aluminum."
+      ],
+      "imageAlts": [
+        "dieux Dieux Star Powered Skin Kit with a metal gift tin featuring repair serum and firming skincare moisturizer.",
+        "dieux Dieux Star Powered Skin Kit with a blue firming serum pump bottle and silver vegan moisturizer tube on yellow background.",
+        "dieux Dieux Star Powered Skin Kit with a dark blue firming serum a white moisturizer tube and a star patterned metal tin.",
+        "dieux Two white spherical drops of Star Powered Skin Kit cream next to a vertical smear on a light blue background.",
+        "dieux Person with short hair and silver earrings applies the Star Powered Skin Kit with fingers resting near their chin."
+      ],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "social-proof",
+          "headline": "Instant Angel: 4.6 across 2,487 reviews",
+          "cta": "Shop the Duo",
+          "show_price": true,
+          "scene": "A clean studio shot on a buttery yellow seamless surface. Center the mini Instant Angel tube in sharp focus, leaning against the star-patterned metal tin. Stand the full-size blue Deliverance pump beside it, slightly farther back but clearly visible. Soft side light catches the fold of the tube and the rim of the tin. Leave the top third plain yellow and the lower-middle foreground smooth."
+        },
+        {
+          "angle": "gift",
+          "headline": "For the friend who reads skincare labels",
+          "cta": "Gift the Kit",
+          "show_price": true,
+          "scene": "Two pairs of hands meet at the center of the frame for a gift handoff. One person holds the open metal tin tilted toward the camera, with the full-size blue serum pump and mini moisturizer tube clearly visible; the other lifts the star-patterned lid. Crisp winter daylight picks up the brushed metal and the natural texture of the hands. A pale blue wall fills the top third, and a softly blurred tabletop keeps the lower-middle band quiet."
+        },
+        {
+          "angle": "problem-solution",
+          "headline": "Seeing red? Deliverance reduces redness.",
+          "cta": "Shop the Kit",
+          "show_price": true,
+          "scene": "An honest close-up in soft window light. At mid-frame, a hand holds the full-size blue Deliverance pump beside a cheek with visible redness and natural pores. The mini Instant Angel tube rests in the open star-patterned tin on the ledge just behind the hand. A pale blue wall fills the top third, and the ledge falls softly out of focus across the lower-middle band."
+        }
+      ]
+    },
+    "dieux.the-repair-and-firm-duo": {
+      "brand": "dieux",
+      "title": "The Repair & Firm Duo",
+      "type": "Virtual Bundle",
+      "tags": [
+        "alttext_ai",
+        "Bundles",
+        "Niacinamide",
+        "skincare"
+      ],
+      "price": 107,
+      "compareAt": null,
+      "description": "A powerhouse pair for visibly firmer, smoother-looking skin.\nThis duo combines our bestselling, multitasking serum and lipid-rich, firming moisturizer to hydrate, smooth the look of wrinkles, and even skin tone. Deliverance 3-in-1 Repair Serum reduces the look of redness, wrinkles, and dark spots, while Instant Angel Lipid-Rich Firming Moisturizer replenishes the barrier, visibly firms, locks in moisture, and leaves skin with a dewy glow that's perfect under makeup.\nBoth formulas are vegan, fragrance-free, non-comedogenic, non-acnegenic, non-sensitizing, and ophthalmologist-tested.",
+      "benefits": [],
+      "imageAlts": [
+        "dieux The Repair and Firm Duo with a dark blue repair serum bottle next to a white firming moisturizer tube.",
+        "dieux A dark blue repair serum bottle and a white firming moisturizer tube from The Repair and Firm Duo by Dieux Skin.",
+        "dieux Repair and Firm Duo serum bottle and firming moisturizer tube standing in front of a translucent sphere.",
+        "dieux A drop of The Repair and Firm Duo serum above a smear of firming moisturizer on a light blue background.",
+        "dieux A person with gray hair uses their fingertips to apply The Glow Ritual moisturizer to their cheek and jawline.",
+        "dieux A drop of firming moisturizer sits on the cap of a dark blue The Glow Ritual repair serum pump bottle.",
+        "dieux A woman holds a white tube of Dieux Skin The Repair and Firm Duo near her chin to help smooth wrinkles.",
+        "dieux A metal tube key squeezing The Repair and Firm Duo moisturizer from a metal tube."
+      ],
+      "thin": true,
+      "storedBriefs": []
+    },
+    "allbirds.womens-wool-runner-up-mizzles-medium-grey": {
+      "brand": "allbirds",
+      "title": "Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole)",
+      "type": "Shoes",
+      "tags": [
+        "01/27 RESTOCK",
+        "allbirds::carbon-score => 10.47",
+        "allbirds::cfId => color-womens-wool-runnerup-mizzles-medium-grey-light-grey",
+        "allbirds::complete => true",
+        "allbirds::edition => classic",
+        "allbirds::gender => womens",
+        "allbirds::hue => grey",
+        "allbirds::master => womens-wool-runner-up-mizzles",
+        "allbirds::material => wool",
+        "allbirds::price-tier => tier-4",
+        "allbirds::silhouette => runner up",
+        "collection:apr26",
+        "DNAM BRANDS",
+        "FINAL SALE",
+        "Holiday Sale - Womens",
+        "SF OUTLET INVENTORY",
+        "shoes",
+        "shoprunner",
+        "tier-2",
+        "WRENTHAM OUTLETS",
+        "YCRF_womens-move-shoes",
+        "YGroup_ygroup_womens-wool-runner-up-mizzles"
+      ],
+      "price": 101.5,
+      "compareAt": 145,
+      "description": "The Women's Wool Runner-up Mizzle is a wet-weather high-top crafted with superfine Merino wool that features a water-repellent shield, ensuring your feet stay dry and cozy in any weather. This stylish and functional footwear combines comfort with a durable design, making it ideal for everyday wear and unpredictable conditions.",
+      "benefits": [
+        "Water-repellent finish keeps feet dry",
+        "Made with responsibly-sourced Merino wool",
+        "Fluorine-free bio-based shield for water resistance",
+        "Sugarcane-based SweetFoam® midsole for comfort",
+        "Blended natural rubber treads for better traction",
+        "Designed for everyday wear and easy styling",
+        "Lightweight and bouncy for all-day comfort",
+        "Average width and length fit for most customers"
+      ],
+      "imageAlts": [],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "gift",
+          "headline": "For her rainy walks: cozy wool",
+          "cta": "Gift the Mizzles",
+          "show_price": true,
+          "scene": "A single medium-grey Wool Runner-up Mizzle rests in crisp side profile at the center of a pale oak windowsill, its wool upper and light-grey sole clearly visible. An open kraft gift box sits just behind the heel with a loose evergreen ribbon over one corner. Soft daylight filters through a rain-speckled window. Keep the top third a blur of pale sky and the lower-middle band a quiet stretch of oak."
+        },
+        {
+          "angle": "problem-solution",
+          "headline": "Wet walk? Keep your feet dry.",
+          "cta": "Shop the Mizzle",
+          "show_price": true,
+          "scene": "On a damp entryway step, a single medium-grey Wool Runner-up Mizzle sits in crisp side profile at the center of the frame. A few rain beads catch the cool daylight on the wool upper; the light-grey sole stands out against the slate. A plain wall fills the top third, and the smooth face of the step leaves the lower-middle band quiet."
+        },
+        {
+          "angle": "feature",
+          "headline": "Superfine Merino, in a high-top",
+          "cta": "Meet the wool",
+          "show_price": true,
+          "scene": "A single medium-grey Mizzle rests on a mushroom-coloured studio plinth, its full side profile centered at eye level. Soft light from one side picks out the fine wool texture from toe to collar and separates the upper from the light-grey sole. The off-white backdrop is clear across the top third; the matte front of the plinth fills the lower-middle band."
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Weekend coffee is a walk away",
+          "cta": "Slip into comfort",
+          "show_price": true,
+          "scene": "Outside a neighbourhood café, a woman in cuffed navy trousers rests one foot on a low stone ledge. Frame the medium-grey Mizzle she is wearing in clear side profile at the center, light-grey sole visible. At the far edge, her hand holds a plain coffee cup. Warm morning light falls on the pale exterior wall, leaving the top third uncluttered and the soft stone face quiet across the lower-middle band."
+        }
+      ]
+    },
+    "allbirds.anytime-ankle-sock-sunny-marigold": {
+      "brand": "allbirds",
+      "title": "Anytime Ankle Sock - Sunny Marigold",
+      "type": "Socks",
+      "tags": [
+        "allbirds::carbon-score => 1",
+        "allbirds::cfId => color-anytime-ankle-sock-sunny-marigold",
+        "allbirds::complete => true",
+        "allbirds::edition => limited",
+        "allbirds::gender => unisex",
+        "allbirds::hue => yellow",
+        "allbirds::master => anytime-ankle-sock",
+        "allbirds::material => cotton",
+        "allbirds::price-tier => msrp",
+        "allbirds::silhouette => quarter",
+        "collection:apr26",
+        "DNAM BRANDS",
+        "loop::returnable => true",
+        "shoprunner",
+        "socks",
+        "YCRF_socks",
+        "YGroup_ygroup_anytime-ankle-sock"
+      ],
+      "price": 16,
+      "compareAt": null,
+      "description": "The Anytime Ankle Sock features a classic ankle height silhouette that is lightweight and breathable. With super soft heel and toe cushioning, it offers plush comfort without being bulky, making it perfect for workouts and everyday wear.",
+      "benefits": [
+        "Soft & Breathable Tree Yarn Blend for year-round comfort",
+        "Cushioned heel and toe for added plush feel",
+        "Supportive arch band for all-day comfort",
+        "Manufactured in the U.S. from imported yarns",
+        "Lightweight at only 0.6oz per sock",
+        "Material composition includes 47% TENCEL™ Lyocell, 32% Organic Cotton, 18% Recycled Nylon, and 3% Spandex",
+        "Machine washable in cold and air dry recommended for sustainability",
+        "Available in multiple colors and sizes"
+      ],
+      "imageAlts": [],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "problem-solution",
+          "headline": "Plush at heel and toe, minus the bulk",
+          "cta": "Slip into comfort",
+          "show_price": false,
+          "scene": "Side view of a seated person lifting one socked foot just off an off-white floor. Center the full Sunny Marigold sock in the frame, with the heel and toe in sharp focus and the trouser cuff rolled above the ankle. Soft window light defines the knit. Leave the warm grey wall above and the floor below the foot plain."
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "A little sunshine for the weekend",
+          "cta": "Pick Sunny Marigold",
+          "show_price": false,
+          "scene": "A hand slips a pair of Sunny Marigold ankle socks into an open canvas weekender on a mushroom-colored bench. Catch the moment with one sock resting across the bag's rim, its full side profile clear at the center of the frame. Gentle morning light, a plain off-white wall in the top third and the softly blurred bench front in the lower-middle band."
+        },
+        {
+          "angle": "feature",
+          "headline": "Just 0.6 oz per sock",
+          "cta": "Shop Anytime socks",
+          "show_price": false,
+          "scene": "Overhead studio photograph of a single Sunny Marigold sock laid flat in side profile on a matte grey surface. Place the sock horizontally at frame center, with the ankle, heel and toe clearly outlined. Soft side light brings out the yarn texture and casts a faint shadow. Leave the top third and lower-middle band uninterrupted grey."
+        }
+      ]
+    },
+    "allbirds.allbirds-slipper": {
+      "brand": "allbirds",
+      "title": "Allbirds Wool Slipper - Light Tan",
+      "type": "Shoes",
+      "tags": [
+        "01/27 RESTOCK",
+        "allbirds::carbon-score => undefined",
+        "allbirds::cfId => color-5d5e963119de75b4d6260da716c8e3a4",
+        "allbirds::complete => true",
+        "allbirds::edition => wool",
+        "allbirds::gender => unisex",
+        "allbirds::hue => beige",
+        "allbirds::master => allbirds-slipper",
+        "allbirds::material => wool",
+        "allbirds::price-tier => tier-2",
+        "allbirds::silhouette => dweller",
+        "FINAL SALE",
+        "Holiday Sale - Mens",
+        "Holiday Sale - Womens",
+        "loop::returnable => true",
+        "OOS DNS",
+        "shoes",
+        "shoprunner",
+        "tier-4",
+        "WAVE 2 ECDC",
+        "WAVE 2 WCDC",
+        "Wave1_EC-A PL",
+        "YCRF_unisex-move-shoes",
+        "YGroup_ygroup_allbirds-slipper"
+      ],
+      "price": 30,
+      "compareAt": 52,
+      "description": "The Allbirds Slipper features a cloudlike comfort designed for everyday wear, available in three stylish options. With a blend of recycled materials, these slippers combine softness with sustainability, making them a cozy addition to your home wardrobe.",
+      "benefits": [
+        "Made from post-consumer recycled wool and polyester for softness and durability",
+        "Dye-free upper minimizes environmental impact",
+        "Light ‘flocking’ on the outsole for an initial cozy feel",
+        "Sugarcane-based SweetFoam® midsole offers support and cushioning",
+        "Average width fitting, runs slightly large, recommend sizing down",
+        "Sustainably sourced materials meet high standards for animal welfare",
+        "Stylish enough for home or casual outings",
+        "Plush fluff lining enhances comfort for all-day wear."
+      ],
+      "imageAlts": [],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "feature",
+          "headline": "Light tan, no dye needed",
+          "cta": "See the wool slipper",
+          "show_price": true,
+          "scene": "A single Light Tan Wool Slipper sits in side profile on a matte mushroom-coloured shelf, centred at mid-frame. Soft window light grazes the upper so its wool texture is easy to see. A plain warm-grey wall fills the top third; the smooth shelf front keeps the lower-middle band quiet."
+        },
+        {
+          "angle": "problem-solution",
+          "headline": "Hard floors? Go soft underfoot.",
+          "cta": "Slip into comfort",
+          "show_price": true,
+          "scene": "Floor-level side view in a simple kitchen with pale grey tile. A bare heel is just settling into the Light Tan Wool Slipper, its profile clear at the centre of the frame. Soft morning light brings out the contrast between the plush lining and the hard tile. An unfocused off-white cabinet fills the top third; a smooth stretch of tile leaves the lower-middle band calm."
+        },
+        {
+          "angle": "gift",
+          "headline": "For the one who loves a night in",
+          "cta": "Gift a cozy pair",
+          "show_price": true,
+          "scene": "An open kraft gift box rests on an oak table in soft afternoon light. One Light Tan Wool Slipper is propped in clear side profile at the centre of the frame, with its mate nestled just behind it in ivory tissue. A loose navy ribbon curls off to one side. The top third is a plain cream wall, and the unmarked front of the box leaves the lower-middle band quiet."
+        }
+      ]
+    },
+    "allbirds.womens-tree-runners-jet-black": {
+      "brand": "allbirds",
+      "title": "Women's Tree Runner - Jet Black (Black Sole)",
+      "type": "Shoes",
+      "tags": [
+        "allbirds::carbon-score => 4.52",
+        "allbirds::cfId => color-womens-tree-runners-jet-black-black",
+        "allbirds::complete => true",
+        "allbirds::edition => classic",
+        "allbirds::gender => womens",
+        "allbirds::hue => black",
+        "allbirds::master => womens-tree-runners",
+        "allbirds::material => tree",
+        "allbirds::price-tier => msrp",
+        "allbirds::silhouette => runner",
+        "allbirdskit::kit-discount-69llI09wAImGAsGtS9wOgp => 18",
+        "allbirdskit::kit-id => 69llI09wAImGAsGtS9wOgp",
+        "allbirdskit::kit-size-69llI09wAImGAsGtS9wOgp => 2",
+        "FINAL SALE",
+        "Holiday Sale - Womens",
+        "loop::returnable => true",
+        "OOS DNS",
+        "shoes",
+        "shoprunner",
+        "tier-3",
+        "Wave#4 WC-(TRAILERS 09-011)",
+        "WC WAVE 1 TRUCK #1-#16 7.30.2026",
+        "YCRF_womens-move-shoes",
+        "YGroup_ygroup_womens-tree-runners"
+      ],
+      "price": 60,
+      "compareAt": 100,
+      "description": "The Allbirds Tree Runner is a breathable and lightweight sneaker made with responsibly sourced eucalyptus tree fiber that feels silky smooth and cool on your skin. These shoes are perfect for everyday casual wear, walking, and warmer weather.",
+      "benefits": [],
+      "imageAlts": [],
+      "thin": true,
+      "storedBriefs": []
+    },
+    "fellow.aiden-precision-coffee-maker": {
+      "brand": "fellow",
+      "title": "Aiden Precision Coffee Maker",
+      "type": "Brewers",
+      "tags": [
+        "Aftership_WB",
+        "BF25",
+        "bfcm-20",
+        "black_crow_do_not_cross_sell",
+        "drops-credits-25",
+        "Electrics",
+        "Vendor: Fellow"
+      ],
+      "price": 399.95,
+      "compareAt": null,
+      "description": "The Aiden Precision Coffee Maker is designed to automatically control temperature, timing, and water flow for a perfect coffee experience, whether brewing a single cup or a full carafe. With built-in guidance and customizable settings, it simplifies the brewing process while ensuring exceptional taste.",
+      "benefits": [
+        "Brew quality comparable to pour-over coffee",
+        "Built-in brewing guidance for easy use",
+        "Capability to brew from single cup to full carafe",
+        "Cold brew ready in just hours instead of overnight",
+        "Includes both cone and flat bottom filter compatibility",
+        "High-quality, BPA-free materials used in construction",
+        "App available for scheduling and brew profile management",
+        "SCA Certified for optimal brewing standards"
+      ],
+      "imageAlts": [
+        "Fellow Aiden Precision Coffee Maker: automatic, black, with digital indicator for baristas.",
+        "Fellow Aiden Precision Coffee Maker: modern brown auto pour-over with digital display.",
+        "Fellow Aiden Precision Coffee Maker: modern green pour-over with precise temp control and carafe.",
+        "Aiden Precision Coffee Maker - Aiden Precision Coffee Maker - Matte Black | Fellow",
+        "Aiden Precision Coffee Maker - Aiden Precision Coffee Maker - Matte White | Fellow",
+        "Fellow Aiden Precision Coffee Maker: modern beige, auto pour-over, digital display, custom brews.",
+        "Fellow Aiden Precision Coffee Maker: modern brown carafe, automatic, with digital display.",
+        "Fellow Aiden Precision Coffee Maker: white, automatic, digital display, with large mug underneath.",
+        "Fellow Aiden Precision Coffee Maker: modern beige, auto pour-over, digital display.",
+        "Fellow Aiden Precision Coffee Maker in dark green with a circular ready display top left.",
+        "Fellow Aiden Precision Coffee Maker in matte black brews great coffee with digital display.",
+        "Fellow Aiden Precision Coffee Maker in matte white brews coffee easily into a matching mug."
+      ],
+      "thin": false,
+      "storedBriefs": [
+        {
+          "angle": "gift",
+          "headline": "For the coffee lover with a sketchbook",
+          "cta": "Gift Aiden",
+          "show_price": false,
+          "scene": "On a pale oak counter in a home studio, a matte green Aiden with its carafe is the clear focal point at mid-frame. A hand entering from the side sets a loose loop of gift ribbon beside it. A closed sketchbook and pencil sit just behind the ribbon. Gentle winter daylight falls across the brewer. Keep the plaster wall in the upper third bare and the lower-middle stretch of oak clear and softly focused."
+        },
+        {
+          "angle": "problem-solution",
+          "headline": "Cold brew without the overnight wait",
+          "cta": "Meet Aiden",
+          "show_price": false,
+          "scene": "In a sunlit home kitchen, the matte black Aiden sits front and center on a pale stone counter, its carafe filled with dark coffee. A single short glass of cold brew and ice catches the afternoon light beside it. Frame the pair at mid-height, with a plain warm-white wall across the top third and an uninterrupted stretch of softly focused stone in the lower-middle band."
+        },
+        {
+          "angle": "feature",
+          "headline": "One cup or a carafe? Yes.",
+          "cta": "Explore Aiden",
+          "show_price": false,
+          "scene": "A crisp white studio sweep with the matte white Aiden centered at mid-frame. A single cup sits in the brewing bay; the matching carafe stands immediately beside the brewer, its handle turned in profile. Soft side light defines the white silhouette and casts a faint shadow. Leave the upper third plain white and the lower-middle band a quiet expanse of white surface."
+        }
+      ]
+    },
+    "fellow.carter-2-in-1-chill-set": {
+      "brand": "fellow",
+      "title": "Carter 2-in-1 Chill Set",
+      "type": "Drinkware",
+      "tags": [
+        "Aftership_WB",
+        "BF25",
+        "Use: Drink",
+        "Vendor: Fellow"
+      ],
+      "price": 44.95,
+      "compareAt": 52,
+      "description": "",
+      "benefits": [],
+      "imageAlts": [],
+      "thin": true,
+      "storedBriefs": []
+    }
+  }
+}

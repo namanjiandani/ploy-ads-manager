@@ -1,0 +1,810 @@
+{
+  "created": "2026-12-08T09:28:33.048Z",
+  "pairs": [
+    {
+      "id": "p01",
+      "case": "rewrite.fresh.dieux-kit-gift",
+      "sources": {
+        "A": "2026-12-08-briefs-65e5897.jsonl",
+        "B": "2026-12-08-briefs-177033a.jsonl"
+      },
+      "attempts": {
+        "A": 1,
+        "B": 1
+      },
+      "a": [
+        {
+          "angle": "gift",
+          "headline": "For your favorite skincare nerd",
+          "cta": "Gift Star-Powered",
+          "scene": "Overhead view of a freshly unwrapped gift on an ivory linen duvet. At the center of the frame, the open metal tin holds the full-size blue Deliverance pump and mini Instant Angel tube, both facing the camera. The star-patterned lid rests beside the tin on a fold of midnight-blue tissue, with a loosened silver ribbon curling off to one side. Soft morning light catches the rim of the tin. Keep the top third and lower-middle band plain ivory linen.",
+          "show_price": true
+        }
+      ],
+      "b": [
+        {
+          "angle": "gift",
+          "headline": "Give their dry skin a dewy finish",
+          "cta": "Gift the duo",
+          "scene": "Overhead flat lay: an untying ribbon curls away from the open Star-Powered Skin Kit on a midnight-blue vanity. Frame the entire gift in the bottom third, with the full-size Deliverance 3-in-1 Repair Serum, mini Instant Angel Lipid-Rich Firming Moisturizer and Squeeze Key clearly visible in the metal tin, its star-patterned lid alongside. Keep each item in sharp focus. A warm pool of lamplight glints off the silver tube and ribbon. Above the gift, let the matte blue surface stay dark and uninterrupted across the headline (15–35%) and button (45–63%) zones.",
+          "show_price": true
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "More catchy and positive",
+        "at": "2026-12-08T09:38:30.275Z"
+      }
+    },
+    {
+      "id": "p02",
+      "case": "rewrite.fresh.allbirds-slipper",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a.jsonl",
+        "B": "2026-12-08-briefs-177033a-claude-fable-5.2.jsonl"
+      },
+      "attempts": {
+        "A": 2,
+        "B": 2
+      },
+      "a": [
+        {
+          "angle": "problem-solution",
+          "headline": "Long day on your feet? Come home to soft",
+          "cta": "Shop the slipper",
+          "scene": "Overhead close-up in a quiet entryway at dusk. In the bottom third, a socked foot slips into the Allbirds Wool Slipper - Light Tan beside a commuter's bag just set down at the edge of a mushroom-coloured mat. Keep the slipper sharply in focus, angled so the wool upper and plush lining around the heel are visible. Warm lamplight pools on the mat. Above it, uninterrupted matte off-white flooring stays evenly lit and clear of objects and shadows in both the 15–35% headline zone and the 45–63% button zone.",
+          "show_price": true
+        }
+      ],
+      "b": [
+        {
+          "angle": "problem-solution",
+          "headline": "Coffee run? Keep your slippers on.",
+          "cta": "Step out cozy",
+          "scene": "Low worn shot from the shin down: a person in rolled grey trousers steps off a pale stone doorstep onto the sidewalk wearing the pair of Light Tan Wool Slippers, the leading slipper in sharp side profile in the lower third of the frame. Low golden morning sun rakes in from the side, casting a long soft shadow and warming the wool upper. Palette of off-white, mushroom and muted grey, with the edge of a navy doormat just in frame at the bottom. Behind, a plain off-white exterior wall, softly blurred, fills the top and middle of the frame, leaving the upper third and the centre band clean and uncluttered.",
+          "show_price": true
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "Happy and positive, encourages a good feeling",
+        "at": "2026-12-08T09:38:58.317Z"
+      }
+    },
+    {
+      "id": "p03",
+      "case": "rewrite.revise.allbirds-cta",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a-claude-sonnet-5.5.jsonl",
+        "B": "2026-12-08-briefs-177033a.jsonl"
+      },
+      "attempts": {
+        "A": 3,
+        "B": 3
+      },
+      "a": [
+        {
+          "angle": "feature",
+          "headline": "Superfine Merino, in a high-top",
+          "cta": "See the wool",
+          "scene": "A single medium-grey Mizzle rests on a mushroom-coloured studio plinth, its full side profile centered at eye level. Soft light from one side picks out the fine wool texture from toe to collar and separates the upper from the light-grey sole. The off-white backdrop is clear across the top third; the matte front of the plinth fills the lower-middle band.",
+          "show_price": true
+        }
+      ],
+      "b": [
+        {
+          "angle": "feature",
+          "headline": "Superfine Merino, in a high-top",
+          "cta": "About the wool",
+          "scene": "A single medium-grey Mizzle rests on a mushroom-coloured studio plinth, its full side profile centered at eye level. Soft light from one side picks out the fine wool texture from toe to collar and separates the upper from the light-grey sole. The off-white backdrop is clear across the top third; the matte front of the plinth fills the lower-middle band.",
+          "show_price": true
+        }
+      ],
+      "human": {
+        "pick": "tie",
+        "reason": "",
+        "at": "2026-12-08T09:39:05.207Z"
+      }
+    },
+    {
+      "id": "p04",
+      "case": "write.dieux.duo-direction",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a-claude-haiku-5.5.jsonl",
+        "B": "2026-12-08-briefs-177033a-gpt-6-luna.jsonl"
+      },
+      "attempts": {
+        "A": 3,
+        "B": 3
+      },
+      "a": [
+        {
+          "angle": "problem-solution",
+          "headline": "Noticed your first fine line?",
+          "cta": "Find your pair",
+          "scene": "Tight close-up, in hand: a woman in her 40s holds the white firming moisturizer tube near her cheek, her fingertips just touching the skin along the jawline, with the dark blue repair serum bottle standing beside it in the lower right. Soft window light falls from the left, calm and natural. Set against a pale blue seamless backdrop with the skin showing real texture and a faint crease, not retouched. Keep the top 15-35% a clean, plain pale blue wall and the middle band 45-63% empty negative space; the products and hand sit only in the bottom third.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "Dewy glow that sits under makeup",
+          "cta": "See the duo",
+          "scene": "Overhead flat lay: the dark blue repair serum bottle and the white firming moisturizer tube standing together on a light blue surface, with a small smear of the moisturizer beside them and a single drop of serum. Crisp studio light from above and slightly right, clean and bright with soft shadows. The products are sharp and fully in focus. Keep the top 15-35% a smooth, plain light blue gradient and the 45-63% band empty and high-contrast; the products sit in the lower third only, no busy props.",
+          "show_price": true
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Fine lines, noticed. Handled.",
+          "cta": "Start your routine",
+          "scene": "Medium shot in a bright bathroom: a woman in her 40s stands at the vanity in front of a mirror, lightly pressing the white firming moisturizer tube's contents onto her cheek with her fingertips, the dark blue serum bottle on the counter at the lower right. Warm morning window light from the side, relaxed and unhurried. Background is a plain pale tile wall, softly blurred. Skin looks real with natural texture. Keep the top 15-35% a clean, plain pale wall and the 45-63% band free of detail; the products stay in the bottom third, in focus.",
+          "show_price": false
+        }
+      ],
+      "b": [
+        {
+          "angle": "problem-solution",
+          "headline": "Fine lines meet smoother-looking skin",
+          "cta": "See the duo",
+          "scene": "Vertical 9:16, tight worn close-up of a person in their 40s gently applying the white Instant Angel Lipid-Rich Firming Moisturizer to a cheek, with natural fine lines visible; place one dark blue Deliverance 3-in-1 Repair Serum bottle and one white moisturizer tube on the bathroom counter, both clearly visible and in focus. Cool, soft morning window light. Clean pale-blue and warm-neutral bathroom palette with honest skin texture. Leave high-contrast negative space at 15–35% from the top and 45–63% for the button; no product or busy detail in either zone. Show The Repair & Firm Duo as exactly these two items, with no extra units or packaging.",
+          "show_price": false
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Fine lines meet 4.6-rated Instant Angel",
+          "cta": "Read the reviews",
+          "scene": "Vertical 9:16, overhead flat lay of The Repair & Firm Duo: one dark blue Deliverance 3-in-1 Repair Serum bottle beside one white Instant Angel Lipid-Rich Firming Moisturizer tube, both clearly visible and in focus on a clean surface. Crisp, neutral studio light. Minimal warm-white setting with a restrained pale-blue accent, in Dieux’s clean product-shot style. Leave high-contrast negative space at 15–35% from the top and 45–63% for the button; no product or busy detail in either zone. Show exactly these two items, with no extra units or packaging.",
+          "show_price": false
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Dewy glow, then makeup",
+          "cta": "Build your routine",
+          "scene": "Vertical 9:16, medium-wide bedroom scene of a person in their 40s finishing makeup at a dresser, natural skin texture visible; set one dark blue Deliverance 3-in-1 Repair Serum bottle and one white Instant Angel Lipid-Rich Firming Moisturizer tube together in clear focus on the dresser. Warm late-afternoon window light. Calm cream, soft-blue and natural-wood palette, relaxed lived-in setting. Leave high-contrast negative space at 15–35% from the top and 45–63% for the button; no product or busy detail in either zone. Show The Repair & Firm Duo as exactly these two items, with no extra units or packaging.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "better titles and more mature marketing copy",
+        "at": "2026-12-08T09:39:35.760Z"
+      }
+    },
+    {
+      "id": "p05",
+      "case": "write.loopy.direction",
+      "sources": {
+        "A": "2026-12-08-briefs-65e5897.jsonl",
+        "B": "2026-12-08-briefs-177033a.jsonl"
+      },
+      "attempts": {
+        "A": 2,
+        "B": 2
+      },
+      "a": [
+        {
+          "angle": "lifestyle",
+          "headline": "Slow Saturday. Latte. Java Dots.",
+          "cta": "Get in the Loop",
+          "scene": "Soft morning sun falls across a cream café booth. At frame center, a woman rests her elbow on the table, holding Java Dots with a finger through the Cocoa Brown Super Loop. The matte brown back and black dots face the camera. A latte in a cream cup sits near the bottom corner. Leave the top third as softly lit plaster and the lower-middle band as a quiet sweep of blond wood.",
+          "show_price": false
+        },
+        {
+          "angle": "problem-solution",
+          "headline": "Hands full? Loop your phone.",
+          "cta": "Get in the Loop",
+          "scene": "Candid close-up at a sunny coffee-shop counter. At frame center, a woman hooks one finger through the Cocoa Brown Super Loop while her other fingers curl around a pastry bag. The Java Dots case hangs against the back of her hand, its dotted back and loop clearly visible. Her other hand holds a takeaway cup off to one side. Warm cream tile softens into blur in the top third; an uncluttered oak counter fills the lower-middle band.",
+          "show_price": false
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Loopy has 70,000+ five-star reviews",
+          "cta": "Shop Java Dots",
+          "scene": "Overhead café tabletop portrait in warm window light. Java Dots lies back-up at the center on a closed cream journal, the Cocoa Brown Super Loop arched in profile. Side light picks out the loop and the matte brown finish between the black dots. The rim of an espresso cup peeks in at one outer edge. Keep the top third and lower-middle band bare, with only soft grain from the pale wood table.",
+          "show_price": false
+        }
+      ],
+      "b": [
+        {
+          "angle": "lifestyle",
+          "headline": "Saturday, in shades of latte",
+          "cta": "Shop Java Dots",
+          "scene": "Seated eye-level portrait in 9:16, framed low: a woman in a cream sweater pauses over her Saturday latte, holding Java Dots beside the cup with a finger through the Cocoa Brown Super Loop. Keep the matte brown back and black dots sharp against the latte foam. Gentle morning window light falls across the walnut café table. Keep the cup, hands and case in the bottom third, with a softly blurred cream plaster wall clear across 15–35% and 45–63% of the frame.",
+          "show_price": false
+        },
+        {
+          "angle": "problem-solution",
+          "headline": "Coffee, keys, phone. Still got a grip.",
+          "cta": "Get in the Loop",
+          "scene": "Candid 9:16 waist-level close-up at a café pickup counter on a quiet Saturday. Low in frame, a woman lifts her takeaway coffee with one hand, keys over her knuckle and Java Dots held by its Cocoa Brown Super Loop on one finger of that same hand. Angle the matte dotted back toward camera, fully visible and sharp. Amber pendant light warms the oak counter and cream cup. Leave the plain cream tile wall softly out of focus and unobstructed at 15–35% and 45–63% from the top.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "Slim jeans? Your phone fits.",
+          "cta": "See the slim fit",
+          "scene": "Side-on 9:16 detail shot as a woman slips Java Dots halfway into the pocket of her slim cream jeans beside a café stool. Frame the pocket in the bottom third; focus on the slim case edge, exposed matte brown back with black dots and visible Cocoa Brown Super Loop. A stripe of low Saturday sun picks out the pocket seam; a walnut stool leg and espresso-brown floor anchor the palette. Keep her plain, softly shaded cocoa sweater smooth across 15–35% and 45–63% of the frame for clear text space.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "Reads better, witty and catchy, and instant data-driven hooks",
+        "at": "2026-12-08T09:40:08.152Z"
+      }
+    },
+    {
+      "id": "p06",
+      "case": "write.fishwife.offer",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a.jsonl",
+        "B": "2026-12-08-briefs-177033a-claude-fable-5.2.jsonl"
+      },
+      "attempts": {
+        "A": 1,
+        "B": 1
+      },
+      "a": [
+        {
+          "angle": "gift",
+          "headline": "For the friend who puts chili on rice",
+          "cta": "Gift the trio",
+          "scene": "Waist-level handoff in the lower third: a giver holds out exactly three closed tins of Smoked Salmon with Fly By Jing Chili Crisp (3-Pack), illustrated faces up and sharp. Across the table, a friend sets down a spoon beside a bowl of rice to accept them. Keep hands, bowl and tins below 65%. Soft window light warms the honey-colored tabletop and coral bowl. A plain pale peach wall leaves the 15–35% headline and 45–63% button zones clear and high-contrast.",
+          "show_price": true
+        },
+        {
+          "angle": "social-proof",
+          "headline": "A best seller with a gallery-worthy tin",
+          "cta": "Shop the best seller",
+          "scene": "Straight-on pantry portrait: exactly three closed tins of Smoked Salmon with Fly By Jing Chili Crisp (3-Pack) stand face-forward in a neat row on a narrow cobalt shelf across the bottom quarter. A hand nudges the last tin into line like a print on display. Keep the illustrated faces crisp and unobscured. A hard side spotlight casts tidy shadows on the shelf. Leave the matte ivory wall evenly lit and bare in the 15–35% headline and 45–63% button zones.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "Smoky salmon meets Sichuan heat",
+          "cta": "Taste the collab",
+          "scene": "Tight overhead food shot anchored below 65%: exactly three tins of Smoked Salmon with Fly By Jing Chili Crisp (3-Pack), two closed with their illustrations visible and one open. A fork entering from the bottom lifts a glossy salmon flake with bits of Sichuan Chili Crisp from the open tin. Keep all three tins sharp. Low golden sunlight skims the fish and catches the red flecks. Use a pale butter-yellow tabletop, entirely clear with an even tone at 15–35% and 45–63% for high-contrast text.",
+          "show_price": false
+        }
+      ],
+      "b": [
+        {
+          "angle": "gift",
+          "headline": "For your chili crisp-obsessed friend",
+          "cta": "Gift the 3-pack",
+          "scene": "Shot: in-hand, medium close. One pair of hands passes a neat stack of exactly three closed Smoked Salmon with Fly By Jing Chili Crisp tins into a friend's open hands, in the lower third of the frame, with the illustrated tin art facing the camera in sharp focus. No wrapping, ribbon or box. Light: warm lamp light at dusk, cozy and glowing, with soft shadows. Surface and palette: a casual kitchen corner with a plain warm coral wall and a blurred hint of a wooden table edge at the very bottom. Text space: the upper two-thirds is clean, evenly lit coral wall, empty from the top down past the middle. No holiday props.",
+          "show_price": true
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Our best-selling collab, times three",
+          "cta": "Grab the trio",
+          "scene": "Shot: overhead flat lay. Exactly three Smoked Salmon with Fly By Jing Chili Crisp tins sit in a tidy row across the bottom third of the frame. Two are closed to show the illustrated art. One is open, with smoked salmon glistening in red chili crisp. Beside it sits a small snack board with crackers already half eaten, crumbs and a used fork, as if everyone went straight for it. Light: crisp, bright studio light with clean, short shadows and a cheerful mood. Surface and palette: a solid butter-yellow tabletop with pops of red and pink from the tins. Text space: the top two-thirds is plain, uninterrupted yellow surface with no props or detail.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "Smoky salmon, swimming in chili crisp",
+          "cta": "Taste the collab",
+          "scene": "Shot: tight, low-angle close-up in the bottom third of the frame. One open tin of Smoked Salmon with Fly By Jing Chili Crisp sits in sharp focus as a fork lifts a flake of smoked salmon that drips red chili crisp oil back into the tin. The two other closed tins of the 3-pack are stacked just beside it with the illustrated art visible. Light: soft daytime window light from the side, making the oil and chili flakes glisten. Surface and palette: a pale pink linen-covered table with a softly blurred, plain cream wall behind. Text space: the upper two-thirds is smooth, out-of-focus cream wall with no objects, clean and high-contrast.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "better copy, smarter language, witty, funny",
+        "at": "2026-12-08T09:40:33.203Z"
+      }
+    },
+    {
+      "id": "p07",
+      "case": "write.fellow.colorway",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a-claude-sonnet-5.5.jsonl",
+        "B": "2026-12-08-briefs-177033a.jsonl"
+      },
+      "attempts": {
+        "A": 1,
+        "B": 1
+      },
+      "a": [
+        {
+          "angle": "problem-solution",
+          "headline": "Pour-over taste without the standing",
+          "cta": "Meet Aiden",
+          "scene": "Shot: medium shot at counter height of the matte white Fellow Aiden Precision Coffee Maker sitting on a pale counter in the lower half of the frame, carafe in place, coffee mid-brew, a mug beside it. Light: soft, bright morning window light from the side. Surface and palette: pale stone counter, white walls, a touch of light wood, clean minimal bright kitchen. Text space: upper third and the middle band above the machine are a plain, blurred white wall with no objects, high contrast and clean.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "Cold brew in hours, not overnight",
+          "cta": "See how it works",
+          "scene": "Shot: tight close-up at a three-quarter angle of the matte white Aiden Precision Coffee Maker, its digital display and carafe in sharp focus, placed low in the frame on a white kitchen counter with a glass of iced cold brew beside it. Light: crisp, cool daylight with soft shadows. Surface and palette: white and pale grey, light wood accent, minimalist bright kitchen. Text space: the upper 15-35% and the 45-63% band are a clean, blurred white tiled wall with no objects or detail.",
+          "show_price": true
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Mornings run on your schedule now",
+          "cta": "Find your morning",
+          "scene": "Shot: wide shot in a bright minimalist kitchen, the matte white Aiden Precision Coffee Maker on the counter in the bottom third, a person's hand reaching for a filled mug beside it, relaxed and unhurried. Light: warm low golden sunrise light streaming in from a side window. Surface and palette: white cabinetry, pale oak counter, soft cream tones. Text space: the upper 15-35% and the 45-63% band are a plain sunlit white wall and soft gradient, free of objects.",
+          "show_price": false
+        }
+      ],
+      "b": [
+        {
+          "angle": "problem-solution",
+          "headline": "Cold brew without the overnight wait",
+          "cta": "Make cold brew",
+          "scene": "Low counter-level close-up in a bright minimalist kitchen. Frame the Aiden Precision Coffee Maker in Matte White, sharp and fully visible in the bottom third. Beside it, a hand tips the carafe over a glass of ice; catch the dark ribbon of cold brew before it meets the cubes. Clear afternoon sun throws a short shadow across pale stone. Keep the upper wall plain white and evenly lit, with the 15–35% headline and 45–63% button zones free of objects and shadows.",
+          "show_price": false
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Coffee for whoever pulls up a chair",
+          "cta": "Brew for company",
+          "scene": "Wide, straight-on view of a bright minimalist kitchen breakfast bar. The Aiden Precision Coffee Maker in Matte White sits in crisp focus at lower left. At lower right, one hand pours from its carafe while another slides a second cup across the bar. Soft morning window light warms the white counter and pale oak stools. Keep hands, cups, stools and brewer below 65% of the frame; leave the unbroken ivory wall clear in the 15–35% headline and 45–63% button zones.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "A little guidance, cup by cup",
+          "cta": "Explore guided brews",
+          "scene": "Tight three-quarter view from just above the controls in a bright minimalist kitchen. Place the Aiden Precision Coffee Maker in Matte White low in frame, its display face and control dial sharply visible. Fingertips rest on the dial as the brewer follows the built-in guidance, with a single cup in position below. Cool skylight traces the matte edges against a pale grey counter. Let the softly blurred white backsplash fill the 15–35% headline and 45–63% button zones; keep hand and machine entirely below them.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "simpler, witty, direct hook",
+        "at": "2026-12-08T09:41:02.524Z"
+      }
+    },
+    {
+      "id": "p08",
+      "case": "write.dieux.avoid-rules",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a-claude-haiku-5.5.jsonl",
+        "B": "2026-12-08-briefs-177033a-gpt-6-luna.jsonl"
+      },
+      "attempts": {
+        "A": 1,
+        "B": 1
+      },
+      "a": [
+        {
+          "angle": "problem-solution",
+          "headline": "Dry skin that stays dry by noon?",
+          "cta": "Shop Instant Angel",
+          "scene": "Tight close-up of a person's cheek with real, unretouched skin texture and natural dryness, shot slightly from the side. The Instant Angel white squeeze tube rests at the bottom edge of the frame on a pale wooden counter. Soft window light from the left creates a calm, honest mood. Palette of cream, pale wood and light blue. The top 15-35% and the middle 45-63% of the frame are a plain, softly blurred pale blue wall with a gentle gradient, with no product or detail in those zones. The product is sharp and clearly visible at the bottom.",
+          "show_price": false
+        },
+        {
+          "angle": "social-proof",
+          "headline": "2,487 reviews, one tube to try",
+          "cta": "Read the reviews",
+          "scene": "Product shot of the Instant Angel white squeeze tube standing upright, centered in the lower half of the frame, with its black text and oval logo crisp and in focus. Crisp studio light from the upper right casts a soft, clean shadow. Background is a seamless light blue sweep that fades to a clean, bright gradient. Palette of light blue, white and black text on the tube only. The top 15-35% and the middle 45-63% are clean, high-contrast negative space of plain light blue with no product or busy detail. Shot is a straight-on, eye-level product photograph.",
+          "show_price": false
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Dewy under makeup, not greasy",
+          "cta": "See how it wears",
+          "scene": "Medium shot of a person with eyes closed, applying a thick white swipe of Instant Angel to their forehead and cheeks with one hand. The tube is held loosely in the other hand near the frame's lower edge. Warm morning window light falls softly across the face, showing natural skin texture, fine lines and a little redness, unretouched. Palette of warm beige skin tones, soft white and pale blue background. The top 15-35% and the middle 45-63% of the frame are a plain, softly blurred pale blue wall with gentle gradient and no product or busy detail. The product and hands stay in focus.",
+          "show_price": false
+        }
+      ],
+      "b": [
+        {
+          "angle": "problem-solution",
+          "headline": "Dry skin, meet lasting moisture.",
+          "cta": "Explore Instant Angel",
+          "scene": "Vertical 9:16 worn close-up of a person gently applying the white tube of Instant Angel Lipid-Rich Firming Moisturizer to a visibly dry cheek; show real, unretouched skin texture and keep the tube and skin in focus. Soft window light, calm indoor morning mood. Pale blue bathroom setting with a softly blurred background. Keep the person and product below the text areas; leave the top 15–35% and 45–63% clear, high-contrast negative space for the headline and button. No text.",
+          "show_price": false
+        },
+        {
+          "angle": "social-proof",
+          "headline": "4.6 across 2,487 reviews. No grease.",
+          "cta": "See the reviews",
+          "scene": "Vertical 9:16 overhead flat lay of one white tube of Instant Angel Lipid-Rich Firming Moisturizer beside a neat cream swipe on a pale blue bathroom vanity; make the tube and cream clearly visible and in focus. Crisp studio light with clean, defined shadows. Keep the composition minimal and product-focused, with no face. Leave the top 15–35% and 45–63% clear, high-contrast negative space for the headline and button; keep all product and detail out of those zones. No text.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "2.5% peptides for a firmer look.",
+          "cta": "See the formula",
+          "scene": "Vertical 9:16 tight in-hand shot of a person holding the white tube of Instant Angel Lipid-Rich Firming Moisturizer near their face, with the tube sharply in focus and real, unretouched skin texture visible. Low golden side light creates a warm, relaxed indoor mood. Use a clean pale blue background. Position the face and tube below the text areas; leave the top 15–35% and 45–63% clear, high-contrast negative space for the headline and button. No text.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "B",
+        "reason": "easier to read and parse",
+        "at": "2026-12-08T09:41:28.771Z"
+      }
+    },
+    {
+      "id": "p09",
+      "case": "rewrite.revise.loopy-beach",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a.jsonl",
+        "B": "2026-12-08-briefs-65e5897.jsonl"
+      },
+      "attempts": {
+        "A": 3,
+        "B": 3
+      },
+      "a": [
+        {
+          "angle": "lifestyle",
+          "headline": "Latte in hand. Java Dots in the other.",
+          "cta": "Get in the Loop",
+          "scene": "Candid close-up of a woman pausing on a sandy beach in soft morning sunlight. Frame her hands in the bottom third: a latte in one hand, her phone in the other with a finger through the Cocoa Brown Super Loop. The matte brown back of the Java Dots case faces the camera, with the black dots and loop in sharp focus. Look slightly down toward the shore so smooth, pale sand fills the upper two-thirds; a soft edge of seafoam peeks in at the bottom corner.",
+          "show_price": false
+        }
+      ],
+      "b": [
+        {
+          "angle": "lifestyle",
+          "headline": "Latte in hand. Java Dots in the other.",
+          "cta": "Get in the Loop",
+          "scene": "A woman pauses at the water’s edge on a sunlit beach. Frame the Java Dots case at center, its matte brown back and black dots facing the camera, with her finger slipped through the Cocoa Brown Super Loop. An iced latte in her other hand peeks in from the side at the same height. Soft morning light glints off the water. Pale blue sky fills the top third, and smooth, softly blurred sand keeps the lower-middle band calm.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "better style, modern, relatable, beach comes through",
+        "at": "2026-12-08T09:42:25.886Z"
+      }
+    },
+    {
+      "id": "p10",
+      "case": "write.loopy.notes",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a-claude-fable-5.2.jsonl",
+        "B": "2026-12-08-briefs-177033a.jsonl"
+      },
+      "attempts": {
+        "A": 3,
+        "B": 3
+      },
+      "a": [
+        {
+          "angle": "problem-solution",
+          "headline": "Hands full? Your phone stays looped.",
+          "cta": "Get a grip",
+          "scene": "Shot: in-hand, mid-stride side view cropped at hip height in the lower third of the frame: a woman's hand carries a water bottle and tote strap while her finger sits through the loop of the Blonde Tortoise Loopy Case, phone hanging secure, case back and loop in sharp focus. Light: bright, clear morning daylight outdoors, cheerful and airy. Surface and palette: sunny sidewalk with a pale cream stucco wall, soft denim and white clothing, warm honey tortoise tones popping. Text space: the smooth, light cream wall fills the upper two-thirds, clean and uncluttered through the headline and button zones; no product or detail there.",
+          "show_price": false
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Comfy grip, 70,000+ five-star reviews",
+          "cta": "Try it risk-free",
+          "scene": "Shot: casual mirror selfie, the woman framed small in the bottom third of the frame, smiling, holding her phone one-handed with a finger through the loop so the Blonde Tortoise Loopy Case back faces the mirror in sharp focus. Light: soft, diffused window light from the side, calm and flattering. Surface and palette: bright bedroom with a white bedding edge, light wood mirror frame, cream and blush tones echoing the blonde tortoise pattern. Text space: a plain, pale off-white wall reflected above her fills the headline and button zones, evenly lit and empty; keep her head and the phone below them.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "Tortoise that lets the light through",
+          "cta": "See Blonde Tortoise",
+          "scene": "Shot: tight close-up from slightly above, the Blonde Tortoise Loopy Case lying loop-up on an open journal in the lower third of the frame, sharp focus on the semi-transparent pattern and gloss finish. Light: low golden afternoon sun raking across from the side, making the tortoise pattern glow and leaving a bright highlight on the gloss. Surface and palette: pale oak cafe table, cream journal pages, a coffee cup and sunglasses at the bottom edge, honey and amber tones. Text space: the tabletop falls away into a softly blurred, sunlit cream wall across the upper two-thirds, clear and light in the headline and button zones.",
+          "show_price": true
+        }
+      ],
+      "b": [
+        {
+          "angle": "problem-solution",
+          "headline": "Full hands? Keep a loop on your phone.",
+          "cta": "Get in the Loop",
+          "scene": "Candid waist-level shot at a café counter: a woman lifts her coffee with one hand, a tote over her forearm, while using her phone with the other. Keep both hands in the bottom third, with her finger through the loop and the patterned back of the Blonde Tortoise case facing the camera in sharp focus. Soft morning window light warms pale oak and cream tile. Frame a smooth ivory wall behind her hands, clear across the headline zone (15–35%) and button zone (45–63%).",
+          "show_price": false
+        },
+        {
+          "angle": "gift",
+          "headline": "For the friend who drops her phone",
+          "cta": "Gift Blonde Tortoise",
+          "scene": "Over-the-shoulder shot at a sunny kitchen table. In the bottom third, one friend passes the Blonde Tortoise case to another, who slips a finger through the loop. Focus on the handoff with the tortoise pattern clearly visible; its matching microfiber bag rests on the pale maple table below. Low afternoon sun gives their hands a warm glow. Crop the giver’s shoulder into the bottom corner and leave the pale peach wall uninterrupted in the headline (15–35%) and button (45–63%) zones.",
+          "show_price": true
+        },
+        {
+          "angle": "feature",
+          "headline": "Let your phone peek through the print",
+          "cta": "See the pattern",
+          "scene": "Tight overhead detail shot of the Blonde Tortoise case fitted to a phone on a cream journal, entirely in the bottom third. Focus on the phone’s own colour showing through the semi-transparent tortoise pattern, with the loop clearly visible. Crisp, diffuse studio daylight keeps the pattern legible without glare. The journal sits on a smooth powder-blue desktop that fills the rest of the frame; leave the headline (15–35%) and button (45–63%) zones plain and evenly lit.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "funnier, wittier, easier to read, catchier",
+        "at": "2026-12-08T09:42:54.952Z"
+      }
+    },
+    {
+      "id": "p11",
+      "case": "write.fellow.thin",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a.jsonl",
+        "B": "2026-12-08-briefs-177033a-claude-sonnet-5.5.jsonl"
+      },
+      "attempts": {
+        "A": 2,
+        "B": 2
+      },
+      "a": [
+        {
+          "angle": "social-proof",
+          "headline": "San Francisco design, meet your kitchen",
+          "cta": "Meet the set",
+          "scene": "Straight-on 9:16 architectural shot of a home kitchen. Frame the Carter 2-in-1 Chill Set in sharp focus on the lower third of a white counter. Let the edge of a pale wood cabinet echo a line in the product, as if the two were designed together. Use crisp side light to bring out the silhouette. Show exactly the set items in the reference photo, with no extras. Keep the matte white wall plain across both text zones at 15–35% and 45–63%.",
+          "show_price": true
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Put the pencil down. Take a sip.",
+          "cta": "Find your pause",
+          "scene": "Overhead 9:16 view of a pale wood desk in a home studio. Along the bottom edge, a pencil rests across an unfinished sketch as a hand reaches past it for the Carter 2-in-1 Chill Set. Show the complete set exactly as pictured in the reference, unobscured and in focus. Soft late-afternoon window light pools around the hand and drinkware. Keep the sketch and its shadows below 65%; leave smooth, light desktop bare at 15–35% and 45–63%.",
+          "show_price": true
+        },
+        {
+          "angle": "gift",
+          "headline": "For the friend with a design eye",
+          "cta": "Give the set",
+          "scene": "Close-up 9:16 handoff across a dinner table: below 65% of frame, one friend slides the Carter 2-in-1 Chill Set toward the other's waiting hands. Show all and only the set items from the reference photo, tack sharp against the ivory tabletop, without wrapping. Warm lamp light at dusk catches the hands and product. Behind them, a deep charcoal wall falls softly out of focus, leaving uninterrupted dark space at 15–35% and 45–63%.",
+          "show_price": true
+        }
+      ],
+      "b": [
+        {
+          "angle": "lifestyle",
+          "headline": "Your evening, chilled by design",
+          "cta": "Find your chill",
+          "scene": "Wide shot in a real home kitchen at dusk. The Carter 2-in-1 Chill Set, exactly as in the product photo, sits on a tidy counter in the lower third, in sharp focus. Warm lamp light spreads a gentle glow across the counter. Palette of warm neutrals with soft wood tones. Above the product the wall is plain and softly blurred, with no shelves or clutter. The upper 65% of the frame is clean, calm negative space for text.",
+          "show_price": false
+        },
+        {
+          "angle": "gift",
+          "headline": "A chill gift for design lovers",
+          "cta": "Gift the set",
+          "scene": "Overhead flat lay on a seamless plain white surface. The Carter 2-in-1 Chill Set, as in the product photo, is centered in the bottom third of the frame, in sharp focus. Crisp, even studio light with soft shadows. Minimal palette of white with one subtle warm-wood accent at the very bottom edge. No wrapping or extra props. The top 65% is empty white space, clean and high-contrast for text.",
+          "show_price": true
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Designed in SF. Chilled at your place.",
+          "cta": "Meet the Chill Set",
+          "scene": "Tight close-up from a low angle. The Carter 2-in-1 Chill Set, as in the product photo, sits on a pale countertop in the bottom third, crisp and in focus. Soft cool morning window light from the side with gentle highlights on the product. Palette of clean white and light grey, minimal and design-led. Behind and above the product is a smooth, out-of-focus pale wall gradient with no detail, leaving the upper 65% open for text.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "B",
+        "reason": "better titles, easier to read, simple and funnier",
+        "at": "2026-12-08T09:43:34.894Z"
+      }
+    },
+    {
+      "id": "p12",
+      "case": "write.allbirds.colorway-direction",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a-gpt-6-luna.jsonl",
+        "B": "2026-12-08-briefs-177033a-claude-haiku-5.5.jsonl"
+      },
+      "attempts": {
+        "A": 1,
+        "B": 1
+      },
+      "a": [
+        {
+          "angle": "problem-solution",
+          "headline": "Rain won't reroute your routine",
+          "cta": "Walk through rain",
+          "scene": "9:16 low-angle close-up of the Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole), worn while stepping past a shallow city puddle onto the sidewalk. Keep the shoe sharp and prominent in the lower third. Cool, diffused overcast light. Wet charcoal pavement and muted city stone set a natural grey palette. Leave clean, high-contrast negative space from 15–35% and 45–63% of the frame; keep the shoe and busy details out of both zones.",
+          "show_price": true
+        },
+        {
+          "angle": "feature",
+          "headline": "A water-repellent shield for wet walks",
+          "cta": "See the details",
+          "scene": "9:16 tight side-profile shot of the Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole), worn on a city commute beneath a station canopy as rain falls beyond it. Keep the wool upper and shoe in crisp focus in the lower third, with the wet street softly blurred behind. Crisp, cool skylight gives the scene a fresh rainy-day mood. Muted grey stone and soft blue-grey reflections. Reserve clean, high-contrast negative space from 15–35% and 45–63% of the frame; no shoe or busy detail in either zone.",
+          "show_price": true
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "City miles, cozy in every step",
+          "cta": "Take on the commute",
+          "scene": "9:16 medium-wide, waist-down view of someone walking along a rainy city sidewalk under an umbrella, wearing the Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole). Keep the shoe clearly visible and in focus in the lower third as the commute moves along. Warm amber light from a nearby storefront contrasts with the cool dusk rain. Use simple urban stone and muted natural greys. Leave clean, high-contrast negative space from 15–35% and 45–63% of the frame; keep the person, shoe and busy details out of both zones.",
+          "show_price": true
+        }
+      ],
+      "b": [
+        {
+          "angle": "problem-solution",
+          "headline": "Soggy feet on the morning commute?",
+          "cta": "Stay dry downtown",
+          "scene": "Shot: low side-profile shot of the Women's Wool Runner-up Mizzle in Medium Grey with its light grey sole, sitting in the lower third of the frame on a wet city sidewalk with a shallow puddle beside it. Light: soft overcast morning light, diffuse and even. Surface and palette: wet grey pavement and muted grey stone, with off-white and mushroom tones. Text space: a plain, blurred grey building wall and soft pale sky fill the top third and the middle band stays clear of detail. The shoe is in focus and fully visible.",
+          "show_price": false
+        },
+        {
+          "angle": "feature",
+          "headline": "Fluorine-free shield keeps feet dry",
+          "cta": "See the grey pair",
+          "scene": "Shot: tight close-up of the high-top upper of the Women's Wool Runner-up Mizzle in Medium Grey, with the fine merino wool texture and tiny water droplets beaded on its surface, placed off-centre in the lower half of the frame. Light: crisp, directional side light from one source for clear detail. Surface and palette: a seamless off-white studio backdrop with soft grey tones. Text space: the upper third and the middle band are plain, soft off-white gradient with no detail. The product is sharp and fully in focus.",
+          "show_price": true
+        },
+        {
+          "angle": "lifestyle",
+          "headline": "Walk out ready, rain or shine",
+          "cta": "Take the commute",
+          "scene": "Shot: medium-wide shot of a city crosswalk at dusk, with the Women's Wool Runner-up Mizzle in Medium Grey on a person's feet in the lower part of the frame as they step off the curb, the shoe sharp and clearly visible. Light: warm streetlamp glow mixed with soft blue dusk light, reflected on wet asphalt. Surface and palette: muted greys, navy and off-white in the blurred background. Text space: the top third is a clean, blurred city sky and wall, and the middle band is an open, uncluttered stretch of wet street.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "B",
+        "reason": "",
+        "at": "2026-12-08T09:43:52.946Z"
+      }
+    },
+    {
+      "id": "p13",
+      "case": "write.loopy.sale",
+      "sources": {
+        "A": "2026-12-08-briefs-65e5897.jsonl",
+        "B": "2026-12-08-briefs-177033a.jsonl"
+      },
+      "attempts": {
+        "A": 1,
+        "B": 1
+      },
+      "a": [
+        {
+          "angle": "problem-solution",
+          "headline": "Hands full? Let the loop hold on.",
+          "cta": "Get in the Loop",
+          "scene": "A candid moment in a sunlit entryway: a woman hooks her keys with the same hand that holds her phone, one finger tucked through the matching Super Loop. Center the phone at waist height, its checkered back facing the camera and the keys just off to one side. Warm cream wall above, softly blurred denim below; keep the top third and lower-middle band quiet.",
+          "show_price": true
+        },
+        {
+          "angle": "social-proof",
+          "headline": "Loopy: 70,000+ five-star reviews",
+          "cta": "Meet Sand Dollar",
+          "scene": "Across a café table, a woman turns her phone to show the case to a friend. Focus on the Sand Dollar Checkered back and the loop around her finger, both clearly visible at the center. Her friend is softly out of focus at the side. Bright window light, pale wood and a coffee cup at the far edge. Leave a softly lit wall in the top third and a clear stretch of tabletop in the lower-middle band.",
+          "show_price": true
+        },
+        {
+          "angle": "feature",
+          "headline": "Matte finish. Soft spot for checks.",
+          "cta": "Shop Sand Dollar",
+          "scene": "Close-up of the Sand Dollar Checkered case resting back-up on a plain oat-colored journal, with its matching loop in profile. Gentle side light from a window skims the checks to show the matte finish. Keep the whole case sharp and centered, with sunglasses partly visible at the far side. Use the plain, softly blurred desktop for the top third and lower-middle band.",
+          "show_price": true
+        }
+      ],
+      "b": [
+        {
+          "angle": "problem-solution",
+          "headline": "Full hands, no phone fumble",
+          "cta": "Get in the Loop",
+          "scene": "In-hand close-up at a café counter, framed in the bottom third: a woman takes her coffee while the Sand Dollar Checkered case hangs securely from a finger of the same hand. Keep the matte checks and Sand Dollar with White Text Super Loop facing the camera, sharp and unobscured. Soft side light from the café window falls across pale wood and a denim cuff. Leave the warm ivory wall plain and evenly lit at 15–35% and 45–63% height for high-contrast copy.",
+          "show_price": true
+        },
+        {
+          "angle": "social-proof",
+          "headline": "30 days to find your grip",
+          "cta": "Try it risk-free",
+          "scene": "Over-the-shoulder view at a kitchen table: in the lower third, a woman slips a finger through the Sand Dollar with White Text Super Loop of her Sand Dollar Checkered case for the first time. Angle the back toward camera so the loop and matte checks are sharp; the matching microfiber bag rests beside her wrist on the cream tabletop. Warm pendant light gives the scene an easy evening feel. Keep the soft charcoal wall clear across 15–35% and 45–63% height for light copy.",
+          "show_price": true
+        },
+        {
+          "angle": "feature",
+          "headline": "Slim jeans? Slip it right in.",
+          "cta": "Shop the case",
+          "scene": "Low, side-on waist detail: in the bottom third, a woman guides the bottom edge of the Sand Dollar Checkered case into a slim back pocket. Catch it just as it slips in, with the matte checks and Sand Dollar with White Text Super Loop still in full view and crisp focus against blue denim. Bright outdoor morning light gives the pocket seam a clean shadow. Crop out her upper body and frame against a pale peach exterior wall, uninterrupted at 15–35% and 45–63% height for dark copy.",
+          "show_price": true
+        }
+      ],
+      "human": {
+        "pick": "B",
+        "reason": "catchier, friendlier, happier",
+        "at": "2026-12-08T09:44:08.305Z"
+      }
+    },
+    {
+      "id": "p14",
+      "case": "rewrite.fresh.loopy-problem",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a.jsonl",
+        "B": "2026-12-08-briefs-177033a-claude-fable-5.2.jsonl"
+      },
+      "attempts": {
+        "A": 2,
+        "B": 2
+      },
+      "a": [
+        {
+          "angle": "problem-solution",
+          "headline": "Grab the keys. Keep the phone.",
+          "cta": "Shop Blonde Tortoise",
+          "scene": "Candid 9:16 hand-level close-up at the front door. In the bottom third, a parent picks up keys from the entry bench with thumb and forefinger while the phone hangs from the loop on her middle finger. Keep the Blonde Tortoise case in sharp focus, glossy patterned back toward camera and loop clearly visible. At the lower edge, a child tugs her cuff; a lidded coffee rests beside a small backpack on the pale oak bench. Soft daylight from the open door warms the scene. Keep the sage wall plain and evenly lit across the headline (15–35%) and button (45–63%) zones.",
+          "show_price": false
+        }
+      ],
+      "b": [
+        {
+          "angle": "problem-solution",
+          "headline": "Kid, coffee, keys. Phone stays put.",
+          "cta": "Get a better grip",
+          "scene": "Tight 9:16 in-hand close-up at hip height on a driveway at school drop-off. In the lower third, a mom's hand holds the Blonde Tortoise case, back toward camera, one finger through the loop, car keys dangling from her pinky and a lidded coffee cup pinched in the same hand. A toddler's small hand tugs her denim sleeve from the lower corner. Case pattern and loop in sharp focus. Bright open-shade outdoor daylight, fresh and even, soft shadows. Palette of denim, white and pale concrete. A plain off-white garage door, softly blurred, fills the top third, and a smooth, out-of-focus pale car door panel runs across the middle band, free of detail.",
+          "show_price": false
+        }
+      ],
+      "human": {
+        "pick": "A",
+        "reason": "more on brand, alludes to problem-solving value",
+        "at": "2026-12-08T09:44:39.409Z"
+      }
+    },
+    {
+      "id": "p15",
+      "case": "write.loopy.offer",
+      "sources": {
+        "A": "2026-12-08-briefs-177033a.jsonl",
+        "B": "2026-12-08-briefs-177033a-claude-sonnet-5.5.jsonl"
+      },
+      "attempts": {
+        "A": 3,
+        "B": 3
+      },
+      "a": [
+        {
+          "angle": "offer",
+          "headline": "A sweet deal on your holiday look",
+          "cta": "Shop the offer",
+          "scene": "9:16 overhead flat lay. In the bottom third, a woman's fingertips lift the Gingerbread Lane case from its matching microfiber bag beside a coffee saucer. The patterned back and attached Candy Red Text Super Loop face the camera in sharp focus. Crisp morning sun picks out the matte finish against a pale mint café table. Keep all objects and shadows below the 65% line; leave uninterrupted light mint at 15–35% and 45–63% for dark type.",
+          "show_price": true
+        },
+        {
+          "angle": "problem-solution",
+          "headline": "One hand for cocoa. One for your phone.",
+          "cta": "Find your grip",
+          "scene": "9:16 waist-level close-up across a café table. In the bottom third, a woman lifts her cocoa with one hand and holds her phone in the other, a finger through the Candy Red Text Super Loop. Angle the back of the Gingerbread Lane case toward the lens so the pattern and grip are sharp. Its matching microfiber bag lies on the pale oak table. Soft overcast window light falls across her cream sweater cuffs. Keep hands, cup and product below the 65% line; leave the plain charcoal booth back clear at 15–35% and 45–63% for light type.",
+          "show_price": false
+        },
+        {
+          "angle": "gift",
+          "headline": "For the friend who swaps cases",
+          "cta": "Gift the case",
+          "scene": "9:16 candid side view of a gift handoff at a kitchen counter. In the lower third, one woman offers the Gingerbread Lane case on its matching microfiber bag in her palm. Her friend reaches in from the side for the attached Candy Red Text Super Loop. Keep the pattern, loop and bag in sharp focus. Warm evening lamplight falls on their hands and the honey-toned wood. Crop both friends to their hands; leave the deep green painted wall uninterrupted at 15–35% and 45–63% for light type.",
+          "show_price": false
+        }
+      ],
+      "b": [
+        {
+          "angle": "offer",
+          "headline": "Festive grip, just in time for gifting",
+          "cta": "Shop holiday cases",
+          "scene": "In-hand close-up: a woman's hand holds the Gingerbread Lane Loopy Case with her finger through the Candy Red Text Super Loop, phone angled so the matte holiday design and red loop are clearly visible and in focus in the lower third of the frame. Crisp, bright studio-style light with a soft warm tint. Pale cream backdrop with a few blurred red and green holiday accents low in the frame. Top 15-35% of the frame is clean, plain, high-contrast cream space, and the 45-63% zone is a soft blurred, empty background with no product or detail.",
+          "show_price": true
+        },
+        {
+          "angle": "problem-solution",
+          "headline": "Holiday rush, full hands, zero fumbles",
+          "cta": "Stop the drop",
+          "scene": "Wide casual shot of a woman in a cozy coat walking through a bright street, carrying a shopping bag in one hand while the other holds the Gingerbread Lane Loopy Case by its Candy Red Text Super Loop, finger through the loop, phone clearly visible and in focus at the lower third. Soft overcast daylight, natural and unposed. Muted winter palette with blurred neutral buildings. Keep the headline zone (15-35% from top) as a plain, softly blurred pale sky or wall and the button zone (45-63%) clear of product and busy detail.",
+          "show_price": false
+        },
+        {
+          "angle": "gift",
+          "headline": "A gift they'll actually use all year",
+          "cta": "Gift the case",
+          "scene": "Flat lay from above on a warm cream tabletop: the Gingerbread Lane Loopy Case with its Candy Red Text Super Loop and the matching microfiber bag, placed in the bottom third of the frame beside a small sprig of evergreen and a ribbon. Warm lamp light at dusk with gentle shadows, cozy mood. Palette of cream, candy red and soft green. Upper and middle areas (15-35% and 45-63% of the height) are an empty smooth cream surface with no objects.",
+          "show_price": true
+        }
+      ],
+      "human": {
+        "pick": "B",
+        "reason": "funnier, more on brand",
+        "at": "2026-12-08T09:45:13.832Z"
+      }
+    }
+  ]
+}

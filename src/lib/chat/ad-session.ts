@@ -33,6 +33,8 @@ export type AdState = {
     goal: string | null;
     offer: { text: string; code?: string; ends_at?: string } | null;
     rules: string[];
+    /** The marketer's own words for the run's briefs (`ad_runs.direction`, #226). */
+    direction: string | null;
     artifactName: string | null;
   } | null;
 };
@@ -41,7 +43,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
   const { data: ad } = await supabase
     .from("ads")
     .select(
-      "id, brand_id, status, current_version_id, approved_version_id, rejected_at, warning, error, products(title, price, compare_at_price), briefs(angle, headline, cta, show_price, scene), ad_runs(goal_preset, goal, offer, rules, ad_artifacts(name))",
+      "id, brand_id, status, current_version_id, approved_version_id, rejected_at, warning, error, products(title, price, compare_at_price), briefs(angle, headline, cta, show_price, scene), ad_runs(goal_preset, goal, offer, rules, direction, ad_artifacts(name))",
     )
     .eq("id", adId)
     .maybeSingle();
@@ -96,6 +98,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
           goal: run.goal ?? (run.goal_preset ? (GOAL_PRESET_INFO[run.goal_preset as keyof typeof GOAL_PRESET_INFO]?.goal ?? null) : null),
           offer: offer?.text ? offer : null,
           rules: run.rules,
+          direction: run.direction,
           artifactName: run.ad_artifacts?.name ?? null,
         }
       : null,
@@ -156,6 +159,7 @@ export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessag
     r && `- Goal: ${r.goal ?? "none"}`,
     r && `- Offer: ${r.offer ? [r.offer.text, r.offer.code && `code ${r.offer.code}`, r.offer.ends_at && `ends ${r.offer.ends_at}`].filter(Boolean).join(", ") : "none"}`,
     r && r.rules.length > 0 && `- Rules: ${r.rules.map((x) => `"${x}"`).join("; ")}`,
+    r?.direction && `- The user's direction for its briefs: "${r.direction}" (a regenerate's rewrite follows it too)`,
   ]
     .filter((l) => l !== false && l !== null && l !== undefined)
     .join("\n");
