@@ -45,15 +45,18 @@ and can be downloaded. [R10 D1, D2]
 - **Header** (every screen of an approved brand): the **kit chip** (logo,
   name and 3 swatches; just the logo on phones) opening the Brand kit tab
   [R7 D3], the tabs, and "Ads · N to review" on the Ads tab when N > 0 (N leaves out ads still
-  drawing; those show as a pulsing "N generating" chip beside it).
+  drawing; those show as a pulsing "N generating" chip beside it). Runs in
+  `review` show as a separate "N drafts" chip; they're never counted in
+  "to review", which means ads waiting for a decision [#211].
 - **URL state** (search params, no new routes, no remount):
   - `?view=products|ads|kit` (none means `products`)
   - `?product=<id>` opens the product page (§1.5) inside the Products tab
-  - `?create=1` with `?product=` opens its composer
+  - `?create=1` with `?product=` opens the run view's composer (§1.5a)
+  - `?run=<id>` opens that run's view (§1.5a) inside the current tab
   - `?filter=to_review|approved|rejected|all` on the product page and Ads tab
   - `?ad=<id>` opens the ad drawer (§1.7) over whatever is shown
 - **Agent sessions** [R10 D2]: the agent lives in two places only.
-  - The **run session**, beside the brief editor on the product page (§1.5).
+  - The **run session**, beside the brief editor in the run view (§1.5a).
   - The **ad session**, in the ad drawer (§1.7).
 - **Phones**: one column. The run session stacks under the brief editor; the
   drawer is a full-screen sheet with its session at the bottom.
@@ -206,30 +209,67 @@ All of the brand's products, one card per product, never per variant.
   (optional), **Create ads for N products**. That creates N runs with the
   artifact's settings (or the defaults) and starts each run's session
   (§4.1). Cards then show "Writing briefs…" and "Briefs waiting for you"; each
-  run is reviewed on its own product page. Up to `LIMITS.runsAtOnce` (10)
-  [R10 D4].
+  run is listed under In progress on the Ads tab and its product page, and
+  reviewed in its own run view (§1.5a). A toast says "N drafts started" with
+  **View in Ads**. Up to `LIMITS.runsAtOnce` (10) [R10 D4].
   With exactly 1 selected, the button reads **Create ad** and opens that
-  product's Create ad flow (`?product=<id>&create=1`), like Suggested to
+  product's composer (`?product=<id>&create=1`, §1.5a), like Suggested to
   start; the bar's artifact menu hides, since the composer has its own.
 
 ### 1.4b Pick a product sheet
 
 Opened by **Create ad** on the Ads tab (§1.9). A dialog over the work panel:
 search, the 3 suggestions, then products with ads, then the rest. Single
-select; picking one goes to `?view=products&product=<id>&create=1`. Same
+select; picking one opens the composer in the run view,
+`?view=ads&product=<id>&create=1` (back link "← Ads"). Same
 unsuitable-product rules as §1.4a.
 
-### 1.5 Product page (`?view=products&product=<id>`) [R10 D1, D2, D4]
+### 1.5 Product page (`?view=products&product=<id>`) [R10 D1, D2, D4, #211]
 
-The place to make, review and iterate a product's ads.
+Where a product's ads live and where Create ad starts. Making ads (the
+composer and the brief review) happens in the run view (§1.5a), so this page
+never stacks a draft on top of its ads.
 
 **Header**: ← Products (keeps search and filters), packshot, title, price,
 "View in store ↗", "2 approved · 1 to review", **Download approved (n)**
-(disabled at 0) and **Create ad** (hidden while a run of this product is
-open in review: one run on screen at a time).
+(disabled at 0) and **Create ad** (always shown; opens the composer in the
+run view, §1.5a).
 
-**Create ad composer** (open when the product has no ads, on `?create=1`, or
-from Create ad; collapsed otherwise). One product, one run. From `md` the
+**In progress** (only while this product has open runs): one row per run of
+this product that is `briefing`, `review`, or `generated` with any ad still
+queued, drawing or checking text, newest first. Same rows as the Ads tab's
+In progress (§1.9), without the product name:
+- "Writing briefs…" (run `briefing`)
+- "N drafts waiting for you · Open": one row per run in `review`, "Check
+  briefs · 3 ads" with **Open**
+- "Generating 2/3" while its ads draw
+A `review` row's **Open** goes to its run view. A generating row has no
+button: its ads are already in the grid below.
+
+**Ads** (when the product has any): filter pills **To review · Approved ·
+Rejected · All** (default To review while anything is to review, running or
+failed; else Approved). Ads are grouped by run, newest first, each group
+under a quiet "Run · <artifact name or 'Custom'> · <date>" label. Card states,
+deciding, keys and Undo are §1.6. Product actions: **Reject the rest** (once
+something is approved) and **More angles** (a new run on this product with
+the same settings and `excludeAngles` = its angles so far; if every allowed
+angle is used, the agent offers to repeat angles with new scenes). More angles
+and Make another (§1.6) open the new run's view.
+
+**Empty** (no ads and no open runs): the product page opens the composer
+(§1.5a) directly, with "← Products" as its back link.
+
+### 1.5a Run view (`?product=<id>&create=1`, `?run=<id>`) [R10 D2, D4, #211]
+
+One run on the whole work panel: set it up, check its briefs, generate. The
+tab bar stays and keeps the tab it was opened from (`?view=`); nothing else
+of the product page or the Ads tab shows.
+
+**Header**: a back link to where it was opened from ("← <product title>" from
+the product page, "← Ads" from the Ads tab, "← Products" from the Products
+grid), the packshot and title, and the run label once the run exists.
+
+**Composer** (`?product=<id>&create=1`). One product, one run. From `md` the
 fields sit two by two (Variations | Goal, then Offer | Reference photo) with
 "Tell the agent" full width under them, so at 1280×900 the whole composer,
 Save as artifact and Write briefs included, fits without scrolling.
@@ -251,15 +291,14 @@ Save as artifact and Write briefs included, fits without scrolling.
   asks for a name inline and saves to `ad_artifacts`.
 - **Write briefs →** runs `startRun` (§4.1): creates the `ad_runs` row
   (settings snapshot, `artifact_id`) and its chat, then sends the first
-  message to the run session. The composer is replaced by the run.
+  message to the run session. The URL becomes `?run=<id>` (replace, so Back
+  doesn't reopen an empty composer).
 
-**Run in review (pause 2)**: while a run's `generateAds` approval waits, the
-page shows its brief editor (left) and its **run session** (right, "Agent ·
-this run"). Several runs of the same product may wait; the newest shows, and
-a "2 runs waiting" switcher lists the others. The run header carries the
-label, the switcher, **Add angle**, **Write my own** and **Save as
-artifact**; the page header already names the product, so the editor shows
-no product row of its own. Brief cards sit in two columns at most.
+**Brief review (pause 2)** (`?run=<id>`, run `briefing` or `review`): the
+brief editor (left) and the run's **run session** (right, "Agent · this
+run"). The run header carries **Add angle**, **Write my own** and **Save as
+artifact**. Brief cards sit in two columns at most. Other waiting runs are
+not listed here; they're under In progress (§1.5, §1.9).
 - **While the first briefs are written** (run `briefing`, or no brief write
   yet and the agent busy): the left side alone shows progress, "Writing N
   briefs…" (with the user's words when they gave a direction) over N
@@ -280,35 +319,31 @@ no product row of its own. Brief cards sit in two columns at most.
   [R9 D5], in the run header.
 - **Save as artifact** in the run header: saves the run's settings with the
   angles now in the briefs as `preferred_angles` and their count.
-- **Totals bar**: "3 ads · about 30 s · about $0.18" (per-image price × 1.2
-  [D1.2, S2]), **Discard run** and **Generate N ads**. Discard run is the
-  one way to drop a run (there is no separate Cancel). Above 12 ads or past
+- **Totals bar**, sticky at the bottom of the view: "3 ads · about 30 s ·
+  about $0.18" (per-image price × 1.2 [D1.2, S2]), **Discard run** and
+  **Generate N ads**. Discard run is the one way to drop a run (there is no
+  separate Cancel); it returns to the back link's page. Above 12 ads or past
   today's remaining limit, Generate asks first and offers what fits [R9 D4].
 - **The run session** shows the conversation: the user's first message, the
   agent's summary of what it wrote, and any later "make the gift one
   punchier" turns, which rewrite briefs in place (the changed card is
   highlighted: #176, not built yet). Generate answers the session's waiting
-  approval. After Generate the review closes: the run's ads render under its
-  label (below). Generate still works when the user has chatted since and
-  the approval is no longer the newest message. Quick prompts over its
-  input ("Punchier headlines", "Lead with the offer", "More playful",
-  "Shorter copy") put that text in the box, ready to edit or send.
+  approval. Generate still works when the user has chatted since and the
+  approval is no longer the newest message. Quick prompts sit directly over
+  its input ("Punchier headlines", "Lead with the offer", "More playful",
+  "Shorter copy") and put that text in the box, ready to edit or send.
+- **After Generate** the view returns to the back link's page: the product
+  page (filter To review) or the Ads tab, where the run's ads draw at the
+  top, newest first, and its In progress row reads "Generating 0/3".
 
 | Case | Behaviour |
 |---|---|
 | Headline or CTA over its limit, or contains an avoid term | Field turns red with the reason. Generate is disabled |
 | Brief writing failed | The editor shows "Couldn't write briefs for <product>" with Retry |
 | Over the daily image limit (§6.4) | Generate is disabled: "You've hit today's demo limit of 60 images." |
-| The user leaves mid-run | The run keeps its state; the product card says "Briefs waiting for you" |
-
-**Ads** (when the product has any): filter pills **To review · Approved ·
-Rejected · All** (default To review while anything is to review, running or
-failed; else Approved). Ads are grouped by run, newest first, each group
-under a quiet "Run · <artifact name or 'Custom'> · <date>" label. Card states,
-deciding, keys and Undo are §1.6. Product actions: **Reject the rest** (once
-something is approved) and **More angles** (a new run on this product with
-the same settings and `excludeAngles` = its angles so far; if every allowed
-angle is used, the agent offers to repeat angles with new scenes).
+| The user leaves mid-run | The run keeps its state. It's listed under In progress on its product page and the Ads tab, and the product card says "Briefs waiting for you" |
+| `?run=` names a run that is `generated` or `cancelled` (Generate or Discard elsewhere, or an old link) | Goes to its product page |
+| `?run=` names a run that isn't this visitor's or doesn't exist | Goes to the Products tab |
 
 ### 1.6 Ad cards and deciding (product page and Ads tab)
 
@@ -449,6 +484,17 @@ Every ad of the brand, newest first. It replaces the R7 Approved tab.
 - **Header**: **Select** (multi-select for download), **Download (.zip)**
   (the selection, else every approved ad shown), and **Create ad** (opens the
   pick-a-product sheet, §1.4b).
+- **In progress** [#211] (only while the brand has open runs), above the
+  filters: one row per run that is `briefing`, `review`, or `generated` with
+  any ad still queued, drawing or checking text, newest first. Each row has
+  the product's packshot and title, the run label, and its state:
+  - "Writing briefs…" (run `briefing`)
+  - "Check briefs · 3 ads" with **Open** (run `review`): goes to its run
+    view (§1.5a), back link "← Ads"
+  - "Generating 2/3" (ads drawing): no button; the ads are in the grid
+  At most 5 rows show; **Show all (N)** expands the rest. Rows leave as runs
+  finish, are discarded, or their ads are all drawn or failed. Drafts are
+  not ads, so they never count in the status pills.
 - **Filters**: status pills **Approved** (default when anything is
   approved) · **To review (N)** (default otherwise) · **Rejected** · **All**,
   and menus for **Product**, **Angle** and **Artifact**.
@@ -465,7 +511,7 @@ Every ad of the brand, newest first. It replaces the R7 Approved tab.
 | # | Where | Mechanism | Resumes when |
 |---|---|---|---|
 | 1 | After research | The kit screen (§1.4) is shown by the workspace while `kit_status = 'draft'`. **Confirm brand kit** is a server action; nothing else can start until it's done [R10 D7] | The user clicks Confirm brand kit |
-| 2 | After brief writing, per run | `generateAds` in the run session has `toolApproval: 'user-approval'` [R4 §5]. The product page renders the brief editor and answers with `addToolApprovalResponse` | The user clicks Generate (approve) or Cancel (deny) |
+| 2 | After brief writing, per run | `generateAds` in the run session has `toolApproval: 'user-approval'` [R4 §5]. The run view (§1.5a) renders the brief editor and answers with `addToolApprovalResponse` | The user clicks Generate (approve) or Cancel (deny) |
 
 Each run has its own chat, so pause 2 is per run: any number of runs can wait
 at once [R10 D4]. `useChat` resumes with `sendAutomaticallyWhen` covering
@@ -541,7 +587,7 @@ is the run's or the artifact's `rules`, not a note.
   (pause 2 waiting) → `generated` (Generate approved), or `cancelled`
   (**Discard run**). A failed brief write leaves `review` with the
   editor's Retry. Set by the tools in §4.2; Realtime drives the product
-  cards' status line.
+  cards' status line and the In progress rows (§1.5, §1.9).
 - **A run never stays `briefing`** [#191]. Two ways out, both to `review`
   with no briefs, which the editor shows as the product with Retry (the
   failed-write path):
@@ -839,7 +885,7 @@ each visitor only receives their own rows.
 | Table | Filter | Events | Columns the UI reacts to |
 |---|---|---|---|
 | `ads` | `brand_id=eq.{id}` [R10 D10] | INSERT, UPDATE | `status`, `status_changed_at`, `current_version_id`, `approved_version_id`, `rejected_at`, `warning`, `error` |
-| `ad_runs` | `brand_id=eq.{id}` | INSERT, UPDATE | `status` (product cards' status line, §1.4a) |
+| `ad_runs` | `brand_id=eq.{id}` | INSERT, UPDATE | `status` (product cards' status line, §1.4a; In progress rows, §1.5, §1.9) |
 | `brands` | `id=eq.{id}` | UPDATE | `research_status`, `research_step`, `research_warnings` |
 
 `ad_versions` is not subscribed: when an ad's `current_version_id` changes,
