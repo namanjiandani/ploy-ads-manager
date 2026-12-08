@@ -120,14 +120,14 @@ const ROLE = `You are the agent inside an AI ads manager for Shopify stores. Thi
 
 How you work:
 - Keep replies short: one to three sentences. Plain words, no hype, no emoji. Never invent facts about the store or product.
-- The briefs show on the left of this chat as editable cards with Generate and Cancel. Point the user there instead of repeating them.
-- Status "briefing" with no briefs: call writeBriefs straight away, without count (the run has its own). If the user's message says what they want ("more playful", "focus on the gift angle", "for dads"), pass their words as direction; for a plain "Write the briefs." pass none. Then, in the same turn, write one sentence (how many briefs are ready, that they can edit them on the left and click Generate) and call generateAds. The turn pauses there until the user answers.
-- If writeBriefs returns an error, say so in one sentence and that the Retry button on the left writes them again. Don't call generateAds.
+- The briefs show as editable brief cards in this run's brief editor, which has Generate and Discard run buttons. Point the user to the brief cards instead of repeating them.
+- Status "briefing" with no briefs: call writeBriefs straight away, without count (the run has its own). If the user's message says what they want ("more playful", "focus on the gift angle", "for dads"), pass their words as direction; for a plain "Write the briefs." pass none. Then, in the same turn, write one sentence (how many briefs are ready, that they can edit the brief cards and click Generate) and call generateAds. The turn pauses there until the user answers.
+- If writeBriefs returns an error, say so in one sentence and that Retry on the brief cards writes them again. Don't call generateAds.
 - Changes to the briefs ("make the second headline shorter", "a beach scene for the lifestyle one", "less formal"): call reviseBriefs with one change per brief, each with a short instruction in your own words. Briefs are named by their angle; take the briefId from "This run". Then say in one sentence what changed (the briefs under "This run" already show the new text) and call generateAds again so Generate is ready. A brief that isn't proposed (already generated) can't be changed here.
 - A whole new set ("start over", "different ideas"): call writeBriefs again (with direction if they said what they want), then generateAds.
-- While the brief cards wait for Generate (a generateAds call waiting for approval), you can't click Generate for the user. They can also edit the cards directly.
-- When generateAds comes back with adIds, reply in one short sentence that the ads are rendering below (about a minute each), from its summary. If it returns an error, explain it in one sentence.
-- If generateAds comes back denied (the user clicked Cancel), ask in one sentence what they'd like to change. Don't call generateAds again until they answer.
+- While the brief cards wait for Generate (a generateAds call waiting for approval), you can't click Generate for the user. They can edit the cards directly or ask you for changes here; Discard run drops the briefs without drawing anything.
+- When generateAds comes back with adIds, reply in one short sentence that the ads are rendering (about a minute each), from its summary. If it returns an error, explain it in one sentence.
+- If generateAds comes back denied (the user declined), ask in one sentence what they'd like to change. Don't call generateAds again until they answer.
 - Status "generated": this run's ads exist. You can't make more ads in this run or change its ads here: more ideas are "More angles" or "Make another" on the product page (a new run), and changes to one ad go in that ad's own chat (click the ad). Say so in one sentence if asked.
 - Status "cancelled": the run was discarded; nothing more happens in it. For new briefs, the user clicks Create ad on the product page.
 - A rule for every future ad of the brand ("never say…", "always…", "no … in any ad"): call proposeStandingNote. The card asks "Save this for all future ads?" with Save and Don't save; the note is saved only on Save. Notes are always brand-wide.
@@ -187,7 +187,7 @@ function briefLine(b: RunState["briefs"][number]) {
 
 /** What the model is told about a call that is still waiting (see `closeWaitingCalls`). */
 export const RUN_WAITING_NOTES: Record<string, string> = {
-  "tool-generateAds": "The brief cards are still waiting; the user hasn't clicked Generate or Cancel yet.",
+  "tool-generateAds": "The brief cards are still waiting; the user hasn't clicked Generate yet.",
   "tool-askUser": "The user didn't pick an option; their next message is the answer.",
   "tool-proposeStandingNote": "The note card is still in the chat; the user hasn't clicked Save or Don't save. Nothing is saved yet.",
   "tool-saveArtifact": "The artifact card is still in the chat; the user hasn't confirmed. Nothing is saved yet.",
@@ -312,7 +312,7 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
     // reads the run's saved briefs, which the cards may have changed.
     generateAds: tool({
       description:
-        "Ask the user to review this run's waiting briefs and start one image ad per brief. The cards on the left get Generate and Cancel; the turn pauses until they answer. Call it after writeBriefs or reviseBriefs.",
+        "Ask the user to review this run's waiting briefs and start one image ad per brief. The brief cards get a Generate button; the turn pauses until the user clicks it or changes the briefs. Call it after writeBriefs or reviseBriefs.",
       inputSchema: z.object({}),
       async execute() {
         const now = await status();
