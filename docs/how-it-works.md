@@ -1310,7 +1310,7 @@ Ad-session cases cover every row of spec §2.2's routing table: edits,
 including #89's quoted headline and button text (refused without the arg,
 then retried); regenerates; unclear feedback; notes; and requests about
 other ads. They also cover approved and rejected ads, tool refusals passed
-on, and things only the user can click. 31 cases (`run.stored.*`,
+on, and things only the user can click. 30 cases (`run.stored.*`,
 `ad.stored.*`, #202) are the user messages stored in `chat_messages`, read
 once, without the plain "Write the briefs." and duplicates, with angle names
 mapped to the fixture's briefs.
