@@ -1421,6 +1421,11 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Why:** with one product, "Create ads for 1 product" started a background run and left the user on the grid with nothing visibly happening; they expected the Create ad flow like the other entry points.
 - **Alternatives rejected:** opening the product page after starting the background run (skips the composer, so the user can't set the goal or offer for a single product); routing every selection through the composer one by one (defeats the batch).
 
+## 2026-12-07: Generating state on the Ads tab and in the ad drawer
+- **Decision:** the Ads tab's "· N to review" counts only ads with an image ready to decide on; ads still queued, drawing or checking text show as a separate "N generating" chip with a pulsing dot. From `md` up the ad drawer has a scrim (dimmed, slightly blurred page; click it to close), and the drawer's image uses the card's sweep overlay while drawing instead of a 50% fade.
+- **Why:** a drawing ad read as "1 to review" though there was nothing to review yet. With the drawer open, the same ad was visible updating twice (card behind, drawer in front), which split attention; the drawer's faded image also didn't look like the card's "working" state.
+- **Alternatives rejected:** hiding only the card behind the drawer (the rest of the grid still competes); a spinner icon in the tab (louder than needed for a background job); keeping the drawer non-modal so the grid stays clickable (← / → already move between ads).
+
 ## 2026-12-07: One progress state while the first briefs are written (#209)
 - **Decision:** while a run writes its first briefs, the run chat is hidden and the briefs side shows "Writing N briefs…" (plus the user's direction, if any) over N brief-shaped skeleton cards. The chat's column stays reserved and the panel slides in once briefs exist. The chat also hides the auto-sent "Write the briefs." first message.
 - **Why:** "Writing briefs…" showed in both the briefs area and the chat, with a "Write the briefs." bubble the user never typed. The chat can't be used during the write anyway (input busy, quick prompts disabled), so it was dead UI. When it appears it already says what was written.
