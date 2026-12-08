@@ -44,7 +44,8 @@ and can be downloaded. [R10 D1, D2]
     **Ads** (§1.9) and **Brand kit** (§1.8).
 - **Header** (every screen of an approved brand): the **kit chip** (logo,
   name and 3 swatches; just the logo on phones) opening the Brand kit tab
-  [R7 D3], the tabs, and "Ads · N to review" on the Ads tab when N > 0.
+  [R7 D3], the tabs, and "Ads · N to review" on the Ads tab when N > 0 (N leaves out ads still
+  drawing; those show as a pulsing "N generating" chip beside it).
 - **URL state** (search params, no new routes, no remount):
   - `?view=products|ads|kit` (none means `products`)
   - `?product=<id>` opens the product page (§1.5) inside the Products tab
