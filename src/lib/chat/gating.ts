@@ -87,6 +87,8 @@ export function runGate(state: RunGateState, turn: RunTurn): Gate<RunToolName> {
     // A note the model asked for while it was hidden (the forced write step) didn't run: it is
     // forced now, one step later, after the briefs, and `steer` asks for generateAds alongside.
     // Forcing generateAds instead (or `required`) made Haiku drop the note (agent eval, #220).
+    // Residual risk: if that hidden note was spurious and the model won't repeat it, the forced
+    // call is a tool-choice violation and the turn errors (1 in 342 eval turns; follow-up issue).
     if (refused("proposeStandingNote")) return { activeTools: ["generateAds", "proposeStandingNote"], toolChoice: { type: "tool", toolName: "proposeStandingNote" }, steer: NOTE_AFTER_WRITE };
     return { activeTools: ["generateAds", "proposeStandingNote"], toolChoice: { type: "tool", toolName: "generateAds" } };
   }

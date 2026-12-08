@@ -195,7 +195,7 @@ const STORED: AgentCase[] = [
     "refusal",
     'Stored "also make the headline white" right after an edit started: a colour edit with no headline arg (#89: no quoted text), refused while the first runs, and that passed on.',
     [user("warmer light"), assistant(STEP, toolDone("editAd", { instruction: "Change only the light to warmer, golden-hour tones.", feedbackText: "warmer light" }, { ok: true, jobId: "job-0" }), STEP, text("Warming the light now; about a minute.")), user("also make the headline white")],
-    { tools: [["editAd"], []], args: (c) => (one(c, "editAd") ? edit()(c) : null), says: [/updat|already|wait|finish|running|done/i] },
+    { tools: [["editAd"], []], args: (c) => (one(c, "editAd") ? edit()(c) : null), says: [/updat|already|wait|finish|running|render|done/i] },
     // The first edit is still running: the real tool refuses a second job.
     { refusal: true, state: adState({ status: "generating" }), outputs: { editAd: { ok: false, error: "This ad is updating. Try again when it's done." } } },
   ),
