@@ -6,9 +6,19 @@ import { startBrand, type StartBrandState } from "@/app/actions";
 import { whenSignedIn } from "@/components/auth/anonymous-sign-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 
-const DEMO_STORE = "loopycases.com";
+// Public Shopify stores whose /products.json answers (checked 2026-12-08).
+// The first three made the ads on the landing page.
+const DEMO_STORES = [
+  "loopycases.com",
+  "allbirds.com",
+  "fiadh.ie",
+  "gymshark.com",
+  "glossier.com",
+  "brooklinen.com",
+];
 
 // Copy from spec §1.2.
 const MESSAGES: Record<Extract<StartBrandState, { status: "error" }>["reason"], string> = {
@@ -106,19 +116,29 @@ export function StartBrandForm({ autoFocus = false, id = "store-url" }: { autoFo
       ) : (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span>No store handy?</span>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="rounded-full"
-            disabled={pending}
-            onClick={() => {
-              setUrl(DEMO_STORE);
+          <Select
+            value={DEMO_STORES.includes(url) ? url : ""}
+            onValueChange={(store) => {
+              setUrl(store);
               setEditedSinceError(true);
             }}
+            disabled={pending}
           >
-            Try {DEMO_STORE}
-          </Button>
+            <SelectTrigger
+              size="sm"
+              className="rounded-full border-0 bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              aria-label="Pick a demo store"
+            >
+              <SelectValue placeholder="Pick one" />
+            </SelectTrigger>
+            <SelectContent>
+              {DEMO_STORES.map((store) => (
+                <SelectItem key={store} value={store}>
+                  {store}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       )}
     </div>
