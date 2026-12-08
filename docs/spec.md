@@ -195,6 +195,9 @@ All of the brand's products, one card per product, never per variant.
   (§4.1). Cards then show "Writing briefs…" and "Briefs waiting for you"; each
   run is reviewed on its own product page. Up to `LIMITS.runsAtOnce` (10)
   [R10 D4].
+  With exactly 1 selected, the button reads **Create ad** and opens that
+  product's Create ad flow (`?product=<id>&create=1`), like Suggested to
+  start; the bar's artifact menu hides, since the composer has its own.
 
 ### 1.4b Pick a product sheet
 
