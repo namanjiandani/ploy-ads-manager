@@ -68,6 +68,7 @@ The app borrows Ploy's look, not its brand:
 - **Colours.** A light grey page, white cards and near-black text. The app chrome stays monochrome, so the ads carry the colour.
 - **Buttons.** Pill buttons appear only on the step that moves you forward: confirm the brand, generate, approve.
 - **Display font.** One heavy condensed face (Archivo) for the big headlines on the home page and in empty states. It gives Ploy's feel without using Ploy's own font.
+- **A first page that reads like a Ploy product.** A new visitor lands on a page laid out like Ploy's own feature pages: a big hero with the URL box, Ploy's scroll-fill line ("The first ad is the starting line, not the finish.") over Ploy's balloon, how it works in five steps, a strip of real ads made in the app, who it's for, and an FAQ. It pitches the tool as if it were already part of Ploy, and every claim on it is something the app does today. Returning users skip it and see their brands.
 - **Badges.** Small pastel badges say where each brand fact came from (scraped, inferred, yours, missing) and what state each ad is in.
 
 When you review an ad, you can see it two ways:
