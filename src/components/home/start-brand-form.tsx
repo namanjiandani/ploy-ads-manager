@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRightIcon, RotateCwIcon } from "lucide-react";
-import { useActionState, useState, startTransition } from "react";
+import { RotateCwIcon } from "lucide-react";
+import { useActionState, useRef, useState, startTransition } from "react";
 import { startBrand, type StartBrandState } from "@/app/actions";
 import { whenSignedIn } from "@/components/auth/anonymous-sign-in";
+import { PloyButton } from "@/components/landing/ploy-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -32,9 +33,21 @@ const MESSAGES: Record<Extract<StartBrandState, { status: "error" }>["reason"], 
 };
 const RETRYABLE = new Set(["unreachable", "no_session", "save_failed"]);
 
-/** `id` names the input; pages with two forms give the second its own. */
-export function StartBrandForm({ autoFocus = false, id = "store-url" }: { autoFocus?: boolean; id?: string }) {
+/**
+ * `id` names the input; pages with two forms give the second its own.
+ * `size` is the Make ads button's: "lg" in the landing hero, as on ploy.ai.
+ */
+export function StartBrandForm({
+  autoFocus = false,
+  id = "store-url",
+  size = "default",
+}: {
+  autoFocus?: boolean;
+  id?: string;
+  size?: "default" | "lg";
+}) {
   const [state, formAction, pending] = useActionState(startBrand, { status: "idle" });
+  const inputRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState("");
   // Hide the last error once the user changes the address.
   const [editedSinceError, setEditedSinceError] = useState(false);
@@ -55,6 +68,9 @@ export function StartBrandForm({ autoFocus = false, id = "store-url" }: { autoFo
         className="flex flex-col gap-2 rounded-3xl border bg-card p-2 shadow-card focus-within:ring-3 focus-within:ring-ring/20 sm:flex-row sm:rounded-full"
         onSubmit={(e) => {
           e.preventDefault();
+          // The button never greys out (as on ploy.ai); an empty submit
+          // points at the input instead.
+          if (!url.trim()) return inputRef.current?.focus();
           submit(url);
         }}
       >
@@ -62,6 +78,7 @@ export function StartBrandForm({ autoFocus = false, id = "store-url" }: { autoFo
           Your Shopify store URL
         </label>
         <Input
+          ref={inputRef}
           id={id}
           name="url"
           type="text"
@@ -79,19 +96,16 @@ export function StartBrandForm({ autoFocus = false, id = "store-url" }: { autoFo
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           disabled={pending}
-          className="h-11 border-0 bg-transparent px-4 text-base shadow-none focus-visible:ring-0 md:text-base"
+          className="h-auto min-h-11 border-0 bg-transparent px-4 text-base shadow-none focus-visible:ring-0 md:text-base"
         />
-        <Button type="submit" size="pill" className="h-11 px-5" disabled={pending || !url.trim()}>
-          {pending ? (
-            <>
-              <Spinner /> Checking store
-            </>
-          ) : (
-            <>
-              Make ads <ArrowRightIcon />
-            </>
-          )}
-        </Button>
+        <PloyButton
+          type="submit"
+          size={size}
+          text={pending ? "Checking store" : "Make ads"}
+          leading={pending ? <Spinner /> : undefined}
+          disabled={pending}
+          className="shrink-0"
+        />
       </form>
 
       {error ? (

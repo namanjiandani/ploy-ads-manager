@@ -243,6 +243,14 @@
   }
 }
 
+/* ploy.ai's logo wall drifts at about 18 px/s; one copy is ~2,280 px wide. */
+@utility landing-logo-marquee {
+  animation: landing-marquee 125s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @keyframes landing-marquee {
   to {
     translate: -50% 0;

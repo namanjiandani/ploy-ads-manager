@@ -128,6 +128,7 @@ export function LandingPage({ account }: { account: Account | null }) {
     <div className="w-full overflow-x-clip">
       <Nav showSignIn={!!account && !account.email} />
       <Hero />
+      <LogoWall />
       <Statement />
       <HowItWorks />
       <Gallery />
@@ -168,7 +169,8 @@ function Hero() {
   return (
     <section className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pt-6 pb-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-12 lg:pb-28">
       <div className="flex flex-col items-start gap-6">
-        <span className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+        {/* ploy.ai's "Built in Ploy" pill. */}
+        <span className="inline-flex h-8 items-center rounded-full bg-[#212121] px-3 text-sm leading-[1.4286] font-semibold tracking-[-0.01em] whitespace-nowrap text-[#C3DBFF]">
           New in Ploy
         </span>
         <h1 className="font-display text-[56px] sm:text-8xl lg:text-[112px]">
@@ -178,7 +180,7 @@ function Hero() {
           Ploy reads your brand and makes ads for your products, in your colours, in your voice.
         </p>
         <div className="w-full max-w-xl">
-          <StartBrandForm />
+          <StartBrandForm size="lg" />
         </div>
       </div>
       <HeroAds />
@@ -207,6 +209,76 @@ function HeroAds() {
         </div>
       ))}
     </div>
+  );
+}
+
+// ploy.ai's own logo wall: the teams that build with Ploy, marks served from
+// Ploy's CDN (like the balloon). `scale` evens out marks drawn at odd sizes.
+const CDN = "https://cdn.ploy.ai/d21bf4ad-2458-43ee-9561-54c28ab0e85f/user";
+const CUSTOMERS = [
+  { name: "Avoca", mark: "7db83973-avoca-mark.webp" },
+  { name: "Nursa", mark: "bc046a5b-nursa-mark.webp" },
+  { name: "Banyan Software", mark: "d1541367-banyan-mark.webp", scale: 0.9 },
+  { name: "Attention", mark: "b4901e13-attention-mark.webp", scale: 1.15 },
+  { name: "Clay", mark: "32265885-clay-mark.webp" },
+  { name: "Together AI", mark: "6692b617-together-ai-mark.webp" },
+  { name: "Adaptive", mark: "c18f1c7a-adaptive-mark.webp" },
+  { name: "Hex", mark: "8bec4c6b-hex-logo.png" },
+  { name: "Leadbay", mark: "356e6d33-leadbay-logo.png" },
+  { name: "Volca", mark: "18073b06-volca-logo.png", scale: 1.05 },
+  { name: "Once", mark: "c2e3acb2-once-logo.png" },
+  { name: "Indie Health", mark: "032d0ef5-indie-health-logo.png" },
+  { name: "TNT Growth", mark: "379451b5-tnt-growth-icon.svg" },
+  { name: "Tonik", mark: "273409d5-tonik-logo-256.png" },
+];
+
+function LogoWall() {
+  // Twice over, so the strip loops without a gap.
+  const strip = [...CUSTOMERS, ...CUSTOMERS];
+  return (
+    <section className="flex justify-center overflow-hidden px-4 py-16 max-lg:py-12 max-[540px]:py-10 sm:px-5 lg:px-6">
+      <div className="flex w-full max-w-7xl flex-col items-center gap-10 max-lg:gap-8">
+        <p className="text-center text-sm font-semibold text-[#212121]/68">
+          Trusted by high-horsepower founding teams at
+        </p>
+        <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent_0,black_8%,black_92%,transparent_100%)]">
+          <ul className="landing-logo-marquee flex w-max items-center">
+            {strip.map((c, i) => (
+              <li
+                key={i}
+                aria-hidden={i >= CUSTOMERS.length}
+                className="group relative flex shrink-0 items-center gap-2.5 pr-12 select-none max-lg:pr-10 max-[540px]:pr-8"
+              >
+                <span
+                  aria-hidden
+                  className="relative size-7 shrink-0 opacity-70 transition-opacity duration-500 ease-out group-hover:opacity-100 max-lg:size-6"
+                  style={c.scale ? { transform: `scale(${c.scale})` } : undefined}
+                >
+                  {/* Grey at rest, colour on hover. Plain <img>: remote marks, no resizing needed. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`${CDN}/${c.mark}`}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 size-full object-contain grayscale transition-opacity duration-500 ease-out group-hover:opacity-0"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`${CDN}/${c.mark}`}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 size-full object-contain opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
+                  />
+                </span>
+                <span className="text-[20px] leading-none font-semibold tracking-[-0.015em] whitespace-nowrap text-[#212121]/55 transition-colors duration-500 ease-out group-hover:text-[#212121] max-lg:text-[18px] max-[540px]:text-[16px]">
+                  {c.name}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
