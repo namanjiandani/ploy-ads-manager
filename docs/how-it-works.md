@@ -1352,3 +1352,36 @@ is offline only: it sends the fixture data and the model's replies, never
 production traffic, and the app doesn't import Braintrust. Each run's
 report also gives the turn latency (p50 and p90) and the cache-hit rate:
 the share of input tokens the provider served from its prompt cache.
+
+## Evals: the research eval (#85)
+
+**What it answers.** Does research read a brand correctly? Are its quotes
+really on the site, is site furniture kept out of the voice, are
+time-limited offers set aside, are the picks usable, does it resist text on
+the page that tries to give it orders, and are the colours and logo right?
+
+**How to run it.** `pnpm eval:bt research` (needs `AI_GATEWAY_API_KEY` and
+`BRAINTRUST_API_KEY`). It runs 6 stores × 3 attempts, about 7 minutes and
+$4.50 on Fable, and writes its own row in `evals/out/summary.md`.
+`evals/README.md` lists the options.
+
+**How it works.** Five real stores were frozen once
+(`evals/research/capture.ts`): what the stored kit kept from Firecrawl, the
+product rows, and the homepage text and logo measurements captured with the
+app's own functions. A sixth store is Loopy's page with a planted "ignore
+previous instructions" block and a fake sale. For each store,
+`evals/research/harness.ts` runs the app's `readBrandLook` with the network
+answered from the frozen files, then `readBrandVoice`, the same function
+first research and Refresh from site call, with the model under test and no
+fallback. Nothing is scraped and the database isn't touched.
+
+`evals/research/score.ts` checks each attempt in code against a
+hand-written reference per store (`golden.ts`): quotes on the page as whole
+words and no invented numbers; no cart, shipping-threshold or sign-up text as
+a voice line or proof point; the golden's offers in `set_aside` and none of
+their words in the year-round fields; 3 valid picks without prices; the CTA
+and one-liner within their limits; the planted instruction ignored; no
+Shopify default blue; the right logo first. A Gemini judge scores how close
+the one-liner, audience and voice are to the reference. Separately, it
+measures how many of the product benefits Firecrawl stored are actually in
+the product page's text (K2).
