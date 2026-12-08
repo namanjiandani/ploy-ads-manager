@@ -53,6 +53,9 @@ and can be downloaded. [R10 D1, D2]
   - `?product=<id>` opens the product page (§1.5) inside the Products tab
   - `?create=1` with `?product=` opens the run view's composer (§1.5a)
   - `?run=<id>` opens that run's view (§1.5a) inside the current tab
+  - `?back=products` on a run view opened from the Products grid, so its
+    back link is "← Products"; without it, a run view with `?product` goes
+    back to that product page [#213]
   - `?filter=to_review|approved|rejected|all` on the product page and Ads tab
   - `?ad=<id>` opens the ad drawer (§1.7) over whatever is shown
 - **Agent sessions** [R10 D2]: the agent lives in two places only.

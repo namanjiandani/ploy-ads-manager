@@ -36,8 +36,8 @@ export function AdDrawerHost({
   onClose: () => void;
   /** Set when opened from the Ads tab. */
   onOpenProduct?: (productId: string) => void;
-  /** Make another started a run on this product. */
-  onRunStarted: (productId: string) => void;
+  /** Make another started a run: its run view. */
+  onRunStarted: (runId: string) => void;
 }) {
   const live = useBrandLive();
   const ads = live.ads ?? [];
@@ -49,7 +49,7 @@ export function AdDrawerHost({
     const res = await startNextRun({ brandId, productId: a.product_id, parentRunId: a.run_id, ads, ideasCount: 1 });
     if (!res.ok) return void toast.error(res.error);
     await live.reload();
-    onRunStarted(a.product_id);
+    onRunStarted(res.runId);
   };
   const decide = useDecide(live.reload, (a) => void makeAnother(a));
 

@@ -2,6 +2,7 @@
 
 import { ChevronDownIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { toast } from "sonner";
 import { listBrandArtifacts } from "@/app/brands/[brandId]/artifact-actions";
 import { startRunsForProducts } from "@/app/brands/[brandId]/run-actions";
 import { Button } from "@/components/ui/button";
@@ -46,10 +47,14 @@ export function ProductsTab({
   brandId,
   onOpen,
   onCreate,
+  onViewAds,
 }: {
   brandId: string;
   onOpen: (productId: string) => void;
+  /** The product's composer in the run view, back link "← Products". */
   onCreate: (productId: string) => void;
+  /** The multi-select toast's View in Ads. */
+  onViewAds: () => void;
 }) {
   const { data, checking } = useCatalog(brandId);
   const live = useBrandLive();
@@ -230,9 +235,13 @@ export function ProductsTab({
             setSelected([]);
             onCreate(id);
           }}
-          onStarted={() => {
+          onStarted={(n) => {
             setSelected([]);
             void live.reload();
+            toast(`${n} draft${n === 1 ? "" : "s"} started`, {
+              description: "The agent is writing briefs. Each is listed under In progress.",
+              action: { label: "View in Ads", onClick: onViewAds },
+            });
           }}
         />
       )}
@@ -394,8 +403,8 @@ function Suggested({
 
 /**
  * The multi-select bar (spec §1.4a, R10 D4): one run per product, the same
- * settings. With one product selected it opens that product's Create ad flow
- * instead, like Suggested to start (the composer has its own artifact picker).
+ * settings. With one product selected it opens that product's composer in
+ * the run view instead (spec §1.5a), like Suggested to start (the composer has its own artifact picker).
  */
 function SelectionBar({
   brandId,
@@ -408,7 +417,7 @@ function SelectionBar({
   productIds: string[];
   onClear: () => void;
   onCreate: (productId: string) => void;
-  onStarted: () => void;
+  onStarted: (runs: number) => void;
 }) {
   const [artifacts, setArtifacts] = useState<Artifact[]>([]);
   const [artifactId, setArtifactId] = useState(NO_ARTIFACT);
@@ -438,7 +447,7 @@ function SelectionBar({
       }).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
       if (!res.ok) return setError(res.error);
       for (const run of res.runs) sendFirstMessage(run.chatId);
-      onStarted();
+      onStarted(res.runs.length);
     });
   };
 

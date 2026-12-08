@@ -1,6 +1,6 @@
 "use client";
 
-// The Create ad composer (spec §1.5, R10 D1, D4): one product, one run. Its
+// The Create ad composer (spec §1.5a, R10 D1, D4): one product, one run. Its
 // settings become the run's snapshot; "Tell the agent" becomes the run
 // session's first message.
 import { BookmarkIcon, ImageIcon, PlusIcon, XIcon } from "lucide-react";
@@ -27,9 +27,9 @@ export function ProductComposer({
 }: {
   brandId: string;
   product: ProductPageData;
-  /** The run exists; the page shows it and sends `message` as its first turn. */
+  /** The run exists; the run view shows it and sends `message` as its first turn. */
   onStarted: (runId: string, message: string) => void;
-  /** Left out when the product has no ads: the composer is the page. */
+  /** A close button; left out in the run view, whose back link leaves. */
   onClose?: () => void;
   /** Manage: the Brand kit tab's Saved artifacts. */
   onManage: () => void;
