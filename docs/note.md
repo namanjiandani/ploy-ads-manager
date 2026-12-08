@@ -43,6 +43,8 @@ v1 ads carry no logo. Meta already shows the brand's name and avatar above every
 ## Generating: three ads, three angles, briefs first
 Each run makes three ads per product, each built on a different selling angle (the offer, a problem it solves, social proof, lifestyle, a gift, a feature). The agent only picks angles the brand can back: no offer ad unless the user gave an offer. Before any image is made, the user sees the three briefs (angle, headline, call to action, scene) and can edit them or ask for more or fewer. That is the second pause, and it catches a wrong angle before it costs an image. Edits save as you type, and Generate approves the briefs exactly as you left them. "Add angle" has the model write one more brief for an angle you pick, checked like the others, rather than handing you an empty card to fill in. Prices are never written by the model: the price line comes straight from Shopify, and the brief only decides whether to show it.
 
+While the briefs are being written, progress shows in one place: placeholder cards shaped like the briefs to come. The run's chat appears once there are briefs to talk about, since there is nothing to say to it before then.
+
 Why not 20? Reviewing 20 ads is triage, not steering. Three ads that each make a different argument are more useful to a marketer than many that only look different.
 
 Images take about 30 seconds each, so they run in the background, one job per ad. Each card shows its own progress, the page survives a reload, and if one ad fails it gets its own retry button while the others finish.

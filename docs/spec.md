@@ -247,6 +247,13 @@ a "2 runs waiting" switcher lists the others. The run header carries the
 label, the switcher, **Add angle**, **Write my own** and **Save as
 artifact**; the page header already names the product, so the editor shows
 no product row of its own. Brief cards sit in two columns at most.
+- **While the first briefs are written** (run `briefing`, or no brief write
+  yet and the agent busy): the left side alone shows progress, "Writing N
+  briefs…" (with the user's words when they gave a direction) over N
+  placeholder cards shaped like brief cards. The run session stays hidden;
+  its column stays reserved, and it slides in once there are briefs. The
+  chat hides the default first message "Write the briefs." (the app sent
+  it, not the user); a typed first message still shows.
 - **Brief cards** (all fields edited in place, saved as the user types,
   debounced server action on `briefs`; approval reads the saved rows):
   - angle chip [D1.7]

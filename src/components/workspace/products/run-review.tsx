@@ -89,7 +89,16 @@ export function RunReview({
           <Skeleton className="h-80 rounded-xl" />
         </div>
       ) : (
-        <Loaded key={run.id} brandId={brandId} productId={productId} run={run} chatId={loaded.chatId} initial={loaded.messages} actionsSlot={slot} />
+        <Loaded
+          key={run.id}
+          brandId={brandId}
+          productId={productId}
+          run={run}
+          ideasCount={runInfo.find((r) => r.id === run.id)?.ideasCount}
+          chatId={loaded.chatId}
+          initial={loaded.messages}
+          actionsSlot={slot}
+        />
       )}
     </section>
   );
@@ -182,6 +191,7 @@ function Loaded({
   brandId,
   productId,
   run,
+  ideasCount,
   chatId,
   initial,
   actionsSlot,
@@ -189,6 +199,8 @@ function Loaded({
   brandId: string;
   productId: string;
   run: BrandRun;
+  /** The run's briefs per product, for the skeletons while they're written. */
+  ideasCount?: number;
   chatId: string;
   initial: UIMessage[];
   actionsSlot: HTMLElement | null;
@@ -235,17 +247,16 @@ function Loaded({
   // one, or the stale rule moved it, #191) shows the product with Retry.
   const failedIds = failed || (run.status === "review" && !written) ? [productId] : [];
 
+  // The first write (or a retry of it): the briefs side alone shows progress,
+  // and the chat stays out until there are briefs to talk about (#209).
+  // Its column stays reserved so the cards don't reflow when it slides in.
+  const writing = run.status === "briefing" || (version === 0 && busy);
+
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0">
-        {run.status === "briefing" || (version === 0 && busy) ? (
-          <div className="space-y-3 rounded-xl border bg-card p-4" aria-busy>
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Spinner /> The agent is writing briefs…
-            </p>
-            <Skeleton className="h-40 rounded-lg" />
-            <Skeleton className="h-40 rounded-lg" />
-          </div>
+        {writing ? (
+          <WritingBriefs count={ideasCount} direction={firstDirection(session.messages, run.id)} />
         ) : (
           <BriefEditor
             // Reloads when the agent writes or rewrites briefs, or the run moves.
@@ -266,14 +277,63 @@ function Loaded({
         )}
         <GenerateConfirm pauseTwo={pause} />
       </div>
-      <SessionPanel
-        session={session}
-        title="Agent · this run"
-        subtitle="Ask for changes to the briefs, e.g. “make the gift one punchier”."
-        placeholder="Tell the agent what to change…"
-        suggestions={RUN_PROMPTS}
-        className="h-[70vh] lg:sticky lg:top-4"
-      />
+      {!writing && (
+        <SessionPanel
+          session={session}
+          title="Agent · this run"
+          subtitle="Ask for changes to the briefs, e.g. “make the gift one punchier”."
+          placeholder="Tell the agent what to change…"
+          suggestions={RUN_PROMPTS}
+          className="h-[70vh] duration-300 animate-in fade-in slide-in-from-right-4 lg:sticky lg:top-4"
+        />
+      )}
+    </div>
+  );
+}
+
+/** What the user asked for in the run's first message, if more than the default. */
+function firstDirection(messages: UIMessage[], runId: string): string | undefined {
+  const first = messages.find((m) => m.role === "user");
+  const text = first ? first.parts.map((p) => (p.type === "text" ? p.text : "")).join("") : firstQueue.get(runId);
+  const t = text?.trim();
+  return t && t !== DEFAULT_FIRST_MESSAGE ? t : undefined;
+}
+
+/** Placeholder brief cards, shaped like the editor's, while the agent writes them. */
+function WritingBriefs({ count, direction }: { count?: number; direction?: string }) {
+  const { min, max } = LIMITS.briefsPerProduct;
+  const n = Math.max(min, Math.min(max, count ?? LIMITS.briefsPerProduct.default));
+  return (
+    <div className="space-y-3" aria-busy aria-live="polite">
+      <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+        <Spinner className="shrink-0" />
+        <span className="min-w-0 truncate">
+          Writing {count ? `${n} ` : ""}brief{count === 1 ? "" : "s"}
+          {direction ? <> · “{direction}”</> : "…"}
+        </span>
+      </p>
+      <div className="grid gap-4 md:grid-cols-2">
+        {Array.from({ length: n }, (_, i) => (
+          <div key={i} className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card" aria-hidden>
+            <Skeleton className="h-5 w-20 rounded-full" />
+            <div className="space-y-2 px-1.5 py-1">
+              <Skeleton className="h-5 w-11/12" />
+              <Skeleton className="h-5 w-2/3" />
+            </div>
+            <Skeleton className="h-8 w-28 rounded-full" />
+            <Skeleton className="h-9 w-full rounded-md" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-3 w-12" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-4/5" />
+            </div>
+            <div className="flex items-center gap-2">
+              <Skeleton className="size-10 rounded-md" />
+              <Skeleton className="h-3 w-10" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
