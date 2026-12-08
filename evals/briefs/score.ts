@@ -151,13 +151,20 @@ export function scoreDeterministic(c: BriefCase, out: CaseOutput): Check[] {
 
 // ---------------------------------------------------------------- judges
 
-/** Pinned judge (#226). Sonnet is also a bake-off candidate: its own scores may be self-favoured. */
-export const JUDGE_MODEL = "anthropic/claude-sonnet-5.5";
+/**
+ * Pinned judge (#226): out of family, so no bake-off candidate grades
+ * itself. Temperature 0 (the Gateway honours it for Gemini, unlike Sonnet).
+ */
+export const JUDGE_MODEL = "google/gemini-2.5-pro";
+export const JUDGE_TEMPERATURE = 0;
+
+/** Who the judges are: shared by the four graders, the pairwise compare and calibration. */
+export const JUDGE_PERSONA = `You are a senior DTC ecommerce creative director. You evaluate 9:16 static product ads that run on a brand's own website and store (product, collection and landing pages), not Meta or TikTok social ads. You look for: immediate clarity (a shopper gets the message in a second); brand-authentic copy with zero fluff or clichés; studio-grade art direction an image model can actually render; a headline and scene that work as one idea; and real creative diversity across a set. An image model renders each ad from the real product photo and draws the headline, the CTA button and, when shown, a price line into the image (headline about 15-35% of the height, button about 45-63%); the "scene" is the photo direction it follows.`;
 
 export type JudgeName = "direction_adherence" | "revise_locality" | "product_grounding" | "creative_quality";
 export type Judgement = { name: JudgeName; score: number; reason: string; detail?: unknown; cost: number | null; error?: string };
 
-const SYSTEM = `You grade briefs for 9:16 static image ads (Instagram and TikTok stories). An image model renders each ad from the real product photo and draws the headline, the CTA button and, when shown, a price line into the image; the "scene" is the photo direction it follows. Grade strictly against the rubric, only from the material given. Reply in the requested structure, reason first.`;
+const SYSTEM = `${JUDGE_PERSONA}\n\nGrade strictly against the rubric, only from the material given. Reply in the requested structure, reason first.`;
 
 export function caseContext(c: BriefCase): string {
   const { base } = baseFor(c.product, c.run);
@@ -215,6 +222,7 @@ async function judge<T>(name: JudgeName, schema: z.ZodType<T>, prompt: string, t
   try {
     const r = await generateText({
       model: JUDGE_MODEL,
+      temperature: JUDGE_TEMPERATURE,
       maxRetries: 2,
       system: SYSTEM,
       prompt,
@@ -286,7 +294,7 @@ export async function runJudges(c: BriefCase, drafts: BriefDraft[]): Promise<Jud
                 z.object({
                   angle: z.string(),
                   hook_specific: z.boolean().describe("The headline has a concrete tension, contrast or payoff specific to this product, not generic or a restated title"),
-                  art_direction_deep: z.boolean().describe("The scene sets shot framing, lighting, a surface/setting and palette tied to the brand, and calm negative space where the headline (top) and CTA (lower middle) go"),
+                  art_direction_deep: z.boolean().describe("The scene sets shot framing, lighting, a surface/setting and palette tied to the brand, and calm negative space in the headline band (about 15-35% of the height) and the button band (about 45-63%); the product may sit below them"),
                   scene_dramatizes_headline: z.boolean().describe("The scene shows the headline's idea happening, not just the product placed somewhere"),
                 }),
               )
@@ -294,7 +302,7 @@ export async function runJudges(c: BriefCase, drafts: BriefDraft[]): Promise<Jud
             visual_variety: z.boolean().describe(set ? "Every brief in the set uses a different shot type (close-up, in hand, worn, flat lay, wide) and lighting mood" : "The NEW BRIEF's shot type and lighting differ clearly from every sibling's"),
             reason: z.string(),
           }),
-          `${body}\n\nRUBRIC: Grade creative quality with four yes/no checks. Be demanding: yes means a strong creative director would sign off.\n- hook_specific (per brief)\n- art_direction_deep (per brief)\n- scene_dramatizes_headline (per brief)\n- visual_variety (${set ? "the set" : "the new brief against its siblings"})`,
+          `${body}\n\nRUBRIC: Grade creative quality with four yes/no checks. Be demanding: yes means you would sign off on it for the brand's site.\n- hook_specific (per brief)\n- art_direction_deep (per brief)\n- scene_dramatizes_headline (per brief)\n- visual_variety (${set ? "the set" : "the new brief against its siblings"})`,
           (o) => {
             const mean = (f: (b: (typeof o.briefs)[number]) => boolean) => (o.briefs.length ? o.briefs.filter(f).length / o.briefs.length : 0);
             const parts = [mean((b) => b.hook_specific), mean((b) => b.art_direction_deep), mean((b) => b.scene_dramatizes_headline), o.visual_variety ? 1 : 0];

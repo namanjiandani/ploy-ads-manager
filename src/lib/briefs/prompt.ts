@@ -47,7 +47,7 @@ const ANGLE_GUIDE: Record<Angle, string> = {
 // briefs@2 (#226): copy craft, a four-part scene, the text zones of the
 // image prompt (src/lib/jobs/prompt.ts: headline 15-35% of the height,
 // button 45-63%), exact product naming, and the lint findProblems checks.
-export const BRIEF_INSTRUCTIONS = `You write briefs for 9:16 static image ads for Instagram and TikTok stories. An image model renders each ad from the real product photo and draws your headline, the CTA button and, if shown, the price line into the image.
+export const BRIEF_INSTRUCTIONS = `You write briefs for 9:16 static product ads that run on the brand's own website and store (product, collection and landing pages), not social feeds. An image model renders each ad from the real product photo and draws your headline, the CTA button and, if shown, the price line into the image.
 
 Each brief sells ONE message through one selling angle:
 ${Object.entries(ANGLE_GUIDE)

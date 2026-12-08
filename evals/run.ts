@@ -9,17 +9,23 @@
 // .md (the report), and appends one row to evals/out/summary.md.
 //
 // `pnpm eval briefs` (#226) takes `--model briefs=<id>` and `--no-judge`;
-// `pnpm eval briefs-pairwise <old.jsonl> <new.jsonl>` compares two saved runs.
+// `pnpm eval briefs-pairwise <old.jsonl> <new.jsonl>` compares two saved runs;
+// `pnpm eval briefs-rejudge <run.jsonl>...` scores saved runs with the current
+// judges; `pnpm eval briefs --calibrate` checks the judge against the labels
+// from `pnpm eval:label briefs`.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { metrics, runAgents, type Attempt } from "./agents/suite";
+import { agreement, AGREEMENT_TARGET, calibrate, calibrationReport, loadCalibration } from "./briefs/calibration";
+import { CASES } from "./briefs/cases";
 import { loadRun, pairwise, pairwiseReport, tally } from "./briefs/pairwise";
-import { briefReport, summaryRow, SUMMARY_HEADER, SUMMARY_INTRO, SUMMARY_SECTION } from "./briefs/report";
-import { runBriefs } from "./briefs/suite";
+import { briefReport, summaryRow, summarySection, SUMMARY_HEADER, SUMMARY_INTRO } from "./briefs/report";
+import { JUDGE_MODEL, runJudges } from "./briefs/score";
+import { runBriefs, type BriefAttempt } from "./briefs/suite";
 import { gitSha } from "./lib/git";
 import { appendSummaryRow } from "./lib/summary";
 
-const SUITES = ["agents", "briefs", "briefs-pairwise"] as const;
+const SUITES = ["agents", "briefs", "briefs-pairwise", "briefs-rejudge"] as const;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -36,7 +42,9 @@ async function main() {
     console.error("AI_GATEWAY_API_KEY is not set (put it in .env.local).");
     process.exit(1);
   }
+  if (name === "briefs" && process.argv.includes("--calibrate")) return calibrateMain();
   if (name === "briefs") return briefsMain();
+  if (name === "briefs-rejudge") return rejudgeMain();
   if (name === "briefs-pairwise") return pairwiseMain();
   const model = (arg("model") ?? process.env.EVAL_MODEL)?.replace(/^chat=/, "");
   const runs = Number(arg("runs") ?? 3);
@@ -154,8 +162,72 @@ async function briefsMain() {
   const base = join(dir, `${date}-briefs-${sha}${suffix ? `-${suffix}` : ""}`);
   writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
   writeFileSync(`${base}.md`, briefReport(attempts, row, seconds));
-  appendSummaryRow(join(dir, "summary.md"), SUMMARY_SECTION, `${SUMMARY_SECTION}\n\n${SUMMARY_INTRO}\n\n${SUMMARY_HEADER}\n`, `| ${row.join(" | ")} |`);
+  // A run without judges is input for `briefs-rejudge`, not a summary row.
+  if (process.argv.includes("--no-judge")) return console.log(`Wrote ${base}.jsonl and ${base}.md (no judges, no summary row: score it with pnpm eval briefs-rejudge)`);
+  const section = summarySection();
+  appendSummaryRow(join(dir, "summary.md"), section, `${section}\n\n${SUMMARY_INTRO}\n\n${SUMMARY_HEADER}\n`, `| ${row.join(" | ")} |`);
   console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
+}
+
+/** Scores saved runs again with the current judges (#226): no brief calls, so runs from before a judge change stay comparable. */
+async function rejudgeMain() {
+  const paths = process.argv.slice(3).filter((a) => a.endsWith(".jsonl"));
+  if (!paths.length) {
+    console.error("Usage: pnpm eval briefs-rejudge <run.jsonl>... [--concurrency 6] [--no-write]");
+    process.exit(1);
+  }
+  const caseOf = new Map(CASES.map((c) => [c.id, c]));
+  for (const path of paths) {
+    const started = Date.now();
+    const attempts = loadRun(path);
+    let next = 0;
+    const worker = async () => {
+      while (next < attempts.length) {
+        const a: BriefAttempt = attempts[next++];
+        const c = caseOf.get(a.case);
+        if (!c || !a.output) continue;
+        a.judges = await runJudges(c, a.output.drafts);
+        console.log(`${a.case} #${a.attempt} [${a.judges.map((x) => `${x.name.split("_")[0]} ${Number.isNaN(x.score) ? "ERR" : x.score.toFixed(2)}`).join(", ")}]`);
+      }
+    };
+    await Promise.all(Array.from({ length: Number(arg("concurrency") ?? 6) }, worker));
+    const seconds = Math.round((Date.now() - started) / 1000);
+    const file = path.split("/").pop()!.replace(/\.jsonl$/, "");
+    const m = file.match(/^(\d{4}-\d{2}-\d{2})-briefs-([0-9a-f]{7})/);
+    const runs = Math.max(...attempts.map((a) => a.attempt));
+    const scope = `all ${new Set(attempts.map((a) => a.case)).size} × ${runs} (rejudge)`;
+    const row = summaryRow(attempts, { date: m?.[1] ?? "?", sha: m?.[2] ?? "?", model: attempts[0]?.model ?? "?", prompt: attempts[0]?.prompt ?? "?", scope });
+    console.log(`\n${file}: direction ${row[12]}, locality ${row[13]}, grounding ${row[14]}, creative ${row[15]}; hold-out ${row[16]}. Judge cost ${row[21]}, ${seconds}s.`);
+    if (process.argv.includes("--no-write")) continue;
+    const base = join(process.cwd(), "evals", "out", `${file}-rejudge-${JUDGE_MODEL.split("/").pop()}`);
+    writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
+    writeFileSync(`${base}.md`, briefReport(attempts, row, seconds));
+    const section = summarySection();
+    appendSummaryRow(join(process.cwd(), "evals", "out", "summary.md"), section, `${section}\n\n${SUMMARY_INTRO}\n\n${SUMMARY_HEADER}\n`, `| ${row.join(" | ")} |`);
+    console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
+  }
+}
+
+/** `pnpm eval briefs --calibrate`: the pairwise judge vs the person's labels in evals/briefs/calibration.json. */
+async function calibrateMain() {
+  const cal = loadCalibration();
+  if (!cal?.pairs.some((p) => p.human)) {
+    console.error("No labels yet: run pnpm eval:label briefs and label some pairs first.");
+    process.exit(1);
+  }
+  const { results, cost, unlabeled } = await calibrate(cal, { concurrency: Number(arg("concurrency") ?? 6), log: (l) => console.log(l) });
+  const a = agreement(results);
+  const p = (x: number) => `${Math.round(100 * x)}%`;
+  console.log(
+    `\nJudge ${JUDGE_MODEL} agrees with you on ${p(a.strict)} of ${a.n} pairs (target ≥ ${p(AGREEMENT_TARGET)}: ${a.strict >= AGREEMENT_TARGET ? "met" : "NOT met"}); single votes ${p(a.perVote)}; both decided ${p(a.decided)} of ${a.decidedN}. Judge cost $${cost.toFixed(2)}.`,
+  );
+  for (const r of results.filter((x) => x.judge !== x.human)) {
+    console.log(`\n${r.id} ${r.case}: you ${r.human} ("${r.humanReason}"), judge ${r.judge} (AB ${r.votes[0]}, BA ${r.votes[1]})\n  AB: ${r.judgeReasons[0].slice(0, 400)}\n  BA: ${r.judgeReasons[1].slice(0, 400)}`);
+  }
+  if (process.argv.includes("--no-write")) return;
+  const out = join(process.cwd(), "evals", "out", `${new Date().toISOString().slice(0, 10)}-briefs-calibration-${JUDGE_MODEL.split("/").pop()}.md`);
+  writeFileSync(out, calibrationReport(results, cost, unlabeled));
+  console.log(`\nWrote ${out}`);
 }
 
 async function pairwiseMain() {

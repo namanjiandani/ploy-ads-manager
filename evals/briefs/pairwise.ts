@@ -9,7 +9,7 @@ import { z } from "zod";
 import { gatewayCost } from "@/lib/ai/text";
 import type { BriefDraft } from "@/lib/briefs/prompt";
 import { CASES, type BriefCase } from "./cases";
-import { caseContext, JUDGE_MODEL } from "./score";
+import { caseContext, JUDGE_MODEL, JUDGE_PERSONA, JUDGE_TEMPERATURE } from "./score";
 import type { BriefAttempt } from "./suite";
 
 export type PairResult = { case: string; holdout: boolean; attempt: number; outcome: "win" | "tie" | "loss"; votes: [string, string]; reasons: [string, string] };
@@ -21,9 +21,9 @@ export function loadRun(path: string): BriefAttempt[] {
     .map((l) => JSON.parse(l) as BriefAttempt);
 }
 
-const fmt = (ds: BriefDraft[]) => ds.map((d) => `- angle: ${d.angle}\n  headline: ${d.headline}\n  cta: ${d.cta}\n  scene: ${d.scene}`).join("\n");
+export const fmt = (ds: BriefDraft[]) => ds.map((d) => `- angle: ${d.angle}\n  headline: ${d.headline}\n  cta: ${d.cta}\n  scene: ${d.scene}`).join("\n");
 
-function taskLine(c: BriefCase): string {
+export function taskLine(c: BriefCase): string {
   if (c.kind === "write") return `TASK: write ${c.count ?? 3} ad briefs for this product, each with a different angle.`;
   const ask = c.mode === "fresh" ? "a new execution of the same angle (the editor's Rewrite button)" : `"${c.instruction}"`;
   return [
@@ -35,14 +35,15 @@ function taskLine(c: BriefCase): string {
   ].join("\n");
 }
 
-async function vote(c: BriefCase, first: BriefDraft[], second: BriefDraft[]): Promise<{ pick: "1" | "2" | "tie"; reason: string; cost: number | null }> {
+/** One judgement of two answers in the order given ("1" is `first`). */
+export async function vote(c: BriefCase, first: BriefDraft[], second: BriefDraft[]): Promise<{ pick: "1" | "2" | "tie"; reason: string; cost: number | null }> {
   const r = await generateText({
     model: JUDGE_MODEL,
+    temperature: JUDGE_TEMPERATURE,
     maxRetries: 2,
-    abortSignal: AbortSignal.timeout(90_000),
-    system:
-      "You are a demanding creative director comparing two answers to the same ad-brief task for 9:16 static image ads. An image model renders each brief from the real product photo and draws the headline and CTA into it.",
-    prompt: `${caseContext(c)}\n\n${taskLine(c)}\n\nANSWER 1\n${fmt(first)}\n\nANSWER 2\n${fmt(second)}\n\nWhich answer would make the better ads for this brand, all things considered: following the task and direction, staying true to the product facts, a specific hook, art direction an image model can execute (framing, light, setting, room for text), and variety? Pick "tie" only if they are truly equal.`,
+    abortSignal: AbortSignal.timeout(120_000),
+    system: `${JUDGE_PERSONA}\n\nYou compare two answers to the same ad-brief task.`,
+    prompt: `${caseContext(c)}\n\n${taskLine(c)}\n\nANSWER 1\n${fmt(first)}\n\nANSWER 2\n${fmt(second)}\n\nWhich answer would make the better ads on this brand's site, all things considered: doing what the task and direction ask, staying true to the product facts, immediate clarity, brand-authentic copy with no fluff or clichés, art direction an image model can render (framing, light, setting, room for the text), headline and scene working as one idea, and variety? Pick "tie" only if they are truly equal.`,
     output: Output.object({ schema: z.object({ reason: z.string(), better: z.enum(["1", "2", "tie"]) }), name: "pairwise" }),
   });
   const o = r.output as { reason: string; better: "1" | "2" | "tie" };
@@ -101,7 +102,7 @@ export function pairwiseReport(oldPath: string, newPath: string, results: PairRe
   const lines = [
     `# Pairwise \`briefs\`: new \`${newPath.split("/").pop()}\` vs old \`${oldPath.split("/").pop()}\``,
     "",
-    `Judge \`${JUDGE_MODEL}\` (the Gateway ignores temperature for it), each pair judged twice with the order swapped; a win or loss needs both orders to agree. Judge cost $${cost.toFixed(2)}.`,
+    `Judge \`${JUDGE_MODEL}\` at temperature ${JUDGE_TEMPERATURE}, each pair judged twice with the order swapped; a win or loss needs both orders to agree. Judge cost $${cost.toFixed(2)}.`,
     "",
     "| Cases | Win / tie / loss (new vs old) |",
     "|---|---|",

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brief judge calibration</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --fg: #1a1a1a; --muted: #6b6b6b; --line: #e3e3e3; --bg: #fafafa; --card: #fff; --pick: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0; }
+  header .progress { color: var(--muted); }
+  header .nav { margin-left: auto; display: flex; gap: 6px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 16px 20px 140px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+  summary { cursor: pointer; color: var(--muted); }
+  pre { white-space: pre-wrap; margin: 8px 0 0; font: 12.5px/1.5 ui-monospace, Menlo, monospace; }
+  .task { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  .task b { display: block; margin-bottom: 4px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .col { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 12px; }
+  .col.picked { border-color: var(--pick); }
+  .col h2 { margin: 0 0 8px; font-size: 16px; }
+  .brief { border-top: 1px solid var(--line); padding: 10px 0; }
+  .brief:first-of-type { border-top: 0; padding-top: 0; }
+  .angle { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .headline { font-size: 17px; font-weight: 600; margin: 2px 0; }
+  .cta { display: inline-block; font-size: 12px; border: 1px solid var(--fg); border-radius: 999px; padding: 1px 10px; margin-bottom: 6px; }
+  .scene { color: #333; }
+  .small { font-size: 12.5px; color: var(--muted); }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line); padding: 12px 20px; }
+  footer .row { max-width: 1280px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+  button { font: inherit; padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
+  button.choice.on { background: var(--pick); border-color: var(--pick); color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  input[type=text] { flex: 1; font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--muted); }
+  .status { min-width: 90px; color: var(--muted); text-align: right; }
+  .done { text-align: center; padding: 80px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Brief judge calibration</h1>
+  <span class="progress" id="progress"></span>
+  <div class="nav">
+    <button id="prev" title="Previous pair (←)">← Prev</button>
+    <button id="next" title="Next pair (→)">Next →</button>
+  </div>
+</header>
+<main id="main"></main>
+<footer>
+  <div class="row">
+    <button class="choice" data-pick="A">A is better <kbd>1</kbd></button>
+    <button class="choice" data-pick="B">B is better <kbd>2</kbd></button>
+    <button class="choice" data-pick="tie">Tie <kbd>3</kbd></button>
+    <input type="text" id="reason" placeholder="One-line reason, then Enter to save and go on" maxlength="500">
+    <button id="save">Save <kbd>↵</kbd></button>
+    <span class="status" id="status"></span>
+  </div>
+</footer>
+<script>
+  let pairs = [];
+  let i = 0;
+  let pick = null;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  const briefHtml = (d) =>
+    `<div class="brief"><div class="angle">${esc(d.angle)}</div><div class="headline">${esc(d.headline)}</div><span class="cta">${esc(d.cta)}</span><div class="scene">${esc(d.scene)}</div></div>`;
+
+  function render() {
+    const labeled = pairs.filter((p) => p.human).length;
+    $("progress").textContent = `Pair ${Math.min(i + 1, pairs.length)} of ${pairs.length} · ${labeled} labeled`;
+    $("prev").disabled = i === 0;
+    $("next").disabled = i >= pairs.length - 1;
+    const p = pairs[i];
+    if (!p) return;
+    pick = p.human?.pick ?? null;
+    $("reason").value = p.human?.reason ?? "";
+    $("status").textContent = p.human ? "saved" : "";
+    const t = p.task;
+    const rewrite = t.kind === "rewrite"
+      ? `<div style="margin-top:8px"><span class="small">Current brief</span>${briefHtml(t.current)}<details><summary>The product's other briefs (${t.siblings.length})</summary>${t.siblings.map((s) => `<div class="small" style="margin-top:6px"><b>${esc(s.angle)}</b>: ${esc(s.scene)}</div>`).join("")}</details></div>`
+      : "";
+    $("main").innerHTML = `
+      <details><summary>Brand, product facts and run</summary><pre>${esc(p.context)}</pre></details>
+      <div class="task"><b>Task</b>${esc(t.text)}${rewrite}</div>
+      <div class="cols">
+        <div class="col ${pick === "A" ? "picked" : ""}"><h2>A</h2>${p.a.map(briefHtml).join("")}</div>
+        <div class="col ${pick === "B" ? "picked" : ""}"><h2>B</h2>${p.b.map(briefHtml).join("")}</div>
+      </div>`;
+    document.querySelectorAll(".choice").forEach((b) => b.classList.toggle("on", b.dataset.pick === pick));
+  }
+
+  function choose(p) {
+    pick = p;
+    document.querySelectorAll(".choice").forEach((b) => b.classList.toggle("on", b.dataset.pick === pick));
+    document.querySelectorAll(".col").forEach((c, k) => c.classList.toggle("picked", (k === 0 && pick === "A") || (k === 1 && pick === "B")));
+    $("reason").focus();
+  }
+
+  async function save() {
+    if (!pick) { $("status").textContent = "pick A, B or Tie"; return; }
+    const p = pairs[i];
+    const reason = $("reason").value.trim();
+    $("status").textContent = "saving…";
+    const r = await fetch("/api/label", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: p.id, pick, reason }) });
+    if (!r.ok) { $("status").textContent = "save failed"; return; }
+    p.human = { pick, reason };
+    const nextOpen = pairs.findIndex((x, k) => k > i && !x.human);
+    const anyOpen = pairs.findIndex((x) => !x.human);
+    if (anyOpen === -1) {
+      $("main").innerHTML = `<div class="done"><h2>All ${pairs.length} pairs labeled.</h2><p>Saved to evals/briefs/calibration.json. Run <code>pnpm eval briefs --calibrate</code>.</p><p class="small">Use ← Prev to review or change a label.</p></div>`;
+      $("progress").textContent = `${pairs.length} of ${pairs.length} labeled`;
+      i = pairs.length;
+      $("next").disabled = true;
+      $("prev").disabled = false;
+      return;
+    }
+    i = nextOpen !== -1 ? nextOpen : anyOpen;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(b.dataset.pick)));
+  $("save").addEventListener("click", save);
+  $("prev").addEventListener("click", () => { i = Math.max(0, i - 1); render(); });
+  $("next").addEventListener("click", () => { i = Math.min(pairs.length - 1, i + 1); render(); });
+  document.addEventListener("keydown", (e) => {
+    const typing = document.activeElement === $("reason");
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); save(); return; }
+    if (typing) { if (e.key === "Escape") $("reason").blur(); return; }
+    if (e.key === "1") choose("A");
+    else if (e.key === "2") choose("B");
+    else if (e.key === "3") choose("tie");
+    else if (e.key === "ArrowLeft") $("prev").click();
+    else if (e.key === "ArrowRight") $("next").click();
+    else return;
+    e.preventDefault();
+  });
+
+  fetch("/api/pairs").then((r) => r.json()).then((ps) => {
+    pairs = ps;
+    const open = pairs.findIndex((p) => !p.human);
+    i = open === -1 ? 0 : open;
+    render();
+  });
+</script>
+</body>
+</html>
