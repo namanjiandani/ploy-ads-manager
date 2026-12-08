@@ -230,8 +230,10 @@ function Loaded({
   }, [elsewhere, run.id, setMessages]);
 
   const pause = useRunPauseTwo(session, run.id);
-  const { version, failed } = briefsState(session.messages);
-  const failedIds = failed ? [productId] : [];
+  const { version, failed, written } = briefsState(session.messages);
+  // A run that reached review with no brief write (the turn ended without
+  // one, or the stale rule moved it, #191) shows the product with Retry.
+  const failedIds = failed || (run.status === "review" && !written) ? [productId] : [];
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -293,19 +295,23 @@ function pendingOf(messages: UIMessage[]): Pending | null {
   return null;
 }
 
-/** How many brief writes or rewrites finished (the editor reloads on each), and whether the newest write failed. */
-function briefsState(messages: UIMessage[]): { version: number; failed: boolean } {
+/** How many brief writes or rewrites finished (the editor reloads on each), whether the newest write failed, and whether any write finished. */
+function briefsState(messages: UIMessage[]): { version: number; failed: boolean; written: boolean } {
   let version = 0;
   let failed = false;
+  let written = false;
   for (const m of messages) {
     for (const p of m.parts as LoosePart[]) {
       if ((p.type === "tool-writeBriefs" || p.type === "tool-reviseBriefs") && p.state === "output-available") {
         version++;
-        if (p.type === "tool-writeBriefs") failed = !!p.output?.error;
+        if (p.type === "tool-writeBriefs") {
+          failed = !!p.output?.error;
+          written = true;
+        }
       }
     }
   }
-  return { version, failed };
+  return { version, failed, written };
 }
 
 /**

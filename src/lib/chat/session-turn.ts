@@ -22,6 +22,7 @@ import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
 import { recordClarify } from "./ad-feedback";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, loadAdState } from "./ad-session";
+import { settleBriefing } from "./run-stale";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, loadRunState, runInstructions, runTools } from "./run-session";
 import { loadMessages, loadSession, saveMessages } from "./store";
 import { approvalSecret, closeWaitingCalls, drain, userText } from "./stream";
@@ -41,6 +42,8 @@ type Kind = {
   approvals: Record<string, "user-approval">;
   /** After the reply is saved: the ad session records `clarify` feedback. */
   onSaved?: (lastUser: UIMessage | undefined, newUserTurn: boolean, response: UIMessage) => Promise<void>;
+  /** After every turn, saved or not: the run session settles a run left `briefing`. */
+  onEnded?: () => Promise<void>;
 };
 
 /**
@@ -76,6 +79,9 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
       tools: (source) => runTools(supabase, runId, run.brandId, source),
       waitingNotes: RUN_WAITING_NOTES,
       approvals: RUN_APPROVALS,
+      // A turn that ended without writeBriefs (a text-only reply, or the chat
+      // model failed) leaves `briefing` for review with Retry (#191).
+      onEnded: () => settleBriefing(supabase, runId),
     };
   } else if (session.adId) {
     const adId = session.adId;
@@ -118,6 +124,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   const newUserTurn = messages.at(-1)?.role === "user";
   const tools = kind.tools({ userText: lastUser ? userText(lastUser) : null, adId: null });
 
+  const telemetry = stepTelemetry(kind.trace, MODELS.chat);
   const result = streamText({
     model: MODELS.chat,
     instructions: kind.instructions,
@@ -127,7 +134,24 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     // Pause 2 and the cards (spec §2.1): signed, so a client can't forge an approval [R4 §5].
     toolApproval: kind.approvals,
     experimental_toolApprovalSecret: approvalSecret(),
-    ...stepTelemetry(kind.trace, MODELS.chat),
+    // The chat model's fallback (spec §6.1, #191): the Gateway retries the
+    // request on MODELS.textFallback when the primary fails before answering.
+    providerOptions: { gateway: { models: [MODELS.textFallback] } },
+    ...telemetry,
+    // `step.model` is the model asked for; the Gateway names the one that
+    // answered in `response.modelId`, so ai_calls records the fallback.
+    onStepEnd: (step) =>
+      telemetry.onStepEnd({
+        stepNumber: step.stepNumber,
+        model: { modelId: answeredBy(step.response.modelId) },
+        usage: step.usage,
+        providerMetadata: step.providerMetadata,
+        performance: step.performance,
+      }),
+    onFinish: ({ response }) => {
+      const model = answeredBy(response.modelId);
+      if (model !== MODELS.chat) console.warn(`[session] ${MODELS.chat} failed, answered by ${model}`);
+    },
   });
 
   // Finish the turn even with no browser attached (multi-select sends N
@@ -150,9 +174,22 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
       } catch (error) {
         console.error("[session] save failed", error);
       }
+      await kind.onEnded?.().catch((error) => console.error("[session] onEnded failed", error));
     },
   });
   const [forClient, forServer] = uiStream.tee();
   after(() => drain(forServer));
   return createUIMessageStreamResponse({ stream: forClient });
+}
+
+/**
+ * The full model id that answered a chat turn. The Gateway reports it
+ * without the provider ("gpt-6-luna"), so it is matched against the chat
+ * model and its fallback; anything else is kept as reported.
+ */
+function answeredBy(reported: string | undefined): string {
+  if (!reported) return MODELS.chat;
+  const tail = reported.replace(/^.*\//, "");
+  for (const id of [MODELS.chat, MODELS.textFallback]) if (id.replace(/^.*\//, "") === tail) return id;
+  return reported;
 }
