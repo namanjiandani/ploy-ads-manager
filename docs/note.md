@@ -19,11 +19,14 @@ The brief asks for the headline and call to action "rendered inside the image". 
 
 The models spelled the copy exactly in every one of 60 images. They often failed to leave clean space, and sometimes faked it with a pasted band.
 
-So the model draws the text. After every image we read the text back with a vision model, and check it is exact and clear of the areas Instagram covers with its own buttons. If not, we retry.
+So the model draws the text. After every image we read the text back with a vision model, and check it is exact and sits where it should. If not, we retry.
+
+**Where the ad runs is a choice.** Creating an ad asks "Where it runs": **Website** (the default) or **Instagram**. A website ad is a studio-grade 9:16 display ad for the brand's own product and landing pages: a clean editorial layout with the headline at the top, the product large in the middle and the price and button at the bottom, all inside a clean 6% margin. An Instagram ad keeps text clear of what Stories and Reels cover: the top bar, the bottom buttons and the side buttons. The text check, the warnings and the review overlay follow the choice, so a website ad never warns about Instagram.
 
 Models:
 - **New ads**: GPT Image 2.6 Sunburst. It always got the text and the product right.
-- **Edits**: the same model that made the ad. Sunburst's own edits changed only what was asked. We didn't test whether another model editing a Sunburst ad would change its look, so edits don't switch models. Nano Banana, the tightest editor in our tests, is a candidate once that test passes.
+- **Edits**: the same model that made the ad. Sunburst's own edits changed only what was asked. We then tested Nano Banana editing Sunburst's ads: it got the text right, but on one of two edits it first moved the button out of the margin and needed the retry, so edits still don't switch models.
+- **Text check**: Claude Sonnet 5.5. Cheaper readers (Haiku, Luna) read the words the same way, but judged too often differently whether text sat inside the margin.
 - **No model picker.** The marketer judges ads, not models. A faster draft model (Flux, 5 seconds and 2 cents) is set up but not used, because it often put text where Instagram's buttons cover it.
 
 Each model is a config change. Taste gets re-tested once the real prompts exist.
@@ -73,11 +76,11 @@ The app borrows Ploy's look, not its brand:
 - **A first page that reads like a Ploy product.** A new visitor lands on a page laid out like Ploy's own feature pages: a big hero with the URL box, Ploy's scroll-fill line ("The first ad is the starting line, not the finish.") over Ploy's balloon, how it works in five steps, a strip of real ads made in the app, who it's for, and an FAQ. It pitches the tool as if it were already part of Ploy, and every claim on it is something the app does today. Returning users skip it and see their brands.
 - **Badges.** Small pastel badges say where each brand fact came from (scraped, inferred, yours, missing) and what state each ad is in.
 
-When you review an ad, you can see it two ways:
-- **Safe area**: the exact band where text is safe. It turns on by itself when the text check flags something.
+When you review an ad, you can see where text is safe. A website ad shows **Margins**, the clean 6% frame. An Instagram ad shows:
+- **Safe area**: the exact band where text is safe. It also keeps text out of the corner where Reels put their like, comment and share buttons.
 - **Story preview**: a simple mock-up of a Story or Reel with the brand name, "Sponsored", a button and the side icons, so you see roughly what a customer will see.
 
-The safe area also keeps text out of the corner where Reels put their like, comment and share buttons.
+Margins and Safe area turn on by themselves when the text check flags something.
 
 ## Approve means "ready to run"
 No tool we studied had an approval state; they stop at download. Here, approving an ad locks the version that was approved, so nothing changes it by accident, and approved ads can be downloaded as full-size PNGs, one at a time or as a zip of the campaign. The agent can't approve anything. That is the marketer's call.

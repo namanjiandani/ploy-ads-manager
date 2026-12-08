@@ -302,6 +302,8 @@ Save as artifact and Write briefs included, fits without scrolling.
 - **Saved artifacts** chips (when the brand has any active), plus
   **Manage** (Brand kit tab). Clicking one fills the fields below; clicking
   it again clears them. Changes apply to this run only.
+- **Where it runs**: a Website / Instagram segmented toggle, default
+  Website, with a one-line hint. Stored as `ad_runs.placement` (§6.3) [#231].
 - **Variations**: 1–6, default 3, with "3 angle variations · about 30 s ·
   about $0.18".
 - **Goal**: chips Launch · Sale · Seasonal · Evergreen fill an editable goal
@@ -430,13 +432,15 @@ sheet on phones. Opens from any card (`?ad=<id>`).
 - **Hold to compare** on the image, when an earlier version exists: while
   pressed (pointer, or Space/Enter on the focused button) the image shows the
   version just before the one in view, labelled "vN · before".
-- The image, large, with three quiet options under it: **Off · Safe area ·
-  Story preview** (R6 §3.5). Safe area outlines Meta's band (§6.3) and is on
-  by itself when the ad has a placement warning. Story preview draws a
+- The image, large, with quiet options under it that follow the ad's
+  placement (§6.3, #231). A website ad: **Off · Margins**, Margins shading the
+  clean 6% frame. An Instagram ad: **Off · Safe area · Story preview** (R6
+  §3.5). Margins / Safe area is on by itself when the ad has a placement
+  warning. Story preview (Instagram only) draws a
   schematic of a Stories ad's chrome over the image (progress bars, the
   brand's logo and name with "Sponsored", the side buttons, a CTA pill with
   the brand's default CTA) in plain shapes, with no platform marks. Next to
-  them, a "What's the safe area?" link to `/safe-area`. A text-placement
+  them, for Instagram ads, a "What's the safe area?" link to `/safe-area`. A text-placement
   warning holds its own Fix text placement button, Show safe area link and
   that link.
 - **Headline** and **CTA** fields. Changing one and clicking **Apply** runs
@@ -749,6 +753,7 @@ only as the "Run · …" label.
 | `reference_image_url` | text null | The composer's photo; briefs copy it |
 | `exclude_angles` | `ad_angle[]` | More angles / Make another |
 | `direction` | text null | The user's own words for the run's briefs, saved by `writeBriefs` when it gets them (#226). Later brief sets, every rewrite of the run's briefs and the ad chat see it |
+| `placement` | text, default `'website'` | `'website'` or `'instagram'` (§6.3, #231): the image layout, the OCR band and the warning wording. Copied into each version's `brief_snapshot.placement` |
 
 **`briefs`**: one per ad concept. Mutable; ad versions keep a snapshot.
 
@@ -1239,16 +1244,24 @@ another proposed brief of the run already has.
   - the price text if shown
   - the kit's colours, `imagery_style` and voice adjectives
   - the active `rule` notes
-  - placement in pixel terms: "all text between y=270 and y=1245 of 1920,
-    and at least 65 px from each side". S2 found placement misses partly came
-    from vague wording.
+  - studio art direction (one focal point, soft directional light, natural
+    contact shadows) and product fidelity (exact shape, colours, print and
+    details from the packshot, unobstructed) [#231]
+  - the run's **placement** layout (§6.3), in pixel terms of the model's own
+    output size. S2 found placement misses partly came from vague wording.
+    - `website`: a three-band editorial layout inside a clean 6% margin:
+      headline at 8-28% of the height, the hero product at 26-74%, then the
+      optional price line and a high-contrast rounded-pill CTA at 74-92%.
+    - `instagram`: S2's zones (headline 15-35%, button 45-63%, the price just
+      above the button) inside the Stories/Reels band and left of the rail.
 - Call settings come from `IMAGE_MODELS` in §6.2. Each image call has a 120 s
   abort timeout and SDK `maxRetries: 2`. Any `warnings` are logged into
   `jobs.attempts`.
 
 **Edit**
 - The current version's image plus the instruction: "Change only X. Keep the
-  product, layout, text and everything else the same."
+  exact product, layout, lighting and every text the instruction doesn't
+  change", plus the placement's band (`image_edit@2`, #231).
 - A headline or CTA change is the instruction "Change only the headline to
   '<new>'" [D1.1].
 
@@ -1258,7 +1271,8 @@ another proposed brief of the run already has.
 - Code compares the result:
   - Headline and CTA must match exactly (case and punctuation; curly and
     straight apostrophes count as equal).
-  - All text boxes must sit inside the safe band (§6.3).
+  - All text boxes must sit inside the placement's safe band (§6.3). The
+    rail check and the Instagram wording apply to Instagram ads only.
 - On a miss, generate or edit **once more**. The prompt names the problem
   ("the headline was above the top margin" or "the CTA read 'Shop Nw'").
 - If the second try also misses, keep the better result: exact text first,
@@ -1428,18 +1442,35 @@ export const COST_BUFFER = 1.2; // concurrent runs billed ~20% above per-image p
 - The 1088 px width is 8 px wider than 1080; the safe band is computed in
   fractions, so it applies at any size.
 
-### 6.3 Safe band (Meta Stories and Reels) [D1.1, S2]
+### 6.3 Placement and safe bands [D1.1, S2, #231]
+
+Each run has a **placement** (`ad_runs.placement`, `'website' | 'instagram'`,
+default `'website'`), picked with the Website / Instagram toggle in the Create
+ad composer. Make another inherits the parent run's; multi-select Create ads
+uses website. Jobs copy it into the version's `brief_snapshot`, so edits,
+regenerates, the OCR check and the drawer follow the ad's placement. Rows from
+before #231 read as website.
 
 ```ts
-export const SAFE_BAND = { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01, rail: { x: 0.79, y: 0.6 } };
-// On 1080x1920: text allowed in y 269..1248, x 65..1015, and below y 1152
-// only left of x 853 (Reels' like/comment/share rail) [R6, #69].
+// src/lib/placement.ts (re-exported from config.ts)
+export const SAFE_BANDS = {
+  website:   { top: 0.06, bottom: 0.06, side: 0.06, tolerance: 0.01, rail: null },
+  instagram: { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01, rail: { x: 0.79, y: 0.6 } },
+};
+export const SAFE_BAND = SAFE_BANDS.instagram; // older callers (/safe-area)
+// Instagram on 1080x1920: text allowed in y 269..1248, x 65..1015, and below
+// y 1152 only left of x 853 (Reels' like/comment/share rail) [R6, #69].
 ```
 
-The rail applies everywhere the band does: the generate and edit prompts, the
-OCR placement check (a box ending below 60% that reaches past 79% of the width
-is out, warning "Some text may sit under Instagram's side buttons"), the
-drawer's overlay and `/safe-area`.
+- **website**: a 9:16 ad on the brand's own product, collection and landing
+  pages (#227). Nothing covers the image; text keeps a clean 6% margin on every
+  side. The drawer's overlay ("Margins") shades the 6% frame; there is no
+  Story preview. Warning: "Some text may sit too close to the edge."
+- **instagram**: Meta Stories and Reels. The rail applies everywhere the band
+  does: the generate and edit prompts, the OCR placement check (a box ending
+  below 60% that reaches past 79% of the width is out, warning "Some text may
+  sit under Instagram's side buttons"), the drawer's overlay, the Story preview
+  and `/safe-area`.
 
 ### 6.4 Limits
 
