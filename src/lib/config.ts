@@ -2,6 +2,7 @@
 // model here, not at the call site. Client Components import LIMITS from
 // "@/lib/limits" instead.
 import "server-only";
+import { SAFE_BANDS } from "./placement";
 
 export { LIMITS } from "./limits";
 
@@ -43,7 +44,11 @@ export const IMAGE_MODELS = {
 } as const;
 export const COST_BUFFER = 1.2; // concurrent runs billed ~20% above per-image price [S2]
 
-// §6.3 Safe band (Meta Stories and Reels) [D1.1, S2]
-export const SAFE_BAND = { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01, rail: { x: 0.79, y: 0.6 } };
-// On 1080x1920: text allowed in y 269..1248, x 65..1015, and below y 1152
-// only left of x 853: Reels' like/comment/share rail sits there [R6, Adkit].
+// §6.3 Safe bands per placement (#231): website (clean 6% margins, the
+// default) and instagram (Meta Stories and Reels) [D1.1, S2]. Defined in
+// ./placement so the browser can draw them too.
+export { SAFE_BANDS, type AdPlacement } from "./placement";
+/** The Instagram band, kept for callers from before placements existed. */
+export const SAFE_BAND = SAFE_BANDS.instagram;
+// Instagram on 1080x1920: text allowed in y 269..1248, x 65..1015, and below
+// y 1152 only left of x 853: Reels' like/comment/share rail sits there [R6, Adkit].
