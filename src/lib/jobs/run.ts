@@ -12,6 +12,7 @@ import type { AiTrace } from "@/lib/ai/calls";
 import type { TextAttempt } from "@/lib/ai/text";
 import type { KitColors, KitFonts, KitVoice } from "@/lib/brand-kit";
 import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
+import { toPlacement, type AdPlacement } from "@/lib/placement";
 import { priceText } from "@/lib/price";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -116,7 +117,7 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const check = async (d: Drawn) => {
       if (!(await beat("checking_text"))) throw new SweptError();
       const t = Date.now();
-      const r = await checkText(d.image.png, expected, trace);
+      const r = await checkText(d.image.png, expected, trace, ctx.placement);
       logText(attempts, r.attempts, Date.now() - t, r.ok ? r.result.cost_usd : null, r.ok ? undefined : r.error);
       if (r.ok) attempts.at(-1)!.problems = r.result.problems;
       d.ocr = r.ok ? r.result : null;
@@ -148,7 +149,7 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     // --- finalize ------------------------------------------------------------
     const tf = Date.now();
     const ocr = best.ocr;
-    const warning = !ocr ? TEXT_NOT_CHECKED : passed(ocr) ? null : warningFor(ocr);
+    const warning = !ocr ? TEXT_NOT_CHECKED : passed(ocr) ? null : warningFor(ocr, ctx.placement);
     const tries = uploaded.length;
     const cost = attempts.reduce((sum, a) => sum + (a.ok && a.cost_usd ? a.cost_usd : 0), 0);
     const { data: last } = await admin
@@ -288,7 +289,7 @@ async function editPlan(admin: Admin, owner: string, adId: string, input: JobInp
     models: [model],
     prompt: (m, note) =>
       withNote(
-        editPrompt({ instruction, brief: ctx.promptInput.brief, priceText: ctx.promptInput.priceText, size: IMAGE_MODELS[m].output }),
+        editPrompt({ instruction, brief: ctx.promptInput.brief, priceText: ctx.promptInput.priceText, placement: ctx.placement, size: IMAGE_MODELS[m].output }),
         note,
       ),
     refused: MESSAGES.refusedEdit,
@@ -356,7 +357,10 @@ type PromptBase = Omit<ImagePromptInput, "size">;
 type JobContext = {
   brandId: string;
   runId: string | null;
+  /** Stored as the version's `brief_snapshot`, with the placement it was drawn for. */
   snapshot: JobInput["brief_snapshot"];
+  /** Where the ad runs (spec §6.3): the prompt's layout, the OCR band and the warning wording. */
+  placement: AdPlacement;
   referenceUrl: string | null;
   currentVersionId: string | null;
   promptInput: PromptBase;
@@ -367,7 +371,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const { data: ad } = await admin
     .from("ads")
     .select(
-      "id, current_version_id, brand_id, run_id, products(title, product_type, price, compare_at_price, images), ad_runs(rules)",
+      "id, current_version_id, brand_id, run_id, products(title, product_type, price, compare_at_price, images), ad_runs(rules, placement)",
     )
     .eq("id", adId)
     .eq("owner_id", owner)
@@ -398,13 +402,16 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   ];
 
   const brief = input.brief_snapshot;
+  // The snapshot's placement (an edit copies it from the version it edits), else the run's.
+  const placement = toPlacement(brief.placement ?? ad.ad_runs?.placement);
   const kit = brand.brand_kits;
   const voice = (kit?.voice ?? null) as KitVoice | null;
   const p = ad.products;
   return {
     brandId,
     runId: ad.run_id,
-    snapshot: brief,
+    snapshot: { ...brief, placement },
+    placement,
     referenceUrl: brief.reference_image_url ?? packshotUrl(p.images),
     currentVersionId: ad.current_version_id,
     promptInput: {
@@ -419,6 +426,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
         voiceAdjectives: voice?.adjectives ?? [],
       },
       rules,
+      placement,
     },
   };
 }

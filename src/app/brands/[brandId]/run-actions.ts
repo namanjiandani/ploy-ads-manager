@@ -10,6 +10,7 @@ import { ANGLES, type Angle } from "@/lib/briefs/rules";
 import type { RunUIMessage } from "@/lib/chat/run-session";
 import { loadMessages, saveMessages } from "@/lib/chat/store";
 import { LIMITS } from "@/lib/limits";
+import { DEFAULT_PLACEMENT, PLACEMENTS, type AdPlacement } from "@/lib/placement";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,6 +19,7 @@ type Fail = { ok: false; error: string };
 export type StartedRun = { productId: string; runId: string; chatId: string };
 
 const angle = z.enum(ANGLES as [Angle, ...Angle[]]);
+const placement = z.enum(PLACEMENTS as [AdPlacement, ...AdPlacement[]]);
 
 const startRunSchema = z.object({
   brandId: z.uuid(),
@@ -27,6 +29,8 @@ const startRunSchema = z.object({
   /** The composer's settings. Omitted: the parent run's, else the artifact's, else the defaults. */
   settings: runSettingsSchema.optional(),
   referenceImageUrl: z.url().nullish(),
+  /** Website or Instagram (spec §6.3). Omitted: the parent run's, else website. */
+  placement: placement.optional(),
   excludeAngles: z.array(angle).max(ANGLES.length).optional(),
   /** Overrides the variations of the settings it starts from: Make another is always 1 (R8 D8). */
   ideasCount: z.number().int().min(LIMITS.briefsPerProduct.min).max(LIMITS.briefsPerProduct.max).optional(),
@@ -50,6 +54,7 @@ const manySchema = z.object({
   productIds: z.array(z.uuid()).min(1).max(LIMITS.runsAtOnce),
   artifactId: z.uuid().nullish(),
   settings: runSettingsSchema.optional(),
+  placement: placement.optional(),
 });
 
 /**
@@ -109,6 +114,7 @@ async function createRuns(
         rules: settings.rules,
         reference_image_url: reference,
         exclude_angles: opts.excludeAngles ?? [],
+        placement: base.placement,
       })),
     )
     .select("id, product_id");
@@ -139,22 +145,24 @@ async function createRuns(
 async function baseSettings(
   supabase: Supabase,
   brandId: string,
-  opts: { settings?: RunSettings; artifactId?: string | null; parentRunId?: string | null },
-): Promise<{ ok: true; settings: RunSettings; artifactId: string | null } | Fail> {
+  opts: { settings?: RunSettings; artifactId?: string | null; parentRunId?: string | null; placement?: AdPlacement },
+): Promise<{ ok: true; settings: RunSettings; artifactId: string | null; placement: AdPlacement } | Fail> {
   let artifactId = opts.artifactId ?? null;
   let settings = opts.settings ?? null;
+  let placement = opts.placement ?? null;
   const columns = "goal_preset, goal, offer, ideas_count, preferred_angles, rules";
 
   if (opts.parentRunId) {
     const { data: parent } = await supabase
       .from("ad_runs")
-      .select(`artifact_id, ${columns}`)
+      .select(`artifact_id, placement, ${columns}`)
       .eq("id", opts.parentRunId)
       .eq("brand_id", brandId)
       .maybeSingle();
     if (!parent) return { ok: false, error: "That run wasn't found." };
     artifactId ??= parent.artifact_id;
     settings ??= fromRow(parent);
+    placement ??= parent.placement === "instagram" ? "instagram" : "website";
   }
   if (artifactId) {
     const { data: artifact } = await supabase
@@ -166,7 +174,7 @@ async function baseSettings(
     if (!artifact) return { ok: false, error: "That saved artifact wasn't found." };
     settings ??= fromRow(artifact);
   }
-  return { ok: true, settings: settings ?? runSettingsSchema.parse({}), artifactId };
+  return { ok: true, settings: settings ?? runSettingsSchema.parse({}), artifactId, placement: placement ?? DEFAULT_PLACEMENT };
 }
 
 function fromRow(r: { goal_preset: string | null; goal: string | null; offer: Json | null; ideas_count: number; preferred_angles: Angle[]; rules: string[] }): RunSettings {

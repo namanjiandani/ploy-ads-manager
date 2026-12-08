@@ -23,10 +23,10 @@ export type SafeBand = {
   rail: { x: number; y: number } | null;
 };
 
-export const SAFE_BANDS: Record<AdPlacement, SafeBand> = {
+export const SAFE_BANDS = {
   website: { top: 0.06, bottom: 0.06, side: 0.06, tolerance: 0.01, rail: null },
   instagram: { top: 0.14, bottom: 0.35, side: 0.06, tolerance: 0.01, rail: { x: 0.79, y: 0.6 } },
-};
+} satisfies Record<AdPlacement, SafeBand>;
 
 /** A stored value read back as a placement; anything else (old rows, null) is website. */
 export function toPlacement(value: unknown): AdPlacement {
@@ -42,7 +42,7 @@ export type BandEdge = "top" | "bottom" | "side" | "rail";
  * concrete sentence per miss for the retry prompt (spec §4.4).
  */
 export function checkBand(texts: BandBox[], placement: AdPlacement): { out: BandEdge[]; problems: string[] } {
-  const band = SAFE_BANDS[placement];
+  const band: SafeBand = SAFE_BANDS[placement];
   const tol = band.tolerance * 100;
   const top = band.top * 100 - tol;
   const bottom = (1 - band.bottom) * 100 + tol;
