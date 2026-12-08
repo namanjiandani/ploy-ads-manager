@@ -1,0 +1,376 @@
+import Image from "next/image";
+import { CheckIcon, PlusIcon } from "lucide-react";
+import { SaveYourWork, type Account } from "@/components/home/save-your-work";
+import { StartBrandForm } from "@/components/home/start-brand-form";
+import { Balloon } from "./balloon";
+import { ScrollFill } from "./scroll-fill";
+
+// Home's empty state as a Ploy feature page (spec §1.2, decisions.md
+// 2026-12-08). Laid out like ploy.ai/features/ai-website-builder: hero,
+// scroll-fill statement, how it works, gallery, who it's for, FAQ, closing CTA.
+
+// Approved ads made with this app (public/landing/), 9:16.
+const ADS = [
+  { src: "/landing/ad-1.jpg", store: "loopycases.com" },
+  { src: "/landing/ad-2.jpg", store: "allbirds.com" },
+  { src: "/landing/ad-3.jpg", store: "fiadh.ie" },
+  { src: "/landing/ad-4.jpg", store: "loopycases.com" },
+  { src: "/landing/ad-5.jpg", store: "allbirds.com" },
+  { src: "/landing/ad-6.jpg", store: "fiadh.ie" },
+  { src: "/landing/ad-7.jpg", store: "loopycases.com" },
+  { src: "/landing/ad-8.jpg", store: "allbirds.com" },
+  { src: "/landing/ad-9.jpg", store: "fiadh.ie" },
+  { src: "/landing/ad-10.jpg", store: "allbirds.com" },
+];
+
+const STEPS = [
+  {
+    label: "Read",
+    title: "Drop a URL. We read the store.",
+    body: "Point it at your Shopify store. It reads every product and price straight from the catalog, then your homepage for the voice, colours, fonts and logo that make the brand yours.",
+    points: [
+      "Prices and photos come from Shopify, so they're exact",
+      "Voice, audience and proof points, each with the quote it came from",
+      "Never a blank page: you start from what's already yours",
+    ],
+  },
+  {
+    label: "Check",
+    title: "You check the brand. Once.",
+    body: "Before any ad is drawn, you see the brand kit it built. Everything it guessed shows where it came from, so checking takes a minute, not an afternoon.",
+    points: [
+      "Fix a colour, a line of voice or the audience in place",
+      "Standing notes like “never show a discount” apply to every ad after",
+      "Refresh from your site whenever the brand moves",
+    ],
+  },
+  {
+    label: "Make",
+    title: "Briefs first. Then 9:16 ads.",
+    body: "Pick a product, a goal and an offer. It writes the briefs (the angle, the scene, the headline) and you edit them before a single image is drawn.",
+    points: [
+      "Up to six angles per product, each a different reason to buy",
+      "Drawn at 9:16 for Stories, Reels and TikTok",
+      "Every ad's text is read back and checked before you see it",
+    ],
+  },
+  {
+    label: "Review",
+    title: "Approve it, or say what's off.",
+    body: "Ads land in one place. Approve the ones you'd run, reject the rest, or tell it what's wrong in plain words and get a new version beside the old one.",
+    points: [
+      "One-click fixes: warmer light, cleaner background, bigger product",
+      "Every version kept, so you can always go back",
+      "Download the approved PNGs, ready to upload",
+    ],
+  },
+  {
+    label: "Iterate",
+    title: "Your notes make the next ad better.",
+    body: "Feedback doesn't vanish with the ad. Notes that apply to the whole brand become standing notes, so the next batch starts where the last one ended.",
+    points: [
+      "More angles on a winner, or another run on the same brief",
+      "Standing notes carry into every future brief",
+      "The library grows; the brand stays consistent",
+    ],
+  },
+];
+
+const AUDIENCES = [
+  {
+    label: "Shopify founders",
+    line: "Run paid social before there's a designer to hire.",
+    points: ["Ads for a new drop in minutes", "On-brand without a design pass", "Test angles, not just colours"],
+  },
+  {
+    label: "Agencies",
+    soon: true,
+    line: "On-brand ads for every client store you manage.",
+    points: ["One workspace per client", "Each brand's rules kept apart", "Cut production time, keep the margin"],
+  },
+  {
+    label: "Any store",
+    soon: true,
+    line: "WooCommerce, BigCommerce and custom storefronts.",
+    points: ["Same read, check, make loop", "Catalog from your platform's feed", "No Shopify required"],
+  },
+];
+
+const FAQ = [
+  {
+    q: "What does it read from my store?",
+    a: "Your public Shopify catalog (products, prices, photos) and your homepage: colours, fonts, logo, and the words you already use. From those it writes a brand kit with a one-liner, an audience, a voice and proof points, each with the quote it was based on.",
+  },
+  {
+    q: "Which stores does it work with?",
+    a: "Shopify stores, for now. It reads prices from the catalog rather than guessing them from the page, which keeps every price in an ad exact. Other platforms are next.",
+  },
+  {
+    q: "Will the ads get my prices and product right?",
+    a: "Prices and offers come from the catalog and your run settings, never from the image model. The product is drawn from your own photos, and every ad's text is read back and checked against the brief before you see it.",
+  },
+  {
+    q: "Can I change what it learned about my brand?",
+    a: "Yes. The brand kit is yours to edit before any ad is made, and any time after. Standing notes (“always show the strap”, “no beach scenes”) apply to every brief from then on.",
+  },
+  {
+    q: "What do I get at the end?",
+    a: "Approved 9:16 PNGs, one per ad, ready for Stories, Reels and TikTok. Every version stays in your library with the brief it came from.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "No. Your workspace starts the moment you open the page. Save your work with an email and password to keep it, or to open it in another browser.",
+  },
+];
+
+export function LandingPage({ account }: { account: Account | null }) {
+  return (
+    <div className="w-full overflow-x-clip">
+      <Nav showSignIn={!!account && !account.email} />
+      <Hero />
+      <Statement />
+      <HowItWorks />
+      <Gallery />
+      <Audiences />
+      <Faq />
+      <ClosingCta account={account} />
+    </div>
+  );
+}
+
+function Nav({ showSignIn }: { showSignIn: boolean }) {
+  return (
+    <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6">
+      <span className="flex items-baseline gap-2">
+        <span className="text-2xl font-black tracking-tight">ploy</span>
+        <span className="text-sm text-muted-foreground">Ads Manager</span>
+      </span>
+      <nav className="flex items-center gap-1 text-sm sm:gap-5">
+        <a href="#how" className="hidden px-2 py-1 hover:underline sm:inline">
+          How it works
+        </a>
+        <a href="#faq" className="hidden px-2 py-1 hover:underline sm:inline">
+          FAQ
+        </a>
+        {showSignIn && (
+          <a href="#sign-in" className="rounded-full border bg-card px-4 py-2 font-medium hover:bg-muted">
+            Sign in
+          </a>
+        )}
+      </nav>
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pt-6 pb-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-12 lg:pb-28">
+      <div className="flex flex-col items-start gap-6">
+        <span className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+          New in Ploy
+        </span>
+        <h1 className="font-display text-[56px] sm:text-8xl lg:text-[112px]">
+          The AI ad maker built for stores.
+        </h1>
+        <p className="text-lg text-muted-foreground">Bring the store. Ship the ads.</p>
+        <div className="w-full max-w-xl">
+          <StartBrandForm />
+        </div>
+      </div>
+      <HeroAds />
+    </section>
+  );
+}
+
+function HeroAds() {
+  const cards = [
+    { ad: ADS[1], className: "-rotate-8 translate-x-6 translate-y-8 [animation-delay:-2s]" },
+    { ad: ADS[0], className: "z-10 rotate-0 -translate-y-2" },
+    { ad: ADS[2], className: "rotate-8 -translate-x-6 translate-y-10 [animation-delay:-4s]" },
+  ];
+  return (
+    <div className="flex items-start justify-center" aria-label="Ads made with Ploy">
+      {cards.map(({ ad, className }, i) => (
+        <div key={ad.src} className={`landing-float w-1/3 max-w-[260px] ${className}`}>
+          <Image
+            src={ad.src}
+            alt={`Ad for ${ad.store}`}
+            width={540}
+            height={960}
+            priority={i === 1}
+            className="aspect-9/16 w-full rounded-2xl object-cover shadow-[0_24px_48px_-12px_rgb(0_0_0/0.35)]"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Statement() {
+  return (
+    <section className="relative flex justify-center px-4 pt-36 pb-28 sm:px-6 lg:pt-40 lg:pb-32">
+      <Balloon className="pointer-events-none absolute top-0 left-1/2 z-[1] size-40 -translate-x-1/4 scale-[1.45] -rotate-6 sm:size-52 lg:size-72" />
+      <ScrollFill
+        text="The first ad is the starting line, not the finish."
+        className="font-display relative z-[2] max-w-5xl text-center text-[56px] text-balance sm:text-[80px] lg:text-[136px]"
+      />
+    </section>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <section id="how" className="mx-auto w-full max-w-7xl scroll-mt-6 px-4 py-20 sm:px-6">
+      <div className="max-w-2xl space-y-4">
+        <p className="eyebrow">How Ploy works</p>
+        <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">You bring the store. We&apos;ll make the ads.</h2>
+        <p className="text-lg text-muted-foreground">
+          You know your brand better than anyone. Ploy reads it, checks it with you, and turns each product into ads
+          you&apos;d actually run. Then it keeps learning from every yes and no.
+        </p>
+      </div>
+      <ol className="mt-14 grid gap-4">
+        {STEPS.map((step, i) => (
+          <li
+            key={step.label}
+            className="grid gap-6 rounded-3xl bg-card p-6 shadow-card sm:p-10 lg:grid-cols-[200px_1fr_1fr] lg:gap-10"
+          >
+            <div className="flex items-baseline gap-3 lg:flex-col lg:gap-2">
+              <span className="font-display text-5xl text-muted-foreground/40">0{i + 1}</span>
+              <span className="font-display text-3xl">{step.label}</span>
+            </div>
+            <div className="space-y-3">
+              <h3 className="text-2xl font-semibold tracking-tight">{step.title}</h3>
+              <p className="text-muted-foreground">{step.body}</p>
+            </div>
+            <ul className="space-y-3 lg:pt-1">
+              {step.points.map((p) => (
+                <li key={p} className="flex gap-3 text-sm">
+                  <CheckIcon className="mt-0.5 size-4 shrink-0" />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Gallery() {
+  // Twice over, so the strip loops without a gap.
+  const strip = [...ADS, ...ADS];
+  return (
+    <section className="py-20">
+      <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:items-end">
+        <h2 className="font-display text-6xl sm:text-8xl">
+          Ads,
+          <br />
+          shipped
+          <br />
+          with Ploy.
+        </h2>
+        <p className="max-w-md text-lg text-muted-foreground lg:justify-self-end">
+          Every ad below was made and approved in Ploy, from nothing but the store&apos;s URL.
+        </p>
+      </div>
+      <div className="group mt-14 overflow-hidden">
+        <ul className="landing-marquee flex w-max gap-4 group-hover:[animation-play-state:paused]">
+          {strip.map((ad, i) => (
+            <li key={i} aria-hidden={i >= ADS.length} className="w-44 shrink-0 sm:w-56">
+              <Image
+                src={ad.src}
+                alt={i < ADS.length ? `Ad for ${ad.store}` : ""}
+                width={540}
+                height={960}
+                // The strip moves, so lazy loading would show blank cards.
+                loading="eager"
+                className="aspect-9/16 w-full rounded-2xl object-cover shadow-card"
+              />
+              <p className="mt-2 text-sm text-muted-foreground">{ad.store}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Audiences() {
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
+      <p className="eyebrow">Who it&apos;s for</p>
+      <h2 className="mt-4 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
+        For stores shipping products faster than creative can keep up.
+      </h2>
+      <div className="mt-12 grid gap-4 lg:grid-cols-3">
+        {AUDIENCES.map((a) => (
+          <div key={a.label} className="flex flex-col gap-4 rounded-3xl bg-card p-6 shadow-card sm:p-8">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-display text-2xl">{a.label}</span>
+              {a.soon && (
+                <span className="shrink-0 rounded-full bg-status-info px-2.5 py-0.5 text-xs font-medium text-status-info-foreground">
+                  Coming soon
+                </span>
+              )}
+            </div>
+            <p className="text-lg font-medium">{a.line}</p>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              {a.points.map((p) => (
+                <li key={p} className="flex gap-2">
+                  <CheckIcon className="mt-0.5 size-4 shrink-0 text-foreground" />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Faq() {
+  return (
+    <section id="faq" className="mx-auto grid w-full max-w-7xl scroll-mt-6 gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
+      <div className="space-y-4">
+        <p className="eyebrow">Frequently asked</p>
+        <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">AI ad maker questions, answered.</h2>
+      </div>
+      <div className="divide-y border-y">
+        {FAQ.map(({ q, a }) => (
+          <details key={q} className="group py-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+              {q}
+              <PlusIcon className="size-5 shrink-0 transition-transform group-open:rotate-45" />
+            </summary>
+            <p className="mt-3 text-muted-foreground">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ClosingCta({ account }: { account: Account | null }) {
+  return (
+    <section className="px-4 pt-10 pb-24 sm:px-6">
+      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
+        <h2 className="font-display text-6xl sm:text-8xl lg:text-[120px]">Make your first ad.</h2>
+        <p className="max-w-xl text-lg text-muted-foreground">
+          Drop your store URL. Ploy reads your brand and makes ads for your products, in your colours, in your voice.
+        </p>
+        <div className="w-full max-w-xl text-left">
+          <StartBrandForm id="store-url-closing" />
+        </div>
+        <p className="text-sm text-muted-foreground">Shopify stores only for now.</p>
+        {account && (
+          <div id="sign-in" className="scroll-mt-24 pt-4 text-left">
+            <SaveYourWork account={account} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

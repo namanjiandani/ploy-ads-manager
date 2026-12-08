@@ -201,3 +201,50 @@
     background-position: -50% 0;
   }
 }
+
+/* Landing page (Home's empty state, decisions.md 2026-12-08). */
+
+/* Scroll-fill heading: each word fills left to right with ink up to its
+   --fill, set by ScrollFill. The unfilled part is faint ink, so the balloon
+   behind it shows through. */
+.scroll-fill-word {
+  --fill: 0%;
+  background-image: linear-gradient(
+    90deg,
+    var(--foreground) var(--fill),
+    color-mix(in oklch, var(--foreground) 12%, transparent) var(--fill)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Hero ads bob gently. Each card's tilt and offset use Tailwind's `rotate`
+   and `translate` properties, so animating `transform` doesn't clash. */
+@utility landing-float {
+  animation: landing-float 6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes landing-float {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* Gallery strip: the list holds the ads twice, so moving it half its width
+   loops seamlessly. Under reduced motion it stands still. */
+@utility landing-marquee {
+  animation: landing-marquee 60s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes landing-marquee {
+  to {
+    translate: -50% 0;
+  }
+}

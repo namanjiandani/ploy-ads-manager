@@ -3,6 +3,7 @@ import { BrandCard, type BrandCardData } from "@/components/home/brand-card";
 import { relativeTime } from "@/lib/relative-time";
 import { SaveYourWork, type Account } from "@/components/home/save-your-work";
 import { StartBrandForm } from "@/components/home/start-brand-form";
+import { LandingPage } from "@/components/landing/landing-page";
 import { isSharedWorkspace } from "@/lib/demo-workspace";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +14,7 @@ export const maxDuration = 300;
 // Home (spec §1.2): the URL input, and the visitor's brands once they have any.
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-10 sm:px-6 sm:py-16">
+    <main className="flex w-full flex-1 flex-col">
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent />
       </Suspense>
@@ -26,10 +27,11 @@ async function HomeContent() {
   // R7 D10: an empty Home in a new browser is where "Save your work" matters most.
   // Hidden while everyone shares the demo workspace (#133); null hides it.
   const account: Account | null = isSharedWorkspace() ? null : { email, brandNames: brands.map((b) => b.name) };
-  if (brands.length === 0) return <EmptyState account={account} />;
+  // First visit: the landing page (spec §1.2). With brands: the compact Home.
+  if (brands.length === 0) return <LandingPage account={account} />;
 
   return (
-    <div className="space-y-10">
+    <div className="mx-auto w-full max-w-2xl space-y-10 px-4 py-10 sm:px-6 sm:py-16">
       <section className="space-y-4">
         <h1 className="font-display text-4xl sm:text-5xl">Make ads for a store</h1>
         <StartBrandForm />
@@ -49,33 +51,9 @@ async function HomeContent() {
   );
 }
 
-function EmptyState({ account }: { account: Account | null }) {
-  const steps = [
-    ["Read", "We read your store"],
-    ["Check", "You check the brand"],
-    ["Approve", "You approve the ads"],
-  ];
-  return (
-    <div className="flex flex-1 flex-col justify-center gap-8 pb-16">
-      <h1 className="font-display text-5xl text-balance sm:text-7xl">Turn your store into ads you&apos;d actually run.</h1>
-      <StartBrandForm autoFocus />
-      <ol className="flex flex-col gap-3 text-sm sm:flex-row sm:gap-8">
-        {steps.map(([label, step]) => (
-          <li key={label} className="flex flex-col gap-0.5">
-            <span className="eyebrow">{label}</span>
-            {step}
-          </li>
-        ))}
-      </ol>
-      <p className="text-sm text-muted-foreground">Shopify stores only for now.</p>
-      {account && <SaveYourWork account={account} />}
-    </div>
-  );
-}
-
 function HomeSkeleton() {
   return (
-    <div className="flex flex-1 flex-col justify-center gap-8 pb-16" aria-busy>
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-8 px-4 py-16 sm:px-6" aria-busy>
       <div className="h-24 w-3/4 animate-pulse rounded-lg bg-muted" />
       <div className="h-11 animate-pulse rounded-lg bg-muted" />
     </div>
