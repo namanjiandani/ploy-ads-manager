@@ -107,6 +107,14 @@ export function briefMetrics(attempts: BriefAttempt[]) {
   const drafts: BriefDraft[] = attempts.filter((a) => a.kind === "write").flatMap((a) => a.output?.drafts ?? []);
   const mix = Object.fromEntries(ANGLES.map((x) => [x, 0])) as Record<Angle, number>;
   for (const d of drafts) mix[d.angle]++;
+  // The mix depends on which angles each case allows; this is the bias test:
+  // how many of the sets that could use an angle did.
+  const allowedIn = Object.fromEntries(ANGLES.map((x) => [x, 0])) as Record<Angle, number>;
+  const usedIn = Object.fromEntries(ANGLES.map((x) => [x, 0])) as Record<Angle, number>;
+  for (const a of attempts.filter((x) => x.kind === "write" && x.output)) {
+    for (const g of a.output!.angles) allowedIn[g]++;
+    for (const g of new Set(a.output!.drafts.map((d) => d.angle))) usedIn[g]++;
+  }
   const ms = attempts.flatMap((a) => (a.output ? [a.output.ms] : [])).sort((x, y) => x - y);
   const input = attempts.reduce((s, a) => s + (a.output?.usage.inputTokens ?? 0), 0);
   const cached = attempts.reduce((s, a) => s + (a.output?.usage.cachedInputTokens ?? 0), 0);
@@ -124,6 +132,7 @@ export function briefMetrics(attempts: BriefAttempt[]) {
     checks,
     mix,
     mixTotal: drafts.length,
+    useWhereAllowed: ANGLES.filter((x) => allowedIn[x]).map((x) => `${x} ${usedIn[x]}/${allowedIn[x]}`).join(", "),
     p50ms: percentile(ms, 0.5),
     p90ms: percentile(ms, 0.9),
     cacheHitRate: input ? cached / input : 0,

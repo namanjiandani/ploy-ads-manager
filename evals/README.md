@@ -45,7 +45,7 @@ Offline only: the app never imports Braintrust (`decisions.md`, 2026-12-08).
 
 ```
 evals/
-  run.ts              CLI: pnpm eval <suite> [--model chat=<id>] [--runs n] [--only x] [--no-write] [--verbose]
+  run.ts              CLI: pnpm eval <agents|briefs|briefs-pairwise> [--model chat=<id> | briefs=<id>] [--runs n] [--only x] [--no-write] [--verbose]
   bt.ts               CLI: pnpm eval:bt <suite>, runs <suite>/<suite>.eval.ts in Braintrust
   lib/git.ts          the short sha (+dirty) both CLIs name a run by
   register.mjs        resolves `server-only` to an empty module (lib files import it)
@@ -58,6 +58,16 @@ evals/
     score.ts          checks: route, args, reply, validArgs, noMissingUi, length
     suite.ts          runs cases × N, metrics (pass rates, p50/p90 turn, cache hit)
     agents.eval.ts    the Braintrust wrapper
+  briefs/             #226, local only
+    fixture-data.json frozen brand kits, products, notes and stored briefs (5 stores)
+    fixtures.ts       loads them; baseFor() builds what loadBriefContext would
+    cases.ts          18 write + 11 rewrite cases, 7 hold-out
+    harness.ts        one case through draftBriefs / draftRewrite, no fallback
+    score.ts          deterministic checks and the four judges
+    suite.ts          cases × N, metrics (overall, tuned, hold-out, angle use)
+    report.ts         the .md report and the summary row
+    pairwise.ts       two saved runs, judged in both orders
+  lib/summary.ts      appends a row to its suite's table in summary.md
   out/
     summary.md                       one row per run, newest last (committed)
     <date>-<suite>-<sha>.md          per-case report (committed)

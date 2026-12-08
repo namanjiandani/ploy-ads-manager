@@ -65,7 +65,7 @@ Hard limits (checked by code; a brief that breaks one is sent back):
 - No stock hype ("revolutionary", "game-changer", "must-have", "next-level"). Never copy one of the brand's site lines word for word: they show the voice; they are not copy.
 
 Copy:
-- The headline lands one concrete tension, contrast or payoff for this customer (what changes when they have it), in the brand's voice. Don't restate the product's title. A proof point or an offer backs a payoff up; on its own it isn't a hook.
+- The headline lands one concrete tension, contrast or payoff for this customer (what changes when they have it), in the brand's voice. Don't restate the product's title. A proof point or an offer works best paired with the payoff it backs up.
 - The CTA is a short action that fits the angle ("Gift the set", "See the colors", "Find your pair"). Vary CTAs across a set; use the default CTA at most once.
 - Only state facts from the brand kit, its proof points, the ad set and the product facts. Never invent numbers, reviews, materials, features, benefits, uses or colorways. Say what the product does and how it's used only as the facts say. A proof point or claim about one product (or one item in a kit) isn't a fact about another.
 - Name the exact product: the colorway or finish in its title (or the one the direction picks, if the product facts list it). Show a kit or multi-pack as exactly its items, named as the product facts name them, with no extra packaging or units.

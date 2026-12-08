@@ -818,7 +818,17 @@ ideas count. For the run's product:
    (`$27.99 (was $39.99)`), plus the avoid list and the rules as hard rules
    (`prompt.ts`). The rules are the brand's rule notes, then the run's own
    rules. The run's preferred angles come first, in order, and the user's
-   words from the session go in as "direction". It must return exactly the
+   words from the session go in as "direction". Those words are saved on
+   the run (`ad_runs.direction`, #226), so a later set (Retry, Add angle),
+   every rewrite of the run's briefs and the ad chat still see them; a
+   call without words uses the saved ones. The instructions (`briefs@2`)
+   ask for a headline with one concrete tension or payoff (not the
+   product's title, not a proof point on its own), CTAs that vary across a
+   set, the exact colorway and a kit shown as exactly its items, and a
+   scene in four parts: shot, light, a brand-anchored surface and palette,
+   and clean negative space where the image prompt draws the headline
+   (15–35 % of the height) and the button (45–63 %). Each brief in a set
+   gets its own shot type and light, and its scene acts out its headline. It must return exactly the
    asked number of briefs, each with an angle from the allowed list:
    `offer` only if the run has an offer, `social-proof` only if the kit has
    proof points, minus the run's excluded angles. The number is the run's
@@ -827,7 +837,11 @@ ideas count. For the run's product:
    preferred angles present, headline ≤ 40 characters, CTA ≤ 20 characters
    and 4 words, scene ≤ 700, no avoid term (whole word, any case), and no
    two scenes nearly the same (`scenesTooSimilar`: 65 % or more of the
-   shorter scene's words, minus small words, appear in the other; R9 D5). If
+   shorter scene's words, minus small words, appear in the other; R9 D5).
+   A copy lint (`lint.ts`, #226) also checks the headline and CTA: no
+   price, currency amount, discount or promo code (the price line and the
+   offer are drawn by code), no stock hype ("game-changer"), no brand
+   sample line copied word for word, and a CTA with at least one word. If
    anything fails, the model gets one rewrite with the problems listed. A
    brief that still repeats an angle is dropped; one that is still too long
    is kept and shows red in the editor.
@@ -860,10 +874,10 @@ Per brief (R9 D2, D5):
   (`briefs.reference_image_url`, which the job snapshots). **Change** opens
   a grid of the product's own photos, packshots first; `setBriefPhoto`
   refuses any URL that isn't one of them.
-- **Rewrite**: `rewriteOneBrief` saves pending edits first, then runs the
-  regenerate path's `rewriteBrief` with the angle locked and the product's
-  other scenes listed as ones to avoid. The row is updated in place; the
-  photo stays.
+- **Rewrite**: `rewriteOneBrief` saves pending edits first, then runs
+  `rewriteBrief` in `fresh` mode: a new headline, CTA and scene for the
+  same angle, unlike the product's other briefs. The row is updated in
+  place; the photo stays.
 - **Write my own** (next to Add angle, same angle list): `writeOwnBrief`
   adds an empty brief with that angle, the kit's default CTA and the photo
   most of its siblings use. It shows red until headline, CTA and scene are
@@ -895,6 +909,22 @@ sets the run to `generated` and starts one image job per ad (next section).
 The agent then says how many ads started. To change the briefs instead,
 the user just keeps chatting; the run stays in review until Generate or
 **Discard run**.
+
+**Rewriting one brief** (`rewriteBrief`, `rewrite.ts` → `draftRewrite` in
+`draft.ts`, #226). Three callers, each with its mode and task text:
+- `revise`, the run chat's `reviseBriefs` ("shorter headline", "a beach
+  scene"): change only what the instruction asks, copy the other fields
+  word for word. The angle is locked unless the instruction asks for a
+  different message ("lead with the gift idea"); then only angles none of
+  the run's other briefs use are allowed (the schema's enum).
+- `regenerate`, the ad chat's `regenerateAd`: a new visual concept for the
+  same message; headline and CTA stay unless the feedback is about them.
+- `fresh`, the editor's Rewrite: a new execution of the same angle.
+Every mode gets the run's saved direction and the product's other briefs
+(angle and scene). Inside the one repair, code checks the new scene against
+theirs (`scenesTooSimilar`), a changed angle against theirs, and, for
+`fresh`, that the headline is new. After the repair, only the hard checks
+(limits, avoid terms, allowed angle) make the rewrite fail, as before.
 
 **More briefs for a product.** There is no "More" in a run. The product
 page's **More angles** and Reject's **Make another** start a new run from
@@ -1336,3 +1366,46 @@ is offline only: it sends the fixture data and the model's replies, never
 production traffic, and the app doesn't import Braintrust. Each run's
 report also gives the turn latency (p50 and p90) and the cache-hit rate:
 the share of input tokens the provider served from its prompt cache.
+
+## Evals: the brief eval (#226)
+
+**What it answers.** Are the briefs good, and do rewrites do what was
+asked? Concretely: is the copy clean (no prices, codes, hype or copied
+brand lines), are the facts true to the product, does a set follow the
+marketer's direction, does a revise change only what was asked, and would
+a creative director sign off on the hooks and scenes?
+
+**How to run it.** `pnpm eval briefs` (about 15–20 minutes and $3–5 with
+the judges; `--no-judge` for the code checks only), `--model
+briefs=<id>` for another model, and `pnpm eval briefs-pairwise <old.jsonl>
+<new.jsonl>` to compare two saved runs. Local only: nothing goes to
+Braintrust (its score quota is used up) or the database.
+
+**How it works.** The brief code was split so the model side has no
+database: `draftBriefs` and `draftRewrite` (`src/lib/briefs/draft.ts`)
+build the prompt, call the model with the schema, run the code checks and
+the one repair. `writeBriefs` and `rewriteBrief` load the run, call them
+and save. The eval calls the same two functions on frozen fixtures
+(`evals/briefs/fixture-data.json`): 17 products from Loopy, Fishwife,
+Dieux, Allbirds and Fellow with their brand kits, page copy and some
+stored briefs, read once from the database. The model under test answers
+with no fallback, so a model that can't fill the schema is scored as
+failing, not covered by Luna.
+
+**The cases** (29): 18 writes (plain runs, offers with codes and amounts,
+thin product pages, kits and multi-packs, colorways, standing notes and
+avoid lists, a direction, 4–5 briefs with preferred angles) and 11
+rewrites across the three callers: 5 revise, 3 regenerate, 3 fresh, each
+with the product's other briefs. 7 cases are hold-out: reported apart and
+never looked at while changing the prompt, so a change that only fits the
+tuned cases shows up as a gap.
+
+**Scoring.** Code checks first (the eval's own rules, so a lint change
+can't grade itself): the first answer clean before the repair, the final
+set valid, the copy lint, avoid terms, distinct angles and scenes (a
+rewrite against its siblings), and a rewrite keeping its angle unless
+asked. Then four judges (Claude Sonnet 5.5): direction adherence, revise
+locality, product grounding, and creative quality (hook, art direction,
+scene acting out the headline, variety). The pairwise compare shows a
+judge two runs' answers to the same case twice, in both orders, and counts
+a win only when both orders agree.

@@ -173,9 +173,9 @@ export function rewriteAngles(i: { allowed: Angle[]; current: { angle: Angle }; 
 
 const MODE_TASK: Record<RewriteMode, string> = {
   revise:
-    "Revise this one brief to do what the instruction asks, and nothing else. Change only the fields the instruction is about and copy every other field word for word. Keep the angle unless the instruction asks for a different message; then use an angle none of the product's other briefs uses.",
+    "Revise this one brief to do what the instruction asks, and nothing else. Change only the fields the instruction is about and copy every other field word for word. An instruction about the words or the message keeps the scene; change a scene detail only where it would contradict the new copy. Keep the angle unless the instruction asks for a different message; then use an angle none of the product's other briefs uses.",
   regenerate:
-    "The ad was drawn from this brief and the marketer wants a new picture. Write a new visual concept that follows the feedback: a new scene (shot, light, setting) for the same message. Keep the headline, CTA and angle word for word unless the feedback is about the words or asks for a different message.",
+    "The ad was drawn from this brief and the marketer wants a new picture. Rewrite the scene to fix what the feedback is about. Keep the setting, palette and light where the feedback doesn't touch them and they still fit; change them only if the feedback asks for a new look or a different picture. Keep the headline, CTA and angle word for word unless the feedback is about the words or asks for a different message.",
   fresh:
     "Write a new execution of this brief's angle: a new headline, CTA and scene that sell the same angle another way. Don't reuse the current headline; make the scene clearly unlike the current one and the other briefs' scenes.",
 };

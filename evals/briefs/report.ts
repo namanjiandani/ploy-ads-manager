@@ -75,7 +75,7 @@ export function briefReport(attempts: BriefAttempt[], row: string[], seconds: nu
     "|---|---|",
     ...CHECKS.map((k) => `| ${k} | ${r(m.checks[k])}${BARS[k] ? ` (bar ${BARS[k]})` : ""} |`),
     "",
-    `Angle mix over ${m.mixTotal} written briefs: ${mixText(m.mix, m.mixTotal) || "none"}.`,
+    `Angle mix over ${m.mixTotal} written briefs: ${mixText(m.mix, m.mixTotal) || "none"}. Used in / sets where allowed: ${m.useWhereAllowed || "none"}.`,
     "",
     "## Cases",
     "",
