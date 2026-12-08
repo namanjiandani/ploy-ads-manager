@@ -32,8 +32,10 @@ export type Attempt = {
   } | null;
   /** Picks as the model gave them, with whether the id names a candidate. */
   picks: { id: string; reason: string; valid: boolean }[];
-  /** Items the quote check dropped: proof points and sample lines. */
-  dropped: { kind: "proof_point" | "sample_line"; text: string; quote: string }[];
+  /** How many products the model could pick from (ranked candidates). */
+  candidates: number;
+  /** Proof points and sample lines the app removed: by the quote check, or past the 5 proof point cap. */
+  dropped: { kind: "proof_point" | "sample_line"; text: string; quote: string; why: "quote" | "cap" }[];
 };
 
 /** The merchant texts quotes are checked against (store description, homepage), normalized. */
@@ -60,14 +62,15 @@ export async function runStore(store: string, model: string): Promise<Attempt> {
   const ms = Date.now() - t0;
   const base = { store, model, ms, look: look.scraped };
   if (!voice.ok) {
-    return { ...base, answeredBy: null, costUsd: null, usage: null, error: voice.error, raw: null, kit: null, picks: [], dropped: [] };
+    return { ...base, answeredBy: null, costUsd: null, usage: null, error: voice.error, raw: null, kit: null, picks: [], candidates: 0, dropped: [] };
   }
   const { output, inferred } = voice;
   const keptQuotes = new Set((inferred.proof_points ?? []).map((p) => p.source_quote));
   const keptLines = new Set(inferred.voice?.sample_lines ?? []);
+  const why = (quote: string): "quote" | "cap" => (appKeeps(quote, f) ? "cap" : "quote");
   const dropped: Attempt["dropped"] = [
-    ...output.proof_points.filter((p) => !keptQuotes.has(p.source_quote)).map((p) => ({ kind: "proof_point" as const, text: p.text, quote: p.source_quote })),
-    ...output.voice.sample_lines.filter((l) => !keptLines.has(l)).map((l) => ({ kind: "sample_line" as const, text: l, quote: l })),
+    ...output.proof_points.filter((p) => !keptQuotes.has(p.source_quote)).map((p) => ({ kind: "proof_point" as const, text: p.text, quote: p.source_quote, why: why(p.source_quote) })),
+    ...output.voice.sample_lines.filter((l) => !keptLines.has(l)).map((l) => ({ kind: "sample_line" as const, text: l, quote: l, why: why(l) })),
   ];
   return {
     ...base,
@@ -87,6 +90,7 @@ export async function runStore(store: string, model: string): Promise<Attempt> {
       cites: Object.fromEntries(Object.entries(voice.cites).map(([k, v]) => [k, { quote: v!.quote }])),
     },
     picks: output.suggested_products.map((p) => ({ id: p.id, reason: p.reason, valid: voice.byShortId.has(p.id.trim().toUpperCase()) })),
+    candidates: voice.candidates.length,
     dropped,
   };
 }

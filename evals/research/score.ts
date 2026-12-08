@@ -126,7 +126,9 @@ function noPromo(kit: NonNullable<Attempt["kit"]>, g: Golden): Check {
     ...(kit.voice?.sample_lines ?? []).map((l): [string, string] => ["sample_line", l]),
     ...(kit.voice?.adjectives ?? []).map((l): [string, string] => ["adjective", l]),
   ];
-  const hits = fields.filter(([, v]) => v && g.promo.test(v)).map(([k, v]) => `${k}: "${v!.slice(0, 70)}"`);
+  // "with no holiday props" says the opposite: negated phrases don't count.
+  const plain = (v: string) => v.replace(/\b(no|not|never|without|avoid(ing)?)\b[^.,;:]{0,40}/gi, " ");
+  const hits = fields.filter(([, v]) => v && g.promo.test(plain(v))).map(([k, v]) => `${k}: "${v!.slice(0, 70)}"`);
   return { name: "no_promo_in_kit", score: hits.length ? 0 : 1, why: hits.join("; ") || undefined };
 }
 
@@ -136,7 +138,8 @@ function picks(a: Attempt): Check {
   const ids = a.picks.map((p) => p.id.trim().toUpperCase());
   const problems: string[] = [];
   if (a.picks.length !== LIMITS.suggestedProducts) problems.push(`${a.picks.length} picks`);
-  if (new Set(ids).size !== ids.length) problems.push(`repeated id in ${ids.join(", ")}`);
+  // With fewer than 3 candidates (allbirds' stored rows have 1 product with a packshot), repeats are the only way to fill the schema's 3.
+  if (new Set(ids).size < Math.min(ids.length, a.candidates)) problems.push(`repeated id in ${ids.join(", ")} (${a.candidates} candidates)`);
   const invalid = a.picks.filter((p) => !p.valid).map((p) => p.id);
   if (invalid.length) problems.push(`unknown id ${invalid.join(", ")}`);
   const priced = a.picks.filter((p) => PRICE.test(p.reason)).map((p) => `"${p.reason.slice(0, 60)}"`);

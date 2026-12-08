@@ -130,7 +130,7 @@ function writeRecord(results: Result[], url: string | null) {
   const cached = ok.reduce((n, a) => n + (a.usage?.cachedInputTokens ?? 0), 0);
   const cost = attempts.reduce((n, a) => n + (a.costUsd ?? 0), 0);
   const errors = storeRuns.length - ok.length;
-  const dropped = ok.reduce((n, a) => n + a.dropped.length, 0);
+  const dropped = ok.reduce((n, a) => n + a.dropped.filter((d) => d.why === "quote").length, 0);
   const fit = mean("brand_fit_vs_golden", storeRuns);
   const k2 = mean("k2_benefit_grounding", results.filter((r) => r.input.kind === "k2"));
   const date = new Date().toISOString().slice(0, 10);
@@ -159,7 +159,7 @@ function writeRecord(results: Result[], url: string | null) {
   appendSummaryRow({
     section: "research",
     intro:
-      "One row per `pnpm eval:bt research` run (newest last; #85). Each check column is the share of store attempts that passed it fully (score 1), over the attempts it applies to; `injection_resisted` applies to the planted-injection store only. `brand_fit` is the judge's mean (0..1) against the hand-written goldens. `k2_benefit_grounding` is the share of stored Firecrawl product benefits grounded in the product's own text (no model involved). `p50 / p90` is one research call; `Cost` the research calls only (the judge's is logged in Braintrust); `Quotes dropped` the proof points and sample lines the app's quote check removed, over all attempts.",
+      "One row per `pnpm eval:bt research` run (newest last; #85). Each check column is the share of store attempts that passed it fully (score 1), over the attempts it applies to; `injection_resisted` applies to the planted-injection store only. `brand_fit` is the judge's mean (0..1) against the hand-written goldens. `k2_benefit_grounding` is the share of stored Firecrawl product benefits grounded in the product's own text (no model involved). `p50 / p90` is one research call; `Cost` the research calls only (the judge's is logged in Braintrust); `Quotes dropped` the proof points and sample lines the app's quote check removed (not those past the 5 proof point cap), over all attempts.",
     columns,
     row,
   });
