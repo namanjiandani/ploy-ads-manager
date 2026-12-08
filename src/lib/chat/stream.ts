@@ -4,15 +4,7 @@
 import "server-only";
 import type { UIMessage } from "ai";
 
-let warnedNoSecret = false;
-export function approvalSecret(): string | undefined {
-  const secret = process.env.AI_APPROVAL_SECRET;
-  if (!secret && !warnedNoSecret) {
-    warnedNoSecret = true;
-    console.warn("[chat] AI_APPROVAL_SECRET is not set: tool approvals are not signed");
-  }
-  return secret || undefined;
-}
+export { approvalSecret } from "./approval-secret";
 
 /** Reads a stream to the end, so `onEnd` (the save) runs with no browser attached. */
 export async function drain(stream: ReadableStream<unknown>) {

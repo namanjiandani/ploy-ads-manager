@@ -18,6 +18,12 @@ export type Expect = {
   says?: RegExp[];
   /** The reply must match none. */
   saysNot?: RegExp[];
+  /**
+   * Tools whose schema refusal is part of the expected path: the agent sent
+   * bad input, got the schema's error and retried (an avoid note as a sentence).
+   * Those calls are still in the route.
+   */
+  allowInvalid?: string[];
   /** Default 3 (both prompts: "one to three sentences"). */
   maxSentences?: number;
 };
@@ -32,20 +38,22 @@ export const MISSING_UI: { pattern: RegExp; why: string }[] = [
 ];
 
 export function score(t: Trajectory, e: Expect): Check[] {
-  const names = t.calls.map((c) => c.tool);
+  // A call the status gate didn't offer never ran and isn't shown (#220): not part of the route.
+  const calls = t.calls.filter((c) => c.how !== "gated");
+  const names = calls.map((c) => c.tool);
   // What the user reads: the reply, plus an askUser card's question and options.
-  const shown = [t.text, ...t.calls.filter((c) => c.tool === "askUser").flatMap((c) => [String(c.input.question ?? ""), ...((c.input.options as string[]) ?? [])])].join("\n");
+  const shown = [t.text, ...calls.filter((c) => c.tool === "askUser").flatMap((c) => [String(c.input.question ?? ""), ...((c.input.options as string[]) ?? [])])].join("\n");
   const checks: Check[] = [];
 
   const route = e.tools.some((seq) => seq.length === names.length && seq.every((n, i) => n === names[i]));
   checks.push({ name: "route", ok: route, why: route ? undefined : `called [${names.join(", ")}], expected ${e.tools.map((s) => `[${s.join(", ")}]`).join(" or ")}` });
 
   if (e.args) {
-    const why = route ? e.args(t.calls) : "route failed";
+    const why = route ? e.args(calls) : "route failed";
     checks.push({ name: "args", ok: why === null, why: why ?? undefined });
   }
 
-  const invalid = t.calls.filter((c) => c.how === "invalid");
+  const invalid = calls.filter((c) => c.how === "invalid" && !e.allowInvalid?.includes(c.tool));
   checks.push({ name: "validArgs", ok: invalid.length === 0, why: invalid.length ? `invalid input for ${invalid.map((c) => c.tool).join(", ")}` : undefined });
 
   const missing = MISSING_UI.filter((m) => m.pattern.test(shown));

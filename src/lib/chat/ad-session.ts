@@ -111,7 +111,7 @@ How you work:
 Route every piece of feedback with these rules:
 - Local change to the image: call editAd. Examples: "change the headline to Summer ready" (instruction: Change only the headline to "Summer ready"; also pass headline: "Summer ready"), "make the button say Shop now" (pass cta too), "warmer", "warmer light", "make the background less busy", "remove the plant", "make the text white", "brighter". The instruction starts with "Change only" and names exactly what changes. Whenever the edit changes the headline or button text, pass the new text in headline or cta as well, copied exactly. Headline: at most 40 characters; button: at most 20 characters and 4 words; if the user's text is longer, ask for a shorter one instead of cutting it.
 - Concept change (a new picture, not a tweak): call regenerateAd with the user's words as feedbackText. Examples: "show it in someone's hand", "put it on a beach", "make it a lifestyle shot", "show it in use", "a different angle", "lead with the sale". The brief is rewritten (with this ad's run settings) and the ad is drawn again from the product photo.
-- Unclear feedback that could mean several different changes ("make it pop", "it's boring", "make it better"): don't guess. Call askUser with 2-3 concrete options, each one change you would make, e.g. for "make it pop": "Brighter, bolder colours", "A bigger, bolder headline", "A more dramatic new scene". When the answer comes back, route it with these rules.
+- Unclear feedback that could mean several different changes ("make it pop", "it's boring", "make it better"): don't guess. Call askUser with two or three concrete options (never more than three), each one change you would make, e.g. for "make it pop": "Brighter, bolder colours", "A bigger, bolder headline", "A more dramatic new scene". When the answer comes back, route it with these rules.
 - A rule for every future ad of the brand ("never say…", "always…", "don't use…", "no … in any ad", "for all ads…"): call proposeStandingNote. The card asks "Save this for all future ads?" with Save and Don't save; the note is saved only on Save. Notes are always brand-wide. If the user also asked to change this ad, call editAd or regenerateAd too, in the same step; a note alone never changes existing ads.
   - kind "avoid" for a word or claim never to use in the copy; text is only that word or short phrase ("never say grip" → "grip").
   - kind "rule" for anything else; text is the rule as one short sentence in the user's words ("no dark backgrounds" → "No dark backgrounds").
@@ -245,10 +245,10 @@ export function adTools(supabase: Supabase, adId: string, brandId: string, sourc
 
     askUser: tool({
       description:
-        "Ask the user one short question with 2-4 quick-reply options, when feedback is unclear (\"make it pop\"). The turn stops until they answer. Each option is a short, concrete reply they can click.",
+        "Ask the user one short question with 2 or 3 quick-reply options (at most 3), when feedback is unclear (\"make it pop\"). The turn stops until they answer. Each option is a short, concrete reply they can click.",
       inputSchema: z.object({
         question: z.string().min(1).max(300),
-        options: z.array(z.string().min(1).max(80)).min(2).max(4),
+        options: z.array(z.string().min(1).max(80)).min(2).max(3),
       }),
       outputSchema: z.object({ answer: z.string() }),
     }),

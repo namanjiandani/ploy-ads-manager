@@ -5,6 +5,7 @@ import "server-only";
 import { loadBriefContext } from "@/lib/briefs/write";
 import { checkBriefFields } from "@/lib/briefs/rules";
 import { EDIT_REFUSALS, startEdit, type EditResult } from "@/lib/jobs/edit";
+import { quotedTextProblem } from "./edit-text";
 import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -13,7 +14,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
  * `editAd` (spec §4.2): E7's edit job on the model that made the current
  * version. A new headline or CTA is checked like a field edit (length, CTA
  * words, avoid list) and goes into the edit's brief, so the text check
- * expects the new words.
+ * expects the new words. An instruction that quotes new text without the
+ * matching arg is refused (#89, `quotedTextProblem`), or the edit would undo itself.
  */
 export async function editAdForAgent(
   supabase: Supabase,
@@ -26,6 +28,8 @@ export async function editAdForAgent(
     .eq("id", input.adId)
     .maybeSingle();
   if (!ad?.run_id || ad.brand_id !== brandId || !ad.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
+  const mismatch = quotedTextProblem(input, ad.briefs);
+  if (mismatch) return { ok: false, error: mismatch };
 
   const patch: { headline?: string; cta?: string } = {};
   if (input.headline?.trim()) patch.headline = input.headline.trim();

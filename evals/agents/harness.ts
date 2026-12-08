@@ -12,10 +12,10 @@
 // Left out on purpose: `sessionTurn`'s `stepTelemetry` (it writes `ai_calls`
 // rows to the hosted database) and the Gateway fallback model (a fallback
 // answer would be scored as the model under test).
-import { convertToModelMessages, generateText, isStepCount, type ToolSet, type UIMessage } from "ai";
+import { NoSuchToolError, convertToModelMessages, generateText, isStepCount, type ToolSet, type UIMessage } from "ai";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, type AdState } from "@/lib/chat/ad-session";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, runInstructions, runTools, type RunState } from "@/lib/chat/run-session";
-import { adGate, isGenerateDenial, runGate, turnCalls, type Gate, type TurnCall } from "@/lib/chat/gating";
+import { adGate, isGenerateDenial, repairToolCall, runGate, turnCalls, withSteer, type Gate, type TurnCall } from "@/lib/chat/gating";
 import { closeWaitingCalls } from "@/lib/chat/stream";
 import type { NoteRow } from "@/lib/notes/notes";
 import { REVISED } from "./fixtures";
@@ -25,8 +25,12 @@ export type Call = {
   step: number;
   tool: string;
   input: Record<string, unknown>;
-  /** executed: the stub ran. approval: the turn paused on the user's approval. client: `askUser`. invalid: input failed the schema. */
-  how: "executed" | "approval" | "client" | "invalid";
+  /**
+   * executed: the stub ran. approval: the turn paused on the user's approval. client: `askUser`.
+   * invalid: input failed the schema. gated: a tool the status gate didn't offer in that step
+   * (activeTools); the SDK refuses it, nothing runs, the UI shows nothing (#220).
+   */
+  how: "executed" | "approval" | "client" | "invalid" | "gated";
 };
 
 export type Trajectory = {
@@ -87,7 +91,8 @@ export async function runTurn(input: SessionInput, model: string): Promise<Traje
     tools,
     stopWhen: isStepCount(12),
     toolApproval: approvals,
-    prepareStep: ({ steps }) => gateFor(input, turnCalls(steps)),
+    repairToolCall,
+    prepareStep: ({ steps }) => withSteer(gateFor(input, turnCalls(steps)), instructions),
     maxRetries: 3,
   });
   const ms = Date.now() - started;
@@ -97,7 +102,9 @@ export async function runTurn(input: SessionInput, model: string): Promise<Traje
       step: i,
       tool: c.toolName,
       input: (c.input ?? {}) as Record<string, unknown>,
-      how: (("invalid" in c && c.invalid) ? "invalid" : executed.has(c.toolCallId) ? "executed" : c.toolName in approvals ? "approval" : "client") as Call["how"],
+      how: (("invalid" in c && c.invalid)
+        ? NoSuchToolError.isInstance((c as { error?: unknown }).error) ? "gated" : "invalid"
+        : executed.has(c.toolCallId) ? "executed" : c.toolName in approvals ? "approval" : "client") as Call["how"],
     })),
   );
 

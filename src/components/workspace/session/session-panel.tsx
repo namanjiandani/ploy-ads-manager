@@ -200,7 +200,9 @@ function Part({ part, active, session }: { part: AnyPart; active: boolean; sessi
       if (part.state === "approval-requested") return <Line icon={<SparklesIcon />}>Waiting for you: check the briefs, then Generate.</Line>;
       if (part.state === "approval-responded") return <Line busy>{part.approval?.approved ? "Starting the ads…" : "Cancelling…"}</Line>;
       if (part.state === "output-denied") return <Line icon={<XIcon />}>Cancelled. Nothing was drawn.</Line>;
-      if (failed) return <Line bad>Starting the ads failed.</Line>;
+      // generateAds catches its own failures (out.error below), so an error part is a call the
+      // status gate didn't offer in that step: nothing ran, and the forced call follows (#220).
+      if (failed) return null;
       if (!out) return <Line busy>Starting the ads…</Line>;
       if (out.error) return <Line bad>{String(out.error)}</Line>;
       const n = (out.adIds as string[] | undefined)?.length ?? 0;
@@ -251,7 +253,10 @@ function ApprovalCard({ tool, part, active, session }: { tool: "proposeStandingN
     );
   }
   if (out && !out.ok) return <Line bad>{String(out.error)}</Line>;
-  if (part.state === "output-error") return <Line bad>Saving failed.</Line>;
+  // Both tools catch their own failures (ok false above), so an error part is
+  // input the SDK refused (a schema error, or a tool the status gate didn't
+  // offer in that step). Nothing ran and the agent retries: show nothing (#220).
+  if (part.state === "output-error") return null;
   if (part.state === "output-denied" || (part.state === "approval-responded" && !part.approval?.approved)) {
     return <Line icon={<XIcon />}>Not saved: {label}</Line>;
   }

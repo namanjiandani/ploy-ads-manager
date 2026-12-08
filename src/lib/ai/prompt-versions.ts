@@ -20,9 +20,9 @@ export const PROMPT_VERSIONS = {
   /** src/lib/jobs/prompt.ts editPrompt */
   image_edit: "image_edit@1",
   /** src/lib/chat/run-session.ts instructions, state and tools */
-  run_agent: "run_agent@1",
+  run_agent: "run_agent@2",
   /** src/lib/chat/ad-session.ts instructions, state and tools */
-  ad_agent: "ad_agent@1",
+  ad_agent: "ad_agent@2",
 } as const;
 
 export type Skill = keyof typeof PROMPT_VERSIONS;
