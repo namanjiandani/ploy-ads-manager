@@ -12,6 +12,7 @@ import { ARTIFACT_RULE_MAX_CHARS, ARTIFACT_RULES_MAX } from "@/lib/artifacts/sch
 import { ANGLES, ANGLE_LABELS, type Angle } from "@/lib/briefs/rules";
 import { LIMITS } from "@/lib/limits";
 import { GOAL_PRESET_INFO, GOAL_PRESETS, isPresetGoal, type GoalPreset } from "@/lib/setup/goal-presets";
+import { tabFillsPlaceholder } from "@/lib/placeholder-fill";
 import { cn } from "@/lib/utils";
 
 /** The editable form of the settings: plain strings, cleaned by the schema on save. */
@@ -121,7 +122,14 @@ export function GoalField({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <Input id={id} value={draft.goal} maxLength={300} placeholder="Optional, e.g. holiday gifting" onChange={(e) => onChange({ goal: e.currentTarget.value })} />
+      <Input
+        id={id}
+        value={draft.goal}
+        maxLength={300}
+        placeholder="Optional, e.g. holiday gifting"
+        onChange={(e) => onChange({ goal: e.currentTarget.value })}
+        onKeyDown={tabFillsPlaceholder((goal) => onChange({ goal }))}
+      />
     </div>
   );
 }
@@ -151,6 +159,7 @@ export function OfferFields({
           maxLength={300}
           placeholder="e.g. 20% off everything"
           onChange={(e) => onChange({ ...offer, text: e.currentTarget.value })}
+          onKeyDown={tabFillsPlaceholder((text) => onChange({ ...offer, text }))}
         />
         <Input
           aria-label="Offer code"
