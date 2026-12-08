@@ -192,13 +192,13 @@ All of the brand's products, one card per product, never per variant.
   would match everything or nothing [R9 D2].
 - **Suggested to start**: the 3 research picks (`brand_kits.sources
   .suggested_products`), each with packshot, title, one-line reason and
-  **Create ad**. Open when the brand has no ads; collapsed to one line after.
+  **Create ad**. Open by default; the user can collapse it to one line.
 - **Grid**: products with ads first (newest activity first), then the rest in
   catalog order. Pages of 60 with **Show more**. Every product read uses
   `.range()` paging. Each card shows:
   - packshot, title, price with compare-at struck, and one badge
     (Bestseller, New, On sale)
-  - its **status line**, from runs and ads: "2 approved · 1 to review",
+  - its **status line**, from runs and ads: "2 approved ads · 1 to review",
     "3 drawing…", "Writing briefs…", "Briefs waiting for you", or a muted
     "No ads yet"
   - a checkbox (top left) for multi-select
@@ -234,7 +234,7 @@ composer and the brief review) happens in the run view (§1.5a), so this page
 never stacks a draft on top of its ads.
 
 **Header**: ← Products (keeps search and filters), packshot, title, price,
-"View in store ↗", "2 approved · 1 to review", **Download approved (n)**
+"View in store ↗", "2 approved ads · 1 to review", **Download approved (n)**
 (disabled at 0) and **Create ad** (always shown; opens the composer in the
 run view, §1.5a).
 
@@ -443,7 +443,7 @@ sheet on phones. Opens from any card (`?ad=<id>`).
 
 | Case | Behaviour |
 |---|---|
-| A job is running on this ad | Edit, Restore and Approve are disabled, with "Updating…". The session still takes messages; the agent's edit tools refuse until the job ends |
+| A job is running on this ad | Edit, Restore and Approve are disabled, with "Updating…". The session's input and quick prompts are disabled ("Wait for the ad to finish drawing") until the job ends; the agent's edit tools also refuse |
 | OCR warning | Banner explaining it, e.g. "The headline may sit under Instagram's top bar", with **Fix text placement**. That runs an edit asking to move the text into the band |
 | Edit failed | The current image stays. Error strip with Retry |
 

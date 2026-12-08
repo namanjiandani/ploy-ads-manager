@@ -77,7 +77,7 @@ export function productActivity(ads: BrandAd[], runs: BrandRun[]): Map<string, P
     const approved = live.filter((a) => a.approved_version_id).length;
     const toReview = live.filter((a) => isToReview(a) && a.status !== "queued" && a.status !== "generating").length;
     if (!live.length && !writing && !waiting) continue;
-    const counts = [approved && `${approved} approved`, toReview && `${toReview} to review`].filter(Boolean).join(" · ");
+    const counts = [approved && `${approved} approved ad${approved === 1 ? "" : "s"}`, toReview && `${toReview} to review`].filter(Boolean).join(" · ");
     const line = writing ? "Writing briefs…" : waiting ? "Briefs waiting for you" : drawing ? `${drawing} drawing…` : counts || "No ads yet";
     const times = [...list.map((a) => a.status_changed_at ?? a.created_at), ...rs.map((r) => r.created_at)];
     out.set(productId, {
