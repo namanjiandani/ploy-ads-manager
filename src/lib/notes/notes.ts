@@ -10,6 +10,7 @@ import { z } from "zod";
 import type { KitVoice } from "@/lib/brand-kit";
 import type { Json } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
+import { avoidTextProblem } from "./note-text";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -22,9 +23,14 @@ export const noteInputSchema = z.object({
     .trim()
     .min(1)
     .max(200)
-    .describe('For kind "avoid": only the word or short phrase to avoid, e.g. "grip". For kind "rule": the rule as one short sentence, e.g. "No dark backgrounds".'),
+    .describe('For kind "avoid": only the word or short phrase to avoid (at most 4 words, not a sentence), e.g. "grip". For kind "rule": the rule as one short sentence, e.g. "No dark backgrounds".'),
   kind: z.enum(NOTE_KINDS).describe('"avoid": a word or claim never to use in ad copy. "rule": a style or content rule for every brief and image.'),
-});
+})
+  // A sentence as an avoid term never matches copy: refused before the card shows, so the agent retries.
+  .superRefine((note, ctx) => {
+    const problem = note.kind === "avoid" ? avoidTextProblem(note.text) : null;
+    if (problem) ctx.addIssue({ code: "custom", path: ["text"], message: problem });
+  });
 export type NoteInput = z.infer<typeof noteInputSchema>;
 
 /** Where the note came from: the user's message, and the session's ad if any. */

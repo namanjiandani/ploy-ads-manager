@@ -11,8 +11,8 @@ pnpm eval agents --model chat=anthropic/claude-sonnet-5.5
 ```
 
 Needs `AI_GATEWAY_API_KEY` in `.env.local`. No database: the suite never
-touches Supabase. A full `agents` run is 79 cases × 3 = 237 turns, about a
-minute and about $0.05 on Haiku. `EVAL_MODEL=<id>` does the same as
+touches Supabase. A full `agents` run is 114 cases × 3 = 342 turns, about
+90 seconds and about $0.08 on Haiku. `EVAL_MODEL=<id>` does the same as
 `--model`.
 
 ### Braintrust (#218)
@@ -77,20 +77,26 @@ a hash of each session's ROLE prompt.
 2. Tools from the real `runTools` / `adTools`, built with no Supabase client,
    then each `execute` swapped for a stub that records the call and returns
    the case's canned output (or the tool's normal success shape). Schemas,
-   descriptions and `askUser` (a client tool) are untouched.
+   descriptions and `askUser` (a client tool) are untouched. The ad
+   session's default `editAd` stub applies the real quoted-text guard
+   (`quotedTextProblem`, #89), so a call that quotes a new headline without
+   `headline` is refused as in the app.
 3. The case's history (UIMessages, as `chat_messages` stores them) goes
    through `closeWaitingCalls` and `convertToModelMessages`, like a real turn.
 4. `generateText` with `MODELS.chat` (or `--model`), `isStepCount(12)` and
    the session's `toolApproval`. As in the app, a tool that needs the user's
    approval or `askUser` ends the turn.
 5. The same status gate as the app (`prepareStep` with `runGate` / `adGate`
-   from `src/lib/chat/gating.ts`, #193). The fixture's status stands in for
-   the database and moves as the real tools move it: a brief write takes a
-   `briefing` run to `review`, a started edit or regenerate makes the ad
-   `generating`.
+   from `src/lib/chat/gating.ts`, #193), with the gate's `steer` line
+   (`withSteer`, #220) and the same `repairToolCall` (#203). The fixture's
+   status stands in for the database and moves as the real tools move it: a
+   brief write takes a `briefing` run to `review`, a started edit or
+   regenerate makes the ad `generating`.
 
 The trajectory is every tool call in order (executed, paused on approval,
-client tool, or invalid input) plus the reply text.
+client tool, invalid input, or `gated`: a tool the gate didn't offer in that
+step, which the SDK refuses and the chat doesn't show) plus the reply text.
+Scoring leaves `gated` calls out of the route and `validArgs`.
 
 If `sessionTurn` gains an option that changes what the model sees or can
 call (for example #193's `prepareStep`), add it to `runTurn` too, or the
@@ -99,7 +105,9 @@ eval stops measuring the app.
 ## Scoring
 
 Every case runs the global checks:
-- **validArgs**: no tool input failed its schema.
+- **validArgs**: no tool input failed its schema (a case can allow one tool
+  to fail and retry with `allowInvalid`, e.g. an avoid note sent as a
+  sentence).
 - **noMissingUi**: the reply (and any `askUser` question) doesn't point at UI
   that doesn't exist. The list is `MISSING_UI` in `score.ts`; today it's the
   Cancel button the brief cards lost in the studio UX pass.
@@ -133,6 +141,10 @@ ad("edit.logo-smaller", "edit", "Local change: editAd, no text args.",
 - `id` is stable: reports are compared by it, so don't rename a case.
 - Mark `table: true` for a spec §2.2 routing row and `refusal: true` when
   the agent must refuse or pass a refusal on.
+- Cases with ids `run.stored.*` / `ad.stored.*` come from stored traffic
+  (#202): the user messages in `chat_messages`, read once with the secret
+  key (read-only), without "Write the briefs." duplicates or personal data,
+  with angle names mapped to the fixture's briefs.
 - For a tool's failure, give `outputs: { editAd: { ok: false, error: "…" } }`.
 - For a later turn, build the history with `fixtures.ts` (`firstTurn()`,
   `toolAnswered(...)`, `askAnswered(...)`).

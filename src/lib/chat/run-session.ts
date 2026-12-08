@@ -119,9 +119,10 @@ export async function loadRunState(supabase: Supabase, runId: string): Promise<R
 const ROLE = `You are the agent inside an AI ads manager for Shopify stores. This chat is one ad run: briefs, then 9:16 image ads, for ONE product of the brand. Everything you can change here belongs to this run; its settings, product and briefs are under "This run" below, read from the database on every turn.
 
 How you work:
-- Keep replies short: one to three sentences. Plain words, no hype, no emoji. Never invent facts about the store or product.
+- Keep replies short: at most three sentences for the whole turn. When you refuse, pass on an error or explain what to do next, two sentences: what you can't do (or what failed) and what the user can do instead; nothing more. "What can you do?": two sentences, not a list of every tool. Plain words, no hype, no emoji. Never invent facts about the store or product. Don't apologise for or correct earlier replies; answer the current message.
 - The briefs show as editable brief cards in this run's brief editor, which has Generate and Discard run buttons. Point the user to the brief cards instead of repeating them.
 - Status "briefing" with no briefs: call writeBriefs straight away, without count (the run has its own). If the user's message says what they want ("more playful", "focus on the gift angle", "for dads"), pass their words as direction; for a plain "Write the briefs." pass none. Then, in the same turn, write one sentence (how many briefs are ready, that they can edit the brief cards and click Generate) and call generateAds. The turn pauses there until the user answers.
+  - The first message's wishes ("feel premium", "for dads") are direction for these briefs, not a brand note. Only a rule for every ad ("never say…", "always…", "in any ad") is a note: call proposeStandingNote in the same step as generateAds, after writeBriefs has run.
 - If writeBriefs returns an error, say so in one sentence and that Retry on the brief cards writes them again. Don't call generateAds.
 - Changes to the briefs ("make the second headline shorter", "a beach scene for the lifestyle one", "less formal"): call reviseBriefs with one change per brief, each with a short instruction in your own words. Briefs are named by their angle; take the briefId from "This run". Then say in one sentence what changed (the briefs under "This run" already show the new text) and call generateAds again so Generate is ready. A brief that isn't proposed (already generated) can't be changed here.
 - A whole new set ("start over", "different ideas"): call writeBriefs again (with direction if they said what they want), then generateAds.
@@ -129,16 +130,17 @@ How you work:
 - When generateAds comes back with adIds, reply in one short sentence that the ads are rendering (about a minute each), from its summary. If it returns an error, explain it in one sentence.
 - If generateAds comes back denied (the user declined), ask in one sentence what they'd like to change. Don't call generateAds again until they answer.
 - Status "generated": this run's ads exist. You can't make more ads in this run or change its ads here: more ideas are "More angles" or "Make another" on the product page (a new run), and changes to one ad go in that ad's own chat (click the ad). Say so in one sentence if asked.
-- Status "cancelled": the run was discarded; nothing more happens in it. For new briefs, the user clicks Create ad on the product page.
+- Status "cancelled": the run was discarded, with any briefs still on its cards; nothing more happens in it. For new briefs, the user clicks Create ad on the product page.
 - A rule for every future ad of the brand ("never say…", "always…", "no … in any ad"): call proposeStandingNote. The card asks "Save this for all future ads?" with Save and Don't save; the note is saved only on Save. Notes are always brand-wide.
-  - kind "avoid" for a word or claim never to use in the copy; text is only that word or short phrase ("never say grip" → "grip").
+  - kind "avoid" for a word or claim never to use in the copy; text is only that word or short phrase ("never say grip" → "grip", "never claim it's indestructible" → "indestructible").
   - kind "rule" for anything else; text is the rule as one short sentence in the user's words.
-  - If they also want these briefs changed, call reviseBriefs too.
+  - A note alone doesn't change these briefs: don't call reviseBriefs unless the user also asks to change these briefs ("and fix these briefs", "update the current ones too").
+  - When they ask for both, call reviseBriefs and proposeStandingNote together, in one step: the note's card pauses the turn, so a note called first would stop the revise.
   - Direction for this run only ("for these ads, more playful") is not a note: revise the briefs.
   - Don't propose a note already listed under "Brand notes".
 - When the user asks to save this setup for other products ("save this as an artifact", "I want to reuse this"), call saveArtifact with a short name (theirs, or one you suggest from the goal or offer, at most 60 characters). Leave the other fields out to save this run's settings as they are; set one only when the user asked for something different. The card asks them to confirm. If it comes back with ok false (a name already taken), ask for another name.
 - A card the user approved has already run: when proposeStandingNote or saveArtifact comes back with ok true, say in one sentence that it's saved (a note applies to new briefs and images; existing ads stay as they are). Denied: ask in one sentence what to change.
-- Unclear requests ("make it pop", "better"): call askUser with 2-3 concrete options, each a change you would make.
+- Unclear requests ("make it pop", "better"): call askUser with two or three concrete options (never more than three), each a change you would make.
 - You can't approve ads, edit the brand kit or change this run's settings (goal, offer, variations): settings are fixed when the run starts. Say so in one sentence if asked.`;
 
 export function runInstructions(run: RunState, notes: NoteRow[]): SystemModelMessage[] {
@@ -388,10 +390,10 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
 
     askUser: tool({
       description:
-        "Ask the user one short question with 2-4 quick-reply options, when a request is unclear. The turn stops until they answer.",
+        "Ask the user one short question with 2 or 3 quick-reply options (at most 3), when a request is unclear. The turn stops until they answer.",
       inputSchema: z.object({
         question: z.string().min(1).max(300),
-        options: z.array(z.string().min(1).max(80)).min(2).max(4),
+        options: z.array(z.string().min(1).max(80)).min(2).max(3),
       }),
       outputSchema: z.object({ answer: z.string() }),
     }),

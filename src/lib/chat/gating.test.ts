@@ -1,17 +1,17 @@
 // Unit tests for status-gated tools (#193). Run with `pnpm test`.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { adGate, isGenerateDenial, runGate, turnCalls, type RunGateState, type TurnCall } from "./gating.ts";
+import { NOTE_AFTER_WRITE, adGate, isGenerateDenial, repairToolCall, runGate, turnCalls, type RunGateState, type TurnCall } from "./gating.ts";
 
 const run = (status: RunGateState["status"], proposedBriefs = 0): RunGateState => ({ status, proposedBriefs });
 const fresh = { calls: [] as TurnCall[], generateDenied: false };
-const generateNext = { activeTools: ["generateAds", "proposeStandingNote"], toolChoice: "required" };
+const generateNext = { activeTools: ["generateAds", "proposeStandingNote"], toolChoice: { type: "tool", toolName: "generateAds" } };
 
 describe("runGate", () => {
-  it("forces writeBriefs first in a briefing run, with Generate and a note allowed alongside", () => {
+  it("forces writeBriefs alone first in a briefing run, so no approval pauses the turn before it (#220)", () => {
     assert.deepEqual(runGate(run("briefing"), fresh), {
-      activeTools: ["writeBriefs", "generateAds", "proposeStandingNote"],
-      toolChoice: { type: "tool", toolName: "writeBriefs" },
+      activeTools: ["writeBriefs"],
+      toolChoice: "required",
     });
   });
 
@@ -20,12 +20,22 @@ describe("runGate", () => {
     assert.deepEqual(g, { activeTools: ["askUser"] });
   });
 
-  it("requires generateAds (or a note alongside) after a successful write", () => {
+  it("forces generateAds, with a note allowed alongside, after a successful write", () => {
     const calls = [{ toolName: "writeBriefs", output: { briefIds: ["a"], angles: ["gift"] } }];
     assert.deepEqual(runGate(run("review", 3), { calls, generateDenied: false }), generateNext);
   });
 
-  it("requires generateAds after a revise that rewrote a brief", () => {
+  it("tells the model a note tried in the forced write step didn't run (#220)", () => {
+    const calls = [{ toolName: "writeBriefs", output: { briefIds: ["a"], angles: ["gift"] } }, { toolName: "proposeStandingNote" }];
+    assert.deepEqual(runGate(run("review", 3), { calls, generateDenied: false }), { ...generateNext, toolChoice: { type: "tool", toolName: "proposeStandingNote" }, steer: NOTE_AFTER_WRITE });
+  });
+
+  it("forces generateAds after a write when a hidden generateAds was refused in the write step", () => {
+    const calls = [{ toolName: "writeBriefs", output: { briefIds: ["a"], angles: ["gift"] } }, { toolName: "generateAds" }];
+    assert.deepEqual(runGate(run("review", 3), { calls, generateDenied: false }), generateNext);
+  });
+
+  it("forces generateAds after a revise that rewrote a brief", () => {
     const calls = [{ toolName: "reviseBriefs", output: { revised: [{ briefId: "a" }], refused: [] } }];
     assert.deepEqual(runGate(run("review", 3), { calls, generateDenied: false }), generateNext);
   });
@@ -55,7 +65,7 @@ describe("runGate", () => {
   });
 
   it("doesn't offer generateAds twice in one turn", () => {
-    const calls = [{ toolName: "writeBriefs", output: {} }, { toolName: "generateAds" }];
+    const calls = [{ toolName: "writeBriefs", output: {} }, { toolName: "generateAds", output: { adIds: [] } }];
     const g = runGate(run("review", 2), { calls, generateDenied: false });
     assert.ok(!g.activeTools.includes("generateAds"));
     assert.equal(g.toolChoice, undefined);
@@ -103,5 +113,19 @@ describe("isGenerateDenial", () => {
     assert.equal(isGenerateDenial(msg("output-denied", false)), false);
     assert.equal(isGenerateDenial({ role: "user", parts: [] }), false);
     assert.equal(isGenerateDenial(undefined), false);
+  });
+});
+
+describe("repairToolCall", () => {
+  const call = (toolName: string, input: unknown) => ({ toolCallId: "c1", toolName, input: JSON.stringify(input) });
+
+  it("keeps the first three options of an askUser with four", async () => {
+    const fixed = await repairToolCall({ toolCall: call("askUser", { question: "Which?", options: ["a", "b", "c", "d"] }) });
+    assert.deepEqual(JSON.parse(fixed!.input), { question: "Which?", options: ["a", "b", "c"] });
+  });
+
+  it("leaves other failures alone", async () => {
+    assert.equal(await repairToolCall({ toolCall: call("askUser", { question: "Which?", options: ["a"] }) }), null);
+    assert.equal(await repairToolCall({ toolCall: call("editAd", { instruction: "x" }) }), null);
   });
 });

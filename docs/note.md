@@ -6,7 +6,7 @@
 Brand research, brief writing and chat are different jobs, so each uses a different model:
 - **Brand research**: a flagship (Claude Fable). It runs once per brand, and it was best at telling the brand apart from whatever promotion was on the site that day. That matters because every later ad builds on the brand kit.
 - **Briefs**: GPT Astra. It wrote the most varied copy at about 3 cents per product.
-- **Chat**: Claude Haiku. Its first token arrives in under a second, and it handled every tool-use check correctly.
+- **Chat**: Claude Haiku 5.5, with GPT-6 Luna as its fallback. In a bake-off on the agent eval (342 chat turns per model), Haiku passed every turn; Luna passed 98.5% at a similar speed and lower cost. Sonnet 5.5 cost about 17 times as much and scored lower, because it can't be made to call a specific tool, which the app relies on to keep the steps in order. Gemini 3.5 Flash-Lite scored 81%.
 - **Fallback**: a model from a different provider, used when a primary one is rate-limited.
 
 All six models we tested were reliable on structure and tool use, and none invented claims. So we chose on judgment, variety, speed and cost. Each model is a one-line config change, and copy quality will be re-tested against the app's real prompts.

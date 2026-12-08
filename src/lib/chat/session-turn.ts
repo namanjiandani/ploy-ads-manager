@@ -22,7 +22,7 @@ import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
 import { recordClarify } from "./ad-feedback";
 import { loadRunGate } from "./gate-state";
-import { adGate, isGenerateDenial, runGate, turnCalls, type Gate, type TurnCall } from "./gating";
+import { adGate, isGenerateDenial, repairToolCall, runGate, turnCalls, withSteer, type Gate, type TurnCall } from "./gating";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, loadAdState } from "./ad-session";
 import { settleBriefing } from "./run-stale";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, loadRunState, runInstructions, runTools } from "./run-session";
@@ -71,6 +71,8 @@ export async function findOrCreateAdChat(supabase: Supabase, adId: string): Prom
 }
 
 export async function sessionTurn(supabase: Supabase, chatId: string, incoming: unknown): Promise<Response> {
+  // Read first: in production a missing secret fails the turn closed (#88), before anything is saved.
+  const toolApprovalSecret = approvalSecret();
   const session = await loadSession(supabase, chatId);
   if (!session) return Response.json({ error: "Chat not found" }, { status: 404 });
   const [notes, history] = await Promise.all([listStandingNotes(supabase, session.brandId), loadMessages<UIMessage>(supabase, chatId)]);
@@ -150,10 +152,12 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     // and the step a run must take next, follow the run's or ad's status.
     // The state loaded above holds only for the first step of a new user
     // message: an approved call (Generate) runs before step 0 and changes it.
-    prepareStep: ({ steps, stepNumber }) => kind.gate(turnCalls(steps), stepNumber === 0 && newUserTurn, generateDenied),
+    prepareStep: async ({ steps, stepNumber }) => withSteer(await kind.gate(turnCalls(steps), stepNumber === 0 && newUserTurn, generateDenied), kind.instructions),
+    // An askUser with a fourth option keeps the first three (#203).
+    repairToolCall,
     // Pause 2 and the cards (spec §2.1): signed, so a client can't forge an approval [R4 §5].
     toolApproval: kind.approvals,
-    experimental_toolApprovalSecret: approvalSecret(),
+    experimental_toolApprovalSecret: toolApprovalSecret,
     // The chat model's fallback (spec §6.1, #191): the Gateway retries the
     // request on MODELS.textFallback when the primary fails before answering.
     providerOptions: { gateway: { models: [MODELS.textFallback] } },
