@@ -15,6 +15,8 @@ export type BrandRun = {
   status: RunStatus;
   artifact_id: string | null;
   created_at: string;
+  /** Briefs per product the run was set up with: "Check briefs · 3 ads" (spec §1.9). */
+  ideas_count: number;
 };
 
 /** R8 D2: no decision yet (running and failed included). */

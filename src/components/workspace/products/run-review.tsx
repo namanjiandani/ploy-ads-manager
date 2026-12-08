@@ -1,8 +1,8 @@
 "use client";
 
-// A run in review (pause 2, spec §1.5, §2.4): the run's brief editor on the
-// left, its session on the right. Generate and Cancel answer the session's
-// waiting `generateAds` approval.
+// A run in review (pause 2, spec §1.5a, §2.4): the run's brief editor on the
+// left, its session on the right, shown full-page by the run view. Generate
+// and Cancel answer the session's waiting `generateAds` approval.
 import type { UIMessage } from "ai";
 import { BookmarkIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
@@ -12,7 +12,6 @@ import { cancelRunFromEditor, discardRun, generateRunFromEditor } from "@/app/br
 import { loadRunSession } from "@/app/brands/[brandId]/session-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { ARTIFACT_NAME_MAX } from "@/lib/artifacts/schema";
@@ -49,17 +48,15 @@ export function RunReview({
   productId,
   run,
   runInfo,
-  waiting,
-  onSwitch,
+  onAct,
 }: {
   brandId: string;
   productId: string;
   run: BrandRun;
   /** Labels (artifact names) of the product's runs. */
   runInfo: ProductRun[];
-  /** Every run of this product still briefing or in review, newest first. */
-  waiting: BrandRun[];
-  onSwitch: (runId: string) => void;
+  /** Generate or Discard run was clicked here: the run view returns to its back link once the run closes. */
+  onAct: () => void;
 }) {
   const [loaded, setLoaded] = useState<{ chatId: string; messages: UIMessage[] } | null>(null);
   const [missing, setMissing] = useState(false);
@@ -80,7 +77,7 @@ export function RunReview({
 
   return (
     <section aria-label="Run in review" className="space-y-3">
-      <RunHeader run={run} runInfo={runInfo} waiting={waiting} onSwitch={onSwitch} slotRef={setSlot} />
+      <RunHeader run={run} runInfo={runInfo} slotRef={setSlot} />
       {missing ? (
         <p className="text-sm text-destructive">This run&apos;s chat wasn&apos;t found.</p>
       ) : !loaded ? (
@@ -98,6 +95,7 @@ export function RunReview({
           chatId={loaded.chatId}
           initial={loaded.messages}
           actionsSlot={slot}
+          onAct={onAct}
         />
       )}
     </section>
@@ -107,14 +105,10 @@ export function RunReview({
 function RunHeader({
   run,
   runInfo,
-  waiting,
-  onSwitch,
   slotRef,
 }: {
   run: BrandRun;
   runInfo: ProductRun[];
-  waiting: BrandRun[];
-  onSwitch: (runId: string) => void;
   slotRef: (el: HTMLDivElement | null) => void;
 }) {
   const info = runInfo.find((r) => r.id === run.id);
@@ -131,25 +125,7 @@ function RunHeader({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold">{runLabel(info, run.created_at)}</h2>
-        {waiting.length > 1 && (
-          <Select value={run.id} onValueChange={onSwitch}>
-            <SelectTrigger size="sm" className="h-7 text-xs" aria-label="Runs waiting">
-              <SelectValue placeholder={`${waiting.length} runs waiting`}>{waiting.length} runs waiting</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {waiting.map((r) => (
-                <SelectItem key={r.id} value={r.id}>
-                  {runInfo.find((i) => i.id === r.id)?.artifactName ?? "Custom"} ·{" "}
-                  {new Date(r.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                  {r.status === "briefing" ? " · writing" : ""}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      </div>
+      <h2 className="text-sm font-semibold">{runLabel(info, run.created_at)}</h2>
       <div className="flex flex-wrap items-center gap-1">
         <div ref={slotRef} className="contents" />
         {naming === null ? (
@@ -195,6 +171,7 @@ function Loaded({
   chatId,
   initial,
   actionsSlot,
+  onAct,
 }: {
   brandId: string;
   productId: string;
@@ -204,12 +181,14 @@ function Loaded({
   chatId: string;
   initial: UIMessage[];
   actionsSlot: HTMLElement | null;
+  onAct: () => void;
 }) {
   const session = useSession(chatId, { chatId }, initial);
   const [discarding, startDiscard] = useTransition();
   // Discard run (spec §2.4): the run's one way out; the page drops it once it's cancelled.
   const discard = () =>
     startDiscard(async () => {
+      onAct();
       const res = await discardRun(run.id);
       if (!res.ok) toast.error(res.error);
       else toast("Run discarded", { description: "Its briefs were dropped. Nothing was drawn." });
@@ -241,7 +220,7 @@ function Loaded({
     return () => clearInterval(t);
   }, [elsewhere, run.id, setMessages]);
 
-  const pause = useRunPauseTwo(session, run.id);
+  const pause = useRunPauseTwo(session, run.id, onAct);
   const { version, failed, written } = briefsState(session.messages);
   // A run that reached review with no brief write (the turn ended without
   // one, or the stale rule moved it, #191) shows the product with Retry.
@@ -381,7 +360,7 @@ function briefsState(messages: UIMessage[]): { version: number; failed: boolean;
  * call waits at all) a server action does the same work and adds a note to
  * the saved chat, which is read back.
  */
-function useRunPauseTwo(session: Session, runId: string) {
+function useRunPauseTwo(session: Session, runId: string, onApprove: () => void) {
   const pending = pendingOf(session.messages);
   const [status, setStatus] = useState<EditorStatus | null>(null);
   const [answering, setAnswering] = useState(false);
@@ -394,6 +373,7 @@ function useRunPauseTwo(session: Session, runId: string) {
     async (approved: boolean, onlyBriefIds?: string[]) => {
       setAnswering(true);
       setError(null);
+      if (approved) onApprove();
       try {
         if (approved && flushRef.current && !(await flushRef.current())) {
           setError("Some edits didn't save. Edit the field again, then Generate.");
@@ -424,7 +404,7 @@ function useRunPauseTwo(session: Session, runId: string) {
         setAnswering(false);
       }
     },
-    [pending, addToolApprovalResponse, setMessages, runId],
+    [pending, addToolApprovalResponse, setMessages, runId, onApprove],
   );
 
   return {

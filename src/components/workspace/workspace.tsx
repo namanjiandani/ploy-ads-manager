@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
 import type { KitSummary } from "@/lib/kit-summary";
 import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps";
@@ -13,13 +13,18 @@ import { isRunning } from "./ads/ad-card";
 import { AdsTab } from "./ads/ads-tab";
 import { BrandKitPanel } from "./brand-kit-panel";
 import { KitChip } from "./brand-tabs";
+import { draftCount } from "./products/in-progress";
 import { ProductPage } from "./products/product-page";
 import { ProductsTab } from "./products/products-tab";
+import { RunView } from "./products/run-view";
 import { ResearchPanel } from "./research-panel";
 import { KitScreen } from "./setup/kit-screen";
 import { BrandLiveProvider, useBrandLiveState } from "./use-brand-live";
 import { useLiveBrand } from "./use-live-brand";
-import { useWorkspaceUrl, type WorkspaceView } from "./use-workspace-url";
+import { useWorkspaceUrl, type WorkspacePatch, type WorkspaceView } from "./use-workspace-url";
+
+/** Clears everything a screen opened: product, run view, filter, drawer. */
+const CLEAR = { product: null, create: false, run: null, back: null, filter: null, ad: null } satisfies Partial<WorkspacePatch>;
 
 export type WorkspaceBrand = {
   id: string;
@@ -58,18 +63,42 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
     setAdList(list);
     url.go({ ad });
   };
-  const toProduct = (product: string) => url.go({ view: "products", product, create: false, filter: null, ad: null });
+  const { go } = url;
+  const toProduct = (product: string) => go({ ...CLEAR, view: "products", product });
   // Running ads are counted apart: there is nothing to review on them yet.
+  // Drafts (runs in review) aren't ads: their own chip, never "to review" (#211).
   const generating = live.ads?.filter((a) => isToReview(a) && isRunning(a)).length ?? 0;
   const toReview = (live.ads?.filter(isToReview).length ?? 0) - generating;
+  const drafts = draftCount(live.runs);
   const status = brand.research_status;
+
+  // The run view (spec §1.5a): the composer or a run, opened from the
+  // product page (keeps `?product`), the Products grid (`?back=products`,
+  // or a run with no `?product`) or the Ads tab (`?view=ads`).
+  const runTarget = url.run ? { run: url.run } : url.create && url.product ? { create: url.product } : null;
+  const fromProduct = url.view === "products" && !!url.product && url.back !== "products";
+  const backLabel = url.view === "ads" ? "Ads" : fromProduct ? null : "Products";
+  const leaveRun = useCallback(
+    (how: "push" | "replace", filter: WorkspacePatch["filter"] = null) =>
+      go({ create: false, run: null, back: null, ad: null, ...(fromProduct ? { filter } : { product: null }), ...(url.view === "ads" ? { filter } : {}) }, how),
+    [go, fromProduct, url.view],
+  );
+  const onRunStarted = useCallback(
+    (run: string) => go({ run, create: false, back: null, ...(fromProduct ? {} : { product: null }) }, "replace"),
+    [go, fromProduct],
+  );
+  // After Generate: the back link's page with the run's ads drawing in To review.
+  const onRunDone = useCallback(() => leaveRun("replace", "to_review"), [leaveRun]);
+  const onRunGone = useCallback((product: string | null) => go({ ...CLEAR, view: "products", product }, "replace"), [go]);
+  const openRun = (run: string) => go({ run, create: false, back: null, ad: null });
+  const productEmpty = useCallback(() => go({ create: true, back: "products" }, "replace"), [go]);
 
   // Each screen (Pause 1, Products, a product, Ads, Brand kit) opens at the
   // top: the work panel is one scroll container shared by all of them.
   const mainRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
-  }, [approved, url.view, url.product]);
+  }, [approved, url.view, url.product, url.run, url.create]);
 
   const onKitConfirmed = () => {
     // Approved at once; then the saved kit (logo, colours) for the chip.
@@ -94,9 +123,9 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
                 fallbackName={brand.name ?? brand.domain}
                 active={url.view === "kit"}
                 disabled={false}
-                onClick={() => url.go({ view: "kit", product: null, create: false, filter: null, ad: null })}
+                onClick={() => go({ ...CLEAR, view: "kit" })}
               />
-              <HeaderTabs view={url.view} toReview={toReview} generating={generating} onChange={(view) => url.go({ view, product: null, create: false, filter: null, ad: null })} />
+              <HeaderTabs view={url.view} toReview={toReview} generating={generating} drafts={drafts} onChange={(view) => go({ ...CLEAR, view })} />
             </>
           ) : (
             <span className="min-w-0 truncate font-medium">{brand.name ?? brand.domain}</span>
@@ -113,33 +142,54 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
             <KitScreen brandId={brand.id} onConfirmed={onKitConfirmed} />
           )}
           {approved && url.view === "products" && (
-            // Kept mounted under a product page, so ← Products keeps search, filters and selection.
-            <div hidden={!!url.product}>
-              <ProductsTab brandId={brand.id} onOpen={(id) => url.go({ product: id })} onCreate={(id) => url.go({ product: id, create: true })} />
+            // Kept mounted under a product page or run view, so ← Products keeps search, filters and selection.
+            <div hidden={!!url.product || !!runTarget}>
+              <ProductsTab
+                brandId={brand.id}
+                onOpen={(id) => go({ product: id })}
+                onCreate={(id) => go({ product: id, create: true, back: "products" })}
+                onViewAds={() => go({ ...CLEAR, view: "ads" })}
+              />
             </div>
           )}
-          {approved && url.view === "products" && url.product && (
+          {approved && url.view === "products" && url.product && !runTarget && (
             <ProductPage
               key={url.product}
               brandId={brand.id}
               productId={url.product}
-              create={url.create}
               filter={url.filter}
-              onFilter={(filter) => url.go({ filter }, "replace")}
-              onCreate={(create) => url.go({ create }, create ? "push" : "replace")}
-              onBack={() => url.go({ product: null, create: false, filter: null, ad: null })}
+              onFilter={(filter) => go({ filter }, "replace")}
+              onCreate={() => go({ create: true, back: null })}
+              onEmpty={productEmpty}
+              onOpenRun={openRun}
+              onBack={() => go(CLEAR)}
               onOpenAd={openAd}
-              onManage={() => url.go({ view: "kit", product: null, create: false, filter: null, ad: null })}
             />
           )}
           {approved && url.view === "ads" && (
-            <AdsTab
+            // Kept mounted under a run view, so ← Ads keeps the menus and selection.
+            <div hidden={!!runTarget}>
+              <AdsTab
+                brandId={brand.id}
+                filter={url.filter}
+                onFilter={(filter) => go({ filter }, "replace")}
+                onOpenAd={openAd}
+                onCreate={(id) => go({ product: id, create: true, run: null, ad: null })}
+                onOpenRun={openRun}
+              />
+            </div>
+          )}
+          {approved && (url.view === "products" || url.view === "ads") && runTarget && (
+            <RunView
+              key={url.run ?? `create:${url.product}`}
               brandId={brand.id}
-              filter={url.filter}
-              onFilter={(filter) => url.go({ filter }, "replace")}
-              onOpenAd={openAd}
-              onCreate={(id) => url.go({ view: "products", product: id, create: true, filter: null, ad: null })}
-              onRunStarted={toProduct}
+              target={runTarget}
+              backLabel={backLabel}
+              onBack={() => leaveRun("push")}
+              onRunStarted={onRunStarted}
+              onDone={onRunDone}
+              onGone={onRunGone}
+              onManage={() => go({ ...CLEAR, view: "kit" })}
             />
           )}
           {approved && url.view === "kit" && <BrandKitPanel brandId={brand.id} brandName={brand.name ?? brand.domain} onSaved={setKit} />}
@@ -152,7 +202,7 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
             onMove={(ad) => url.go({ ad }, "replace")}
             onClose={() => url.go({ ad: null })}
             onOpenProduct={url.view === "ads" ? toProduct : undefined}
-            onRunStarted={toProduct}
+            onRunStarted={openRun}
           />
         )}
       </div>
@@ -185,18 +235,21 @@ const TABS: { value: WorkspaceView; label: string }[] = [
 ];
 
 /**
- * The header's tabs (spec §1.1): Products, Ads (with "· N to review", and a
- * pulsing "N generating" chip while ads are drawing), Brand kit.
+ * The header's tabs (spec §1.1): Products, Ads (with "· N to review", a
+ * pulsing "N generating" chip while ads are drawing, and "N drafts" for runs
+ * waiting in review), Brand kit.
  */
 function HeaderTabs({
   view,
   toReview,
   generating,
+  drafts,
   onChange,
 }: {
   view: WorkspaceView;
   toReview: number;
   generating: number;
+  drafts: number;
   onChange: (v: WorkspaceView) => void;
 }) {
   return (
@@ -217,6 +270,16 @@ function HeaderTabs({
             <span className={view === "ads" ? "text-background/70" : "text-muted-foreground"}> · {toReview} to review</span>
           )}
           {t.value === "ads" && generating > 0 && <GeneratingChip count={generating} onDark={view === "ads"} />}
+          {t.value === "ads" && drafts > 0 && (
+            <span
+              className={cn(
+                "ml-1.5 inline-flex items-center rounded-full border px-2 py-0.5 align-[1px] text-xs tabular-nums",
+                view === "ads" ? "border-background/30 text-background" : "border-border text-foreground",
+              )}
+            >
+              {drafts} draft{drafts === 1 ? "" : "s"}
+            </span>
+          )}
         </button>
       ))}
     </nav>

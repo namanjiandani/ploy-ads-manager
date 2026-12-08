@@ -73,7 +73,7 @@ export function useBrandLiveState(brandId: string, enabled: boolean): BrandLive 
       .on("postgres_changes", { event: "*", schema: "public", table: "ad_runs", filter: `brand_id=eq.${brandId}` }, (payload) => {
         if (payload.eventType === "DELETE") return;
         const r = payload.new as BrandRun;
-        const run: BrandRun = { id: r.id, product_id: r.product_id, status: r.status, artifact_id: r.artifact_id, created_at: r.created_at };
+        const run: BrandRun = { id: r.id, product_id: r.product_id, status: r.status, artifact_id: r.artifact_id, created_at: r.created_at, ideas_count: r.ideas_count };
         setRuns((prev) => (prev ? (prev.some((x) => x.id === run.id) ? prev.map((x) => (x.id === run.id ? run : x)) : [...prev, run]) : prev));
       })
       .subscribe((status) => {

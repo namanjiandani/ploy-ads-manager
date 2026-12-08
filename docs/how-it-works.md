@@ -488,10 +488,12 @@ direction for the briefs and images of the runs that use it).
 `/brands/[brandId]` is one full-width panel with no chat. While the kit is a
 draft it shows research, then the kit screen. Once the kit is approved the
 header holds the kit chip and three tabs: **Products** (the default), **Ads**
-("· N to review" when ads wait for a decision) and **Brand kit**.
+("· N to review" when ads wait for a decision, a pulsing "N generating" chip
+while ads draw, and an "N drafts" chip for runs waiting in `review`) and
+**Brand kit**. Drafts are runs, not ads, so they never count in "to review".
 
-- **URL state.** `?view`, `?product`, `?create`, `?filter` and `?ad` are
-  search params changed with `history.pushState`
+- **URL state.** `?view`, `?product`, `?create`, `?run`, `?back`, `?filter`
+  and `?ad` are search params changed with `history.pushState`
   (`src/components/workspace/use-workspace-url.ts`). Next.js follows them
   without asking the server, so switching tabs or opening a product or an ad
   never reloads or remounts the workspace, and Back works.
@@ -535,16 +537,21 @@ header holds the kit chip and three tabs: **Products** (the default), **Ads**
   selected", **Use saved artifact** (when the brand has any) and **Create ads
   for N products**, which calls `startRunsForProducts` and then posts each
   run's first message ("Write the briefs.") without waiting on the replies
-  (`sendFirstMessage`, `src/lib/chat/first-message.ts`). The cards move to
-  the top and change from "Writing briefs…" to "Briefs waiting for you" as
-  the sessions finish.
-- **Product page.** Clicking a card opens `?product=<id>`; Create ad opens
-  `?product=<id>&create=1`. The tab stays mounted (hidden) under the product
-  page, so ← Products keeps the search, filters and selection.
+  (`sendFirstMessage`, `src/lib/chat/first-message.ts`). A toast says "N
+  drafts started" with **View in Ads**, where each run is a row under In
+  progress. The cards move to the top and change from "Writing briefs…" to
+  "Briefs waiting for you" as the sessions finish. With one product
+  selected the button reads Create ad and opens that product's composer.
+- **Product page.** Clicking a card opens `?product=<id>`. A card's Create
+  ad, Suggested to start and the 1-selected bar open the composer in the run
+  view, `?product=<id>&create=1&back=products` (back link "← Products"). The
+  tab stays mounted (hidden) under the product page and the run view, so
+  ← Products keeps the search, filters and selection.
 - **Pick a product** (`pick-product-sheet.tsx`, spec §1.4b): Create ad on
   the Ads tab opens a dialog with search, research's picks, products with
-  ads (with their status), then the rest. Picking one goes to
-  `?product=<id>&create=1`.
+  ads (with their status), then the rest. Picking one opens the composer in
+  the run view on the Ads tab, `?view=ads&product=<id>&create=1` (back link
+  "← Ads").
 
 ## Runs and the run session (R10 D1, D2, D4)
 A **run** (`ad_runs`) is one Create ad on one product. It has its own chat,
@@ -611,10 +618,12 @@ can wait for Generate at once.
 The image job (`src/lib/jobs/run.ts`) reads a run ad's brand from
 `ads.brand_id` and adds the run's rules to the image prompt's Rules.
 
-## The product page (R10 D1, D2, D4)
+## The product page (R10 D1, D2, D4, #211)
 `?view=products&product=<id>` (`src/components/workspace/products/product-page.tsx`).
-The page reads the product once (`loadProductPage`: title, price, photos,
-store link, per-image cost) and the product's runs with their artifact names
+Where a product's ads live and where Create ad starts; making ads happens in
+the run view (next section), so a draft never sits on top of the ads. The
+page reads the product once (`loadProductPage`: title, price, photos, store
+link, per-image cost) and the product's runs with their artifact names
 (`loadProductRuns`, read again whenever a new run shows up). Its ads and runs
 come from the workspace's live copy (Realtime), so cards and run states move
 without a reload.
@@ -622,56 +631,19 @@ without a reload.
 1. **Header.** Back keeps the Products tab's search and filters (the tab stays
    mounted underneath). "N approved · N to review" leaves rejected ads out.
    **Download approved** links the brand zip with the product's approved ad
-   ids. **Create ad** opens the composer (`?create=1`); it is hidden while
-   the page loads and while a run is open in review.
-2. **Composer** (`product-composer.tsx`). Open when the product has no ads
-   and no run waiting, or on `?create=1`. Saved artifact chips fill the
-   fields (click again to clear); Variations shows the estimate from the
-   real per-image price; the Offer stays a "+ Add an offer" link unless Sale
-   or an artifact sets one; the reference photo defaults to the first
-   packshot and only a changed one is stored on the run. From `md` the
-   fields are a two-column grid (Variations | Goal, Offer | Reference photo)
-   so the composer fits a 1280×900 screen. **Save as artifact**
-   saves the fields under a name. **Write briefs →** calls `startRun` with
-   the fields, then the page shows the run and its panel sends "Tell the
-   agent" (else "Write the briefs.") as the first message.
-3. **Run in review** (`run-review.tsx`). Shown while a run of this product is
-   `briefing` or `review`; the newest first, and a "N runs waiting" switcher
-   lists the others by artifact and time. The left side is the brief editor
-   (`BriefEditor` with `{ runId }`); the right is the run session
-   (`SessionPanel`, the same AI Elements chat as the ad drawer), loaded from
-   the saved chat (`loadRunSession`). The editor reloads whenever a
-   `writeBriefs` or `reviseBriefs` call finishes, so a "make it punchier"
-   turn shows in the cards.
-   - The run header has an empty slot that the editor fills with **Add
-     angle** and **Write my own** through a React portal (`actionsSlot`),
-     so they sit on the header row while their state stays in the editor;
-     the editor's own product row is left out. Cards are a two-column grid.
-   - Quick prompts over the run session's input (`suggestions` on
-     `SessionPanel`) fill the box and focus it; nothing is sent until Enter.
-   - While the first briefs are written (`briefing`, or busy with no brief
-     write yet) the left side shows `WritingBriefs`: "Writing N briefs…"
-     (N is the run's `ideas_count`; the user's first message is added when
-     it isn't the default) over N skeleton cards shaped like brief cards.
-     The `SessionPanel` isn't rendered then, so progress shows in one place;
-     the chat (`useSession`) still lives in the parent and keeps streaming.
-     Once briefs exist the panel slides in with "Wrote N briefs" already in
-     it. The panel hides a first user message that is exactly "Write the
-     briefs.", since the app sent it for the user.
-   - A run started on this page streams its first turn into the panel. The
-     send waits one tick: `useChat` stops its chat when unmounted, and React's
-     dev double-mount would otherwise abort it.
-   - A run started elsewhere (multi-select) is written by the server alone;
-     when its status changes the panel reads the saved chat again.
-   - **Generate.** If the session's newest message is the waiting
-     `generateAds` approval, Generate answers it in the chat, which resumes
-     the agent. Otherwise (the user chatted since, or only the briefs that
-     fit today's limit) `generateRunFromEditor` does the work on the server
-     and the panel reads the saved chat back.
-   - **Save as artifact** (`saveRunAsArtifact`) saves the run's settings with
-     the angles now in its briefs as preferred angles and their count.
-     **Discard run** (in the totals bar, beside Generate) sets the run
-     `cancelled` and drops its waiting briefs.
+   ids. **Create ad** (always shown) opens the composer in the run view,
+   `?product=<id>&create=1`, whose back link is the product's title.
+2. **In progress** (`in-progress.tsx`, only while the product has open
+   runs). `openRuns` picks the runs that are `briefing`, `review`, or
+   `generated` with an ad still queued, drawing or checking text, newest
+   first. One row each, with the run label and its state: "Writing
+   briefs…", "Check briefs · 3 ads" with **Open** (the run's `ideas_count`;
+   opens `?product=<id>&run=<runId>`), or "Generating 2/3" (ads done of the
+   run's ads; no button, the ads are in the grid below). A heading line says
+   "N drafts waiting for you" while any run is in review.
+3. **Empty.** A product with no ads and no open runs replaces its URL with
+   the composer (`?product=<id>&create=1&back=products`), so its back link
+   reads "← Products".
 4. **Ads.** Filter pills To review · Approved · Rejected · All (default To
    review while anything is undecided, else Approved; kept in `?filter`).
    Ads are grouped by run, newest run first, under "Run · <artifact or
@@ -681,7 +653,81 @@ without a reload.
    variation and every angle this product has used excluded. **Reject the
    rest** (once something is approved) rejects every undecided ad that isn't
    running, with one Undo. **More angles** starts a run from the newest run's
-   settings with the used angles excluded.
+   settings with the used angles excluded. Both open the new run's view.
+
+## The run view (#211)
+`src/components/workspace/products/run-view.tsx`, spec §1.5a. One run on
+the whole work panel: the tab bar stays, nothing else of the product page or
+the Ads tab shows (the Products and Ads tabs stay mounted, hidden, so going
+back keeps their state).
+
+- **Where back goes.** The workspace (`workspace.tsx`) works it out from the
+  URL: `?view=ads` → "← Ads"; `?view=products` with `?product` and no
+  `?back=products` → the product's title (its product page); anything else
+  → "← Products" (the grid).
+- **Header.** The back link, the product's packshot and title.
+- **Composer** (`?product=<id>&create=1`, `product-composer.tsx`). Saved
+  artifact chips fill the fields (click again to clear); Variations shows the
+  estimate from the real per-image price; the Offer stays a "+ Add an offer"
+  link unless Sale or an artifact sets one; the reference photo defaults to
+  the first packshot and only a changed one is stored on the run. From `md`
+  the fields are a two-column grid (Variations | Goal, Offer | Reference
+  photo) so the composer fits a 1280×900 screen. **Save as artifact** saves
+  the fields under a name. **Write briefs →** calls `startRun` with the
+  fields, reloads the live runs, then replaces the URL with `?run=<id>`
+  (keeping `?product` only when it came from the product page), so Back
+  doesn't reopen an empty composer. The run's panel then sends "Tell the
+  agent" (else "Write the briefs.") as the first message.
+- **Brief review** (`?run=<id>`, `run-review.tsx`). Shown while the run is
+  `briefing` or `review`. The left side is the brief editor (`BriefEditor`
+  with `{ runId }`); the right is the run session (`SessionPanel`, the same
+  AI Elements chat as the ad drawer), loaded from the saved chat
+  (`loadRunSession`). The editor reloads whenever a `writeBriefs` or
+  `reviseBriefs` call finishes, so a "make it punchier" turn shows in the
+  cards. There is no switcher for other waiting runs: they're under In
+  progress.
+  - The run header shows the run label and has an empty slot that the editor
+    fills with **Add angle** and **Write my own** through a React portal
+    (`actionsSlot`), so they sit on the header row while their state stays
+    in the editor; the editor's own product row is left out. Cards are a
+    two-column grid.
+  - The totals bar ("3 ads · about 30 s · about $0.18", **Discard run**,
+    **Generate N ads**) is `sticky bottom-0`, so it stays on screen while the
+    cards scroll.
+  - Quick prompts sit directly over the run session's input (`suggestions`
+    on `SessionPanel`): a click fills the box and focuses it; nothing is
+    sent until Enter.
+  - While the first briefs are written (`briefing`, or busy with no brief
+    write yet) the left side shows `WritingBriefs`: "Writing N briefs…"
+    (N is the run's `ideas_count`; the user's first message is added when
+    it isn't the default) over N skeleton cards shaped like brief cards.
+    The `SessionPanel` isn't rendered then, so progress shows in one place;
+    the chat (`useSession`) still lives in the parent and keeps streaming.
+    Once briefs exist the panel slides in with "Wrote N briefs" already in
+    it. The panel hides a first user message that is exactly "Write the
+    briefs.", since the app sent it for the user.
+  - A run started in this tab streams its first turn into the panel. The
+    send waits one tick: `useChat` stops its chat when unmounted, and React's
+    dev double-mount would otherwise abort it.
+  - A run started elsewhere (multi-select) is written by the server alone;
+    when its status changes the panel reads the saved chat again.
+  - **Generate.** If the session's newest message is the waiting
+    `generateAds` approval, Generate answers it in the chat, which resumes
+    the agent. Otherwise (the user chatted since, or only the briefs that
+    fit today's limit) `generateRunFromEditor` does the work on the server
+    and the panel reads the saved chat back.
+  - **Save as artifact** (`saveRunAsArtifact`) saves the run's settings with
+    the angles now in its briefs as preferred angles and their count.
+    **Discard run** (in the totals bar, beside Generate) sets the run
+    `cancelled` and drops its waiting briefs.
+- **Leaving.** Generate and Discard run mark the view as "acted". When the
+  live run turns `generated` or `cancelled`, an acted view replaces the URL
+  with the back link's page (with `?filter=to_review` on the product page and
+  Ads tab, so the new ads show drawing at the top). If the run closed
+  somewhere else (another tab, an old link), the view goes to the run's
+  product page instead; a run the visitor can't see goes to Products. The
+  chat route keeps the turn running on the server (`consumeStream`), so
+  leaving as soon as the run turns `generated` doesn't cut the agent off.
 
 ## The Ads tab and the ad drawer (R10 D1, D2, D12)
 **Ads tab** (`?view=ads`, `ads/ads-tab.tsx`): every ad of the brand, newest
@@ -696,7 +742,15 @@ first, from the workspace's live copy (Realtime), so cards change as jobs run.
   badge; the artifact only when the run used one). Deciding, Undo toasts,
   Retry and Dismiss are one hook (`ads/use-decide.ts`) shared with the product
   page and the drawer. Reject's toast offers **Make another**: a 1-variation
-  run on that product (angles used excluded), then the product page shows it.
+  run on that product (angles used excluded), then its run view opens with
+  "← Ads".
+- **In progress** above the filters: the same rows as the product page's
+  (`in-progress.tsx`) for the whole brand, each with the product's packshot
+  and title (`loadRunRows`, read again when a run shows up that isn't known
+  yet). At most 5 show, then **Show all (N)**. **Open** goes to
+  `?view=ads&run=<id>` (back link "← Ads"). It shows on the empty Ads tab too,
+  so drafts from multi-select are reachable before any ad exists. Drafts are
+  runs, so they never count in the status pills.
 - **Select** turns clicks into selection. **Download (.zip)** takes the
   selection, else the approved ads shown; with no filter narrowing the list it
   sends no ids, which means every approved ad of the brand.
@@ -774,9 +828,9 @@ ideas count. For the run's product:
 `generateAds`. That tool needs the user's approval (`toolApproval` in
 `sessionTurn`, signed with `AI_APPROVAL_SECRET` so a browser can't fake
 one), so the agent's turn stops there. The session shows "Waiting for you:
-check the briefs, then Generate.", and the product page's run review shows
-the brief editor (`src/components/workspace/briefs/`) next to the session
-(see "The product page").
+check the briefs, then Generate.", and the run view shows the brief editor
+(`src/components/workspace/briefs/`) next to the session (see "The run
+view").
 
 **The editor** (`BriefEditor` with `{ runId }`, server actions in
 `brief-actions.ts`). It is only used inside a run's review; it has no page
@@ -821,7 +875,7 @@ briefs stay `proposed`.
 
 **Generate** first saves any pending edits, then answers the approval if it
 is the session's newest message, else calls `generateRunFromEditor` (see
-"The product page"). Either way `startGeneration` (`generate.ts`) reads the
+"The run view"). Either way `startGeneration` (`generate.ts`) reads the
 run's `proposed` briefs as they are now (not what the agent first proposed),
 checks them and the daily limit again, marks them `approved`, creates one
 `ads` row per brief with status `queued` (with `brand_id` and `run_id`),
@@ -832,8 +886,8 @@ the user just keeps chatting; the run stays in review until Generate or
 
 **More briefs for a product.** There is no "More" in a run. The product
 page's **More angles** and Reject's **Make another** start a new run from
-an earlier run's settings, with the angles the product has used excluded
-(see "The product page").
+an earlier run's settings, with the angles the product has used excluded,
+and open the new run's view (see "The product page").
 
 ## Generating an ad
 **Starting the jobs** (`src/lib/jobs/start.ts`). Generate inserts one `jobs`

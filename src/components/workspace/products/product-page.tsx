@@ -1,8 +1,8 @@
 "use client";
 
-// Product page (spec §1.5, R10 D1, D2, D4): the place to make, review and
-// iterate one product's ads. Header, the Create ad composer, the run waiting
-// in review (brief editor + run session) and the ads grouped by run.
+// Product page (spec §1.5, R10 D1, D2, D4, #211): where one product's ads
+// live and where Create ad starts. Header, In progress (its open runs) and
+// the ads grouped by run. Making ads happens in the run view (§1.5a).
 import { ArrowLeftIcon, DownloadIcon, ExternalLinkIcon, PlusIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -15,39 +15,36 @@ import { useBrandLive } from "../use-brand-live";
 import type { AdFilter } from "../use-workspace-url";
 import { startNextRun } from "./next-run";
 import { defaultFilter, ProductAds } from "./product-ads";
-import { ProductComposer } from "./product-composer";
-import { queueFirstMessage, RunReview } from "./run-review";
-
-const WAITING = new Set(["briefing", "review"]);
+import { InProgress, openRuns } from "./in-progress";
 
 export function ProductPage({
   brandId,
   productId,
-  create,
   filter,
   onFilter,
   onCreate,
+  onEmpty,
+  onOpenRun,
   onBack,
   onOpenAd,
-  onManage,
 }: {
   brandId: string;
   productId: string;
-  /** `?create=1`: the composer is open. */
-  create: boolean;
   /** `?filter`, or null for the default (spec §1.5). */
   filter: AdFilter | null;
   onFilter: (f: AdFilter) => void;
-  /** Opens (true) or closes the composer in the URL. */
-  onCreate: (open: boolean) => void;
+  /** Create ad: the composer in the run view. */
+  onCreate: () => void;
+  /** No ads and no open runs: the composer replaces this page, back link "← Products". */
+  onEmpty: () => void;
+  /** A run's view (Open on an In progress row, More angles, Make another). */
+  onOpenRun: (runId: string) => void;
   onBack: () => void;
   onOpenAd: (adId: string, list: string[]) => void;
-  onManage: () => void;
 }) {
   const live = useBrandLive();
   const [product, setProduct] = useState<ProductPageData | null | undefined>(undefined);
   const [runInfo, setRunInfo] = useState<ProductRun[]>([]);
-  const [picked, setPicked] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
@@ -63,8 +60,7 @@ export function ProductPage({
     () => (live.runs ?? []).filter((r) => r.product_id === productId).sort((a, b) => b.created_at.localeCompare(a.created_at)),
     [live.runs, productId],
   );
-  const waiting = runs.filter((r) => WAITING.has(r.status));
-  const current = waiting.find((r) => r.id === picked) ?? waiting[0] ?? null;
+  const inProgress = useMemo(() => openRuns(runs, live.ads), [runs, live.ads]);
 
   // Run labels (artifact names): read again when a run appears that isn't known yet.
   const runKey = runs.map((r) => r.id).join(",");
@@ -77,22 +73,18 @@ export function ProductPage({
   }, [productId, runKey]);
 
   const loading = product === undefined || live.ads === undefined || live.runs === undefined;
-  const composerOpen = create || (!loading && ads.length === 0 && waiting.length === 0);
-
-  const started = async (runId: string, message: string) => {
-    queueFirstMessage(runId, message);
-    await live.reload();
-    setPicked(runId);
-    onCreate(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const empty = !loading && !!product && ads.length === 0 && inProgress.length === 0;
+  useEffect(() => {
+    if (empty) onEmpty();
+  }, [empty, onEmpty]);
 
   const newRun = async (parentRunId: string | null, ideasCount?: number) => {
     setStarting(true);
     const res = await startNextRun({ brandId, productId, parentRunId, ads, ideasCount });
     setStarting(false);
     if (!res.ok) return void toast.error(res.error);
-    await started(res.runId, "");
+    await live.reload();
+    onOpenRun(res.runId);
   };
 
   if (product === null) {
@@ -153,12 +145,9 @@ export function ProductPage({
                 <DownloadIcon aria-hidden /> Download approved (0)
               </Button>
             )}
-            {/* One run at a time on screen: no Create ad while one waits in review. */}
-            {!loading && !composerOpen && !current && (
-              <Button onClick={() => onCreate(true)}>
-                <PlusIcon aria-hidden /> Create ad
-              </Button>
-            )}
+            <Button onClick={onCreate} disabled={!product}>
+              <PlusIcon aria-hidden /> Create ad
+            </Button>
           </div>
         </div>
       </header>
@@ -167,26 +156,7 @@ export function ProductPage({
         <Skeleton className="h-72 rounded-xl" />
       ) : (
         <>
-          {composerOpen && (
-            <ProductComposer
-              brandId={brandId}
-              product={product}
-              onStarted={(runId, message) => void started(runId, message)}
-              onClose={ads.length > 0 || waiting.length > 0 ? () => onCreate(false) : undefined}
-              onManage={onManage}
-            />
-          )}
-          {current && (
-            <RunReview
-              key={current.id}
-              brandId={brandId}
-              productId={productId}
-              run={current}
-              runInfo={runInfo}
-              waiting={waiting}
-              onSwitch={setPicked}
-            />
-          )}
+          <InProgress rows={inProgress} showProduct={false} onOpen={onOpenRun} />
           {ads.length > 0 && (
             <ProductAds
               ads={ads}
