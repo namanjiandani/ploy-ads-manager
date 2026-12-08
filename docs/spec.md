@@ -74,24 +74,31 @@ like a Ploy feature page (modelled on ploy.ai/features/ai-website-builder),
 full width, top to bottom:
 1. Nav: the Ploy wordmark (ploy.ai's SVG, linking to ploy.ai) then "Ads
    Manager", How it works, FAQ, and **Sign in** (anonymous only, not in the
-   shared demo), which scrolls to and opens the sign-in form in section 7.
-2. Hero: "New in Ploy" pill, "The AI ad maker built for stores.", "Ploy reads
-   your brand and makes ads for your products, in your colours, in your
-   voice.", the URL input (with "No store handy? Pick one", a dropdown of six
-   public Shopify stores that fills the input), and three tilted, gently
-   floating approved ads.
-3. Statement: "The first ad is the starting line, not the finish." Each word
+   shared demo), which scrolls to and opens the sign-in form in section 8.
+2. Hero: "New in Ploy" pill (ploy.ai's "Built in Ploy" pill: #212121 with
+   #C3DBFF text), "The AI ad maker built for stores.", "Ploy reads your brand
+   and makes ads for your products, in your colours, in your voice.", the URL
+   input with ploy.ai's "Build your first page" button as **Make ads** (same
+   size, colours and hover/press/click animation), "No store handy? Pick one",
+   a dropdown of six public Shopify stores that fills the input, and three
+   tilted, gently floating approved ads. Make ads never greys out; pressed
+   with an empty input it focuses the input.
+3. Logo wall: ploy.ai's "Trusted by high-horsepower founding teams at" strip,
+   the same 14 teams and marks (from Ploy's CDN), drifting left; each mark
+   turns from grey to colour on hover.
+4. Statement: "The first ad is the starting line, not the finish." Each word
    fills from faint to ink as it scrolls through the viewport, over Ploy's
    pink balloon video (served from Ploy's CDN).
-4. How it works: five cards, Read, Check, Make, Review, Iterate, each a title,
+5. How it works: five cards, Read, Check, Make, Review, Iterate, each a title,
    a sentence and three points.
-5. "Ads, shipped with Ploy.": a looping strip of ten approved ads made in this
+6. "Ads, shipped with Ploy.": a looping strip of ten approved ads made in this
    app (`public/landing/`), each labelled with its store. Pauses on hover.
-6. Who it's for: Shopify founders; Agencies and Any store marked Coming soon.
-7. FAQ (six questions), then Save your work / Sign in (anonymous only). No
+7. Who it's for: Shopify founders; Agencies and Any store marked Coming soon.
+8. FAQ (six questions), then Save your work / Sign in (anonymous only). No
    closing URL input.
 - Reduced motion: the heading renders filled, the balloon shows its still
-  poster, and the hero ads and strip stand still.
+  poster, the hero ads, ad strip and logo wall stand still, and Make ads
+  doesn't animate.
 
 **With brands**: the same input, and below it one card per brand (logo, name,
 domain, "N approved ads · M products with ads", last activity). Clicking a

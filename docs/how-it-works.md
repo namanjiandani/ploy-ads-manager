@@ -14,8 +14,11 @@ upload time appended as a cache-buster so a re-upload is visible.
 ## Home and adding a store
 **The home page** (`src/app/page.tsx`) asks for a store URL. With no brands it
 shows the landing page (`src/components/landing/landing-page.tsx`): a Ploy-style
-feature page with the URL input at the top and bottom. Two small client
-components animate it: `ScrollFill` sets each word's `--fill` from the
+feature page with the URL input in the hero. Three small client
+components animate it: `PloyButton` is ploy.ai's call-to-action button
+(Make ads), rebuilt with the browser's Web Animations API: on hover it springs
+larger and each letter squashes, tilts and flashes a Ploy colour in turn, with
+GSAP's elastic and power eases written out as CSS `linear()` curves; `ScrollFill` sets each word's `--fill` from the
 heading's position in the viewport (a CSS gradient clipped to the text paints
 the filled part in ink), and `Balloon` plays Ploy's balloon video only while
 it's on screen. The ads in the hero and the strip are static files in
