@@ -108,7 +108,7 @@ describe("rewrite modes", () => {
     assert.match(revise, /INSTRUCTION FROM THE MARKETER\n"shorter headline"/);
     assert.match(revise, /copy every other field word for word/);
     assert.match(revise, /- offer: A flat lay on a desk/);
-    assert.match(rewriteTask(current, "regenerate", "simpler"), /FEEDBACK FROM THE MARKETER ON THE DRAWN AD\n"simpler"[\s\S]*new visual concept/);
+    assert.match(rewriteTask(current, "regenerate", "simpler"), /FEEDBACK FROM THE MARKETER ON THE DRAWN AD\n"simpler"[\s\S]*Rewrite the scene to fix what the feedback is about/);
     const fresh = rewriteTask(current, "fresh", "ignored", siblings);
     assert.doesNotMatch(fresh, /ignored|MARKETER/);
     assert.match(fresh, /new execution of this brief's angle/);
