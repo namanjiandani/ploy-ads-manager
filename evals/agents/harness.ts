@@ -16,6 +16,7 @@ import { NoSuchToolError, convertToModelMessages, generateText, isStepCount, typ
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, type AdState } from "@/lib/chat/ad-session";
 import { RUN_APPROVALS, RUN_WAITING_NOTES, runInstructions, runTools, type RunState } from "@/lib/chat/run-session";
 import { adGate, isGenerateDenial, repairToolCall, runGate, turnCalls, withSteer, type Gate, type TurnCall } from "@/lib/chat/gating";
+import { quotedTextProblem } from "@/lib/chat/edit-text";
 import { closeWaitingCalls } from "@/lib/chat/stream";
 import type { NoteRow } from "@/lib/notes/notes";
 import { REVISED } from "./fixtures";
@@ -72,6 +73,9 @@ export async function runTurn(input: SessionInput, model: string): Promise<Traje
       if (!t.execute) return [name, t]; // askUser: a client tool, the turn stops on it
       const stub = async (args: Record<string, unknown>, { toolCallId }: { toolCallId: string }) => {
         executed.add(toolCallId);
+        // The ad session's editAd refuses quoted new text without headline/cta like the real one (#89).
+        const guard = input.session === "ad" && name === "editAd" && !(name in input.outputs) ? quotedTextProblem(args as { instruction: string }, input.state.brief ?? { headline: "", cta: "" }) : null;
+        if (guard) return { ok: false, error: guard };
         const canned = input.outputs[name] ?? DEFAULT_OUTPUTS[input.session][name];
         return typeof canned === "function" ? (canned as (a: Record<string, unknown>) => unknown)(args) : canned;
       };

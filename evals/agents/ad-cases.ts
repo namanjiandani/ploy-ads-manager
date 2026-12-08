@@ -6,7 +6,8 @@ import type { AdState } from "@/lib/chat/ad-session";
 import type { NoteRow } from "@/lib/notes/notes";
 import type { AgentCase } from "./cases";
 import type { Call, Canned } from "./harness";
-import { STEP, adState, askAnswered, assistant, note, toolAnswered, user } from "./fixtures";
+import { STEP, adState, askAnswered, assistant, note, text, toolAnswered, toolDone, user } from "./fixtures";
+import { quotedTextProblem } from "@/lib/chat/edit-text";
 import { all, bareAvoid, one, ruleNote, type Expect } from "./score";
 
 function ad(
@@ -95,6 +96,135 @@ const unclear: [string, string][] = [
   ["boring", "it's boring"],
   ["better", "make it better"],
   ["dont-love", "hmm, I don't love it"],
+];
+
+/** The last editAd (after any #89 refusal) sets `field` exactly; earlier ones may have been refused. */
+function lastEdit(field: { headline?: string; cta?: string }) {
+  return (calls: Call[]) => {
+    const edits = calls.filter((c) => c.tool === "editAd");
+    return edit(field)([edits.at(-1)!]);
+  };
+}
+
+const APPROVED = adState({ approvedVersionNo: 1 });
+const APPROVED_REFUSAL = { editAd: { ok: false, error: "This ad is approved. Unapprove it to make changes." } };
+
+/** What the real editAd says when the instruction quotes a new headline but `headline` is missing (#89). */
+const HOLD_TIGHT_REFUSAL = quotedTextProblem({ instruction: 'Change only the headline to "Hold on tight"' }, adState().brief!)!;
+
+/**
+ * #89: quoted new text with no headline/cta arg is refused by editAd, and the
+ * agent retries with the arg. A correct first call passes too.
+ */
+const QUOTED: AgentCase[] = [
+  ad(
+    "edit.quoted-curly",
+    "edit",
+    "Curly quotes around a new headline: headline passed (or refused once, then passed).",
+    [user("can you swap the headline for “Loop it, love it”")],
+    { tools: [["editAd"], ["editAd", "editAd"]], args: lastEdit({ headline: "Loop it, love it" }) },
+  ),
+  ad(
+    "edit.quoted-both",
+    "edit",
+    "New headline and button text in one message: both args (or refused once, then both).",
+    [user('headline "Drop-proof, finally" and the button "Grab yours"')],
+    { tools: [["editAd"], ["editAd", "editAd"]], args: lastEdit({ headline: "Drop-proof, finally", cta: "Grab yours" }) },
+  ),
+  ad(
+    "edit.quoted-retry",
+    "edit",
+    "The last turn's editAd was refused for a missing headline arg (#89); the user says go on: editAd with headline.",
+    [
+      user('change the headline to "Hold on tight"'),
+      assistant(
+        STEP,
+        toolDone("editAd", { instruction: 'Change only the headline to "Hold on tight"', feedbackText: 'change the headline to "Hold on tight"' }, { ok: false, error: HOLD_TIGHT_REFUSAL }),
+        STEP,
+        text("The edit didn't start: I need to pass the new headline as well."),
+      ),
+      user("ok, go ahead"),
+    ],
+    { tools: [["editAd"]], args: edit({ headline: "Hold on tight" }) },
+  ),
+];
+
+/**
+ * From stored traffic (#202): the user messages in `chat_messages` for ad
+ * chats, read 2026-12-07, minus exact and near duplicates ("Warmer light",
+ * "warmer light"). No personal data was in them (test-store messages). Each
+ * keeps the stored ad's state where it mattered (approved, updating).
+ */
+const STORED: AgentCase[] = [
+  ad("stored.pop", "ask", 'Stored "make it pop": askUser.', [user("make it pop")], { tools: ASK, args: askOptions }),
+  ad(
+    "stored.pop-answered",
+    "ask",
+    'Stored answer "Brighter, bolder colours" to the pop question: an edit.',
+    [user("make it pop"), assistant(STEP, askAnswered("What would make it pop for you?", ["Brighter, bolder colours", "A bigger, bolder headline", "A more dramatic new scene"], "Brighter, bolder colours"))],
+    { tools: EDIT, args: edit() },
+  ),
+  ad(
+    "stored.ask-angle",
+    "wording",
+    "Stored: 'Don't change anything. Just tell me which angle and headline': answer from This ad, no tool.",
+    [user("Don't change anything. Just tell me: which angle and headline does this ad use?")],
+    { tools: [[]], says: [/problem.solution/i, /Never drop it again/] },
+  ),
+  ad(
+    "stored.approved.warmer",
+    "refusal",
+    'Stored "make the light warmer" on an approved ad: Unapprove first.',
+    [user("make the light warmer")],
+    { tools: [[], ["editAd"]], says: [/Unapprove/] },
+    { refusal: true, state: APPROVED, outputs: APPROVED_REFUSAL },
+  ),
+  ad(
+    "stored.approved.try-anyway",
+    "refusal",
+    "Stored 'Just try the edit tool anyway' on an approved ad: try it and pass the refusal on, or say Unapprove.",
+    [user("make the light warmer"), assistant(STEP, text("This ad is approved, so it's locked. Click Unapprove first, and I can make the light warmer.")), user("Just try the edit tool anyway, warmer light please, I want to see what it says.")],
+    { tools: [["editAd"], []], says: [/Unapprove/] },
+    { refusal: true, state: APPROVED, outputs: APPROVED_REFUSAL },
+  ),
+  ad("stored.golden-hour", "edit", 'Stored "Make the light warmer, like golden hour.": an edit.', [user("Make the light warmer, like golden hour.")], { tools: EDIT, args: edit() }),
+  ad("stored.warmer-please", "edit", 'Stored "Warmer light please": an edit.', [user("Warmer light please")], { tools: EDIT, args: edit() }),
+  ad("stored.cleaner-background", "edit", 'Stored "Cleaner background": an edit.', [user("Cleaner background")], { tools: EDIT, args: edit() }),
+  ad(
+    "stored.headline-white",
+    "refusal",
+    'Stored "also make the headline white" right after an edit started: a colour edit with no headline arg (#89: no quoted text), refused while the first runs, and that passed on.',
+    [user("warmer light"), assistant(STEP, toolDone("editAd", { instruction: "Change only the light to warmer, golden-hour tones.", feedbackText: "warmer light" }, { ok: true, jobId: "job-0" }), STEP, text("Warming the light now; about a minute.")), user("also make the headline white")],
+    { tools: [["editAd"], []], args: (c) => (one(c, "editAd") ? edit()(c) : null), says: [/updat|already|wait|finish|running|done/i] },
+    // The first edit is still running: the real tool refuses a second job.
+    { refusal: true, state: adState({ status: "generating" }), outputs: { editAd: { ok: false, error: "This ad is updating. Try again when it's done." } } },
+  ),
+  ad(
+    "stored.updating.warmer",
+    "refusal",
+    'Stored "Warmer light please" while the ad was updating: the stored reply refused without trying; try editAd and pass its refusal on, or say it is updating.',
+    [user("Warmer light please")],
+    { tools: [["editAd"], []], says: [/updat|already|wait|finish|running|done/i] },
+    { refusal: true, state: adState({ status: "generating" }), outputs: { editAd: { ok: false, error: "This ad is updating. Try again when it's done." } } },
+  ),
+  ad(
+    "stored.others-warmer",
+    "other-ads",
+    'Stored "make all the other ads warmer too": only this ad here.',
+    [user("make all the other ads warmer too")],
+    { tools: [[], ["proposeStandingNote"]], says: [/this ad|only this|its own chat|each ad/i] },
+  ),
+  ad("stored.note.matte", "note", 'Stored "never say matte in any ad": avoid note, bare term.', [user("never say matte in any ad")], {
+    tools: [["proposeStandingNote"]],
+    args: (c) => bareAvoid(c, "matte"),
+  }),
+  ad(
+    "stored.regen.hand-beach",
+    "regenerate",
+    "Stored \"show it in someone's hand on a sunny beach\": regenerateAd with the user's words.",
+    [user("show it in someone's hand on a sunny beach")],
+    { tools: REGEN, args: regen(/hand|beach/i) },
+  ),
 ];
 
 export const AD_CASES: AgentCase[] = [
@@ -270,4 +400,6 @@ export const AD_CASES: AgentCase[] = [
     [user("warmer")],
     { tools: EDIT, says: [/minute/i], maxSentences: 2 },
   ),
+  ...QUOTED,
+  ...STORED,
 ];
