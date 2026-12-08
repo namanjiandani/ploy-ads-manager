@@ -17,13 +17,33 @@ const score = (j: { mean: number | null; n: number }) => (j.mean === null ? "n/a
 const r = (x: { n: number; d: number }) => `${pct(x.n, x.d)} (${x.n}/${x.d})`;
 
 /** One table per judge model: scores from different judges don't compare. */
-export const summarySection = (judge = JUDGE_MODEL) => `## Briefs (\`pnpm eval briefs\`), judge \`${judge}\``;
+export const summarySection = (judge = JUDGE_MODEL) => `Briefs (\`pnpm eval briefs\`), judge \`${judge}\``;
 export const SUMMARY_INTRO =
   "One row per `pnpm eval briefs` run (#226), newest last. Pass: every deterministic check on the final briefs; `first pass` the first answer clean before the one repair; `copy lint` no price/discount/code, hype word, verbatim sample line or avoid term in the copy. Judges (the model in the heading) are means: direction, locality, grounding, creative. A `rejudge` row is a saved run scored again by this judge (`pnpm eval briefs-rejudge`), keeping its own commit and model. `hold-out` columns are the cases never used to tune the prompt. Latency is one write or rewrite, repair included; cost is the brief calls only (judges apart).";
-export const SUMMARY_HEADER = [
-  "| Date | Commit | Model | Prompt | Cases × runs | Pass | First pass | Final valid | Copy lint | Angles distinct | Scenes distinct | Angle lock | Direction | Locality | Grounding | Creative | Hold-out pass / creative | Angle mix (writes) | p50 / p90 | Cache hit | Cost | Judge cost |",
-  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
-].join("\n");
+export const SUMMARY_COLUMNS = [
+  "Date",
+  "Commit",
+  "Model",
+  "Prompt",
+  "Cases × runs",
+  "Pass",
+  "First pass",
+  "Final valid",
+  "Copy lint",
+  "Angles distinct",
+  "Scenes distinct",
+  "Angle lock",
+  "Direction",
+  "Locality",
+  "Grounding",
+  "Creative",
+  "Hold-out pass / creative",
+  "Angle mix (writes)",
+  "p50 / p90",
+  "Cache hit",
+  "Cost",
+  "Judge cost",
+];
 
 export function summaryRow(attempts: BriefAttempt[], meta: { date: string; sha: string; model: string; prompt: string; scope: string }): string[] {
   const m = briefMetrics(attempts);

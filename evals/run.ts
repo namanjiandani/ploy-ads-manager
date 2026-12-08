@@ -19,7 +19,7 @@ import { metrics, runAgents, type Attempt } from "./agents/suite";
 import { agreement, AGREEMENT_TARGET, calibrate, calibrationReport, loadCalibration } from "./briefs/calibration";
 import { CASES } from "./briefs/cases";
 import { loadRun, pairwise, pairwiseReport, tally } from "./briefs/pairwise";
-import { briefReport, summaryRow, summarySection, SUMMARY_HEADER, SUMMARY_INTRO } from "./briefs/report";
+import { briefReport, summaryRow, summarySection, SUMMARY_COLUMNS, SUMMARY_INTRO } from "./briefs/report";
 import { JUDGE_MODEL, runJudges } from "./briefs/score";
 import { runBriefs, type BriefAttempt } from "./briefs/suite";
 import { gitSha } from "./lib/git";
@@ -85,12 +85,13 @@ async function main() {
   const base = join(dir, `${date}-${name}-${sha}${only ? `-${only.replace(/[^a-z0-9.-]/gi, "_")}` : ""}`);
   writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
   writeFileSync(`${base}.md`, report(name, attempts, row, promptHashes));
-  appendSummaryRow(
-    join(dir, "summary.md"),
-    null,
-    "# Eval summary\n\nOne row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` is the right-tool rate on spec §2.2 cases; `refusals` the full pass rate on refusal cases; `no missing UI` the share of replies that don't point at UI that doesn't exist; `turn p50 / p90` the latency of one session turn; `cache hit` cached input tokens over all input tokens.\n\n| Date | Commit | Model | Prompt hashes | Cases × runs | Pass | Run session | Ad session | §2.2 route | Refusals | No missing UI | Cost | Time | Turn p50 / p90 | Cache hit |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
-    `| ${row.join(" | ")} |`,
-  );
+  appendSummaryRow({
+    section: "agents",
+    intro:
+      "One row per `pnpm eval agents` run (newest last). Pass rates are per attempt; `route` is the right-tool rate on spec §2.2 cases; `refusals` the full pass rate on refusal cases; `no missing UI` the share of replies that don't point at UI that doesn't exist; `turn p50 / p90` the latency of one session turn; `cache hit` cached input tokens over all input tokens.",
+    columns: ["Date", "Commit", "Model", "Prompt hashes", "Cases × runs", "Pass", "Run session", "Ad session", "§2.2 route", "Refusals", "No missing UI", "Cost", "Time", "Turn p50 / p90", "Cache hit"],
+    row,
+  });
   console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
 }
 
@@ -164,8 +165,7 @@ async function briefsMain() {
   writeFileSync(`${base}.md`, briefReport(attempts, row, seconds));
   // A run without judges is input for `briefs-rejudge`, not a summary row.
   if (process.argv.includes("--no-judge")) return console.log(`Wrote ${base}.jsonl and ${base}.md (no judges, no summary row: score it with pnpm eval briefs-rejudge)`);
-  const section = summarySection();
-  appendSummaryRow(join(dir, "summary.md"), section, `${section}\n\n${SUMMARY_INTRO}\n\n${SUMMARY_HEADER}\n`, `| ${row.join(" | ")} |`);
+  appendSummaryRow({ section: summarySection(), intro: SUMMARY_INTRO, columns: SUMMARY_COLUMNS, row });
   console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
 }
 
@@ -202,8 +202,7 @@ async function rejudgeMain() {
     const base = join(process.cwd(), "evals", "out", `${file}-rejudge-${JUDGE_MODEL.split("/").pop()}`);
     writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
     writeFileSync(`${base}.md`, briefReport(attempts, row, seconds));
-    const section = summarySection();
-    appendSummaryRow(join(process.cwd(), "evals", "out", "summary.md"), section, `${section}\n\n${SUMMARY_INTRO}\n\n${SUMMARY_HEADER}\n`, `| ${row.join(" | ")} |`);
+    appendSummaryRow({ section: summarySection(), intro: SUMMARY_INTRO, columns: SUMMARY_COLUMNS, row });
     console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
   }
 }

@@ -4,9 +4,9 @@
 // load the context and save the result; the offline eval (evals/briefs)
 // calls these helpers directly on frozen fixtures, so it measures what ships.
 import "server-only";
-import { Output, type LanguageModelUsage } from "ai";
+import { Output } from "ai";
 import type { AiTrace } from "@/lib/ai/calls";
-import { generateTextWithFallback, TextCallError, type TextAttempt } from "@/lib/ai/text";
+import { generateTextWithFallback, TextCallError, type TextAttempt, type TextCallResult } from "@/lib/ai/text";
 import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, rewritePrompt, type BriefDraft, type BriefPromptInput, type BriefsOutput } from "./prompt";
 import { copyLint, rewriteAngles, rewriteTask, scenesTooSimilar, siblingProblems, type CurrentBrief, type LintContext, type RewriteMode, type Sibling } from "./lint";
 import { checkBriefFields, type Angle } from "./rules";
@@ -31,7 +31,7 @@ export type DraftOptions = {
 };
 
 /** One model call, as the eval reports it. */
-export type DraftCall = { attempts: TextAttempt[]; model: string; costUsd: number | null; usage: LanguageModelUsage | null };
+export type DraftCall = { attempts: TextAttempt[]; model: string; costUsd: number | null; usage: TextCallResult<unknown>["usage"] | null };
 
 export type DraftRun = {
   /** The briefs to keep: the rewrite's if there was one and it answered, else the first answer's. */
@@ -65,7 +65,7 @@ async function draftWithRepair(
       const r = await generateTextWithFallback<BriefsOutput>(
         "briefs",
         { instructions: BRIEF_INSTRUCTIONS, prompt: p, output: Output.object({ schema, name }) },
-        { timeoutMs: PRIMARY_TIMEOUT_MS, fallbackTimeoutMs: FALLBACK_TIMEOUT_MS, trace: opts.trace, model: opts.model, noFallback: opts.noFallback },
+        { timeoutMs: PRIMARY_TIMEOUT_MS, fallbackTimeoutMs: FALLBACK_TIMEOUT_MS, trace: opts.trace, model: opts.model, fallback: !opts.noFallback },
       );
       calls.push({ attempts: r.attempts, model: r.model, costUsd: r.costUsd, usage: r.usage });
       return r;

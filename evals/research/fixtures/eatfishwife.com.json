@@ -1,0 +1,2259 @@
+{
+ "domain": "eatfishwife.com",
+ "storeUrl": "https://eatfishwife.com",
+ "currency": "USD",
+ "capturedAt": "2026-12-08T06:12:54.537Z",
+ "brandId": "7af557ab-f760-47d7-a7be-ce84ea82aa6f",
+ "meta": {
+  "id": 44551995560,
+  "url": "https://eatfishwife.com",
+  "city": "Pasadena",
+  "name": "Fishwife",
+  "domain": "eatfishwife.com",
+  "country": "US",
+  "currency": "USD",
+  "province": "California",
+  "description": "Welcome to Fishwife, a tinned fish company bringing conservas culture to the North American table. Shop now.",
+  "money_format": "${{amount}}",
+  "myshopify_domain": "eat-fishwife.myshopify.com",
+  "ships_to_countries": [
+   "US"
+  ],
+  "published_products_count": 85,
+  "published_collections_count": 27,
+  "offers_shop_pay_installments": true,
+  "shopify_pay_enabled_card_brands": [
+   "visa",
+   "master",
+   "american_express",
+   "discover",
+   "diners_club"
+  ]
+ },
+ "branding": {
+  "logo": "https://eatfishwife.com/cdn/shop/files/fishwife-logo.png?v=1741361529&width=360",
+  "fonts": [
+   {
+    "role": "body",
+    "family": "Recoleta"
+   },
+   {
+    "role": "heading",
+    "family": "Albert Sans"
+   }
+  ],
+  "colors": {
+   "link": "#D32F2F",
+   "accent": "#D32F2F",
+   "primary": "#FDCD62",
+   "secondary": "#FFF8EA",
+   "background": "#FFFCF3",
+   "textPrimary": "#343331"
+  },
+  "images": {
+   "logo": "https://eatfishwife.com/cdn/shop/files/fishwife-logo.png?v=1741361529&width=360",
+   "favicon": "https://eatfishwife.com/cdn/shop/files/Favicon_32x32_2.png?v=1705515272&width=64",
+   "logoAlt": "Fishwife home",
+   "ogImage": "https://cdn.shopify.com/s/files/1/0445/5199/5560/files/fishwife_logo_tiny_tiny_3c998728-0d98-44d1-8237-11c85b785c13.png?v=1607101745",
+   "logoHref": "/"
+  },
+  "spacing": {
+   "baseUnit": 4,
+   "borderRadius": "8px"
+  },
+  "brandName": "Fishwife",
+  "components": {
+   "input": {
+    "shadow": "none",
+    "textColor": "#010101",
+    "background": "transparent",
+    "borderColor": "#010101",
+    "borderRadius": "9999px",
+    "borderRadiusCorners": {
+     "topLeft": "9999px",
+     "topRight": "9999px",
+     "bottomLeft": "9999px",
+     "bottomRight": "9999px"
+    }
+   },
+   "buttonPrimary": {
+    "shadow": "rgb(1, 1, 1) 0px 0px 0px 0px",
+    "textColor": "#010101",
+    "background": "#FDCD62",
+    "borderColor": "#010101",
+    "borderRadius": "70px",
+    "borderRadiusCorners": {
+     "topLeft": "70px",
+     "topRight": "70px",
+     "bottomLeft": "70px",
+     "bottomRight": "70px"
+    }
+   },
+   "buttonSecondary": {
+    "shadow": "rgb(1, 1, 1) 0px 0px 0px 0px",
+    "textColor": "#010101",
+    "background": "#FFFCF3",
+    "borderColor": "#010101",
+    "borderRadius": "70px",
+    "borderRadiusCorners": {
+     "topLeft": "70px",
+     "topRight": "70px",
+     "bottomLeft": "70px",
+     "bottomRight": "70px"
+    }
+   }
+  },
+  "confidence": {
+   "colors": 0.98,
+   "buttons": 1,
+   "overall": 0.99
+  },
+  "typography": {
+   "fontSizes": {
+    "h1": "16px",
+    "h2": "24px",
+    "body": "18px"
+   },
+   "fontStacks": {
+    "body": [
+     "Recoleta",
+     "serif"
+    ],
+    "heading": [
+     "Recoleta",
+     "serif"
+    ],
+    "paragraph": [
+     "Recoleta",
+     "serif"
+    ]
+   },
+   "fontFamilies": {
+    "heading": "Albert Sans",
+    "primary": "Recoleta"
+   }
+  },
+  "colorScheme": "light",
+  "personality": {
+   "tone": "playful",
+   "energy": "medium",
+   "targetAudience": "shoppers"
+  },
+  "designSystem": {
+   "framework": "tailwind",
+   "componentLibrary": ""
+  }
+ },
+ "json": {
+  "taglines": [
+   "The Ultimate Tinned Fish Gift Pack",
+   "Crowd-Pleaser",
+   "Uniquely Delicious",
+   "Stylish and Sustainable Addition to Any Party"
+  ],
+  "proofPoints": [
+   "Free shipping on orders over $75",
+   "20% off referral program",
+   "Featured in New York Times and Food & Wine magazines",
+   "Ethically sourced products from renowned canneries."
+  ],
+  "voiceAndTone": "Inviting, playful, and sophisticated. Example phrase: 'Be the Star of Every Holiday Party.'",
+  "targetAudience": "Foodies and gift-givers looking for unique, high-quality seafood options.",
+  "valueProposition": "Experience the art of preserved fish with responsibly sourced and beautifully packaged tinned seafood."
+ },
+ "homepage": {
+  "url": "https://eatfishwife.com",
+  "markdown": "[Skip to main content](https://eatfishwife.com/#main-content)\n\nThis is an auto-rotating carousel with slides. Use Next and Previous buttons to navigate. Use the Pause\nbutton to stop the slide rotation.\n\n\nNavigate to previous slide\n\n- [Free Shipping On Orders $75+](https://eatfishwife.com/collections/tinned-fish)\n- [Refer a friend for 20% off!](https://eatfishwife.com/pages/referrals)\n\nPause auto rotationNavigate to next slide\n\n![](https://eatfishwife.com/cdn/shop/files/DESKTOP_BANNER_1_f5524eea-c1cc-406a-864d-a12ce6696a02.png?v=1796216550&width=3840)\n\n![](https://eatfishwife.com/cdn/shop/files/MOBILE_BANNER_37297e03-8cf2-4c4c-b3b5-6cced61605c1.png?v=1796216562&width=1800)\n\n## Meet The Ultimate Tinned Fish Gift Pack!Meet The Ultimate Tinned Fish Gift Pack!\n\n[Shop Fishwife](https://eatfishwife.com/collections/all)\n\n## Shop Featured Collections    Shop Our Featured Collections\n\n[Shop All](https://eatfishwife.com/collections/all)\n\nPrevious\n\n![](https://eatfishwife.com/cdn/shop/files/holiday-25-bow.png?v=1757531321&width=400)[![](https://eatfishwife.com/cdn/shop/files/Screen_Shot_2026-04-09_at_4.23.53_PM.png?v=1791855783&width=1000)\\\\\n\\\\\n**Tinned Fish**\\\\\n\\\\\nResponsibly sourced, exquisitely packed](https://eatfishwife.com/collections/tinned-fish)\n\n[![](https://eatfishwife.com/cdn/shop/files/Screen_Shot_2026-10-12_at_9.19.34_PM_1.png?v=1791854456&width=1000)\\\\\n\\\\\n**Gifts**\\\\\n\\\\\nThe best gifts for the Fishwife in your life](https://eatfishwife.com/collections/all-gifts)\n\n[![](https://eatfishwife.com/cdn/shop/files/Screen_Shot_2026-10-12_at_9.17.28_PM.png?v=1791854302&width=1000)\\\\\n\\\\\n**Bundles**\\\\\n\\\\\nOur best-selling bundles](https://eatfishwife.com/collections/the-gift-shop)\n\n[![](https://eatfishwife.com/cdn/shop/files/Screenshot_2026-11-24_at_6.33.48_PM.png?v=1795563258&width=1000)\\\\\n\\\\\n**Best Sellers**\\\\\n\\\\\nThe people’s choice across our catalog](https://eatfishwife.com/collections/best-sellers)\n\n[![](https://eatfishwife.com/cdn/shop/files/MOBILE_BANNER_2_84789204-7065-4125-8dbe-7e8ebae56ca8.png?v=1791854507&width=1000)\\\\\n\\\\\n**Merch**\\\\\n\\\\\nLimited edition pieces just for you](https://eatfishwife.com/collections/merch)\n\nNext[Shop All](https://eatfishwife.com/collections/all)\n\n![](https://eatfishwife.com/cdn/shop/files/yellow-star.png?v=1757361358&width=100)\n\n## Be the Star of Every Holiday Party\n\n![](https://eatfishwife.com/cdn/shop/files/green-star.svg?v=1757361359&width=100)\n\n- ![](https://eatfishwife.com/cdn/shop/files/Group_43607.png?v=1791812545&width=400)\n\n\n### Host Approved\n\n\n\n\nA host-approved gift that always shines\n\n- ![](https://eatfishwife.com/cdn/shop/files/Group_40308.svg?v=1749678904&width=400)\n\n\n### Bring to the Party\n\n\n\n\nPerfect on boards, pot lucks, and party snacks\n\n- ![](https://eatfishwife.com/cdn/shop/files/Group_41018.png?v=1791812570&width=400)\n\n\n### Snack, Sip, Celebrate\n\n\n\n\nThe kind of flavor that keeps the party buzzing\n\n- ![](https://eatfishwife.com/cdn/shop/files/fish-ornament.png?v=1757359946&width=400)\n\n\n### Win the Holidays\n\n\n\n\nWatch friends & family fall in love at first bite\n\n\n![](https://eatfishwife.com/cdn/shop/files/Ultimate-Blue.jpg?v=1796217979&width=1200)\n\nMeet our newest launch!\n\n\n## The Ultimate Tinned Fish Gift Pack\n\n[Explore More](https://eatfishwife.com/products/the-ultimate-tinned-fish-gift-pack-1)\n\nThe ultimate Fishwife gift, packed with 9 delicious tins.\n\n### The Ultimate Tinned Fish Gift Pack includes:\n\n#### Slow Smoked Mackerel (1-Pack)\n\nSay hello to our Slow Smoked Mackerel—caramelized and crispy on the outside, buttery and tender on the inside.\n\n#### Fly By Jing Smoked Salmon (1-Pack)\n\nOur best-selling smash collaboration with all-natural Sichuan pantry staples brand, Fly By Jing. Featuring our smoked salmon brined in garlic salt and brown sugar, and hand-packed into tins with Sichuan Chili Crisp.\n\n#### Gold Label Smoked Salmon (1-Pack)\n\nThe Smoked Atlantic Salmon you’ve known and loved has a new name: Gold Label Smoked Salmon! Same great flavor, glowing new packaging to match how special this tin really is!\n\nSourced from Kvarøy Arctic, our tinned Atlantic salmon is smoked in small batches over a mix of beech, maple, and birch wood and hand-packed and canned by a fifth-generation family-run cannery in Washington. A forever best-seller, this unique tin is perfect for stirring into pastas, serving over rice bowls, or whipping up a quick smoked salmon dip.\n\n#### Mussels with Basil Pesto (1-Pack)\n\nMeet our Mussels in Basil Pesto. These mussels are nestled in olive oil with basil, garlic, lemon juice, black pepper, and oregano. Herbaceous and savory, they’re made to be poured over your next steaming bowl of pasta.\n\n#### Mussels with Sweet Pepper & Garlic (1-Pack)\n\nMeet Mussels in Sweet Pepper + Garlic! These delicious mussels are soaked in a tomato-based sauce with red pepper, garlic, smoked paprika, cayenne, and spices.  They're bold, balanced, and the sidekick to any toasted baguette.\n\n#### Little Sardines (1-Pack)\n\nMeet Little Sardines, or what we like to call \"beginner sardines\"! These sardines are packed with Spanish olive oil, lemon zest peel for a hit of acidity, garlic for depth and savoriness, and sea salt for brightness. If you don’t like sardines, these are the sardines for you.\n\n#### Smoked Rainbow Trout with Chimichurri (1-Pack)\n\nMeet your new pantry crush. We took our buttery, flaky Smoked Rainbow Trout and marinated it in a vibrant red chimichurri. Think tangy grilled red pepper, fresh herbs, savory garlic, and a bright splash of vinegar. The result is a tin that is zippy, herby, and impossible to stop eating.\n\n#### Albacore Tuna with Spanish Lemon (1-Pack)\n\nMeet our newest launch: Albacore Tuna with Spanish Lemon! This tin is packed by hand with 100% Spanish olive oil, fresh lemon juice from the Spanish Mediterranean coast, and sprinkled with a touch of salt.\n\n#### Albacore Tuna in Spicy Olive Oil (1-Pack)\n\nWelcome to your favorite new tuna. Incredibly tender, bursting with flavor, buttery with each bite, and satisfyingly clean and simple, our Albacore Tuna in Spicy Olive Oil may be the only tuna you will ever need to stock your pantry with.\n\n## AGiftThatEveryoneWillLove!\n\n| Features | Fishwife![](https://eatfishwife.com/cdn/shop/files/fishwife-accent-image.png?v=1740422990&width=200) | Wine & Cheese | Candles & Socks | Gift Cards |\n| --- | --- | --- | --- | --- |\n| Ready to Gift | Arrives Beautifully Packaged | Needs wrapping | Needs wrapping | Feels Impersonal |\n| Crowd-Pleaser | Hosts & Foodies Love Them | Usually Enjoyed | Not For Everyone | Feels Last Minute |\n| Unforgettable Flavor | Bold, delicious, and instantly loved | Tasty but typical | No flavor here | None |\n| Sustainably Thoughtful | Always sustainably & ethically sourced | Mixed Sourcing | Often mass-produced | Not Meaningful |\n| Infinitely Shareable | A wonderful gift to share with loved ones | Good for parties | Solo Use | Not Shareable |\n| Tradition-Ready | Becomes your signature holiday move<br> ![](https://eatfishwife.com/cdn/shop/files/fishwife-sardines-sticker.png?v=1740422990&width=200) | Forgettable | Disposable | Doesn’t build memories |\n\nPrevious\n\nNext\n\n## Meet Our Canneries\n\nThis is a carousel. Jump to a new slide with the slide dots.\n\n![Cantabrian Anchovies in EVOO view 1](https://eatfishwife.com/cdn/shop/files/IMG_4461_3.jpg?v=1742407002&width=800)\n\n![Cantabrian Anchovies in EVOO Supplier view 2](https://eatfishwife.com/cdn/shop/files/Mask_group.png?v=1744815493&width=800)\n\n![Cantabrian Anchovies in EVOO](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_3.24.43_PM.png?v=1742419495&width=800)\n\n![Slow Smoked Mackerel with Chili Flakes view 1](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_12.04.51_PM.png?v=1742407508&width=800)\n\n![Slow Smoked Mackerel with Chili Flakes Supplier view 2](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_12.07.56_PM.png?v=1742407693&width=800)\n\n![Slow Smoked Mackerel with Chili Flakes](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_3.21.20_PM.png?v=1742419418&width=800)\n\n![Sardines with Preserved Lemon view 1](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_12.10.18_PM.png?v=1742407834&width=800)\n\n![Sardines with Preserved Lemon Supplier view 2](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_12.11.41_PM.png?v=1742407930&width=800)\n\n![Sardines with Preserved Lemon](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_3.22.26_PM.png?v=1742419418&width=800)\n\n![Smoked Salmon view 1](https://eatfishwife.com/cdn/shop/files/IMG_2281.heic?v=1775056009&width=800)\n\n![Smoked Salmon Supplier view 2](https://eatfishwife.com/cdn/shop/files/smoke-salmon-close-up.png?v=1739894017&width=800)\n\n![Smoked Salmon](https://eatfishwife.com/cdn/shop/files/SmokedSalmon_Munkebo_Single_2.png?v=1775047813&width=800)\n\n![Smoked Salmon with Fly By Jing Chili Crisp view 1](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_11.36.44_AM.png?v=1742405821&width=800)\n\n![Smoked Salmon with Fly By Jing Chili Crisp Supplier view 2](https://eatfishwife.com/cdn/shop/files/Fly_By_Jing_Smoked_Salmon.png?v=1742406180&width=800)\n\n![Smoked Salmon with Fly By Jing Chili Crisp](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_3.16.08_PM.png?v=1742419418&width=800)\n\n![Albacore Tuna in Spicy Olive Oil view 1](https://eatfishwife.com/cdn/shop/files/Albacore_Tuna_in_Spicy_Oilve_Oil.png?v=1742406691&width=800)\n\n![Albacore Tuna in Spicy Olive Oil Supplier view 2](https://eatfishwife.com/cdn/shop/files/Screenshot_2025-03-19_at_11.52.56_AM.png?v=1742406793&width=800)\n\n![Albacore Tuna in Spicy Olive Oil](https://eatfishwife.com/cdn/shop/files/Spicy_Tuna_Silo_1.png?v=1785257309&width=800)\n\n### Smoked Salmon\n\nSourced directly fromKvaroy Arctic\n\nHand-packed in olive oil at a micro-cannery outside ofCopenhagen\n\n[Shop Now](https://eatfishwife.com/products/new-smoked-atlantic-salmon-3-pack)\n\n### Smoked Salmon with Fly By Jing Chili Crisp\n\nSourced directly fromKvarøy Arctic\n\nHand-packed in a micro cannery on the coast ofWashington State\n\n[Shop Now](https://eatfishwife.com/products/smoked-salmon-with-flybyjing-sichuan-chili-crisp)\n\n### Albacore Tuna in Spicy Olive Oil\n\nSourced directly fromBay of Biscay + South Africa\n\nHand-packed inSpain\n\n[Shop Now](https://eatfishwife.com/products/albacore-tuna-in-spicy-olive-oil3-pack)\n\n### Cantabrian Anchovies in EVOO\n\nSourced directly fromCantabrian Sea\n\nhand-packed at a cannery inSantoña, Spain\n\n[Shop Now](https://eatfishwife.com/products/cantabrian-anchovies-in-extra-virgin-olive-oil)\n\n### Slow Smoked Mackerel with Chili Flakes\n\nSourced from theNortheast Atlantic\n\nhand-packed at a cannery inScotland\n\n[Shop Now](https://eatfishwife.com/products/slow-smoked-mackerel-3-pack)\n\n### Sardines with Preserved Lemon\n\nSourced from off the coast ofCornwall + the Iberian Peninsula\n\nhand-packed at a cannery inGalicia, Spain\n\n[Shop Now](https://eatfishwife.com/products/sardines-with-preserved-lemon-3-pack)\n\nThis is a carousel with auto-rotating slides. Use the Pause button to pause the carousel.\n\n\nPlayPause\n\n“The tinned fish serving set from Fishwife … is a stylish and sustainable addition to any party.”\n\n\n![New York Times Logo](https://eatfishwife.com/cdn/shop/files/new-york-times-logo.svg?v=1740082881&width=200)\n\nFishwife has perfected the art of preserved fish, packaging up everything from trout and tuna to sardines in stunningly designed tins that double as art.\n\n\n![](https://eatfishwife.com/cdn/shop/files/Food_and_Wine_Logo.svg?v=1762191300&width=200)\n\n“The tinned fish serving set from Fishwife … is a stylish and sustainable addition to any party.”\n\n\n![Insider Magazine Logo](https://eatfishwife.com/cdn/shop/files/Insider-logo.svg?v=1740082835&width=200)\n\n“The tinned fish serving set from Fishwife … is a stylish and sustainable addition to any party.”\n\n\n![New York Times Logo](https://eatfishwife.com/cdn/shop/files/new-york-times-logo.svg?v=1740082881&width=200)\n\nFishwife has perfected the art of preserved fish, packaging up everything from trout and tuna to sardines in stunningly designed tins that double as art.\n\n\n![](https://eatfishwife.com/cdn/shop/files/Food_and_Wine_Logo.svg?v=1762191300&width=200)\n\n“The tinned fish serving set from Fishwife … is a stylish and sustainable addition to any party.”\n\n\n![Insider Magazine Logo](https://eatfishwife.com/cdn/shop/files/Insider-logo.svg?v=1740082835&width=200)\n\nPrevious\n\nNext\n\nThis is a carousel with slides. Use Next and Previous buttons to navigate.\n\nNavigate to previous slide\n\n![](https://eatfishwife.com/cdn/shop/articles/IMG_1699.jpg?v=1765305038&width=1600)\n\nFishwife Recipes\n\n\n## Feast of the Seven Fishes Grazing Board\n\nA grazing board stacked with seven of our delicious tinned fishes, ready to turn your holiday party into a briny, sparkly, snackable masterpiece!\n\n\n[View Recipe](https://eatfishwife.com/blogs/recipes/feast-of-the-seven-fishes-grazing-board)\n\nServes10+\n\nCook Time5 mins\n\n![](https://eatfishwife.com/cdn/shop/articles/Screenshot_2025-02-28_at_3.43.49_PM.png?v=1740777284&width=1600)\n\nFishwife Recipes\n\n\n## Creamy Tuna Pasta al Limone with Anchovy Breadcrumbs\n\nThis dish is creamy, buttery, and the just the right amount of zesty. Our Albacore Tuna with Spanish Lemon is a seamless addition of protein that blends into every bite and the anchovy breadcrumbs add a savory touch that will you scraping the pasta pot!\n\n\n[View Recipe](https://eatfishwife.com/blogs/recipes/creamy-tuna-pasta-al-limone-with-anchovy-breadcrumbs)\n\nServes4\n\nCook Time30 minutes\n\n![](https://eatfishwife.com/cdn/shop/articles/Screen_Shot_2024-04-10_at_12.17.13_PM_600x_31918fb5-a27a-44e3-aaec-0636e594c0ce.webp?v=1729249505&width=1600)\n\nFishwife Recipes\n\n\n## Classic Pan Bagnat\n\nEnjoy the bold flavors of a Classic Pan Bagnat, made with Fishwife Spicy Tuna, olives, anchovies, fresh herbs, and a medley of fresh veggies. This flavorful, pressed sandwich is perfect for picnics or make-ahead meals.\n\n\n[View Recipe](https://eatfishwife.com/blogs/recipes/classic-pan-bagnat)\n\nServes2\n\nCook Time20-40 mins\n\n![](https://eatfishwife.com/cdn/shop/articles/AfterlightImage_1_9.jpg?v=1734445151&width=1600)\n\nFishwife Recipes\n\n\n## Latkes with Sour Cream, Pickles, and Caviar\n\nCrispy, sour, tangy, pickle-y latkes topped with sour cream, caviar, and fresh dill. Traditionally served at Hanukkah, these golden brown potato pancakes are so savory and delicious – the perfect crunchy snack, breakfast, or side dish.\n\n\n[View Recipe](https://eatfishwife.com/blogs/recipes/latkes-with-sour-cream-pickles-and-caviar)\n\nServes10-12\n\nCook Time40 minutes\n\n![](https://eatfishwife.com/cdn/shop/articles/sardine_pasta_with_lemon_zest_and_pine_nuts_600x_b7f3aad7-3f92-4488-9aeb-a41ab73ef316.webp?v=1789411207&width=1600)\n\nFishwife Recipes\n\n\n## Sardine Pasta Recipe with Lemon & Pine Nuts\n\nThis sardine pasta is weeknight cooking at its finest: one pan, thirty minutes, and a pantry-friendly ingredient list that packs a serious punch. Bright lemon zest, savory garlic, a touch of colatura, and the silky olive oil straight from the tin come together for a rich, balanced sauce.\nIf you’ve been on the fence about sardines, this is the recipe to convert you—quality tinned sardines are meaty, clean-flavored, and deeply savory without being overpowering. Fishwife sardines hold their texture beautifully in a warm pasta dish, so reserve your pasta water, toast those pine nuts, and whatever you do, don’t throw away that sardine oil!\n\n\n[View Recipe](https://eatfishwife.com/blogs/recipes/sardine-pasta-with-lemon-zest-and-pine-nuts)\n\nServes4-5\n\nCook Time30 mins\n\nNavigate to next slide\n\n- [© Fishwife Tinned Seafood Co](https://eatfishwife.com/)\n- [Terms of Service](https://eatfishwife.com/pages/terms-of-service)\n- [Site Credits](https://on-sight.co/)\n- [Illustrations](https://danbodraws.com/)\n- [Do Not Sell My Info](https://eatfishwife.com/pages/data-sharing-opt-out)\n\n- [![](https://eatfishwife.com/cdn/shop/files/instagram-icon.png?v=1740346663&width=200)Instagram](https://www.instagram.com/fishwife)\n- [![](https://eatfishwife.com/cdn/shop/files/tiktok-icon.png?v=1740346663&width=200)TikTok](https://www.tiktok.com/@eatfishwife)\n- [![](https://eatfishwife.com/cdn/shop/files/email-icon.png?v=1741206740&width=200)Email](mailto: hello@eatfishwife.com)\n\nThanks for contacting us! We'll get back to you as soon as possible.\n\nThanks for subscribing\n\n\n# Search\n\nThe following text field filters the products and content below as you type. Results update automatically\nto show matching items.\n\n\nSearch store\n\n\nClose\n\nPostscript",
+  "metadata": {
+   "title": "Fishwife Tinned Seafood Co.",
+   "description": "Welcome to Fishwife, a tinned fish company bringing conservas culture to the North American table. Shop now.",
+   "ogTitle": "Fishwife Tinned Seafood Co.",
+   "ogDescription": "Welcome to Fishwife, a tinned fish company bringing conservas culture to the North American table. Shop now."
+  }
+ },
+ "ogFromHtml": null,
+ "probes": {
+  "https://cdn.shopify.com/s/files/1/0445/5199/5560/files/fishwife_logo_tiny_tiny_3c998728-0d98-44d1-8237-11c85b785c13.png?v=1607101745": {
+   "width": 3840,
+   "height": 2160,
+   "blank": false
+  },
+  "https://eatfishwife.com/cdn/shop/files/fishwife-logo.png?v=1741361529&width=360": {
+   "width": 360,
+   "height": 117,
+   "blank": false
+  }
+ },
+ "products": [
+  {
+   "id": "03f6cf8b-3933-4f6d-9928-d349eab34788",
+   "title": "Gold Label Smoked Salmon (3-Pack)",
+   "price": 36,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "kitted",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2025-05-02T19:18:27+00:00"
+  },
+  {
+   "id": "0ecb830f-154f-4448-924c-3df5cb39012e",
+   "title": "Albacore Tuna with Soy Ginger (1-Pack)",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "hide-from-cart",
+    "on-sight-storefront-1-packs",
+    "promo-exclude",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-09T23:54:32+00:00"
+  },
+  {
+   "id": "1225351b-7b21-4170-a8df-08ff777d202d",
+   "title": "Fishwife Lighter",
+   "price": 5,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "gorgias_do_not_recommend",
+    "hide-from-cart",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-05-22T15:53:16+00:00"
+  },
+  {
+   "id": "13e822f4-481c-4970-9938-93f3bda8c48b",
+   "title": "Valentines Day 2027 Chocolate Sardines",
+   "price": 16,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "promo-exclude",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": false,
+   "images": [],
+   "published_at": "2026-11-18T17:33:55+00:00"
+  },
+  {
+   "id": "18eb6e86-a0f5-4890-a907-946eb1e90320",
+   "title": "Tuna Belly Fork",
+   "price": 10,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-10-20T15:58:50+00:00"
+  },
+  {
+   "id": "1a996906-2514-42f5-92be-8031af72363e",
+   "title": "Clam Shell Gift Box",
+   "price": 0,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "merch",
+    "redirect-to-404"
+   ],
+   "product_type": "Packaging",
+   "available": true,
+   "images": [],
+   "published_at": "2026-05-11T19:54:07+00:00"
+  },
+  {
+   "id": "1d4e163c-9d50-42f9-a412-9016f4ab570f",
+   "title": "The Ultimate Tinned Fish Gift Pack",
+   "price": 120,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "kitted"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-19T02:37:57+00:00"
+  },
+  {
+   "id": "1fe09be9-683d-4870-b688-58807d5d27f3",
+   "title": "Fishwife Caviar",
+   "price": 120,
+   "compare_at_price": null,
+   "tags": [
+    "kitted",
+    "Plaza De Caviar",
+    "Shopify Collective"
+   ],
+   "product_type": "Caviar",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-10-12T13:03:39+00:00"
+  },
+  {
+   "id": "228232db-f902-45ec-9132-e45a89683448",
+   "title": "Smoked Rainbow Trout (1-Pack)",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "on-sight-storefront-1-packs",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-26T13:24:06+00:00"
+  },
+  {
+   "id": "2315d45b-23f4-4a29-86ce-c68e8c989594",
+   "title": "9 Tins Bundle",
+   "price": 0.01,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "hide-from-cart",
+    "redirect-to-404",
+    "retail-only",
+    "sample"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-17T19:57:31+00:00"
+  },
+  {
+   "id": "2997cae1-86c0-477f-b0d2-2d5b0f80f473",
+   "title": "Sardines with Hot Pepper (1-Pack)",
+   "price": 10.67,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "on-sight-storefront-1-packs",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-26T13:24:06+00:00"
+  },
+  {
+   "id": "2a962e43-4c8a-464f-aa8d-e3f0be4f99b4",
+   "title": "Albacore Tuna with Spanish Lemon (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-02-09T18:30:14+00:00"
+  },
+  {
+   "id": "2c04fb48-d646-4c60-bcc8-591876a8b4f8",
+   "title": "Slow Smoked Mackerel (1-Pack)",
+   "price": 10.67,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "on-sight-storefront-1-packs",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-18T17:23:19+00:00"
+  },
+  {
+   "id": "31235226-3783-4390-a073-6466f6dbc87b",
+   "title": "Fishwife Cookbook",
+   "price": 30,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "merch"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-11-25T18:39:23+00:00"
+  },
+  {
+   "id": "3144c79b-b6e7-4938-b12a-0571db7e5a09",
+   "title": "Smoked Salmon with Sweet & Spicy Zhong (1-Pack)",
+   "price": 14,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "on-sight-storefront-1-packs",
+    "promo-exclude",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-07-27T17:49:07+00:00"
+  },
+  {
+   "id": "3219d936-782f-498c-9b74-db4e479bb584",
+   "title": "Tuna Fish Sandwich Hat",
+   "price": 28,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "merch"
+   ],
+   "product_type": "Merch",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-18T18:28:15+00:00"
+  },
+  {
+   "id": "35c53be9-02a9-421a-b2a9-6c5b01e17314",
+   "title": "Albacore Tuna in Olive Oil (6-Pack)",
+   "price": 58,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-09-04T19:17:08+00:00"
+  },
+  {
+   "id": "36630947-f7a9-46db-9fb6-5735077a06ab",
+   "title": "Tinned Fish Era Sticker Pack - WHOLESALE",
+   "price": 5,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "wholesale",
+    "wholesale-only"
+   ],
+   "product_type": "Insert",
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-02-29T14:27:27+00:00"
+  },
+  {
+   "id": "37c11740-7596-4f20-b4d0-1416d43705b7",
+   "title": "Little Sardines (1-Pack)",
+   "price": 10,
+   "compare_at_price": null,
+   "tags": [
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "promo-exclude",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-10-12T19:20:04+00:00"
+  },
+  {
+   "id": "3ad316bc-639f-4cf0-9253-f058484868eb",
+   "title": "The Spicy Trio (3-Pack)",
+   "price": 35,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-28T17:14:31+00:00"
+  },
+  {
+   "id": "3b5185db-d2d0-480b-8117-b4ea960e0906",
+   "title": "Onward Checkout+",
+   "price": 0.98,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "Final Sale",
+    "promo-product",
+    "redirect-to-404"
+   ],
+   "product_type": "Insurance",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-08-26T18:29:20+00:00"
+  },
+  {
+   "id": "3b5b327f-d15a-457b-a3c7-a52542fd3900",
+   "title": "Smoked Rainbow Trout (3-Pack)",
+   "price": 33,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "kitted",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-03-11T20:28:27+00:00"
+  },
+  {
+   "id": "3ce94659-aba8-4991-bc4a-5aba81ea8e3f",
+   "title": "Build Your Own Bundle",
+   "price": 99,
+   "compare_at_price": null,
+   "tags": [
+    "Exclude-Shopmy"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-11-25T22:06:45+00:00"
+  },
+  {
+   "id": "3d5decb9-d517-455e-af96-ddc93f7c52f3",
+   "title": "Albacore Tuna in Spicy Olive Oil (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-17T16:34:28+00:00"
+  },
+  {
+   "id": "3fc033ba-6e4b-41aa-a497-6b40bcfb4323",
+   "title": "Valentines Day 2026 Insert",
+   "price": 3,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-11-18T17:32:20+00:00"
+  },
+  {
+   "id": "42888b4c-92e6-4e82-81f9-35f5b09ea480",
+   "title": "Influencer Sample Pack (V2)",
+   "price": 66,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-08-11T19:29:57+00:00"
+  },
+  {
+   "id": "43e77ca3-8060-454e-a12e-018f7425ba4f",
+   "title": "Fly By Jing Smoked Salmon (1-Pack)",
+   "price": 14,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "on-sight-storefront-1-packs",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-18T17:22:11+00:00"
+  },
+  {
+   "id": "446bffb8-c457-482d-aba0-c1b56950191b",
+   "title": "Mini TABASCO®",
+   "price": 1,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "promo-exclude",
+    "promo-product",
+    "redirect-to-404"
+   ],
+   "product_type": "Merch",
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-01-21T14:38:21+00:00"
+  },
+  {
+   "id": "451af791-fba2-4aba-8742-db1c2f140a63",
+   "title": "Albacore Tuna in Olive Oil (12-Pack) - WHOLESALE",
+   "price": 65.52,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "wholesale",
+    "wholesale-only"
+   ],
+   "product_type": "Canned Seafood",
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-05-20T13:19:04+00:00"
+  },
+  {
+   "id": "49713aad-8ef7-43ce-9930-b9e2cb5db552",
+   "title": "Albacore Tuna in Spicy Olive Oil (1-Pack)",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "on-sight-storefront-1-packs",
+    "redirect-to-404"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-17T16:38:17+00:00"
+  },
+  {
+   "id": "4ddeffb0-9c0c-47c9-9bb2-e8b6b628bc68",
+   "title": "Cantabrian Anchovies in Extra Virgin Olive Oil (1-Pack)",
+   "price": 9,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "on-sight-storefront-1-packs",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-26T13:24:06+00:00"
+  },
+  {
+   "id": "52c82328-2d13-44ff-a7e4-60488807fa70",
+   "title": "Dark Chocolate Sardines",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-10-12T19:17:37+00:00"
+  },
+  {
+   "id": "55107f6e-b690-4214-8769-1b0beb779dc5",
+   "title": "Sardines with Preserved Lemon (1-Pack)",
+   "price": 10.67,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "on-sight-storefront-1-packs",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-26T13:24:06+00:00"
+  },
+  {
+   "id": "5acf2a3b-d66f-4aed-a999-dfee20dbb6a7",
+   "title": "Dieux x Fishwife Glowing Skin Bundle",
+   "price": 79,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "kitted"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-23T21:00:57+00:00"
+  },
+  {
+   "id": "5be27ead-33e8-483e-9d61-e8a53c1a8c57",
+   "title": "Tuna Trio (Amazon)",
+   "price": 35,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "hide-from-cart",
+    "promo-exclude",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-11-26T20:02:49+00:00"
+  },
+  {
+   "id": "62e0573a-e71b-4b6f-b668-039ad1733b0a",
+   "title": "CX In Store Coupon",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-08-11T18:08:56+00:00"
+  },
+  {
+   "id": "6344d55e-683a-4e33-b70b-ab019b538c9e",
+   "title": "Mussels with Basil Pesto (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-10-02T18:55:59+00:00"
+  },
+  {
+   "id": "644d1e6f-f6ae-4af7-a3e0-021c19a3aca2",
+   "title": "Tuna Belly (3-Pack)",
+   "price": 75,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "kitted",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-08-25T19:54:30+00:00"
+  },
+  {
+   "id": "661c174a-51a1-4300-8fc9-5b25637f668f",
+   "title": "The Smoked Salmon Lover’s Trio",
+   "price": 39,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "kitted"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-07-13T08:44:27+00:00"
+  },
+  {
+   "id": "66d9ba91-bd8b-4825-b898-e5ed760a11fc",
+   "title": "Fishwife Sticky Notes",
+   "price": 5,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "gorgias_do_not_recommend",
+    "hide-from-cart",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-05-22T15:18:00+00:00"
+  },
+  {
+   "id": "68ed7a9e-073d-4361-9918-e3869757ef1c",
+   "title": "Albacore Tuna with Spanish Lemon (12-Pack) - WHOLESALE",
+   "price": 65.52,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "wholesale",
+    "wholesale-only"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-02-11T00:33:05+00:00"
+  },
+  {
+   "id": "6e8d578b-490d-4050-904a-b76bf4800468",
+   "title": "Albacore Tuna with Soy Ginger (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-04T18:57:11+00:00"
+  },
+  {
+   "id": "741308c8-8f60-4cde-98b0-8ec5d28d2442",
+   "title": "Mussels with Sweet Pepper + Garlic (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-10-02T18:55:45+00:00"
+  },
+  {
+   "id": "7817e1e4-8f09-49cb-9175-9c79117ffeb2",
+   "title": "Albacore Tuna in Spicy Olive Oil (12-Pack) - WHOLESALE",
+   "price": 65.52,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "wholesale",
+    "wholesale-only"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-17T18:11:24+00:00"
+  },
+  {
+   "id": "7aae050c-5387-43ee-9d86-8d814fb1fc06",
+   "title": "Gift Tin - Claire Dufornier",
+   "price": 10,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "merch",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-08-26T18:42:32+00:00"
+  },
+  {
+   "id": "7c212542-391c-4623-bc12-eeeeb5f9441a",
+   "title": "Smoked Salmon (3-Pack)",
+   "price": 33,
+   "compare_at_price": null,
+   "tags": [
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-01-16T15:46:39+00:00"
+  },
+  {
+   "id": "831e165b-6d71-4807-b9c1-5396eefa37b8",
+   "title": "Fishwife Digital Gift Card",
+   "price": 50,
+   "compare_at_price": null,
+   "tags": [
+    "Exclude-Shopmy",
+    "promo-exclude"
+   ],
+   "product_type": "Gift Card",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2022-12-19T16:43:17+00:00"
+  },
+  {
+   "id": "87d813f8-a19c-4da6-bf23-2789e57beb4e",
+   "title": "Smoked Alaskan Sockeye with Spanish Extra Virgin Olive Oil",
+   "price": 0,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "promo-exclude",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-10-12T19:18:31+00:00"
+  },
+  {
+   "id": "8b0ac962-ae60-4984-bb1d-eec2995964fd",
+   "title": "The Fishwife Adventure Pack",
+   "price": 80,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-23T19:03:32+00:00"
+  },
+  {
+   "id": "9374918b-18ae-42a8-8ab5-54fe776a630e",
+   "title": "Albacore Tuna in Spicy Olive Oil (1-Pack) (Subscription)",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "on-sight-subscription-1-packs",
+    "redirect-to-404",
+    "subscription"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-17T16:29:01+00:00"
+  },
+  {
+   "id": "969ba052-20a0-416c-b6ad-20e58b51fa32",
+   "title": "Albacore Tuna Variety 4-Pack",
+   "price": 40,
+   "compare_at_price": 44,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "kitted"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-17T16:28:58+00:00"
+  },
+  {
+   "id": "98ea24ab-27e8-408e-9c6e-fa41cbd8c732",
+   "title": "Gift Set 5-Pack (Amazon)",
+   "price": 49,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "hide-from-cart",
+    "promo-exclude",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2025-11-26T20:02:03+00:00"
+  },
+  {
+   "id": "9fd88e71-8ddc-4ce6-8706-ee79274cee53",
+   "title": "Dieux x Fishwife Good Taste Forever Eye Masks ",
+   "price": 25,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe"
+   ],
+   "product_type": null,
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-09T20:01:10+00:00"
+  },
+  {
+   "id": "a1251302-e0e3-420e-8699-7501c994d568",
+   "title": "Albacore Tuna in Olive Oil (1-Pack)",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "on-sight-storefront-1-packs",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-26T13:24:06+00:00"
+  },
+  {
+   "id": "a676bca4-ae78-4cae-9c15-79c4c9e18477",
+   "title": "12 Days of Fishwife Advent Calendar",
+   "price": 150,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "kitted"
+   ],
+   "product_type": null,
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-30T17:06:14+00:00"
+  },
+  {
+   "id": "ab7aa9c3-d078-43c3-8348-c7ff550aa1bd",
+   "title": "Starter Pack (Amazon)",
+   "price": 72,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "hide-from-cart",
+    "promo-exclude",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2025-11-29T17:17:51+00:00"
+  },
+  {
+   "id": "ac5fa982-2e73-4d04-9213-e54728583c22",
+   "title": "Mussels with Sweet Pepper & Garlic (1-Pack)",
+   "price": 10.67,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "on-sight-storefront-1-packs",
+    "promo-exclude",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-07-09T17:33:28+00:00"
+  },
+  {
+   "id": "acabdd57-82b1-470a-bc89-5bb8740b170d",
+   "title": "Ultimate Tinned Fish Gift Pack 2026 Packaging",
+   "price": 5,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "promo-exclude",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [],
+   "published_at": "2026-11-06T18:11:06+00:00"
+  },
+  {
+   "id": "ad638f9e-2e6c-4a3f-9c28-b40c9dcb83c0",
+   "title": "Sardines with Hot Pepper (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-02-03T16:20:09+00:00"
+  },
+  {
+   "id": "ae2fba9b-76ed-4dae-8257-a7c597ff51f1",
+   "title": "Sardine Dream Hair Clips",
+   "price": 26,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-08-11T20:47:09+00:00"
+  },
+  {
+   "id": "b1910edc-95bc-4a1d-b23d-c4e3bc236f56",
+   "title": "Smoked Salmon (1-Pack)",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "on-sight-storefront-1-packs",
+    "redirect-to-404"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-01-07T15:44:19+00:00"
+  },
+  {
+   "id": "bcc594a4-81ad-4c38-bbd2-7e326cf05be8",
+   "title": "Tinned Fish Tongs",
+   "price": 30,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "merch"
+   ],
+   "product_type": "Merch",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-02-19T19:41:52+00:00"
+  },
+  {
+   "id": "bdb3bad3-2bf6-486b-adc6-7fe1923c39e7",
+   "title": "Smoked Salmon with Sweet & Spicy Zhong (3-Pack)",
+   "price": 40,
+   "compare_at_price": null,
+   "tags": [
+    "kitted",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "packshot"
+    }
+   ],
+   "published_at": "2026-07-27T17:47:39+00:00"
+  },
+  {
+   "id": "bf1f89fe-5349-4b14-98a6-3c75e8ee163a",
+   "title": "Beach Mermaid Hat",
+   "price": 28,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "merch"
+   ],
+   "product_type": "Merch",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-07-10T22:36:58+00:00"
+  },
+  {
+   "id": "c4f57d35-5cef-41a8-8679-576a117895ce",
+   "title": "Blue Gift Tin",
+   "price": 10,
+   "compare_at_price": null,
+   "tags": [
+    "exclude",
+    "exclude_rebuy",
+    "promo-exclude",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": false,
+   "images": [],
+   "published_at": "2025-06-16T16:02:23+00:00"
+  },
+  {
+   "id": "cb1f9255-7464-4938-a169-f150ad970718",
+   "title": "Albacore Tuna with Soy Ginger (12-Pack) - WHOLESALE",
+   "price": 65.52,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "wholesale",
+    "wholesale-only"
+   ],
+   "product_type": "Canned Seafood",
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-10T18:08:39+00:00"
+  },
+  {
+   "id": "d01faf96-487b-402a-8f8f-0a4e45c3f5b9",
+   "title": "Albacore Tuna in Spicy Olive Oil (3-Pack) (Subscription)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "on-sight-subscription-3-packs",
+    "promo-exclude",
+    "redirect-to-404"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-17T16:29:01+00:00"
+  },
+  {
+   "id": "d073c1ac-6f31-4ea3-8706-e4328a2db63a",
+   "title": "Smoked Salmon with Fly By Jing Chili Crisp (3-Pack)",
+   "price": 40,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "kitted",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-05-02T19:17:25+00:00"
+  },
+  {
+   "id": "d3d11053-bfdf-4142-85dc-b956db845564",
+   "title": "Smoked Rainbow Trout with Red Chimichurri (3-Pack)",
+   "price": 33,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "exclude_rebuy",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-08-16T21:14:44+00:00"
+  },
+  {
+   "id": "d445cd14-8516-4661-b158-0ebb369f9cce",
+   "title": "Love & Victory Key Chain",
+   "price": 15,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "redirect-to-404"
+   ],
+   "product_type": null,
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-10-12T19:17:53+00:00"
+  },
+  {
+   "id": "d81429b2-39ed-4eeb-a875-4d44c180c75e",
+   "title": "Albacore Tuna with Spanish Lemon (1-Pack)",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "on-sight-storefront-1-packs",
+    "promo-exclude",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-18T17:27:48+00:00"
+  },
+  {
+   "id": "d8229feb-0e9b-4b73-b7ec-171569086804",
+   "title": "Albacore Tuna in Olive Oil (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-02-03T16:21:14+00:00"
+  },
+  {
+   "id": "db771889-1095-464d-a43c-182dde9fd745",
+   "title": "Mermaid Ornament",
+   "price": 18,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "exclude_rebuy",
+    "merch"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-09-30T17:09:23+00:00"
+  },
+  {
+   "id": "de1e380a-aea3-43da-a87f-2439f3e93bf3",
+   "title": "The Starter Pack",
+   "price": 88,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "for-ads",
+    "Include-Shopmy",
+    "kitted"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-17T16:19:17+00:00"
+  },
+  {
+   "id": "de7f3e68-7492-40ce-96cc-2b8ffc0ae502",
+   "title": "Sardines with Preserved Lemon (12-Pack) - WHOLESALE",
+   "price": 65.52,
+   "compare_at_price": 128.04,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "wholesale",
+    "wholesale-only"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-02-12T17:13:26+00:00"
+  },
+  {
+   "id": "e9fa2791-f7e9-46c8-aca9-b35730980ca7",
+   "title": "Mussels with Basil Pesto (1-Pack)",
+   "price": 10.67,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "gorgias_do_not_recommend",
+    "on-sight-storefront-1-packs",
+    "promo-exclude",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-07-09T17:34:47+00:00"
+  },
+  {
+   "id": "eae8b294-846e-4d6c-a77e-c1497cda0f55",
+   "title": "15 Tins Bundle",
+   "price": 0.01,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "hide-from-cart",
+    "redirect-to-404",
+    "retail-only",
+    "sample"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-17T20:00:26+00:00"
+  },
+  {
+   "id": "ec51749b-726f-4844-aecc-2a64a68ca34c",
+   "title": "Sardines with Preserved Lemon (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "for-ads",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-02-03T16:20:50+00:00"
+  },
+  {
+   "id": "f0efebb2-8b7e-4373-8e5a-e1d0e999bdd7",
+   "title": "Gold Label Smoked Salmon (1-Pack)",
+   "price": 12,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "on-sight-storefront-1-packs",
+    "promo-product",
+    "redirect-to-404",
+    "sample"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-26T13:24:06+00:00"
+  },
+  {
+   "id": "f3f37fb2-1b96-471f-aceb-4bce5785a0b5",
+   "title": "Smoked Rainbow Trout with Chimichurri (1-Pack)",
+   "price": 11,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "Exclude-Shopmy",
+    "gorgias_do_not_recommend",
+    "on-sight-storefront-1-packs",
+    "redirect-to-404"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-09-05T17:30:30+00:00"
+  },
+  {
+   "id": "f958f472-518c-42b5-872e-feab5bcb95d6",
+   "title": "Fishwife Fish Knife",
+   "price": 15,
+   "compare_at_price": null,
+   "tags": [
+    "merch"
+   ],
+   "product_type": "Merch",
+   "available": false,
+   "images": [
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-12-15T17:06:35+00:00"
+  },
+  {
+   "id": "fa0865f5-0b7c-419a-90cd-d683a527cace",
+   "title": "Fishwife Long-Sleeve T-Shirt",
+   "price": 50,
+   "compare_at_price": null,
+   "tags": [
+    "Final Sale",
+    "merch"
+   ],
+   "product_type": "Merch",
+   "available": true,
+   "images": [
+    {
+     "kind": "packshot"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-03-23T14:10:09+00:00"
+  },
+  {
+   "id": "fae9e254-31be-4510-801d-226acf990f81",
+   "title": "12 Tins Bundle",
+   "price": 0.01,
+   "compare_at_price": null,
+   "tags": [
+    "black_crow_do_not_cross_sell",
+    "black_crow_do_not_replenish",
+    "black_crow_do_not_subscribe",
+    "exclude",
+    "Exclude-Shopmy",
+    "exclude_rebuy",
+    "hide-from-cart",
+    "promo-exclude",
+    "redirect-to-404",
+    "retail-only",
+    "sample"
+   ],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2025-06-17T19:59:56+00:00"
+  },
+  {
+   "id": "fcb3e8bb-f589-4ad4-a4fd-d664951a1597",
+   "title": "Slow Smoked Mackerel with Chili Flakes (3-Pack)",
+   "price": 32,
+   "compare_at_price": null,
+   "tags": [
+    "Exclude-Shopmy",
+    "for-ads",
+    "on-sight-storefront-3-packs"
+   ],
+   "product_type": "Canned Seafood",
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2024-01-10T16:16:25+00:00"
+  },
+  {
+   "id": "fe97290a-7a2a-4851-bfdc-fc795273007f",
+   "title": "The Fish and Clips Pack",
+   "price": 80,
+   "compare_at_price": null,
+   "tags": [],
+   "product_type": null,
+   "available": true,
+   "images": [
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    },
+    {
+     "kind": "lifestyle"
+    }
+   ],
+   "published_at": "2026-11-23T21:00:33+00:00"
+  }
+ ]
+}

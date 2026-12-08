@@ -67,7 +67,7 @@ export async function runCase(c: BriefCase, model: string): Promise<CaseOutput> 
   for (const call of run.calls) {
     usage.inputTokens += call.usage?.inputTokens ?? 0;
     usage.outputTokens += call.usage?.outputTokens ?? 0;
-    usage.cachedInputTokens += call.usage?.inputTokenDetails?.cacheReadTokens ?? 0;
+    usage.cachedInputTokens += call.usage?.cachedInputTokens ?? 0;
     if (call.costUsd != null) {
       cost += call.costUsd;
       costKnown = true;

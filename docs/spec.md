@@ -72,12 +72,14 @@ anonymously, so every visitor gets their own workspace [D2.4].
 **Empty state (no brands yet): the landing page** [2026-12-08]. Home reads
 like a Ploy feature page (modelled on ploy.ai/features/ai-website-builder),
 full width, top to bottom:
-1. Nav: "ploy Ads Manager", How it works, FAQ, and **Sign in** (anonymous
-   only, not in the shared demo), which scrolls to and opens the sign-in form
-   in section 7.
-2. Hero: "New in Ploy" pill, "The AI ad maker built for stores.", "Bring the
-   store. Ship the ads.", the URL input (with the "Try loopycases.com" chip),
-   and three tilted, gently floating approved ads.
+1. Nav: the Ploy wordmark (ploy.ai's SVG, linking to ploy.ai) then "Ads
+   Manager", How it works, FAQ, and **Sign in** (anonymous only, not in the
+   shared demo), which scrolls to and opens the sign-in form in section 7.
+2. Hero: "New in Ploy" pill, "The AI ad maker built for stores.", "Ploy reads
+   your brand and makes ads for your products, in your colours, in your
+   voice.", the URL input (with "No store handy? Pick one", a dropdown of six
+   public Shopify stores that fills the input), and three tilted, gently
+   floating approved ads.
 3. Statement: "The first ad is the starting line, not the finish." Each word
    fills from faint to ink as it scrolls through the viewport, over Ploy's
    pink balloon video (served from Ploy's CDN).
@@ -86,8 +88,8 @@ full width, top to bottom:
 5. "Ads, shipped with Ploy.": a looping strip of ten approved ads made in this
    app (`public/landing/`), each labelled with its store. Pauses on hover.
 6. Who it's for: Shopify founders; Agencies and Any store marked Coming soon.
-7. FAQ (six questions), then "Make your first ad." with the URL input again,
-   "Shopify stores only for now.", and Save your work / Sign in.
+7. FAQ (six questions), then Save your work / Sign in (anonymous only). No
+   closing URL input.
 - Reduced motion: the heading renders filled, the balloon shows its still
   poster, and the hero ads and strip stand still.
 
@@ -152,9 +154,9 @@ with "Suggested to start". Later kit edits use §1.8 [R7 D2].
 
 | Field | Control | Source badge |
 |---|---|---|
-| Logo | Two candidates side by side (og:image first, header logo second) plus **Upload**. The user picks one | Scraped |
+| Logo | Two candidates side by side (header logo first, og:image second; og:image first when the header file's name is seasonal, e.g. `xmas`) plus **Upload**. Blank images (fully transparent or one flat colour) are not offered. The user picks one | Scraped |
 | Name | Text | Scraped |
-| Colours | Up to 4 swatches (primary, accent, background, text), each with a hex input | Scraped |
+| Colours | Up to 4 swatches (primary, accent, background, text), each with a hex input. Shopify's default link blues (`#1990C6`, `#136F99`) are never taken as primary or accent [#223] | Scraped |
 | Fonts | Read-only names (heading, body) | Scraped |
 | One-liner | Text, max 120 characters, with its source quote | Inferred: check this |
 | Audience | Summary plus segment chips, with its source quote | Inferred: check this |
@@ -1099,7 +1101,8 @@ message }`:
 ### 4.2 Tools
 
 Model roles are named as in §6.1. **Text fallback** means: on a Gateway 429,
-a 5xx or a timeout, the same call is made once with `textFallback` [D1.8].
+a 5xx or a timeout, the same call is made once with `textFallback` [D1.8]
+(`researchFallback` for research, §6.1).
 
 **Run session**
 
@@ -1146,7 +1149,8 @@ R9 `generateFromEditor` path, scoped to the run).
 3. In parallel, each with a 30 s timeout:
    - Firecrawl `scrape` of the homepage with `branding`, `json` (schema: voice,
      value prop, audience, proof points) and `images`
-   - The logo candidates: og:image and the header image
+   - The logo candidates: the header image and og:image, header first
+     unless its file name is seasonal; blank images dropped [#223]
 4. The research model writes the inferred kit fields as structured output.
    - Inputs: Firecrawl's output, the `/meta.json` description, and a compact
      list of up to 60 candidate products (available, with a packshot).
@@ -1154,8 +1158,13 @@ R9 `generateFromEditor` path, scoped to the run).
      newest.
    - The prompt tells it to set time-limited promotions, discounts and
      seasonal campaigns aside, into `set_aside` [D1.8].
+   - SOURCES and PRODUCTS are fenced as untrusted website data; the model
+     is told to ignore instructions in them and to keep site furniture
+     (nav, buttons, cart, checkout, shipping thresholds, sign-up,
+     cookie/legal text) out of proof points and sample lines [#223].
    - Every proof point and voice sample line must quote its source (S3
-     method). Code drops any that don't match the source text.
+     method). Code drops any that don't match the source text as whole
+     words, or that are shorter than 3 words and 16 characters [#223].
    - The one-liner and audience each come with a source quote, checked the
      same way. An unmatched quote drops the citation, not the field. A quote
      found in the homepage's visible text is preferred over the store
@@ -1359,6 +1368,7 @@ export const MODELS = {
   chat:          'anthropic/claude-haiku-5.5',
   ocr:           'anthropic/claude-sonnet-5.5',
   textFallback:  'openai/gpt-6-luna',
+  researchFallback: 'openai/gpt-6.2-astra',
   imageGenerate: 'openai/gpt-image-2.6-sunburst',
   imageFallback: 'google/gemini-nano-banana-2.1',
   // Off in v1. Switches on only if #22's cross-model edit test passes [D1.5]:
@@ -1371,6 +1381,10 @@ export const MODELS = {
 `textFallback` is also the chat model's fallback: the run and ad sessions
 pass it as the Gateway's `providerOptions.gateway.models`, since a streamed
 turn can't be retried by `generateTextWithFallback` [#191].
+
+`researchFallback` replaces `textFallback` for the research call only: a
+provider other than `research`'s, and the best non-Anthropic model in the
+research eval bake-off (decisions.md, 2026-12-08).
 
 The edit model is not a constant. It is `ad_versions.model` of the version
 being edited, unless `imageEditCrossModel` is set.

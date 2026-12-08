@@ -8,7 +8,7 @@
 // is easy to see in review and the files below stay as they are.
 export const PROMPT_VERSIONS = {
   /** src/lib/research/prompt.ts */
-  research: "research@2",
+  research: "research@3",
   /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back */
   briefs: "briefs@2",
   /** src/lib/briefs/draft.ts rewrite task per mode (revise, regenerate, fresh), on top of briefs */
