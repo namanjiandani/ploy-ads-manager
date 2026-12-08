@@ -519,6 +519,17 @@ is the run's or the artifact's `rules`, not a note.
   (**Discard run**). A failed brief write leaves `review` with the
   editor's Retry. Set by the tools in §4.2; Realtime drives the product
   cards' status line.
+- **A run never stays `briefing`** [#191]. Two ways out, both to `review`
+  with no briefs, which the editor shows as the product with Retry (the
+  failed-write path):
+  - when a run session's turn ends (saved or errored) and the run is still
+    `briefing`, so the turn didn't call `writeBriefs` (a text-only reply,
+    or the chat model and its fallback both failed);
+  - the **stale rule**: a `briefing` run whose row and newest chat message
+    are both older than `LIMITS.run.briefingStaleMs` (330 s; a turn can't
+    outlive the route's 300 s) has no live turn. `sweepStaleBriefing(brandId)`
+    runs when the brand's live data loads (with the job sweep, §5.3) and on
+    each poll of the run's session panel.
 - In pause 2 the run stays `review` while the user keeps talking, and
   becomes `cancelled` with **Discard run** (beside Generate). There is no
   separate Cancel: chatting doesn't need the approval denied first.
@@ -927,6 +938,10 @@ message }`:
     and review state
 - Tool arguments never carry a run or ad id: the route binds the tools to the
   chat's subject, so a session can't touch another run or ad.
+- Falls back once to `MODELS.textFallback` via the Gateway's `models`
+  option when the chat model fails before answering; the server logs the
+  model that answered when it isn't the chat model [#191].
+- After the turn, a run still `briefing` moves to `review` (§2.4).
 - Saves `UIMessage[]` to `chat_messages` in `onEnd`, and calls
   `result.consumeStream()` and drains a teed copy in `after()`, so the turn
   finishes and saves even if the tab closes [R4 §5].
@@ -1181,6 +1196,10 @@ export const MODELS = {
 } as const;
 ```
 
+`textFallback` is also the chat model's fallback: the run and ad sessions
+pass it as the Gateway's `providerOptions.gateway.models`, since a streamed
+turn can't be retried by `generateTextWithFallback` [#191].
+
 The edit model is not a constant. It is `ad_versions.model` of the version
 being edited, unless `imageEditCrossModel` is set.
 
@@ -1238,6 +1257,7 @@ export const LIMITS = {
   ocrAttempts: 2,                                          // [D1.1]
   job: { maxDurationS: 300, deadlineMs: 280_000, minMsForImageCall: 125_000,
          imageCallTimeoutMs: 120_000, staleAfterMs: 330_000 },  // [D2.5]
+  run: { briefingStaleMs: 330_000 },  // stuck `briefing` → review (§2.4) [#191]
   firecrawlTimeoutMs: 30_000, storeDetectTimeoutMs: 5_000,
   imagesPerOwnerPerDay: 60, // spend guard for anonymous visitors [D2.4]
 } as const;
