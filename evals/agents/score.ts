@@ -5,7 +5,8 @@
 import { findAvoidTerm } from "@/lib/briefs/rules";
 import type { Call, Trajectory } from "./harness";
 
-export type CheckName = "route" | "args" | "reply" | "validArgs" | "noMissingUi" | "length";
+export const CHECK_NAMES = ["route", "args", "reply", "validArgs", "noMissingUi", "length"] as const;
+export type CheckName = (typeof CHECK_NAMES)[number];
 export type Check = { name: CheckName; ok: boolean; why?: string };
 
 export type Expect = {

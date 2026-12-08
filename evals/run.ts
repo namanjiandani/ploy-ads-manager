@@ -1,5 +1,5 @@
 // Eval runner (#84, #192): `pnpm eval <name> [options]`.
-//   --model <id> | --model chat=<id>   model for the chat role (default MODELS.chat)
+//   --model <id> | --model chat=<id>   model for the chat role (default EVAL_MODEL, then MODELS.chat)
 //   --runs <n>                         attempts per case (default 3)
 //   --only <prefix|group|session>      a subset, e.g. run.first, edit, ad
 //   --concurrency <n>                  parallel calls (default 6)
@@ -7,10 +7,10 @@
 //   --verbose                          print each trajectory
 // Writes evals/out/<date>-<name>-<sha>.jsonl (one line per attempt) and
 // .md (the report), and appends one row to evals/out/summary.md.
-import { execSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { metrics, runAgents, type Attempt } from "./agents/suite";
+import { gitSha } from "./lib/git";
 
 const SUITES = ["agents"] as const;
 
@@ -29,7 +29,7 @@ async function main() {
     console.error("AI_GATEWAY_API_KEY is not set (put it in .env.local).");
     process.exit(1);
   }
-  const model = arg("model")?.replace(/^chat=/, "");
+  const model = (arg("model") ?? process.env.EVAL_MODEL)?.replace(/^chat=/, "");
   const runs = Number(arg("runs") ?? 3);
   const only = arg("only");
   const write = !process.argv.includes("--no-write");
@@ -56,9 +56,11 @@ async function main() {
     m.pct(m.noMissingUi.n, m.noMissingUi.d),
     m.cost === null ? "n/a" : `$${m.cost.toFixed(3)}`,
     `${seconds}s`,
+    `${(m.p50ms / 1000).toFixed(1)} / ${(m.p90ms / 1000).toFixed(1)} s`,
+    `${Math.round(100 * m.cacheHitRate)}%`,
   ];
 
-  console.log(`\n${m.all.n}/${m.all.d} attempts passed. Run ${m.pct(m.run.n, m.run.d)}, ad ${m.pct(m.ad.n, m.ad.d)}, §2.2 route ${m.pct(m.table.n, m.table.d)}, refusals ${m.pct(m.refusal.n, m.refusal.d)}. Cost ${row[11]}, ${seconds}s.`);
+  console.log(`\n${m.all.n}/${m.all.d} attempts passed. Run ${m.pct(m.run.n, m.run.d)}, ad ${m.pct(m.ad.n, m.ad.d)}, §2.2 route ${m.pct(m.table.n, m.table.d)}, refusals ${m.pct(m.refusal.n, m.refusal.d)}. Turn p50/p90 ${row[13]}, cache hit ${row[14]}. Cost ${row[11]}, ${seconds}s.`);
   if (!write) return;
 
   const dir = join(process.cwd(), "evals", "out");
@@ -70,21 +72,11 @@ async function main() {
   if (!existsSync(summary)) {
     writeFileSync(
       summary,
-      "# Eval summary\n\nOne row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` is the right-tool rate on spec §2.2 cases; `refusals` the full pass rate on refusal cases; `no missing UI` the share of replies that don't point at UI that doesn't exist.\n\n| Date | Commit | Model | Prompt hashes | Cases × runs | Pass | Run session | Ad session | §2.2 route | Refusals | No missing UI | Cost | Time |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+      "# Eval summary\n\nOne row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` is the right-tool rate on spec §2.2 cases; `refusals` the full pass rate on refusal cases; `no missing UI` the share of replies that don't point at UI that doesn't exist; `turn p50 / p90` the latency of one session turn; `cache hit` cached input tokens over all input tokens.\n\n| Date | Commit | Model | Prompt hashes | Cases × runs | Pass | Run session | Ad session | §2.2 route | Refusals | No missing UI | Cost | Time | Turn p50 / p90 | Cache hit |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
   }
   appendFileSync(summary, `| ${row.join(" | ")} |\n`);
   console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
-}
-
-function gitSha() {
-  try {
-    const sha = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
-    const dirty = execSync("git status --porcelain -- src/lib/chat", { encoding: "utf8" }).trim();
-    return dirty ? `${sha}+dirty` : sha;
-  } catch {
-    return "nogit";
-  }
 }
 
 function report(name: string, attempts: Attempt[], row: string[], promptHashes: Record<string, string>) {
@@ -92,7 +84,7 @@ function report(name: string, attempts: Attempt[], row: string[], promptHashes: 
   const lines = [
     `# Eval \`${name}\`: ${row[0]}, commit ${row[1]}`,
     "",
-    `Model ${row[2]}; prompts ${row[3]}; ${row[4]}. ${row[12]}, cost ${row[11]}, ${m.tokens.toLocaleString("en-US")} tokens, p50 ${(m.p50ms / 1000).toFixed(1)} s per turn${m.errors ? `, ${m.errors} errored attempts` : ""}.`,
+    `Model ${row[2]}; prompts ${row[3]}; ${row[4]}. ${row[12]}, cost ${row[11]}, ${m.tokens.toLocaleString("en-US")} tokens, turn p50 ${(m.p50ms / 1000).toFixed(1)} s, p90 ${(m.p90ms / 1000).toFixed(1)} s, cache hit ${row[14]} of input tokens${m.errors ? `, ${m.errors} errored attempts` : ""}.`,
     "",
     "| Metric | Pass | Bar |",
     "|---|---|---|",
