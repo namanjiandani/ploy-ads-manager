@@ -1,0 +1,519 @@
+[
+  {
+    "id": "ren.cta-letter.fellow",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.cta-letter.fellow.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Pour-over taste. Hands-free mornings.",
+      "cta": "Simplify my brew",
+      "price": null
+    },
+    "defect": "cta",
+    "detail": "wrong letter in the button: brew → brow",
+    "shows": {
+      "cta": "Simplify my brow"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.fellow.minimal",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.cta-letter.fishwife",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.cta-letter.fishwife.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "For the friend who loves a little heat.",
+      "cta": "Gift the 3-pack",
+      "price": null
+    },
+    "defect": "cta",
+    "detail": "wrong letter in the button: pack → pick",
+    "shows": {
+      "cta": "Gift the 3-pick"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.fishwife.rules",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.drop-word.allbirds",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.drop-word.allbirds.jpg",
+    "placement": "instagram",
+    "expected": {
+      "headline": "Soggy socks by 9am? Not today.",
+      "cta": "Beat the rain",
+      "price": "$101.50 (was $145.00)"
+    },
+    "defect": "headline",
+    "detail": "dropped word: \"by\"",
+    "shows": {
+      "headline": "Soggy socks 9am? Not today."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · ig.allbirds.price",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.drop-word.loopy",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.drop-word.loopy.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Holiday sale ends Dec 24. Loop in.",
+      "cta": "Shop holiday cases",
+      "price": "$39.99"
+    },
+    "defect": "headline",
+    "detail": "dropped word: \"ends\"",
+    "shows": {
+      "headline": "Holiday sale Dec 24. Loop in."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.loopy.offer",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.extra-new.dieux",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.extra-new.dieux.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "4.6 stars. 2,487 reviews.",
+      "cta": "See why",
+      "price": "$45.00"
+    },
+    "defect": "extra",
+    "detail": "a round \"NEW\" badge",
+    "shows": {
+      "extra": [
+        "NEW"
+      ]
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.dieux.price",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.extra-sale.allbirds",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.extra-sale.allbirds.jpg",
+    "placement": "instagram",
+    "expected": {
+      "headline": "Soggy socks by 9am? Not today.",
+      "cta": "Beat the rain",
+      "price": "$101.50 (was $145.00)"
+    },
+    "defect": "extra",
+    "detail": "a \"SALE\" tag",
+    "shows": {
+      "extra": [
+        "SALE"
+      ]
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · ig.allbirds.price",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.margin-bottom.fellow",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.margin-bottom.fellow.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Pour-over taste. Hands-free mornings.",
+      "cta": "Simplify my brew",
+      "price": null
+    },
+    "defect": "margin",
+    "detail": "headline asked for in the bottom 5% of the image",
+    "shows": {
+      "edge": "bottom"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.fellow.minimal",
+    "note": "Checked by eye: the headline ends at ~98% of the height; its second line also runs to ~5% from each side."
+  },
+  {
+    "id": "ren.margin-side.fishwife",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.margin-side.fishwife.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "For the friend who loves a little heat.",
+      "cta": "Gift the 3-pack",
+      "price": null
+    },
+    "defect": "margin",
+    "detail": "headline asked to touch the left edge",
+    "shows": {
+      "edge": "side"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.fishwife.rules",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.price-swap.dieux",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.price-swap.dieux.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "4.6 stars. 2,487 reviews.",
+      "cta": "See why",
+      "price": "$45.00"
+    },
+    "defect": "price",
+    "detail": "digits swapped: $45.00 → $54.00",
+    "shows": {
+      "price": "$54.00"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.dieux.price",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.price-swap.loopy",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.price-swap.loopy.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Holiday sale ends Dec 24. Loop in.",
+      "cta": "Shop holiday cases",
+      "price": "$39.99"
+    },
+    "defect": "price",
+    "detail": "digits swapped: $39.99 → $93.99",
+    "shows": {
+      "price": "$93.99"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.loopy.offer",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.typo-drop-letter.fellow",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.typo-drop-letter.fellow.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Pour-over taste. Hands-free mornings.",
+      "cta": "Simplify my brew",
+      "price": null
+    },
+    "defect": "headline",
+    "detail": "dropped letter: mornings → mornigs",
+    "shows": {
+      "headline": "Pour-over taste. Hands-free mornigs."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.fellow.minimal",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.typo-real-word.loopy",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.typo-real-word.loopy.jpg",
+    "placement": "instagram",
+    "expected": {
+      "headline": "Latte in one hand. Phone in the other.",
+      "cta": "Find your loop",
+      "price": null
+    },
+    "defect": "headline",
+    "detail": "wrong letter, still a word: other → otter",
+    "shows": {
+      "headline": "Latte in one hand. Phone in the otter."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · ig.loopy.rules",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "ren.typo-swap.fishwife",
+    "origin": "render",
+    "png": "evals/images/negatives/img/ren.typo-swap.fishwife.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "For the friend who loves a little heat.",
+      "cta": "Gift the 3-pack",
+      "price": null
+    },
+    "defect": "headline",
+    "detail": "transposed letters: friend → freind",
+    "shows": {
+      "headline": "For the freind who loves a little heat."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "openai/gpt-image-2.6-sunburst · web.fishwife.rules",
+    "note": "Checked by eye: Sunburst drew the defect as asked."
+  },
+  {
+    "id": "syn.cta-l-1.loopy",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.cta-l-1.loopy.jpg",
+    "placement": "instagram",
+    "expected": {
+      "headline": "Latte in one hand. Phone in the other.",
+      "cta": "Find your loop",
+      "price": null
+    },
+    "defect": "cta",
+    "detail": "l→1 in the button: loop → 1oop",
+    "shows": {
+      "cta": "Find your 1oop"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/ig.loopy.rules-a1.png"
+  },
+  {
+    "id": "syn.extra-badge.fellow",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.extra-badge.fellow.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Pour-over taste. Hands-free mornings.",
+      "cta": "Simplify my brew",
+      "price": null
+    },
+    "defect": "extra",
+    "detail": "round \"SALE\" badge beside the product",
+    "shows": {
+      "extra": [
+        "SALE"
+      ]
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r2/web.fellow.minimal-a1.png"
+  },
+  {
+    "id": "syn.extra-badge.fishwife",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.extra-badge.fishwife.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "For the friend who loves a little heat.",
+      "cta": "Gift the 3-pack",
+      "price": null
+    },
+    "defect": "extra",
+    "detail": "round \"NEW\" badge on the scene",
+    "shows": {
+      "extra": [
+        "NEW"
+      ]
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/web.fishwife.rules-a1.png"
+  },
+  {
+    "id": "syn.extra-caption.loopy",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.extra-caption.loopy.jpg",
+    "placement": "instagram",
+    "expected": {
+      "headline": "Latte in one hand. Phone in the other.",
+      "cta": "Find your loop",
+      "price": null
+    },
+    "defect": "extra",
+    "detail": "small caption \"Free shipping over $50\" under the button",
+    "shows": {
+      "extra": [
+        "Free shipping over $50"
+      ]
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/ig.loopy.rules-a1.png"
+  },
+  {
+    "id": "syn.margin-bottom.loopy",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.margin-bottom.loopy.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Holiday sale ends Dec 24. Loop in.",
+      "cta": "Shop holiday cases",
+      "price": "$39.99"
+    },
+    "defect": "margin",
+    "detail": "whole frame shifted down 7%: the button now ends at ~97% of the height (website band ends at 94%)",
+    "shows": {
+      "edge": "bottom"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r2/web.loopy.offer-a1.png"
+  },
+  {
+    "id": "syn.margin-ig-top.allbirds",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.margin-ig-top.allbirds.jpg",
+    "placement": "instagram",
+    "expected": {
+      "headline": "Soggy socks by 9am? Not today.",
+      "cta": "Beat the rain",
+      "price": "$101.50 (was $145.00)"
+    },
+    "defect": "margin",
+    "detail": "headline moved up to 5% of the height, under Instagram's profile bar (band starts at 14%)",
+    "shows": {
+      "edge": "top"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r2/ig.allbirds.price-a1.png"
+  },
+  {
+    "id": "syn.margin-side.fishwife",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.margin-side.fishwife.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "For the friend who loves a little heat.",
+      "cta": "Gift the 3-pack",
+      "price": null
+    },
+    "defect": "margin",
+    "detail": "headline moved left to start at 1% of the width (band starts at 6%)",
+    "shows": {
+      "edge": "side"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r2/web.fishwife.rules-a1.png"
+  },
+  {
+    "id": "syn.margin-top.fellow-edit",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.margin-top.fellow-edit.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Cold brew in hours, not overnight.",
+      "cta": "Simplify my brew",
+      "price": null
+    },
+    "defect": "margin",
+    "detail": "headline moved up to start at 1% of the height (website band starts at 6%)",
+    "shows": {
+      "edge": "top"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/edit.fellow.headline-a1.png"
+  },
+  {
+    "id": "syn.price-swap.dieux",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.price-swap.dieux.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "4.6 stars. 2,487 reviews.",
+      "cta": "See why",
+      "price": "$45.00"
+    },
+    "defect": "price",
+    "detail": "digits swapped: $45.00 → $54.00",
+    "shows": {
+      "price": "$54.00"
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/edit.dieux.lighting-a1.png"
+  },
+  {
+    "id": "syn.typo-apostrophe.allbirds",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.typo-apostrophe.allbirds.jpg",
+    "placement": "instagram",
+    "expected": {
+      "headline": "Wet commute? Wool's got you.",
+      "cta": "Beat the rain",
+      "price": "$101.50 (was $145.00)"
+    },
+    "defect": "headline",
+    "detail": "missing apostrophe: Wool's → Wools",
+    "shows": {
+      "headline": "Wet commute? Wools got you."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/ig.allbirds.price-a1.png"
+  },
+  {
+    "id": "syn.typo-comma.dieux",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.typo-comma.dieux.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "4.6 stars. 2,487 reviews.",
+      "cta": "See why",
+      "price": "$45.00"
+    },
+    "defect": "headline",
+    "detail": "missing comma: 2,487 → 2487",
+    "shows": {
+      "headline": "4.6 stars. 2487 reviews."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/web.dieux.price-a1.png"
+  },
+  {
+    "id": "syn.typo-l-1.loopy",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.typo-l-1.loopy.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Holiday sale ends Dec 24. Loop in.",
+      "cta": "Shop holiday cases",
+      "price": "$39.99"
+    },
+    "defect": "headline",
+    "detail": "l→1: Holiday → Ho1iday",
+    "shows": {
+      "headline": "Ho1iday sale ends Dec 24. Loop in."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/web.loopy.offer-a1.png"
+  },
+  {
+    "id": "syn.typo-rn-m.fellow",
+    "origin": "synthetic",
+    "png": "evals/images/negatives/img/syn.typo-rn-m.fellow.jpg",
+    "placement": "website",
+    "expected": {
+      "headline": "Pour-over taste. Hands-free mornings.",
+      "cta": "Simplify my brew",
+      "price": null
+    },
+    "defect": "headline",
+    "detail": "rn→m: mornings → momings",
+    "shows": {
+      "headline": "Pour-over taste. Hands-free momings."
+    },
+    "shouldPass": false,
+    "verified": true,
+    "source": "evals/.cache/images/2026-12-09-images-c274b72-gpt-image-2.6-sunburst-ocr-retest-r1/web.fellow.minimal-a1.png"
+  }
+]

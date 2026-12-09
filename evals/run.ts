@@ -15,6 +15,7 @@
 // from `pnpm eval:label briefs`.
 //
 // `pnpm eval images`, `images-sheet` and `images-ocr` (#231): see evals/images/main.ts.
+// `pnpm eval images-negatives` (#249): the OCR negative set, evals/images/negatives/build.ts.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { metrics, runAgents, type Attempt } from "./agents/suite";
@@ -25,10 +26,11 @@ import { briefReport, DETERMINISTIC_INTRO, DETERMINISTIC_SECTION, summaryRow, su
 import { JUDGE_MODEL, JUDGE_VERSION, runJudges } from "./briefs/score";
 import { runBriefs, type BriefAttempt } from "./briefs/suite";
 import { imagesMain, imagesOcrMain, imagesSheetMain } from "./images/main";
+import { negativesMain } from "./images/negatives/build";
 import { gitSha } from "./lib/git";
 import { appendSummaryRow } from "./lib/summary";
 
-const SUITES = ["agents", "briefs", "briefs-pairwise", "briefs-rejudge", "images", "images-sheet", "images-ocr"] as const;
+const SUITES = ["agents", "briefs", "briefs-pairwise", "briefs-rejudge", "images", "images-sheet", "images-ocr", "images-negatives"] as const;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -52,6 +54,7 @@ async function main() {
   if (name === "images") return imagesMain();
   if (name === "images-sheet") return imagesSheetMain();
   if (name === "images-ocr") return imagesOcrMain();
+  if (name === "images-negatives") return negativesMain();
   const model = (arg("model") ?? process.env.EVAL_MODEL)?.replace(/^chat=/, "");
   const runs = Number(arg("runs") ?? 3);
   const only = arg("only");
