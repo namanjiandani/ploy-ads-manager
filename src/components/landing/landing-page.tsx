@@ -236,7 +236,7 @@ function LogoWall() {
   // Twice over, so the strip loops without a gap.
   const strip = [...CUSTOMERS, ...CUSTOMERS];
   return (
-    <section className="flex justify-center overflow-hidden px-4 py-16 max-lg:py-12 max-[540px]:py-10 sm:px-5 lg:px-6">
+    <section className="flex justify-center overflow-hidden px-4 pt-16 pb-36 max-lg:pt-12 max-lg:pb-28 max-[540px]:pt-10 max-[540px]:pb-24 sm:px-5 lg:px-6">
       <div className="flex w-full max-w-7xl flex-col items-center gap-10 max-lg:gap-8">
         <p className="text-center text-sm font-semibold text-[#212121]/68">
           Trusted by high-horsepower founding teams at

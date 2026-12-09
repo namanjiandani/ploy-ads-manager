@@ -1,6 +1,6 @@
 "use server";
 
-// Runs (spec §2.4, §4.1, R10 D1, D4): one Create ad on one product, with a
+// Runs (spec §2.4, §4.1, R10 D1, #235): one Create ad on one product, with a
 // settings snapshot and its own chat. They run as the visitor, so RLS
 // applies; every id is also checked to be in this brand.
 import { z } from "zod";
@@ -45,46 +45,23 @@ export async function startRun(input: StartRunInput): Promise<({ ok: true } & St
   const parsed = startRunSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "That request isn't valid." };
   const { brandId, productId, ...rest } = parsed.data;
-  const r = await createRuns(await createClient(), brandId, [productId], rest);
-  return r.ok ? { ok: true, ...r.runs[0] } : r;
+  return createRun(await createClient(), brandId, productId, rest);
 }
 
-const manySchema = z.object({
-  brandId: z.uuid(),
-  productIds: z.array(z.uuid()).min(1).max(LIMITS.runsAtOnce),
-  artifactId: z.uuid().nullish(),
-  settings: runSettingsSchema.optional(),
-  placement: placement.optional(),
-});
-
-/**
- * Multi-select Create ads (spec §1.4a, R10 D4): one run per product with the
- * same settings, inserted together. The browser sends each first message
- * without waiting on the streams.
- */
-export async function startRunsForProducts(input: z.input<typeof manySchema>): Promise<{ ok: true; runs: StartedRun[] } | Fail> {
-  const parsed = manySchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: `Pick between 1 and ${LIMITS.runsAtOnce} products.` };
-  }
-  const { brandId, productIds, ...rest } = parsed.data;
-  return createRuns(await createClient(), brandId, [...new Set(productIds)], rest);
-}
-
-async function createRuns(
+async function createRun(
   supabase: Supabase,
   brandId: string,
-  productIds: string[],
+  productId: string,
   opts: Omit<z.output<typeof startRunSchema>, "brandId" | "productId">,
-): Promise<{ ok: true; runs: StartedRun[] } | Fail> {
+): Promise<({ ok: true } & StartedRun) | Fail> {
   // R10 D7: nothing starts before Confirm brand kit.
-  const [{ data: kit }, { data: products }] = await Promise.all([
+  const [{ data: kit }, { data: product }] = await Promise.all([
     supabase.from("brand_kits").select("kit_status").eq("brand_id", brandId).maybeSingle(),
-    supabase.from("products").select("id, images").eq("brand_id", brandId).in("id", productIds),
+    supabase.from("products").select("id, images").eq("brand_id", brandId).eq("id", productId).maybeSingle(),
   ]);
   if (!kit) return { ok: false, error: "Brand not found." };
   if (kit.kit_status !== "approved") return { ok: false, error: "Confirm the brand kit first." };
-  if ((products?.length ?? 0) !== productIds.length) return { ok: false, error: "That product isn't in this brand." };
+  if (!product) return { ok: false, error: "That product isn't in this brand." };
 
   const base = await baseSettings(supabase, brandId, opts);
   if (!base.ok) return base;
@@ -93,52 +70,46 @@ async function createRuns(
 
   // A reference photo must be one of the product's own (as Change photo, R9 D2).
   const reference = opts.referenceImageUrl ?? null;
-  if (reference && !products!.every((p) => imageUrls(p.images).includes(reference))) {
+  if (reference && !imageUrls(product.images).includes(reference)) {
     return { ok: false, error: "That photo isn't one of this product's." };
   }
 
-  const { data: runs, error } = await supabase
+  const { data: run, error } = await supabase
     .from("ad_runs")
-    .insert(
-      productIds.map((productId) => ({
-        brand_id: brandId,
-        product_id: productId,
-        artifact_id: artifactId,
-        parent_run_id: opts.parentRunId ?? null,
-        status: "briefing" as const,
-        goal_preset: settings.goalPreset,
-        goal: settings.goal,
-        offer: (settings.offer ?? null) as Json,
-        ideas_count: settings.ideasCount,
-        preferred_angles: settings.preferredAngles,
-        rules: settings.rules,
-        reference_image_url: reference,
-        exclude_angles: opts.excludeAngles ?? [],
-        placement: base.placement,
-      })),
-    )
-    .select("id, product_id");
-  if (error || !runs?.length) {
+    .insert({
+      brand_id: brandId,
+      product_id: productId,
+      artifact_id: artifactId,
+      parent_run_id: opts.parentRunId ?? null,
+      status: "briefing" as const,
+      goal_preset: settings.goalPreset,
+      goal: settings.goal,
+      offer: (settings.offer ?? null) as Json,
+      ideas_count: settings.ideasCount,
+      preferred_angles: settings.preferredAngles,
+      rules: settings.rules,
+      reference_image_url: reference,
+      exclude_angles: opts.excludeAngles ?? [],
+      placement: base.placement,
+    })
+    .select("id")
+    .single();
+  if (error || !run) {
     console.error("[runs] insert failed", error);
     return { ok: false, error: "Couldn't start the run. Try again." };
   }
-  const { data: chats, error: chatError } = await supabase
+  const { data: chat, error: chatError } = await supabase
     .from("chats")
-    .insert(runs.map((r) => ({ brand_id: brandId, run_id: r.id })))
-    .select("id, run_id");
-  if (chatError || chats?.length !== runs.length) {
+    .insert({ brand_id: brandId, run_id: run.id })
+    .select("id")
+    .single();
+  if (chatError || !chat) {
     console.error("[runs] chat insert failed", chatError);
-    // Don't leave runs without their chats.
-    await supabase.from("ad_runs").delete().in("id", runs.map((r) => r.id));
+    // Don't leave a run without its chat.
+    await supabase.from("ad_runs").delete().eq("id", run.id);
     return { ok: false, error: "Couldn't start the run. Try again." };
   }
-  return {
-    ok: true,
-    runs: productIds.map((productId) => {
-      const run = runs.find((r) => r.product_id === productId)!;
-      return { productId, runId: run.id, chatId: chats.find((c) => c.run_id === run.id)!.id };
-    }),
-  };
+  return { ok: true, productId, runId: run.id, chatId: chat.id };
 }
 
 /** The settings a new run starts from (spec §2.4): the composer's, else the parent run's, else the artifact's. */

@@ -203,44 +203,47 @@ when making ads, and edited in Brand kit → Saved artifacts.
 | A colour is missing (Firecrawl skipped) | Highlighted, with a "Pick colours" prompt. Not required |
 | Saving fails | Inline error with Retry. The form keeps the user's edits |
 
-### 1.4a Products tab [R10 D1, D4, D9]
+### 1.4a Products tab [R10 D1, D4, D9, #235]
 
 All of the brand's products, one card per product, never per variant.
 - **Header**: "Products", "238 products · Checked 2h ago", search (title,
   type, tags). If `brands.catalog_synced_at` is over 24 h old, the catalog is
   re-read in the background when the tab opens (Shopify `products.json`; no
   Firecrawl, no model) [R7 D6].
-- **Filter chips**: All · Has ads · Needs review · On sale · New ·
-  Bestsellers, plus a **Type** menu from `product_type`. A chip hides when it
-  would match everything or nothing [R9 D2].
 - **Suggested to start**: the 3 research picks (`brand_kits.sources
   .suggested_products`), each with packshot, title, one-line reason and
-  **Create ad**. Open by default; the user can collapse it to one line.
-- **Grid**: products with ads first (newest activity first), then the rest in
-  catalog order. Pages of 60 with **Show more**. Every product read uses
-  `.range()` paging. Each card shows:
-  - packshot, title, price with compare-at struck, and one badge
-    (Bestseller, New, On sale)
-  - its **status line**, from runs and ads: "2 approved ads · 1 to review",
-    "3 drawing…", "Writing briefs…", "Briefs waiting for you", or a muted
-    "No ads yet"
-  - a checkbox (top left) for multi-select
-  - on "No ads yet" cards, a quiet **+ Create ad** footer. Clicking the card
+  **Create ad**. Open while the brand has no ads, folded to one line after
+  that; the user's own open or fold wins.
+- **Filter row**: chips All · Needs review · N · Has ads · N · On sale ·
+  New · Bestsellers, plus a **Type** menu from `product_type`. A chip hides
+  when it would match everything or nothing [R9 D2]. On the right, **Show
+  unavailable (N)** (when N > 0) and a **Sort** menu: Recent activity
+  (default), Needs review first, Price low to high, Price high to low, A–Z.
+- **Grid**: by default products with ads first (newest activity first), then
+  the rest in catalog order. Pages of 60 with **Show more**. Every product
+  read uses `.range()` paging. Each card shows:
+  - the packshot on a grey well (`object-contain`, multiply blend), so
+    white-background photos don't melt into the white card
+  - one badge top right (Bestseller, New, On sale) and **Suggested** top
+    left for research's picks
+  - **status pills** bottom left of the packshot, from runs and ads: green
+    "✓ 2" (approved), yellow "👁 1" (to review; opens the product page on
+    `?filter=to_review`), and what's in progress ("Writing briefs", "Briefs
+    waiting", "3 drawing"). A product with none says "No ads yet" after its
+    price
+  - title, price with compare-at struck
+  - a **Create ad →** footer on every usable card, opening that product's
+    composer (`?product=<id>&create=1`, §1.5a). Hover darkens it and moves
+    the arrow 3 px (150 ms, none under reduced motion). Clicking the card
     body opens the product page (§1.5)
-- **Unsuitable products** [R9 D3]: gift cards and dropped products are
-  hidden. Sold out and no photo: shown, disabled, with that reason. Under
-  800 px on the long side: pickable, with "Small photo: the ad may look
-  soft" on the product page.
-- **Multi-select bar** (1+ selected): "N selected", **Use saved artifact ▾**
-  (optional), **Create ads for N products**. That creates N runs with the
-  artifact's settings (or the defaults) and starts each run's session
-  (§4.1). Cards then show "Writing briefs…" and "Briefs waiting for you"; each
-  run is listed under In progress on the Ads tab and its product page, and
-  reviewed in its own run view (§1.5a). A toast says "N drafts started" with
-  **View in Ads**. Up to `LIMITS.runsAtOnce` (10) [R10 D4].
-  With exactly 1 selected, the button reads **Create ad** and opens that
-  product's composer (`?product=<id>&create=1`, §1.5a), like Suggested to
-  start; the bar's artifact menu hides, since the composer has its own.
+- **One product per Create ad** [#235]: there is no multi-select. Every
+  Create ad goes through the composer, so goal, offer, variations and
+  placement are always set before briefs are written.
+- **Unsuitable products** [R9 D3, #235]: gift cards and dropped products are
+  hidden. Sold out and no photo: hidden unless **Show unavailable** is on
+  (then shown, muted, with the reason and no Create ad); one that already has
+  ads or a run always shows. Under 800 px on the long side: pickable, with
+  "Small photo: the ad may look soft" on the product page.
 
 ### 1.4b Pick a product sheet
 
@@ -456,7 +459,8 @@ sheet on phones. Opens from any card (`?ad=<id>`).
   decision, **← / →** move through the ads of the grid it was opened from
   (the product page's or the Ads tab's filtered list, in its order when the
   drawer opened; from a pasted link, every ad of the brand, newest first).
-  After a decision the drawer moves to the next ad to review in that order.
+  After a decision the drawer moves to the next ready ad still to review in
+  that order, wrapping around past the end; when none is left it closes.
   **E** (or **/**) puts the cursor in the chat's input. Keys are ignored while typing.
 - **Agent** (the ad session, §2.2): its conversation so far and an
   input, "Tell the agent what to change", with quick prompts over it
@@ -623,7 +627,7 @@ is the run's or the artifact's `rules`, not a note.
   (pause 2 waiting) → `generated` (Generate approved), or `cancelled`
   (**Discard run**). A failed brief write leaves `review` with the
   editor's Retry. Set by the tools in §4.2; Realtime drives the product
-  cards' status line and the In progress rows (§1.5, §1.9).
+  cards' status pills and the In progress rows (§1.5, §1.9).
 - **A run never stays `briefing`** [#191]. Two ways out, both to `review`
   with no briefs, which the editor shows as the product with Retry (the
   failed-write path):
@@ -923,7 +927,7 @@ each visitor only receives their own rows.
 | Table | Filter | Events | Columns the UI reacts to |
 |---|---|---|---|
 | `ads` | `brand_id=eq.{id}` [R10 D10] | INSERT, UPDATE | `status`, `status_changed_at`, `current_version_id`, `approved_version_id`, `rejected_at`, `warning`, `error` |
-| `ad_runs` | `brand_id=eq.{id}` | INSERT, UPDATE | `status` (product cards' status line, §1.4a; In progress rows, §1.5, §1.9) |
+| `ad_runs` | `brand_id=eq.{id}` | INSERT, UPDATE | `status` (product cards' status pills, §1.4a; In progress rows, §1.5, §1.9) |
 | `brands` | `id=eq.{id}` | UPDATE | `research_status`, `research_step`, `research_warnings` |
 
 `ad_versions` is not subscribed: when an ad's `current_version_id` changes,
@@ -1050,10 +1054,7 @@ overrides the variations of what it copies (Make another: 1). It checks the kit 
 product is the brand's and the reference photo is one of the product's, inserts
 `ad_runs` (`status = 'briefing'`) and its chat, and returns `{ runId, chatId }`.
 The browser then sends the first message to the session: the user's text,
-else "Write the briefs." Multi-select (§1.4a) calls `startRunsForProducts`
-(one insert for the runs and one for their chats, the runs deleted if the
-chats fail; up to `LIMITS.runsAtOnce`) and sends each first message without
-waiting on the streams; the server finishes each turn on its own (below).
+else "Write the briefs." If the chat insert fails the run is deleted.
 
 `POST /api/chat` (route handler, `maxDuration = 300`), body `{ chatId,
 message }`:
@@ -1256,8 +1257,11 @@ another proposed brief of the run already has.
   - the run's **placement** layout (§6.3), in pixel terms of the model's own
     output size. S2 found placement misses partly came from vague wording.
     - `website`: a three-band editorial layout inside a clean 6% margin:
-      headline at 8-28% of the height, the hero product at 26-74%, then the
-      optional price line and a high-contrast rounded-pill CTA at 74-92%.
+      headline at 8-28% of the height, the hero product at 26-70%, then the
+      optional price line and a high-contrast rounded-pill CTA at 70-84%,
+      with the button's bottom edge above 86%. Sunburst lands 2-3 points
+      below the stated limit, so buttons end at about 87-92%, clear of the
+      94% band limit by more than OCR box jitter (`image_generate@3`, #232).
     - `instagram`: S2's zones (headline 15-35%, button 45-63%, the price just
       above the button) inside the Stories/Reels band and left of the rail.
 - Call settings come from `IMAGE_MODELS` in §6.2. Each image call has a 120 s
@@ -1267,23 +1271,39 @@ another proposed brief of the run already has.
 **Edit**
 - The current version's image plus the instruction: "Change only X. Keep the
   exact product, layout, lighting and every text the instruction doesn't
-  change", plus the placement's band (`image_edit@2`, #231).
+  change", plus the placement's band; on a website ad the button's bottom
+  edge stays above 86% (`image_edit@3`, #231, #232).
 - A headline or CTA change is the instruction "Change only the headline to
   '<new>'" [D1.1].
 
 **OCR check** (after every generate, edit and regenerate) [D1.1]
 - The `ocr` model returns the text it reads with bounding boxes, as
   structured output.
-- Code compares the result:
+- Code compares the result (`src/lib/jobs/ocr-compare.ts`):
   - Headline and CTA must match exactly (case and punctuation; curly and
     straight apostrophes count as equal).
+  - When the brief shows the price, the price line (formatted in code,
+    §4.3) must match exactly too, under the same rules [#83].
   - All text boxes must sit inside the placement's safe band (§6.3). The
     rail check and the Instagram wording apply to Instagram ads only.
+  - No other text: a block that isn't the headline, CTA or price (text on
+    the product itself is read apart and ignored) is "extra text". A piece
+    of an expected line (a headline split over two blocks, the "(was …)"
+    part of a sale price) is not extra; its own field's check reports it
+    [#83].
 - On a miss, generate or edit **once more**. The prompt names the problem
-  ("the headline was above the top margin" or "the CTA read 'Shop Nw'").
-- If the second try also misses, keep the better result: exact text first,
-  then in the band. Mark the ad `ready` with a `warning`. The drawer then
-  offers **Fix text placement**.
+  ("the headline was above the top margin", "the CTA read 'Shop Nw'", "the
+  price line read '$27.99' instead of exactly '$27.99 (was $39.99)'", "extra
+  text 'Free shipping' appeared").
+- If the second try also misses, keep the better result by a strict order:
+  exact headline > exact price > exact CTA > in the band > no extra text,
+  each worth more than everything below it [#83]. Mark the ad `ready` with a
+  `warning` naming the first miss in that order ("The price may not read
+  exactly as written.", "The image may show text that isn't in the
+  brief."). The drawer then offers **Fix text placement**, whose edit also
+  fixes the price line and removes extra text (`image_edit@4`).
+- `ad_versions.ocr` stores `price` (null when hidden) and `extra_text`.
+  Rows from before #83 have neither, and those checks count as passed.
 - If the OCR model itself fails: try the text fallback. If that fails too,
   mark the ad `ready` with the warning "Text not checked".
 
@@ -1452,8 +1472,7 @@ export const COST_BUFFER = 1.2; // concurrent runs billed ~20% above per-image p
 
 Each run has a **placement** (`ad_runs.placement`, `'website' | 'instagram'`,
 default `'website'`), picked with the Website / Instagram toggle in the Create
-ad composer. Make another inherits the parent run's; multi-select Create ads
-uses website. Jobs copy it into the version's `brief_snapshot`, so edits,
+ad composer. Make another inherits the parent run's. Jobs copy it into the version's `brief_snapshot`, so edits,
 regenerates, the OCR check and the drawer follow the ad's placement. Rows from
 before #231 read as website.
 
@@ -1484,7 +1503,6 @@ export const SAFE_BAND = SAFE_BANDS.instagram; // older callers (/safe-area)
 export const LIMITS = {
   briefsPerProduct: { default: 3, min: 1, max: 6 },        // [D1.7]
   suggestedProducts: 3,                                    // [D2.1]
-  runsAtOnce: 10,                                          // multi-select Create ads [R10 D4]
   confirmAdsAbove: 12,                                     // Generate asks first [R9 D4]
   smallPhotoPx: 800,                                       // warn below, long side [R9 D3]
   headlineMaxChars: 40, ctaMaxChars: 20, ctaMaxWords: 4, sceneMaxChars: 700, // [S3]

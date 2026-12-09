@@ -1,13 +1,16 @@
-// The image prompt (spec §4.4 "Generation"), image_generate@2 / image_edit@2
-// (#231). Built on S2's arm A prompt (spikes/image-gen/briefs.mjs, `promptA`):
+// The image prompt (spec §4.4 "Generation"), image_generate@3 / image_edit@3
+// (#231, #232). Built on S2's arm A prompt (spikes/image-gen/briefs.mjs, `promptA`):
 // the model draws the headline and CTA itself. Placement is given in pixels
 // of the model's own output size, because S2 found that vague wording caused
 // part of the placement misses.
 //
 // The ad's placement (spec §6.3) sets the layout:
 // - website: a balanced three-band editorial layout inside clean 6% margins:
-//   headline 8-28% of the height, the hero product 26-74%, then an optional
-//   price line and the button 74-92%.
+//   headline 8-28% of the height, the hero product 26-70%, then an optional
+//   price line and the button 70-84%, whose bottom edge ends above 86% (#232:
+//   at 74-92% buttons landed at 91-95%, so the 94% band verdict hung on a
+//   point or two of OCR box jitter; Sunburst lands 2-3 points below the
+//   stated limit, so the limit sits well above the band's 94%).
 // - instagram: S2's proven zones (headline 15-35%, button 45-63%) inside
 //   Meta's Stories/Reels band, clear of the Reels button rail.
 // Both share the same studio art direction and product-fidelity wording.
@@ -92,13 +95,14 @@ export function imagePrompt(input: ImagePromptInput): string {
   let layout: string[];
   if (placement === "website") {
     const head = { top: at(8), bottom: at(28) };
-    const hero = { top: at(26), bottom: at(74) };
-    const low = { top: at(74), bottom: at(92) };
+    const hero = { top: at(26), bottom: at(70) };
+    const low = { top: at(70), bottom: at(84) };
+    const lowLimit = at(86);
     layout = [
       `Typography is part of the design. The image is ${width}x${height} pixels. Use a balanced three-band editorial layout:`,
       `1. Headline zone, ${head.top}-${head.bottom} px from the top (8% to 28% of the height). ${headline}.`,
-      `2. Hero zone, y=${hero.top} to y=${hero.bottom} (26% to 74%): the product, large, centred and unobstructed, with no text over it. This layout takes precedence over any framing in the scene description.`,
-      `3. Lower zone, y=${low.top} to y=${low.bottom} (74% to 92%): ${input.priceText ? `first exactly this price line in smaller type, "${input.priceText}", then below it ` : ""}${button}, centred horizontally.`,
+      `2. Hero zone, y=${hero.top} to y=${hero.bottom} (26% to 70%): the product, large, centred and unobstructed, with no text over it. This layout takes precedence over any framing in the scene description.`,
+      `3. Lower zone, y=${low.top} to y=${low.bottom} (70% to 84%): ${input.priceText ? `first exactly this price line in smaller type, "${input.priceText}", then below it ` : ""}${button}, centred horizontally. The button's bottom edge ends above y=${lowLimit} (86% of the height); below that is empty scene.`,
       bandSentence(input.size, placement),
     ];
   } else {
@@ -156,12 +160,18 @@ export function fieldInstruction(field: "headline" | "cta", value: string): stri
 export function placementInstruction(ocr: {
   headline: { exact: boolean };
   cta: { exact: boolean };
+  /** #83; missing on older rows. */
+  price?: { exact: boolean } | null;
+  extra_text?: string[];
   in_safe_band: boolean;
 }, expected: { headline: string; cta: string }): string | null {
   const parts: string[] = [];
   if (!ocr.headline.exact) parts.push(`make the headline read exactly "${expected.headline}"`);
+  // The edit prompt lists the exact price line, so the instruction points at it.
+  if (ocr.price && !ocr.price.exact) parts.push("make the price line read exactly as listed below");
   if (!ocr.cta.exact) parts.push(`make the button read exactly "${expected.cta}"`);
   if (!ocr.in_safe_band) parts.push("move the text into the safe area described below, keeping its words, font and style");
+  if (ocr.extra_text?.length) parts.push(`remove the extra text ${ocr.extra_text.map((t) => `"${t}"`).join(", ")}`);
   if (!parts.length) return null;
   const sentence = parts.join(", and ");
   return `Fix the text only: ${sentence}`;
@@ -187,9 +197,16 @@ export function editPrompt(input: {
   const text = [`the headline "${input.brief.headline}"`, input.priceText && `the price line "${input.priceText}"`, `the button text "${input.brief.cta}"`]
     .filter(Boolean)
     .join(", ");
+  const { height } = input.size;
+  // Website (#232): the same lower limit as the generate layout, so an edit
+  // never pushes the button back down into the bottom margin.
+  const lowLimit =
+    placement === "website"
+      ? ` The button's bottom edge stays above y=${Math.round((height * 0.86) / 5) * 5} (86% of the height): if it sits lower now, move the price line and button up together, keeping their style.`
+      : "";
   return [
     `Edit this image. ${sentence(input.instruction)} If you change text, set it in the same typeface, weight, colour, size and position as the current text.`,
     `Keep the exact product (shape, colours, print, label and details), the composition and layout, the camera angle, the lighting and shadows, and every piece of text the instruction does not change exactly as they are. After the edit the image shows exactly this text and no other: ${text}.`,
-    `The image is ${input.size.width}x${input.size.height} pixels. ${bandSentence(input.size, placement)}`,
+    `The image is ${input.size.width}x${input.size.height} pixels. ${bandSentence(input.size, placement)}${lowLimit}`,
   ].join("\n\n");
 }

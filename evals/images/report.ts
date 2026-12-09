@@ -35,6 +35,7 @@ export function metrics(results: CaseResult[]) {
     cta: ratio(finals.map((o) => !!o?.cta.exact)),
     price: ratio(priced.map((o) => !!o.price?.exact)),
     band: ratio(finals.map((o) => !!o?.band)),
+    noExtra: ratio(finals.map((o) => !!o && !o.extra?.length)),
     website: by((r) => r.placement === "website" && r.kind === "generate"),
     instagram: by((r) => r.placement === "instagram"),
     edit: by((r) => r.kind === "edit"),
@@ -52,7 +53,7 @@ export function metrics(results: CaseResult[]) {
 
 export const SUMMARY_SECTION = "images";
 export const SUMMARY_INTRO =
-  "One row per `pnpm eval images` run (newest last), 1 run per case. `Pass` is every check on the image the job keeps: exact headline, CTA and price (when shown) and inside the placement's band; `1st pass` the same on the first image, before the one retry. Latency is per image call; cost per image is what the Gateway billed (list price when it didn't say).";
+  "One row per `pnpm eval images` run (newest last), 1 run per case. `Pass` is every check on the image the job keeps: exact headline, CTA and price (when shown), inside the placement's band and, from #83, no extra text; `1st pass` the same on the first image, before the one retry. Latency is per image call; cost per image is what the Gateway billed (list price when it didn't say).";
 export const SUMMARY_COLUMNS = ["Date", "Commit", "Model", "Prompts", "Cases", "Pass", "1st pass", "Headline", "CTA", "Price", "Band", "Website gen", "Instagram gen", "Edits", "Image p50 / p90", "Cost / image", "Spend (images + OCR)"];
 
 export function summaryRow(results: CaseResult[], meta: { date: string; sha: string; model: string; prompt: string; scope: string }): string[] {
@@ -90,13 +91,14 @@ export function imageReport(results: CaseResult[], row: string[], seconds: numbe
     "",
     "| Metric | Result |",
     "|---|---|",
-    `| Pass (kept image: headline, CTA, price, band) | ${fmt(m.pass)} |`,
+    `| Pass (kept image: headline, CTA, price, band, no extra text) | ${fmt(m.pass)} |`,
     `| First-pass | ${fmt(m.firstPass)} |`,
     `| Needed the retry | ${fmt(m.retried)} |`,
     `| Headline exact | ${fmt(m.headline)} |`,
     `| CTA exact | ${fmt(m.cta)} |`,
     `| Price exact (cases with a price) | ${fmt(m.price)} |`,
     `| Inside the placement's band | ${fmt(m.band)} |`,
+    `| No extra text (#83) | ${fmt(m.noExtra)} |`,
     `| Website generates | ${fmt(m.website)} |`,
     `| Instagram generates | ${fmt(m.instagram)} |`,
     `| Edits | ${fmt(m.edit)} |`,
@@ -117,6 +119,8 @@ export function imageReport(results: CaseResult[], row: string[], seconds: numbe
       o && !o.cta.exact ? `CTA read "${o.cta.text ?? "(none)"}"` : null,
       o?.price && !o.price.exact ? `price read "${o.price.text ?? "(none)"}"` : null,
       o && !o.band ? `out of band: ${o.outOfBand.join(", ")}` : null,
+      o?.extra?.length ? `extra text: ${o.extra.map((x) => `"${x}"`).join(", ")}` : null,
+      ...r.attempts.filter((x, i) => i !== r.best && x.ocr?.problems.length).map((x) => `#${x.n} problems: ${x.ocr!.problems.join("; ")}`),
       r.changeOutsideText !== undefined ? `${(100 * r.changeOutsideText).toFixed(1)}% pixels changed outside the text` : null,
     ].filter(Boolean);
     lines.push(
@@ -190,7 +194,7 @@ async function cell(r: CaseResult | undefined, expected: { headline: string; cta
   return `<td>
   <div class="head">${badge(r.finalPass, "pass")} ${badge(r.firstPass, "1st")} ${r.attempts.length > 1 ? `<span class="b na">retried</span>` : ""}</div>
   ${img ? `<div class="frame">${`<img src="${img}" alt="">`}${overlay(r.placement, o?.texts)}</div>` : `<div class="frame missing">${esc(r.error ?? r.attempts.find((x) => x.error)?.error ?? "no image")}</div>`}
-  <div class="checks">${o ? [badge(o.headline.exact, "headline"), badge(o.cta.exact, "CTA"), o.price ? badge(o.price.exact, "price") : "", badge(o.band, "band")].join(" ") : ""}</div>
+  <div class="checks">${o ? [badge(o.headline.exact, "headline"), badge(o.cta.exact, "CTA"), o.price ? badge(o.price.exact, "price") : "", badge(o.band, "band"), o.extra?.length ? badge(false, "extra text") : ""].join(" ") : ""}</div>
   ${o ? `<table class="txt"><tr><th></th><th>expected</th><th>OCR</th></tr>${read("H", expected.headline, o.headline)}${read("CTA", expected.cta, o.cta)}${read("Price", expected.price, o.price)}</table>` : ""}
   ${o && !o.band ? `<p class="why">out of band: ${esc(o.outOfBand.join(", "))}</p>` : ""}
   <p class="meta">${r.attempts.map((x) => `${(x.ms / 1000).toFixed(0)} s`).join(" + ")} · $${imageCost.toFixed(3)}${o?.cost ? ` + OCR $${o.cost.toFixed(3)}` : ""}${r.changeOutsideText !== undefined ? ` · ${(100 * r.changeOutsideText).toFixed(1)}% changed outside text` : ""}</p>

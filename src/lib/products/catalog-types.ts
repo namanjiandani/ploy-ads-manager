@@ -1,4 +1,4 @@
-// The Products tab's catalog and each card's status line (spec §1.4a).
+// The Products tab's catalog and each card's status (spec §1.4a).
 // Types and pure functions only, safe in the browser.
 import { isToReview, type BrandAd, type BrandRun } from "@/lib/brand-live/types";
 import { isBestseller, isNewProduct } from "./labels";
@@ -52,15 +52,15 @@ export type ProductActivity = {
   approved: number;
   /** Newest ad or run change, for "products with ads first". */
   lastActivity: string;
-  line: string;
-  /** `busy`: something is running or waiting on the user. */
-  tone: "busy" | "review" | "done";
+  /** What's running or waiting on the user, or null: "Writing briefs", "Briefs waiting", "3 drawing". */
+  busy: string | null;
 };
 
 /**
- * Each product's status line (spec §1.4a), from the live ads and runs: a
- * run writing briefs, then briefs waiting, then ads drawing, then the
- * decision counts. Products with neither are absent ("No ads yet").
+ * Each product's status (spec §1.4a), from the live ads and runs: the
+ * approved and to-review counts, plus what's in progress (a run writing
+ * briefs, then briefs waiting, then ads drawing). Products with neither are
+ * absent ("No ads yet").
  */
 export function productActivity(ads: BrandAd[], runs: BrandRun[]): Map<string, ProductActivity> {
   const by = new Map<string, { ads: BrandAd[]; runs: BrandRun[] }>();
@@ -77,19 +77,24 @@ export function productActivity(ads: BrandAd[], runs: BrandRun[]): Map<string, P
     const approved = live.filter((a) => a.approved_version_id).length;
     const toReview = live.filter((a) => isToReview(a) && a.status !== "queued" && a.status !== "generating").length;
     if (!live.length && !writing && !waiting) continue;
-    const counts = [approved && `${approved} approved ad${approved === 1 ? "" : "s"}`, toReview && `${toReview} to review`].filter(Boolean).join(" · ");
-    const line = writing ? "Writing briefs…" : waiting ? "Briefs waiting for you" : drawing ? `${drawing} drawing…` : counts || "No ads yet";
+    const busy = writing ? "Writing briefs" : waiting ? "Briefs waiting" : drawing ? `${drawing} drawing` : null;
     const times = [...list.map((a) => a.status_changed_at ?? a.created_at), ...rs.map((r) => r.created_at)];
     out.set(productId, {
       hasAds: live.length > 0,
       toReview,
       approved,
       lastActivity: times.reduce((m, t) => (t > m ? t : m), ""),
-      line,
-      tone: writing || waiting || drawing ? "busy" : toReview ? "review" : "done",
+      busy,
     });
   }
   return out;
+}
+
+/** One line for lists (the pick-a-product sheet): what's in progress, else the counts. */
+export function activityLine(a: ProductActivity): string {
+  if (a.busy) return `${a.busy}…`;
+  const counts = [a.approved && `${a.approved} approved`, a.toReview && `${a.toReview} to review`].filter(Boolean).join(" · ");
+  return counts || "No ads yet";
 }
 
 /** Products with ads or runs first (newest activity first), then the rest in catalog order (spec §1.4a). */

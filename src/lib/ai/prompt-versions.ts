@@ -15,10 +15,10 @@ export const PROMPT_VERSIONS = {
   brief_rewrite: "brief_rewrite@3",
   /** src/lib/jobs/ocr.ts PROMPT and OcrSchema */
   ocr: "ocr@1",
-  /** src/lib/jobs/prompt.ts imagePrompt, retryNote (@2: placement layouts, #231) */
-  image_generate: "image_generate@2",
-  /** src/lib/jobs/prompt.ts editPrompt (@2: placement band, keep-everything wording, #231) */
-  image_edit: "image_edit@2",
+  /** src/lib/jobs/prompt.ts imagePrompt, retryNote (@2: placement layouts, #231; @3: website lower zone 70-84%, button ends above 86%, #232) */
+  image_generate: "image_generate@3",
+  /** src/lib/jobs/prompt.ts editPrompt (@2: placement band, keep-everything wording, #231; @3: website button ends above 86%, #232; @4: "Fix text" names the price line and extra text, #83) */
+  image_edit: "image_edit@4",
   /** src/lib/chat/run-session.ts instructions, state and tools */
   run_agent: "run_agent@2",
   /** src/lib/chat/ad-session.ts instructions, state and tools */
