@@ -19,6 +19,50 @@ what we decided not to do. Current as of 2026-12-09 (main `ff5cf1c`).
 | Chat agents (run and ad sessions) | Claude Haiku 5.5 | GPT-6 Luna (Gateway fallback) | about $0.0002 a turn | 1.5 s | Agent eval, 4 models × 342 turns |
 | Fast drafts | Flux 3.1 (configured, unused) | none | $0.021 | 5 s | S2: kept out of every flow |
 
+## Why one model per job
+
+Making one ad touches five AI jobs. From a pasted store URL to the first
+three ads for one product:
+
+| Step | Job | Model | Runs | Roughly costs |
+|---|---|---|---|---|
+| 1 | Read the store, write the brand kit | Fable 5.2 | once per brand | $0.23 |
+| 2 | Write 3 ad briefs for a product | Sonnet 5.5 | per product, per rewrite | $0.015 |
+| 3 | Draw each ad (product, headline, price, button) | Sunburst | per ad, per edit | $0.053 each |
+| 4 | Read each image back: exact text, inside the margins | Sonnet 5.5 | after every image | $0.007 each |
+| 5 | Chat ("make it warmer", "rewrite the headline") | Haiku 5.5 | every message | $0.0002 a turn |
+
+About $0.43 for those three ads (eval averages; retries add a little), half
+of it research, which is paid once per brand.
+
+The jobs want opposite things:
+- **Research** runs once, and every later ad inherits its mistakes: a
+  holiday promotion saved as brand voice shows up in every brief. It gets the
+  most careful model, even at 41 s and 23 cents.
+- **Chat** runs on every message: it must answer in about a second and call
+  the right tool every time. Haiku scored 100%; Sonnet scored 93% at 17× the
+  cost, because it can't be forced to call a specific tool.
+- **Images and the text check** aren't the same kind of model at all: one
+  draws pictures, one reads them.
+- **Briefs** are taste: with the code checks tied, the owner's blind picks
+  decided it.
+
+One model for everything would overpay on every chat message or make worse
+brand kits, and would still need separate image models.
+
+**How it's built.** All models live in `MODELS` in `src/lib/config.ts`. Code
+asks for a role ("this is research"), never a model name, so a swap is one
+line and that role's eval says whether it is safe. Each role has a fallback
+from another provider (`fallbackFor(role)` in `src/lib/ai/text.ts` for
+one-shot text, Gateway model fallback for the streamed chat, a single
+Nano Banana attempt for new images). An ad is always edited by the model that
+drew it.
+
+**The cost of the design:** five models and five providers' quirks to keep
+track of (Sonnet can't be forced to call a tool; OpenAI caches automatically
+and Anthropic doesn't). That is why each role has its own eval: a quirk shows
+up as a failed check before it reaches a user.
+
 Three rules shaped every choice:
 1. **Each job gets its own model.** The jobs differ by orders of magnitude in
    how often they run and how much a mistake costs. Research runs once per
