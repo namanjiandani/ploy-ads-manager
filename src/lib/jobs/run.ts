@@ -104,7 +104,8 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     if (!(await beat("generating"))) return;
 
     // --- image, upload, ocr (first try) -----------------------------------
-    const expected = { headline: ctx.promptInput.brief.headline, cta: ctx.promptInput.brief.cta };
+    // Generate, regenerate and edit all check the price line when the brief shows it (#83).
+    const expected = { headline: ctx.promptInput.brief.headline, cta: ctx.promptInput.brief.cta, price: ctx.promptInput.priceText };
     const draw = async (note: string | null, models?: ImageModelId[]): Promise<Drawn> => {
       const image = await drawWithFallback(plan, note, remaining, attempts, imageTrace, models);
       if (!(await beat())) throw new SweptError();

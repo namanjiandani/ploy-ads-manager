@@ -1274,16 +1274,31 @@ another proposed brief of the run already has.
 **OCR check** (after every generate, edit and regenerate) [D1.1]
 - The `ocr` model returns the text it reads with bounding boxes, as
   structured output.
-- Code compares the result:
+- Code compares the result (`src/lib/jobs/ocr-compare.ts`):
   - Headline and CTA must match exactly (case and punctuation; curly and
     straight apostrophes count as equal).
+  - When the brief shows the price, the price line (formatted in code,
+    §4.3) must match exactly too, under the same rules [#83].
   - All text boxes must sit inside the placement's safe band (§6.3). The
     rail check and the Instagram wording apply to Instagram ads only.
+  - No other text: a block that isn't the headline, CTA or price (text on
+    the product itself is read apart and ignored) is "extra text". A piece
+    of an expected line (a headline split over two blocks, the "(was …)"
+    part of a sale price) is not extra; its own field's check reports it
+    [#83].
 - On a miss, generate or edit **once more**. The prompt names the problem
-  ("the headline was above the top margin" or "the CTA read 'Shop Nw'").
-- If the second try also misses, keep the better result: exact text first,
-  then in the band. Mark the ad `ready` with a `warning`. The drawer then
-  offers **Fix text placement**.
+  ("the headline was above the top margin", "the CTA read 'Shop Nw'", "the
+  price line read '$27.99' instead of exactly '$27.99 (was $39.99)'", "extra
+  text 'Free shipping' appeared").
+- If the second try also misses, keep the better result by a strict order:
+  exact headline > exact price > exact CTA > in the band > no extra text,
+  each worth more than everything below it [#83]. Mark the ad `ready` with a
+  `warning` naming the first miss in that order ("The price may not read
+  exactly as written.", "The image may show text that isn't in the
+  brief."). The drawer then offers **Fix text placement**, whose edit also
+  fixes the price line and removes extra text (`image_edit@4`).
+- `ad_versions.ocr` stores `price` (null when hidden) and `extra_text`.
+  Rows from before #83 have neither, and those checks count as passed.
 - If the OCR model itself fails: try the text fallback. If that fails too,
   mark the ad `ready` with the warning "Text not checked".
 

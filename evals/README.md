@@ -381,7 +381,7 @@ text fallback), and one retry with `retryNote` when the production check
 (`passed`) misses, keeping the better image by `ocrScore`.
 
 **Metrics** per case and in the summary row: exact headline, CTA and price
-(when shown; the app doesn't check the price yet, #83), the placement-aware
+(when shown; the app's own check since #83), no extra text (#83), the placement-aware
 band, first-pass vs final pass, p50/p90 image latency, cost per image (the
 Gateway's billed cost, list price when missing). Edits also report the share
 of pixels that changed outside the text boxes (#22's "keeps the look").

@@ -64,7 +64,7 @@ export function ocrBakeoffReport(items: Item[], rows: OcrBakeRow[], seconds: num
       text: both.filter((x) => verdict(x.r!) === verdict(x.ref!)).length,
       band: both.filter((x) => x.r!.band === x.ref!.band).length,
       bothAgree: both.filter((x) => verdict(x.r!) === verdict(x.ref!) && x.r!.band === x.ref!.band).length,
-      passRate: reads.filter((x) => x.r && !x.r.error && x.r.headline.exact && x.r.cta.exact && (x.r.price?.exact ?? true) && x.r.band).length,
+      passRate: reads.filter((x) => x.r && !x.r.error && x.r.headline.exact && x.r.cta.exact && (x.r.price?.exact ?? true) && x.r.band && !x.r.extra?.length).length,
       p50: percentile(ms, 0.5),
       p90: percentile(ms, 0.9),
       costPerCheck: costs.length ? costs.reduce((a, b) => a + b, 0) / costs.length : null,

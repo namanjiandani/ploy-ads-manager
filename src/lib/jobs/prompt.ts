@@ -160,12 +160,18 @@ export function fieldInstruction(field: "headline" | "cta", value: string): stri
 export function placementInstruction(ocr: {
   headline: { exact: boolean };
   cta: { exact: boolean };
+  /** #83; missing on older rows. */
+  price?: { exact: boolean } | null;
+  extra_text?: string[];
   in_safe_band: boolean;
 }, expected: { headline: string; cta: string }): string | null {
   const parts: string[] = [];
   if (!ocr.headline.exact) parts.push(`make the headline read exactly "${expected.headline}"`);
+  // The edit prompt lists the exact price line, so the instruction points at it.
+  if (ocr.price && !ocr.price.exact) parts.push("make the price line read exactly as listed below");
   if (!ocr.cta.exact) parts.push(`make the button read exactly "${expected.cta}"`);
   if (!ocr.in_safe_band) parts.push("move the text into the safe area described below, keeping its words, font and style");
+  if (ocr.extra_text?.length) parts.push(`remove the extra text ${ocr.extra_text.map((t) => `"${t}"`).join(", ")}`);
   if (!parts.length) return null;
   const sentence = parts.join(", and ");
   return `Fix the text only: ${sentence}`;
