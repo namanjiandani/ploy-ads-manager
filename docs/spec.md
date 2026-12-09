@@ -457,7 +457,9 @@ sheet on phones. Opens from any card (`?ad=<id>`).
   decision, **← / →** move through the ads of the grid it was opened from
   (the product page's or the Ads tab's filtered list, in its order when the
   drawer opened; from a pasted link, every ad of the brand, newest first).
-  After a decision the drawer moves to the next ad to review in that order. Keys are ignored while typing.
+  After a decision the drawer moves to the next ready ad still to review in
+  that order, wrapping around past the end; when none is left it closes.
+  Keys are ignored while typing.
 - **Agent · this ad** (the ad session, §2.2): its conversation so far and an
   input, "Tell the agent what to change", with quick prompts over it
   ("Warmer light", "Cleaner background", "Make the product larger", plus

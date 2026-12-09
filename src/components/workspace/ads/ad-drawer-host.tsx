@@ -57,14 +57,17 @@ export function AdDrawerHost({
   const order = list?.filter((id) => known.has(id)) ?? [...ads].reverse().map((a) => a.id);
   const i = order.indexOf(adId);
   const at = (j: number) => (j >= 0 && j < order.length ? order[j] : null);
-  // After a decision: the next ad in the grid still to review, else stay.
+  // After a decision: the next ready ad still to review, in grid order and
+  // wrapping around (running and failed ads have nothing to decide yet).
+  // None left: null, and the drawer closes.
   const nextToReview = () => {
-    for (let j = i + 1; j < order.length; j++) {
-      const a = ads.find((x) => x.id === order[j]);
-      if (a && isToReview(a) && a.id !== adId) return a.id;
+    for (let k = 1; k < order.length; k++) {
+      const a = ads.find((x) => x.id === order[(Math.max(i, 0) + k) % order.length]);
+      if (a && a.id !== adId && isToReview(a) && a.status === "ready") return a.id;
     }
     return null;
   };
+  const advance = (next: string | null) => (next ? onMove(next) : onClose());
 
   return (
     <AdDrawer
@@ -88,7 +91,7 @@ export function AdDrawerHost({
                 void decide.approve(ad).then((ok) => {
                   if (!ok) return;
                   setLast({ id: ad.id, kind: "approve" });
-                  if (next) onMove(next);
+                  advance(next);
                 });
               },
               onReject: () => {
@@ -96,7 +99,7 @@ export function AdDrawerHost({
                 void decide.reject(ad).then((ok) => {
                   if (!ok) return;
                   setLast({ id: ad.id, kind: "reject" });
-                  if (next) onMove(next);
+                  advance(next);
                 });
               },
               onRestore: () => void decide.restore(ad),
