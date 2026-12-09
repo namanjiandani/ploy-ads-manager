@@ -60,6 +60,7 @@ One row per `pnpm eval` run (newest last). Pass rates are per attempt; `route` i
 | 2026-12-08 | `d9d0f1b` | `openai/gpt-6-luna` | run `7833e5e634` · ad `c6cf2ff755` | all 114 × 3 | 98% (337/342) | 98% | 98% | 100% | 100% | 100% | $0.044 | 90s | 1.6 / 2.1 s | 86% |
 | 2026-12-08 | `90406f2` | `anthropic/claude-haiku-5.5` | run `-` · ad `c6cf2ff755` | ad × 3 | 100% (168/168) | n/a | 100% | 100% | 100% | 100% | $0.034 | 42s | 1.5 / 2.0 s | 83% |
 | 2026-12-08 | `76b189e` | `anthropic/claude-haiku-5.5` | run `-` · ad `c6cf2ff755` | ad × 3 | 100% (174/174) | n/a | 100% | 100% | 100% | 100% | $0.035 | 44s | 1.6 / 2.0 s | 83% |
+| 2026-12-09 | `7f24a51` | `anthropic/claude-haiku-5.5` | run `-` · ad `fc6d24cbd2` | ad × 3 | 100% (174/174) | n/a | 100% | 100% | 100% | 100% | $0.032 | 43s | 1.5 / 2.1 s | 87% |
 
 ## Briefs (`pnpm eval briefs`), judge `anthropic/claude-sonnet-5.5`
 
