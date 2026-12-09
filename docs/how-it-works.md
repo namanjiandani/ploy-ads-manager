@@ -799,14 +799,25 @@ about 500 px at `md`, full screen on a phone.
 - **Hold to compare** (`AdImage`): with an earlier version, pressing the
   button swaps the image for the version just before the one shown, and
   releasing swaps back; overlays hide while it's held.
-- **Quick prompts** over "Agent" fill the input (they don't send):
-  Warmer light, Cleaner background, Make the product larger, and Fix text
-  placement when the ad has a text warning.
+- **Quick prompts** over "Agent" send on click (Shift-click fills the input
+  instead): Fix text placement first when the ad has a text warning, Warmer
+  light, Cleaner background, Make the product larger, and one for the angle
+  (`ANGLE_PROMPTS`). One the user already sent in this chat is dropped.
+- **Edit lines link to versions**: `loadAdDetail` reads `jobs.result_version_id`
+  for the ad, so each `AdVersionItem` carries its `job_id`. The drawer hands
+  the chat its versions and a view callback (`DrawerChat`); an `editAd` /
+  `regenerateAd` line whose `jobId` matches a version shows "→ vN", which
+  previews it in the big image (scrolling it into view in one column).
+- **While drawing**, the chat ends with "Drawing vN… usually about X s",
+  X being the median `latency_ms` of this ad's versions ("about a minute"
+  with none). The elapsed clock stays on the image.
+- **A newer version while previewing**: the drawer remembers the current
+  version when a preview opened; if it changes, the pill offers "vN is ready · View".
 - The v1 controls stay: Off · Safe area · Story preview, Headline and CTA
   with Apply, Versions with Restore, Approve / Unapprove, Reject / Restore,
   Download PNG. Their server actions read a run ad's brief context from its
   run and its brand from `ads.brand_id`.
-- **Keys**: A, X, U and ← / → move through the grid it was opened from (the
+- **Keys**: E or / focus the chat's input (`textarea[data-chat-input]`). A, X, U and ← / → move through the grid it was opened from (the
   grid passes its order when it opens the drawer); from a pasted link, every
   ad of the brand, newest first. After Approve or Reject the drawer moves to
   the next ad in that order still to review.
@@ -815,9 +826,10 @@ about 500 px at `md`, full screen on a phone.
   "Iterate in chat"): the ad's saved chat
   (`loadAdSession`), then the session (`SessionPanel`), which posts
   `{ adId, message }` so the chat is created on the first message. Approved or
-  rejected: no input and no text there, since the footer already says "Ready
-  to run. Unapprove to change it." or the body says "Rejected. Restore it to
-  make changes."
+  rejected: no input, and the panel folds to its header with "Show chat · N"
+  (`collapsed`; nothing when the chat is empty). The footer's **Edit again**
+  unapproves, then bumps `focusKey` so the input takes the cursor once
+  Realtime unlocks it.
 
 ## Briefs
 **Writing them.** The run session's `writeBriefs` tool calls `writeBriefs`

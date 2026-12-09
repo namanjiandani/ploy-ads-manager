@@ -26,12 +26,14 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
     .maybeSingle();
   if (!ad || !ad.briefs || !ad.products) return null;
 
-  const [{ data: versions }, ctx, { data: brand }] = await Promise.all([
+  const [{ data: versions }, { data: jobs }, ctx, { data: brand }] = await Promise.all([
     supabase
       .from("ad_versions")
-      .select("id, version_no, kind, image_url, instruction, ocr, brief_snapshot, created_at, feedback(text)")
+      .select("id, version_no, kind, image_url, instruction, ocr, brief_snapshot, created_at, latency_ms, feedback(text)")
       .eq("ad_id", adId)
       .order("version_no", { ascending: false }),
+    // Which job made which version: the chat's edit lines link to them.
+    supabase.from("jobs").select("id, result_version_id").eq("ad_id", adId).not("result_version_id", "is", null),
     ad.run_id ? loadBriefContext(supabase, { runId: ad.run_id }) : null,
     // For the Story preview's top bar: the brand's name and logo.
     supabase.from("brands").select("domain, brand_kits(name, logo, default_cta)").eq("id", ad.brand_id ?? "").maybeSingle(),
@@ -39,6 +41,7 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
   const kit = brand?.brand_kits;
   const logo = kit?.logo as { url?: string } | null | undefined;
 
+  const jobOf = new Map((jobs ?? []).map((j) => [j.result_version_id, j.id]));
   const current = (versions ?? []).find((v) => v.id === ad.current_version_id);
   const snapshot = current?.brief_snapshot as unknown as BriefSnapshot | undefined;
   // The placement the current image was drawn for, else the run's (spec §6.3).
@@ -60,6 +63,8 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
         image_url: v.image_url,
         label: v.feedback?.text ?? v.instruction ?? null,
         created_at: v.created_at,
+        job_id: jobOf.get(v.id) ?? null,
+        latency_ms: v.latency_ms,
       }),
     ),
     placement,

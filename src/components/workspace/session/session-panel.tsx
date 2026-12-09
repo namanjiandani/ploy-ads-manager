@@ -11,8 +11,8 @@ import {
   lastAssistantMessageIsCompleteWithToolCalls,
   type UIMessage,
 } from "ai";
-import { BookmarkIcon, CheckIcon, PencilIcon, RefreshCwIcon, SparklesIcon, XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { BookmarkIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, PencilIcon, RefreshCwIcon, SparklesIcon, XIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, PromptInputTextarea, PromptInputTools } from "@/components/ai-elements/prompt-input";
@@ -56,6 +56,9 @@ type AnyPart = {
   text?: string;
 };
 
+/** The version an edit or regenerate job made, once it has landed: the chat line links to it. */
+export type JobVersion = (jobId: string) => { no: number; onView: () => void } | null;
+
 export function SessionPanel({
   session,
   title,
@@ -66,6 +69,10 @@ export function SessionPanel({
   locked,
   paused,
   suggestions,
+  collapsed,
+  status: statusLine,
+  versionFor,
+  focusKey = 0,
 }: {
   session: Session;
   title: string;
@@ -77,30 +84,75 @@ export function SessionPanel({
   locked?: string;
   /** Set while a job is running, e.g. "Wait for the ad to finish drawing": the input stays but takes nothing. */
   paused?: string;
-  /** Quick prompts over the input: a click puts the text in the box, ready to edit or send. */
+  /**
+   * Quick prompts over the input: a click sends it, Shift-click puts it in
+   * the box to edit first. One already sent in this chat is not offered again.
+   */
   suggestions?: string[];
+  /** Read-only (approved, rejected): the chat folds into its header, with Show chat to open it. Nothing at all when it is empty. */
+  collapsed?: boolean;
+  /** A live line after the last message, e.g. "Drawing v4…". */
+  status?: React.ReactNode;
+  versionFor?: JobVersion;
+  /** Bump to move the cursor into the input as soon as it is there (Edit again). */
+  focusKey?: number;
 }) {
   const [input, setInput] = useState("");
+  const [open, setOpen] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const focused = useRef(0);
   const { messages, status, error, busy } = session;
   const lastId = messages.at(-1)?.id;
   // The agent is answering, or a job it started is still running: nothing new until it ends.
   const blocked = busy || paused !== undefined;
+  const shown = messages.filter((m, i) => !isAutoFirst(m, i));
+  const sent = new Set(messages.filter((m) => m.role === "user").map((m) => textOf(m).trim().toLowerCase()));
+  const offered = suggestions?.filter((s) => !sent.has(s.toLowerCase())) ?? [];
+  const hasInput = locked === undefined;
+
+  useEffect(() => {
+    if (focusKey > focused.current && hasInput) {
+      focused.current = focusKey;
+      textRef.current?.focus();
+    }
+  }, [focusKey, hasInput]);
+
+  if (collapsed && shown.length === 0) return null;
+  const folded = collapsed && !open;
+
+  const send = (text: string) => {
+    if (!text.trim() || blocked) return;
+    void session.sendMessage({ text });
+    setInput("");
+  };
 
   return (
-    <section className={cn("flex min-h-0 flex-col rounded-xl border bg-card", className)} aria-label={title}>
-      <header className="border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+    <section
+      className={cn("flex min-h-0 flex-col rounded-xl border bg-card", collapsed ? (open ? "h-[460px] shrink-0" : "shrink-0") : className)}
+      aria-label={title}
+    >
+      <header className={cn("flex items-center gap-2 px-4 py-3", !folded && "border-b")}>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-semibold">{title}</h2>
+          {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+        </div>
+        {collapsed && (
+          <Button size="xs" variant="ghost" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            {open ? "Hide chat" : `Show chat · ${shown.length}`}
+            {open ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
+          </Button>
+        )}
       </header>
+      {!folded && (
+      <>
       <Conversation className="min-h-0 flex-1">
         <ConversationContent className="gap-4 p-4">
           {messages.length === 0 && empty && <p className="text-sm text-muted-foreground">{empty}</p>}
-          {messages.filter((m, i) => !isAutoFirst(m, i)).map((m) => (
+          {shown.map((m) => (
             <Message from={m.role} key={m.id}>
               <MessageContent className="text-sm">
                 {(m.parts as AnyPart[]).map((part, i) => (
-                  <Part key={`${m.id}-${i}`} part={part} active={m.id === lastId && !busy} session={session} />
+                  <Part key={`${m.id}-${i}`} part={part} active={m.id === lastId && !busy} session={session} versionFor={versionFor} />
                 ))}
               </MessageContent>
             </Message>
@@ -111,6 +163,7 @@ export function SessionPanel({
             </p>
           )}
           {error && <p className="text-sm text-destructive">The agent didn&apos;t answer. Try sending your message again.</p>}
+          {statusLine}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
@@ -118,14 +171,16 @@ export function SessionPanel({
         locked && <p className="shrink-0 border-t px-4 py-3 text-sm text-muted-foreground">{locked}</p>
       ) : (
       <div className="shrink-0 space-y-2 p-3">
-        {!!suggestions?.length && (
+        {offered.length > 0 && (
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick prompts">
-            {suggestions.map((s) => (
+            {offered.map((s) => (
               <button
                 key={s}
                 type="button"
                 disabled={blocked}
-                onClick={() => {
+                title="Click to send · Shift-click to edit first"
+                onClick={(e) => {
+                  if (!e.shiftKey) return send(s);
                   setInput(s);
                   requestAnimationFrame(() => {
                     const t = textRef.current;
@@ -142,14 +197,10 @@ export function SessionPanel({
           </div>
         )}
         <PromptInput
-          onSubmit={({ text }) => {
-            if (!text.trim() || blocked) return;
-            void session.sendMessage({ text });
-            setInput("");
-          }}
+          onSubmit={({ text }) => send(text)}
         >
           <PromptInputBody>
-            <PromptInputTextarea ref={textRef} value={input} onChange={(e) => setInput(e.currentTarget.value)} placeholder={paused || placeholder} disabled={blocked} className="min-h-10" />
+            <PromptInputTextarea ref={textRef} value={input} onChange={(e) => setInput(e.currentTarget.value)} placeholder={paused || placeholder} disabled={blocked} className="min-h-10" data-chat-input />
           </PromptInputBody>
           <PromptInputFooter>
             <PromptInputTools />
@@ -158,8 +209,14 @@ export function SessionPanel({
         </PromptInput>
       </div>
       )}
+      </>
+      )}
     </section>
   );
+}
+
+function textOf(m: UIMessage): string {
+  return m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
 }
 
 /** A run's first message when the app sent the default for the user: they never typed it (#209). */
@@ -167,7 +224,7 @@ function isAutoFirst(m: UIMessage, i: number): boolean {
   return i === 0 && m.role === "user" && m.parts.length === 1 && m.parts[0].type === "text" && m.parts[0].text.trim() === DEFAULT_FIRST_MESSAGE;
 }
 
-function Part({ part, active, session }: { part: AnyPart; active: boolean; session: Session }) {
+function Part({ part, active, session, versionFor }: { part: AnyPart; active: boolean; session: Session; versionFor?: JobVersion }) {
   if (part.type === "text") return part.text ? <MessageResponse>{part.text}</MessageResponse> : null;
   if (!part.type.startsWith("tool-") || part.state === "input-streaming") return null;
   const tool = part.type.slice(5);
@@ -215,11 +272,22 @@ function Part({ part, active, session }: { part: AnyPart; active: boolean; sessi
       if (!out) return <Line busy>{tool === "editAd" ? label : "Rewriting the brief…"}</Line>;
       if (!out.ok) return <Line bad>{String(out.error)}</Line>;
       const brief = out.brief as { headline?: string; scene?: string } | undefined;
+      const made = typeof out.jobId === "string" ? versionFor?.(out.jobId) : null;
+      const link = made && (
+        <button type="button" onClick={made.onView} className="ml-1.5 font-medium underline underline-offset-3 hover:no-underline">
+          → v{made.no}
+        </button>
+      );
       return tool === "editAd" ? (
-        <Line icon={<PencilIcon />}>{label}</Line>
+        <Line icon={<PencilIcon />}>
+          {label}
+          {link}
+        </Line>
       ) : (
         <Line icon={<RefreshCwIcon />}>
-          <span className="block">New brief: “{brief?.headline}”</span>
+          <span className="block">
+            New brief: “{brief?.headline}”{link}
+          </span>
           <span className="line-clamp-2 text-muted-foreground">{brief?.scene}</span>
         </Line>
       );

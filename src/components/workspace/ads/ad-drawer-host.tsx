@@ -9,6 +9,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { loadAdSession } from "@/app/brands/[brandId]/session-actions";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import type { Angle } from "@/lib/briefs/rules";
 import { isToReview, type BrandAd } from "@/lib/brand-live/types";
 import type { LibraryAd } from "@/lib/jobs/library-types";
 import { startNextRun } from "../products/next-run";
@@ -16,7 +18,7 @@ import { SessionPanel, useSession } from "../session/session-panel";
 import { useBrandLive } from "../use-brand-live";
 import { useNow } from "../use-now";
 import { isRunning } from "./ad-card";
-import { AdDrawer } from "./ad-drawer";
+import { AdDrawer, type DrawerChat } from "./ad-drawer";
 import { useDecide } from "./use-decide";
 
 export function AdDrawerHost({
@@ -76,7 +78,7 @@ export function AdDrawerHost({
       onRetry={() => ad && void decide.retry(ad)}
       onDismiss={() => ad && void decide.dismiss(ad)}
       onOpenProduct={onOpenProduct && ad ? () => onOpenProduct(ad.product_id) : undefined}
-      session={(a) => <AdSession key={a.id} ad={a} />}
+      session={(a, chat) => <AdSession key={a.id} ad={a} chat={chat} />}
       review={
         ad
           ? {
@@ -114,11 +116,23 @@ export function AdDrawerHost({
   );
 }
 
-/** Quick prompts over "Agent" (spec §1.7). */
+/** Quick prompts over "Agent" (spec §1.7): a few for any ad, one for its angle, Fix text placement first when it has a text warning. */
 const AD_PROMPTS = ["Warmer light", "Cleaner background", "Make the product larger"];
+const ANGLE_PROMPTS: Partial<Record<Angle, string>> = {
+  lifestyle: "Show it in use",
+  gift: "Make it feel like a gift",
+  offer: "Make the offer stand out",
+  feature: "Zoom in on the key detail",
+  "problem-solution": "Make the problem clearer",
+};
+
+function adPrompts(ad: LibraryAd): string[] {
+  const angle = ad.angle ? ANGLE_PROMPTS[ad.angle] : undefined;
+  return [...(ad.status === "ready" && ad.warning ? ["Fix text placement"] : []), ...AD_PROMPTS, ...(angle ? [angle] : [])];
+}
 
 /** "Agent" (spec §1.7, §2.2): the ad's saved chat, if it has one, then the session. */
-function AdSession({ ad }: { ad: LibraryAd }) {
+function AdSession({ ad, chat }: { ad: LibraryAd; chat: DrawerChat }) {
   const [initial, setInitial] = useState<UIMessage[] | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -128,24 +142,47 @@ function AdSession({ ad }: { ad: LibraryAd }) {
     };
   }, [ad.id]);
   if (!initial) return <Skeleton className="h-64 rounded-xl lg:h-auto lg:flex-1" />;
-  return <AdSessionPanel ad={ad} initial={initial} />;
+  return <AdSessionPanel ad={ad} chat={chat} initial={initial} />;
 }
 
-function AdSessionPanel({ ad, initial }: { ad: LibraryAd; initial: UIMessage[] }) {
+function AdSessionPanel({ ad, chat, initial }: { ad: LibraryAd; chat: DrawerChat; initial: UIMessage[] }) {
   // The route finds or creates the ad's chat from `adId` (spec §4.1).
   const session = useSession(`ad-${ad.id}`, { adId: ad.id }, initial);
+  const versions = chat.versions ?? [];
+  const drawing = isRunning(ad);
   return (
     <SessionPanel
       session={session}
       title="Agent"
       placeholder="Tell the agent what to change"
-      empty="Ask for a change to this ad, e.g. “warmer light” or “show it on a beach”."
-      // Rejected or approved: the drawer footer already says how to unlock, so the input just goes away.
+      empty="Describe a change in your own words, or pick one below."
+      // Approved or rejected: no input, and the chat folds away; the footer says how to change it.
       locked={ad.rejected_at || ad.approved_version_id ? "" : undefined}
-      paused={ad.status === "queued" || ad.status === "generating" ? "Wait for the ad to finish drawing" : undefined}
-      suggestions={AD_PROMPTS.concat(ad.status === "ready" && ad.warning ? ["Fix text placement"] : [])}
+      collapsed={!!(ad.rejected_at || ad.approved_version_id)}
+      paused={drawing ? "Wait for the ad to finish drawing" : undefined}
+      suggestions={adPrompts(ad)}
+      versionFor={(jobId) => {
+        const v = versions.find((x) => x.job_id === jobId);
+        return v ? { no: v.version_no, onView: () => chat.onViewVersion(v.id) } : null;
+      }}
+      status={drawing && <DrawingLine ad={ad} versions={versions} />}
+      focusKey={chat.focusKey}
       // One column: a fixed height in the scrolling drawer. The studio (lg): fills the right column.
       className="h-[460px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1"
     />
+  );
+}
+
+/** While a job runs: which version is coming and about how long this ad's images take (the image shows the clock). */
+function DrawingLine({ ad, versions }: { ad: LibraryAd; versions: DrawerChat["versions"] & object }) {
+  const next = Math.max(0, ...versions.map((v) => v.version_no)) + 1;
+  const times = versions.map((v) => v.latency_ms).filter((ms): ms is number => !!ms).sort((a, b) => a - b);
+  const typical = times.length ? times[Math.floor(times.length / 2)] : null;
+  const about = typical ? `usually about ${Math.max(10, Math.round(typical / 5000) * 5)} s` : "usually about a minute";
+  return (
+    <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+      <Spinner className="size-3.5" />
+      {ad.status === "checking_text" ? "Checking the text…" : `Drawing v${next}… ${about}`}
+    </p>
   );
 }

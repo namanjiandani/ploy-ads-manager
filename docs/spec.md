@@ -447,7 +447,8 @@ sheet on phones. Opens from any card (`?ad=<id>`).
   feedback ("Edit: warmer light", "Regenerated: lifestyle scene"), plus
   **Restore**. Restore makes that version current and generates nothing.
 - **Approve**: sets `approved_version_id` to the current version and locks
-  the edit controls. **Unapprove** unlocks them [D2.3]. **Reject** sits beside
+  the edit controls. **Edit again** unapproves and puts the cursor in the
+  chat's input [D2.3]; the footer note reads "Ready to run." **Reject** sits beside
   Approve on an unapproved ad [R8 D1]. **Download PNG** (current version, full
   resolution) beside them, approved or not.
 - **Open product** when opened from the Ads tab.
@@ -455,15 +456,22 @@ sheet on phones. Opens from any card (`?ad=<id>`).
   decision, **← / →** move through the ads of the grid it was opened from
   (the product page's or the Ads tab's filtered list, in its order when the
   drawer opened; from a pasted link, every ad of the brand, newest first).
-  After a decision the drawer moves to the next ad to review in that order. Keys are ignored while typing.
+  After a decision the drawer moves to the next ad to review in that order.
+  **E** (or **/**) puts the cursor in the chat's input. Keys are ignored while typing.
 - **Agent** (the ad session, §2.2): its conversation so far and an
   input, "Tell the agent what to change", with quick prompts over it
-  ("Warmer light", "Cleaner background", "Make the product larger", plus
-  "Fix text placement" when the ad has a text warning) that put the text in
-  the box, ready to edit or send. It replaces the feedback box and
-  "Iterate in chat". On an approved ad the input says "Unapprove to change
-  this ad"; a rejected ad (opened from Rejected) shows **Restore** and no
-  input.
+  ("Warmer light", "Cleaner background", "Make the product larger", one for
+  the ad's angle such as "Show it in use" for lifestyle, and "Fix text
+  placement" first when the ad has a text warning). A click sends the
+  prompt; Shift-click puts it in the box to edit first. A prompt already
+  sent in this chat is not offered again. Each edit or new-brief line links
+  to the version it made ("→ v3"), which opens it in the big image. While a
+  job runs, a line at the end says which version is coming and about how
+  long this ad's images usually take. It replaces the feedback box and
+  "Iterate in chat". On an approved or rejected ad the chat has no input and
+  folds to its header with **Show chat · N** (nothing at all when empty).
+- **Viewing an older version** when a new one lands: the pill under the
+  image says "vN is ready · View".
 - Model and cost are not shown. The marketer judges ads, not models [D1.2].
 
 | Case | Behaviour |

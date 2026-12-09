@@ -12,6 +12,10 @@ export type AdVersionItem = {
   /** The feedback behind it, else the edit instruction. Null for a first draw. */
   label: string | null;
   created_at: string;
+  /** The job that drew it, so the chat's edit line can point at it. Null for versions from before jobs kept it. */
+  job_id: string | null;
+  /** How long the image took, for the chat's "usually about…" while the next one draws. */
+  latency_ms: number | null;
 };
 
 export type AdDetail = {
