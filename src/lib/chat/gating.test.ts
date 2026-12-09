@@ -81,7 +81,7 @@ describe("adGate", () => {
 
   it("offers every tool before a change starts, so a locked ad gets the tool's own refusal", () => {
     assert.deepEqual(adGate([]).activeTools, all);
-    assert.deepEqual(adGate([{ toolName: "editAd", output: { ok: false, error: "This ad is approved. Unapprove it to make changes." } }]).activeTools, all);
+    assert.deepEqual(adGate([{ toolName: "editAd", output: { ok: false, error: "This ad is approved. Click Edit again to make changes." } }]).activeTools, all);
   });
 
   it("allows one change per turn", () => {

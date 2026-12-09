@@ -1677,3 +1677,13 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Code shape:** compare, `passed`, `ocrScore` and `warningFor` move to `src/lib/jobs/ocr-compare.ts` (no AI SDK, sharp or `server-only`) so `node --test` can run them, like `placement.ts`; `ocr.ts` re-exports them. It imports `../placement.ts` with the extension, which node's test runner needs (`allowImportingTsExtensions` is already on; `pnpm build` accepts it).
 - **Prompt versions:** the OCR prompt and schema are unchanged (`ocr@1`). "Fix text placement" now also asks to fix the price line and remove extra text, so `image_edit@4`.
 - **Alternatives rejected:** CTA above price (a price error costs more trust than a button typo); a separate "price" warning only, without a retry (the retry is what fixes it); extra text as a soft note outside `passed` (the prompt forbids it, so it's a miss).
+
+## 2026-12-08: Drop repeated lock text and "· this ad / run" from the agent panels
+- **Decision:** an approved ad's chat hides its input with no text, as a rejected one already did; the drawer footer's "Ready to run. Unapprove to change it." says it once. Both chat panels are titled just "Agent": inside an ad's drawer or a run's review, "this ad" / "this run" is already obvious.
+- **Alternatives rejected:** keeping "Unapprove to change this ad." in the chat and dropping the footer note (the footer sits beside the Unapprove button, so it belongs there).
+
+## 2026-12-08: Agent pane in the ad drawer: fewer steps, edits tied to versions
+- **Decision:** quick prompts send on click (Shift-click to edit first) and drop once used; each edit line links to the version it made (`jobs.result_version_id` → `AdVersionItem.job_id`); a "Drawing vN… usually about X s" line while a job runs (median of this ad's `latency_ms`); approved and rejected chats fold to "Show chat · N"; the approved footer button is **Edit again** (unapprove, then focus the input), replacing "Unapprove to edit"; E or / focuses the input; previewing an older version flags a newer one landing; one angle-based quick prompt.
+- **Why:** the pane repeated what the drawer already said, made the common case two clicks, and gave no way to get from "Edit: warmer light" to the image it produced.
+- **Alternatives rejected:** a Cancel for a running edit. No job can be stopped today (the image call is in flight in the background job); it needs a job status and the runner to discard a late result, so it is its own issue.
+- **Follow-up (same PR):** the ad agent no longer gives a time ("about a minute" clashed with the chat's "usually about 35 s"), and it, the approved refusal and the agent eval say **Edit again** instead of Unapprove, the button's new name.

@@ -35,7 +35,7 @@ export function queueFirstMessage(runId: string, text: string): void {
 
 const POLL_MS = 3000;
 
-/** Quick prompts over "Agent · this run". */
+/** Quick prompts over "Agent". */
 const RUN_PROMPTS = ["Punchier headlines", "Lead with the offer", "More playful", "Shorter copy"];
 
 export function runLabel(run: Pick<ProductRun, "artifactName" | "createdAt"> | undefined, fallbackDate?: string): string {
@@ -259,7 +259,7 @@ function Loaded({
       {!writing && (
         <SessionPanel
           session={session}
-          title="Agent · this run"
+          title="Agent"
           subtitle="Ask for changes to the briefs, e.g. “make the gift one punchier”."
           placeholder="Tell the agent what to change…"
           suggestions={RUN_PROMPTS}

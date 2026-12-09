@@ -38,6 +38,16 @@ export type DrawerReview = {
   position: string | null;
 };
 
+/** What the drawer hands its chat (R10 D2): the versions to link edits to, and a way to show one. */
+export type DrawerChat = {
+  /** Undefined while loading. */
+  versions: AdVersionItem[] | undefined;
+  /** Shows a version in the big image (the current one: back to current). */
+  onViewVersion: (versionId: string) => void;
+  /** Bumped by Edit again: the chat's input takes the cursor once it unlocks. */
+  focusKey: number;
+};
+
 /** What a key may decide for this ad right now. */
 function decisions(ad: LibraryAd) {
   const open = !ad.approved_version_id && !ad.rejected_at;
@@ -71,7 +81,7 @@ function useWide(): boolean {
 /**
  * The ad drawer (spec §1.7). From `lg` it is a ~920 px studio: the 9:16
  * preview pinned on the left with its overlays and versions, and on the
- * right the title bar, Headline and CTA, "Agent · this ad" and the decision
+ * right the title bar, Headline and CTA, "Agent" and the decision
  * footer. Narrower it is one column (about 500 px from md, full screen on a
  * phone). Esc closes it. `ad` is the live row (Realtime), so status, current
  * version and approval update here as they change; the rest is loaded and
@@ -98,8 +108,8 @@ export function AdDrawer({
   onRetry: () => void;
   onDismiss: () => void;
   review?: DrawerReview;
-  /** R10 D2: "Agent · this ad". Rendered per ad. */
-  session: (ad: LibraryAd) => React.ReactNode;
+  /** R10 D2: "Agent". Rendered per ad. */
+  session: (ad: LibraryAd, chat: DrawerChat) => React.ReactNode;
   /** Opened from the Ads tab: goes to the ad's product page. */
   onOpenProduct?: () => void;
 }) {
@@ -131,8 +141,18 @@ export function AdDrawer({
             onClose();
             return;
           }
+          if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+          // E or /: into the chat's input, when there is one to type in.
+          if (e.key === "/" || e.key.toLowerCase() === "e") {
+            const input = ref.current?.querySelector<HTMLTextAreaElement>("textarea[data-chat-input]");
+            if (input && !input.disabled) {
+              e.preventDefault();
+              input.focus();
+            }
+            return;
+          }
           // R8 D3: A approves, X rejects, U undoes, ←/→ move. Shown beside the buttons.
-          if (!review || !ad || pending || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+          if (!review || !ad || pending) return;
           const can = decisions(ad);
           const run = (fn: (() => void) | null, allowed = true) => {
             if (!fn || !allowed) return;
@@ -189,7 +209,7 @@ function DrawerBody({
   onRetry: () => void;
   onDismiss: () => void;
   review?: DrawerReview;
-  session: (ad: LibraryAd) => React.ReactNode;
+  session: (ad: LibraryAd, chat: DrawerChat) => React.ReactNode;
   onOpenProduct?: () => void;
 }) {
   const wide = useWide();
@@ -200,6 +220,9 @@ function DrawerBody({
   const [error, setError] = useState<string | null>(null);
   // A version shown in the big image before restoring it (R6 §3.5).
   const [previewId, setPreviewId] = useState<string | null>(null);
+  // The current version when the preview opened: a newer one landing meanwhile is called out.
+  const [seenCurrentId, setSeenCurrentId] = useState<string | null>(null);
+  const [focusKey, setFocusKey] = useState(0);
   const seq = useRef(0);
 
   // Reload when the live row moves: a new version, a status change, approval.
@@ -225,6 +248,12 @@ function DrawerBody({
     shownNo === undefined
       ? null
       : (detail?.versions.filter((v) => v.version_no < shownNo).sort((a, b) => b.version_no - a.version_no)[0] ?? null);
+  const view = (id: string) => {
+    setPreviewId(id === ad.current_version_id ? null : id);
+    setSeenCurrentId(ad.current_version_id);
+  };
+  // A version landed while an older one was on show.
+  const landed = preview && current && seenCurrentId !== ad.current_version_id ? current : null;
   const approvedNo = detail?.versions.find((v) => v.id === ad.approved_version_id)?.version_no;
   const title = [detail?.productTitle, ad.angle && ANGLE_LABELS[ad.angle]].filter(Boolean).join(" · ") || "Ad";
 
@@ -264,6 +293,7 @@ function DrawerBody({
       {/* Wide: the image takes the column's height (a size container), capped by its width. */}
       <div className={cn(wide && "flex min-h-0 flex-1 items-center justify-center [container-type:size]")}>
         <div
+          id="ad-drawer-image"
           className={cn(
             "relative overflow-hidden rounded-lg border bg-muted",
             wide ? "aspect-[9/16] h-[min(100cqh,calc(100cqw*16/9))]" : "mx-auto aspect-[9/16] max-h-[70dvh]",
@@ -296,9 +326,15 @@ function DrawerBody({
           >
             {acting === `restore:${preview.id}` ? "Restoring…" : "Restore"}
           </Button>
-          <Button size="xs" variant="ghost" onClick={() => setPreviewId(null)}>
-            Back to current
-          </Button>
+          {landed ? (
+            <Button size="xs" variant="outline" onClick={() => setPreviewId(null)}>
+              v{landed.version_no} is ready · View
+            </Button>
+          ) : (
+            <Button size="xs" variant="ghost" onClick={() => setPreviewId(null)}>
+              Back to current
+            </Button>
+          )}
         </div>
       )}
       {/* A review aid, kept quiet; Download sits with Approve. */}
@@ -323,7 +359,7 @@ function DrawerBody({
                 current={v.id === ad.current_version_id}
                 approved={v.id === ad.approved_version_id}
                 viewing={v.id === (preview?.id ?? ad.current_version_id)}
-                onView={() => setPreviewId(v.id === ad.current_version_id ? null : v.id)}
+                onView={() => view(v.id)}
               />
             ))}
           </ul>
@@ -450,10 +486,10 @@ function DrawerBody({
           {running ? (
             "Updating… Approve waits until it's done."
           ) : approved ? (
-            "Ready to run. Unapprove to change it."
+            "Ready to run."
           ) : (
             <>
-              <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo
+              <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo · <Kbd>E</Kbd> chat
             </>
           )}
         </p>
@@ -480,8 +516,20 @@ function DrawerBody({
           </Button>
         </>
       ) : approved ? (
-        <Button variant="outline" className="shrink-0" disabled={!!acting} onClick={() => void act("unapprove", () => unapproveAd(ad.id))}>
-          <Lock aria-hidden /> Unapprove to edit
+        <Button
+          variant="outline"
+          className="shrink-0"
+          disabled={!!acting}
+          title="Unapproves it, then puts the cursor in the chat"
+          onClick={() =>
+            void act("unapprove", async () => {
+              const res = await unapproveAd(ad.id);
+              if (res.ok) setFocusKey((k) => k + 1);
+              return res;
+            })
+          }
+        >
+          <PencilLine aria-hidden /> Edit again
         </Button>
       ) : (
         <Button size="pill" className="shrink-0" disabled={locked || ad.status !== "ready"} onClick={() => void act("approve", () => approveAd(ad.id))}>
@@ -490,6 +538,18 @@ function DrawerBody({
       )}
     </footer>
   );
+
+  const chat = session(ad, {
+    versions: detail?.versions,
+    onViewVersion: (id) => {
+      view(id);
+      // One column: the image may be scrolled away above the chat.
+      if (!wide) document.getElementById("ad-drawer-image")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    },
+    focusKey,
+  });
+  // Approved or rejected, the chat folds to its header: no space held for it.
+  const chatBox = approved || rejected ? "flex flex-col" : "flex min-h-[280px] flex-1 flex-col";
 
   if (wide) {
     return (
@@ -505,7 +565,7 @@ function DrawerBody({
           {/* Only the chat scrolls when everything fits; the rest scrolls only if it must. */}
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
             {info}
-            <div className="flex min-h-[280px] flex-1 flex-col">{session(ad)}</div>
+            <div className={chatBox}>{chat}</div>
           </div>
           {footer}
         </div>
@@ -519,7 +579,7 @@ function DrawerBody({
         {previewPane}
         {info}
         {versions}
-        {session(ad)}
+        {chat}
       </div>
       {footer}
     </>

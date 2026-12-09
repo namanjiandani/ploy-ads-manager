@@ -8,7 +8,7 @@
 // The rule, from the agent eval (#192): force the next step, but don't hide
 // a tool whose own refusal explains the state. Haiku calls hidden tools
 // anyway, gets "unavailable tool", and then tells the user to try again
-// later, where the tool's refusal says what to do ("Unapprove it first").
+// later, where the tool's refusal says what to do ("Click Edit again first").
 // So outside the forced steps a tool is hidden only when this turn has
 // already ruled it out. The tools' status checks stay the last line of defence.
 //
@@ -118,7 +118,7 @@ const AD_ALWAYS: AdToolName[] = ["proposeStandingNote", "askUser"];
  * of the turn. Before that they stay on even for a locked ad (approved,
  * rejected, a job running): the agent eval showed Haiku calls them anyway
  * when they're hidden, gets "unavailable tool" and tells the user to try
- * again later, while the tool's own refusal says what to do ("Unapprove it
+ * again later, while the tool's own refusal says what to do ("Click Edit again
  * to make changes").
  */
 export function adGate(calls: TurnCall[]): Gate<AdToolName> {
