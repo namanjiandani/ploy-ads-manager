@@ -1285,7 +1285,9 @@ another proposed brief of the run already has.
   - When the brief shows the price, the price line (formatted in code,
     §4.3) must match exactly too, under the same rules [#83].
   - All text boxes must sit inside the placement's safe band (§6.3). The
-    rail check and the Instagram wording apply to Instagram ads only.
+    rail check and the Instagram wording apply to Instagram ads only. A box
+    the model can't have meant (an edge outside 0-100%, or edges in the
+    wrong order) is skipped by the band check, not counted as a miss [#245].
   - No other text: a block that isn't the headline, CTA or price (text on
     the product itself is read apart and ignored) is "extra text". A piece
     of an expected line (a headline split over two blocks, the "(was …)"
@@ -1413,7 +1415,7 @@ export const MODELS = {
   research:      'anthropic/claude-fable-5.2',
   briefs:        'anthropic/claude-sonnet-5.5',
   chat:          'anthropic/claude-haiku-5.5',
-  ocr:           'anthropic/claude-sonnet-5.5',
+  ocr:           'anthropic/claude-haiku-5.5', // since #245
   textFallback:  'openai/gpt-6-luna',
   researchFallback: 'openai/gpt-6.2-astra',
   briefsFallback: 'openai/gpt-6.2-astra',
