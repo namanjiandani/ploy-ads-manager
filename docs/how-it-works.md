@@ -303,7 +303,10 @@ checklist follows over Supabase Realtime.
    `generateTextWithFallback` (`src/lib/ai/text.ts`): on a 429, a 5xx, a
    timeout or a malformed answer it runs once more on `MODELS.researchFallback`
    (GPT-6.2 Astra; other text calls fall back to `MODELS.textFallback`),
-   and the kit records which model answered. The prompt fences the site's
+   and the kit records which model answered. It has no prompt-cache marker
+   (#234): its fixed part (instructions + schema, about 2.4k tokens) would
+   only be reused by another brand's research within 5 minutes, which a
+   single user rarely does, so the 25 % write surcharge wouldn't pay back. The prompt fences the site's
    text and the product list as untrusted data (`<sources>`, `<products>`)
    and tells the model to ignore instructions inside them, and to keep site
    furniture (menus, buttons, cart and checkout text, shipping thresholds,
@@ -861,6 +864,18 @@ ideas count. For the run's product:
    `offer` only if the run has an offer, `social-proof` only if the kit has
    proof points, minus the run's excluded angles. The number is the run's
    ideas count (1–6, default 3), unless the call asks for a count.
+
+   **No prompt cache (#234).** The brief call has no Anthropic cache
+   marker, on purpose. Anthropic puts the answer's schema in front of the
+   system text, so the only reusable part is schema + instructions (about
+   1,950 tokens), and a call can reuse it only when its schema is
+   identical: the same allowed angles and the same count. Writing a set
+   starts every product at once, so on a cold cache they all miss. Each
+   rewrite gets its own angle list (and the next set excludes the angles
+   already used), so rewrites rarely match either. In a measured session
+   (3 products, then 4 rewrites) only the one repair hit, and caching cost
+   3 % more than no cache. It would only pay back if over about 21 % of
+   calls hit. The numbers are in decisions.md (2026-12-09).
 3. **Code checks** (`rules.ts`): different angles, allowed angles, the
    preferred angles present, headline ≤ 40 characters, CTA ≤ 20 characters
    and 4 words, scene ≤ 700, no avoid term (whole word, any case), the copy lint (prices, discounts,
