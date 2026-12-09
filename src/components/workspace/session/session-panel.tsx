@@ -1,7 +1,7 @@
 "use client";
 
 // A session's chat (spec §4.1, R10 D2): the run panel next to the brief
-// cards, and the ad drawer's "Agent · this ad". One hook for the state, one
+// cards, and the ad drawer's "Agent". One hook for the state, one
 // panel to show it; the parts are drawn by their tool name, so both kinds
 // share it.
 import { useChat } from "@ai-sdk/react";
@@ -73,7 +73,7 @@ export function SessionPanel({
   placeholder: string;
   empty?: string;
   className?: string;
-  /** Shown instead of the input, e.g. "Unapprove to change this ad"; "" hides the input with no text. */
+  /** Shown instead of the input; "" hides the input with no text (the caller already says why elsewhere). */
   locked?: string;
   /** Set while a job is running, e.g. "Wait for the ad to finish drawing": the input stays but takes nothing. */
   paused?: string;

@@ -323,8 +323,7 @@ Save as artifact and Write briefs included, fits without scrolling.
   doesn't reopen an empty composer).
 
 **Brief review (pause 2)** (`?run=<id>`, run `briefing` or `review`): the
-brief editor (left) and the run's **run session** (right, "Agent · this
-run"). The run header carries **Add angle**, **Write my own** and **Save as
+brief editor (left) and the run's **run session** (right, "Agent"). The run header carries **Add angle**, **Write my own** and **Save as
 artifact**. Brief cards sit in two columns at most. Other waiting runs are
 not listed here; they're under In progress (§1.5, §1.9).
 - **While the first briefs are written** (run `briefing`, or no brief write
@@ -425,8 +424,7 @@ come from the ad's run snapshot.
 A studio about 920 px wide from `lg`: the preview pinned on the left (the
 9:16 image at the column's full height, the overlay options and the
 Versions strip under it), and on the right an opaque top bar ("Product ·
-Angle", "1 of N", ← → ✕), compact Headline and CTA rows, **Agent · this
-ad** filling the rest (only the chat scrolls) and the decision footer.
+Angle", "1 of N", ← → ✕), compact Headline and CTA rows, **Agent** filling the rest (only the chat scrolls) and the decision footer.
 Narrower it is one scrolling column: about 500 px at `md`, a full-screen
 sheet on phones. Opens from any card (`?ad=<id>`).
 - **Hold to compare** on the image, when an earlier version exists: while
@@ -458,7 +456,7 @@ sheet on phones. Opens from any card (`?ad=<id>`).
   (the product page's or the Ads tab's filtered list, in its order when the
   drawer opened; from a pasted link, every ad of the brand, newest first).
   After a decision the drawer moves to the next ad to review in that order. Keys are ignored while typing.
-- **Agent · this ad** (the ad session, §2.2): its conversation so far and an
+- **Agent** (the ad session, §2.2): its conversation so far and an
   input, "Tell the agent what to change", with quick prompts over it
   ("Warmer light", "Cleaner background", "Make the product larger", plus
   "Fix text placement" when the ad has a text warning) that put the text in

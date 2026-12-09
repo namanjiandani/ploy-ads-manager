@@ -2,7 +2,7 @@
 
 // The ad drawer over any screen (`?ad=<id>`, spec §1.7, R10 D2, D12): the
 // v1 drawer's controls with deciding, keys across the grid it was opened
-// from, Open product from the Ads tab, and "Agent · this ad" in place of the
+// from, Open product from the Ads tab, and "Agent" in place of the
 // feedback box.
 import type { UIMessage } from "ai";
 import { useEffect, useState } from "react";
@@ -114,10 +114,10 @@ export function AdDrawerHost({
   );
 }
 
-/** Quick prompts over "Agent · this ad" (spec §1.7). */
+/** Quick prompts over "Agent" (spec §1.7). */
 const AD_PROMPTS = ["Warmer light", "Cleaner background", "Make the product larger"];
 
-/** "Agent · this ad" (spec §1.7, §2.2): the ad's saved chat, if it has one, then the session. */
+/** "Agent" (spec §1.7, §2.2): the ad's saved chat, if it has one, then the session. */
 function AdSession({ ad }: { ad: LibraryAd }) {
   const [initial, setInitial] = useState<UIMessage[] | null>(null);
   useEffect(() => {
@@ -137,10 +137,11 @@ function AdSessionPanel({ ad, initial }: { ad: LibraryAd; initial: UIMessage[] }
   return (
     <SessionPanel
       session={session}
-      title="Agent · this ad"
+      title="Agent"
       placeholder="Tell the agent what to change"
       empty="Ask for a change to this ad, e.g. “warmer light” or “show it on a beach”."
-      locked={ad.rejected_at ? "" : ad.approved_version_id ? "Unapprove to change this ad." : undefined}
+      // Rejected or approved: the drawer footer already says how to unlock, so the input just goes away.
+      locked={ad.rejected_at || ad.approved_version_id ? "" : undefined}
       paused={ad.status === "queued" || ad.status === "generating" ? "Wait for the ad to finish drawing" : undefined}
       suggestions={AD_PROMPTS.concat(ad.status === "ready" && ad.warning ? ["Fix text placement"] : [])}
       // One column: a fixed height in the scrolling drawer. The studio (lg): fills the right column.

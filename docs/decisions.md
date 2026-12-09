@@ -1633,3 +1633,7 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Fixtures:** brand kits from the frozen brief and research fixtures; packshots from each product's public Shopify `/products/<handle>.js` (first image). A read-only Supabase pull for the stored kits and images was blocked by a permission check, so the eval doesn't use it.
 - **Price check:** the eval checks the price line exactly; the app still doesn't (#83).
 - **Alternatives rejected:** Braintrust (quota used up); committing full PNGs (2-8 MB each).
+
+## 2026-12-08: Drop repeated lock text and "· this ad / run" from the agent panels
+- **Decision:** an approved ad's chat hides its input with no text, as a rejected one already did; the drawer footer's "Ready to run. Unapprove to change it." says it once. Both chat panels are titled just "Agent": inside an ad's drawer or a run's review, "this ad" / "this run" is already obvious.
+- **Alternatives rejected:** keeping "Unapprove to change this ad." in the chat and dropping the footer note (the footer sits beside the Unapprove button, so it belongs there).

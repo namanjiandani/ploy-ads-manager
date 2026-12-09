@@ -71,7 +71,7 @@ function useWide(): boolean {
 /**
  * The ad drawer (spec §1.7). From `lg` it is a ~920 px studio: the 9:16
  * preview pinned on the left with its overlays and versions, and on the
- * right the title bar, Headline and CTA, "Agent · this ad" and the decision
+ * right the title bar, Headline and CTA, "Agent" and the decision
  * footer. Narrower it is one column (about 500 px from md, full screen on a
  * phone). Esc closes it. `ad` is the live row (Realtime), so status, current
  * version and approval update here as they change; the rest is loaded and
@@ -98,7 +98,7 @@ export function AdDrawer({
   onRetry: () => void;
   onDismiss: () => void;
   review?: DrawerReview;
-  /** R10 D2: "Agent · this ad". Rendered per ad. */
+  /** R10 D2: "Agent". Rendered per ad. */
   session: (ad: LibraryAd) => React.ReactNode;
   /** Opened from the Ads tab: goes to the ad's product page. */
   onOpenProduct?: () => void;

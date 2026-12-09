@@ -799,7 +799,7 @@ about 500 px at `md`, full screen on a phone.
 - **Hold to compare** (`AdImage`): with an earlier version, pressing the
   button swaps the image for the version just before the one shown, and
   releasing swaps back; overlays hide while it's held.
-- **Quick prompts** over "Agent · this ad" fill the input (they don't send):
+- **Quick prompts** over "Agent" fill the input (they don't send):
   Warmer light, Cleaner background, Make the product larger, and Fix text
   placement when the ad has a text warning.
 - The v1 controls stay: Off · Safe area · Story preview, Headline and CTA
@@ -811,11 +811,13 @@ about 500 px at `md`, full screen on a phone.
   ad of the brand, newest first. After Approve or Reject the drawer moves to
   the next ad in that order still to review.
 - **Open product** shows only when opened from the Ads tab.
-- **Agent · this ad** is always there (there is no separate feedback box or
+- **Agent** is always there (there is no separate feedback box or
   "Iterate in chat"): the ad's saved chat
   (`loadAdSession`), then the session (`SessionPanel`), which posts
-  `{ adId, message }` so the chat is created on the first message. Approved:
-  "Unapprove to change this ad." and no input; rejected: no input.
+  `{ adId, message }` so the chat is created on the first message. Approved or
+  rejected: no input and no text there, since the footer already says "Ready
+  to run. Unapprove to change it." or the body says "Rejected. Restore it to
+  make changes."
 
 ## Briefs
 **Writing them.** The run session's `writeBriefs` tool calls `writeBriefs`
@@ -1175,8 +1177,7 @@ and Restore lock until **Unapprove**. While a job runs, all of them wait.
 Storage link with `?download=`, so the browser saves it). Approved ads leave
 as a zip from the product page or the Ads tab (see "The handoff zip").
 
-**Asking for changes.** Anything else goes through the drawer's "Agent ·
-this ad" session (next section).
+**Asking for changes.** Anything else goes through the drawer's "Agent" session (next section).
 
 ## Feedback routing
 **The ad session** (R10 D2, `src/lib/chat/ad-session.ts`). Every ad has its
