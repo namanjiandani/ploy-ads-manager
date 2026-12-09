@@ -991,6 +991,26 @@ an earlier run's settings, with the angles the product has used excluded,
 and open the new run's view (see "The product page").
 
 ## Generating an ad
+**Art direction (off for now, Track 5).** With `ART_DIRECTION_ENABLED=true`,
+Generate first asks a fast model (Claude Haiku 5.5) to art-direct each
+product's ads together (`src/lib/briefs/art-direction.ts`). For each brief it
+picks a kind of shot (a hero still life, someone using the product, a flat
+lay, a close-up of the texture, a bold block of a brand colour, or a gift
+being given), where the camera is, how big the product is and where it sits,
+the light, the backdrop, up to three plain props, which brand colour leads,
+and how the text sits on the picture (on a plain area, on a colour band, or
+on a darkened photo). Code then checks the plans: the three ads must not
+all be the same kind of shot, the lead colour must be one of the brand's
+(or "natural"), the props may carry no words, logos or brand names, and the
+product must be small enough to stay clear of the headline and button. If
+something is off, the model gets one chance to fix it. The plan rides along
+in the job's brief snapshot, so the image prompt describes that shot
+(`image_generate@4`) instead of generic "premium product photography", and
+an edit or a regenerate keeps the same look. If the call fails or the plans
+still break a check, nothing waits: those ads draw exactly as before
+(`image_generate@3`). It stays off until the owner's blind picks between
+the two versions say the new one looks better.
+
 **Starting the jobs** (`src/lib/jobs/start.ts`). Generate inserts one `jobs`
 row per ad (kind `generate`, with a snapshot of the brief as it is now),
 then calls our own `POST /api/jobs/run` once per ad, all at the same time,
@@ -1499,6 +1519,32 @@ Sonnet exactly as often as Sonnet agrees with itself, at a twelfth of the
 cost, so Haiku reads the text now. Any box with an edge off the image is
 skipped by the margin check: Sonnet once put a button at 770% of the width,
 which used to trigger a needless redraw.
+
+## Evals: art direction and the blind image labels (Track 5)
+
+**What it answers.** Does planning each ad's look first (the art-direction
+step) make the ads look better without breaking the text? Looking better is
+the owner's call, made blind; the text and margins are checked by code.
+
+**How to run it.** `pnpm eval art-bakeoff` compares models on the planning
+step. `pnpm eval art-images --plans <bake-off file>` draws 24 briefs (8
+products from the five test stores, 3 briefs each, all website ads) twice:
+once as today, once with the plan. `pnpm eval:label images` opens the label
+page.
+
+**The label page.** Pairs: the two versions of one ad side by side, sides
+shuffled, nothing saying which is which; press 1, 2 or 0 for a tie, type a
+reason if you like, Enter. Sets: one product's three ads together, rated 1
+(the same shot three times) to 3 (clearly different). Every answer is saved
+to `evals/images/labels.json` right away.
+
+**What it found (first run).** Haiku plans as well as Sonnet at a tenth of
+the cost. Both versions got every headline, button and price word-perfect,
+but two of the planned ads put the button too low (96% of the height), both
+wide shots of a whole person walking, so the planned version passed 22 of 24
+against 24 of 24. That misses the bar, so the step stays off; the next try
+should keep website lifestyle shots closer in. The owner's labels will say
+whether the planned look is worth that fix.
 
 ## Evals: the brief eval (#226)
 

@@ -404,3 +404,48 @@ fallback. Agreement is per image against Sonnet's first read in the same run,
 reported per check: headline/CTA exact, price exact, extra text found or not,
 in/out of band, all of them, and the overall pass/fail verdict (`passed`,
 what triggers the app's retry).
+
+## Art direction and the blind image labels (Track 5)
+
+Does an art-direction step (`art_direction@1`, `src/lib/briefs/art-direction.ts`)
+make the ads look better, without costing text or margin passes? **The
+owner's blind labels decide**, not a model judge: Track 3's Gemini judge
+agreed with the owner 40% of the time.
+
+```bash
+pnpm eval art-bakeoff [--models a,b] [--runs 3]          # art_direction@1 on 8 products: code checks, diversity, latency, cost
+pnpm eval art-images --plans evals/out/<art-direction-bakeoff>.jsonl [--plan-model <id>]
+pnpm eval:label images                                   # label at http://localhost:4378
+pnpm eval:label images --tally                           # wins per arm, mean set variety
+```
+
+**The set** (`images/art-cases.ts`): 8 products across the five fixture
+stores, 3 briefs each (24), frozen briefs@3 drafts (attempt 1 of each write
+case in `out/2026-12-08-briefs-a274487-claude-sonnet-5.5.jsonl`), all
+`website` placement, packshots from each product's public Shopify data.
+
+**art-bakeoff** runs each model with no fallback and reports, per model:
+pass (the plans that would ship, after at most one repair, pass every code
+check), first pass, archetype diversity per product, latency (including the
+repair) and cost.
+
+**art-images** draws every brief twice with Sunburst through the same runner
+as `images` (one retry on an OCR miss): `image_generate@3` (control), and
+the plan model's first passing plan for that product + `image_generate@4`.
+Spend is capped at $4 for the run. It writes both runs (`.jsonl`, `.md`, a
+summary row each), one contact sheet with the plan under each case, a
+results file with both arms' deterministic numbers and archetypes per
+product, and the **blind label set**: `images/label-set/set.json` plus 720-px
+JPEGs with opaque names in `images/label-set/img/` (committed, so the page
+works from any checkout).
+
+**The label page** (`images/label.html`, served by `images/label-server.ts`):
+- **Pairs** (24): the two finished ads for one brief side by side, left and
+  right in random order, model and prompt hidden. `1` left, `2` right, `0`
+  tie, an optional one-line reason, Enter saves and moves on.
+- **Sets** (16 = 8 products × 2 arms, in random order): one product's 3 ads
+  together, rated for variety: `1` same shot, `2` some variety, `3` clearly
+  different. Sameness across a product's ads is a known weakness.
+- `P` / `S` switch views, `←` / `→` move. Every label is written to
+  `images/labels.json` at once (pair id, the sources of left and right, the
+  pick and winning source, the reason; set id, source, variety, reason).

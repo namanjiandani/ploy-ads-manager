@@ -1,0 +1,520 @@
+{
+  "created": "2026-12-09T09:00:39.704Z",
+  "source": "2026-12-09-656b208",
+  "pairs": [
+    {
+      "id": "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.gift",
+      "product": "Smoked Salmon with Fly By Jing Chili Crisp (3-Pack)",
+      "brand": "Fishwife",
+      "angle": "gift",
+      "left": {
+        "source": "control",
+        "img": "img/de19841da763.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/51ee7f5ac919.jpg"
+      }
+    },
+    {
+      "id": "pair-art.fishwife.the-spicy-trio.gift",
+      "product": "The Spicy Trio (3-Pack)",
+      "brand": "Fishwife",
+      "angle": "gift",
+      "left": {
+        "source": "control",
+        "img": "img/88282809ff5b.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/899f31d78126.jpg"
+      }
+    },
+    {
+      "id": "pair-art.loopy.java-dots.problem-solution",
+      "product": "Java Dots",
+      "brand": "Loopy®Cases",
+      "angle": "problem-solution",
+      "left": {
+        "source": "art",
+        "img": "img/649360644f24.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/3b05eeb49bcb.jpg"
+      }
+    },
+    {
+      "id": "pair-art.dieux.star-powered-skin-gift-set.gift",
+      "product": "Star-Powered Skin Kit",
+      "brand": "Dieux",
+      "angle": "gift",
+      "left": {
+        "source": "art",
+        "img": "img/68777e02bff2.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/45f99d9dc580.jpg"
+      }
+    },
+    {
+      "id": "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.problem-solution",
+      "product": "Smoked Salmon with Fly By Jing Chili Crisp (3-Pack)",
+      "brand": "Fishwife",
+      "angle": "problem-solution",
+      "left": {
+        "source": "control",
+        "img": "img/4795411c5d88.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/3e50e502cc89.jpg"
+      }
+    },
+    {
+      "id": "pair-art.fishwife.the-spicy-trio.problem-solution",
+      "product": "The Spicy Trio (3-Pack)",
+      "brand": "Fishwife",
+      "angle": "problem-solution",
+      "left": {
+        "source": "control",
+        "img": "img/fdb5ab8ba0de.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/ce267d0b4a0a.jpg"
+      }
+    },
+    {
+      "id": "pair-art.dieux.instant-angel.feature",
+      "product": "Instant Angel Lipid-Rich Firming Moisturizer",
+      "brand": "Dieux",
+      "angle": "feature",
+      "left": {
+        "source": "art",
+        "img": "img/e8de160c0bed.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/c3886a2b3a28.jpg"
+      }
+    },
+    {
+      "id": "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.feature",
+      "product": "Smoked Salmon with Fly By Jing Chili Crisp (3-Pack)",
+      "brand": "Fishwife",
+      "angle": "feature",
+      "left": {
+        "source": "control",
+        "img": "img/f4cafdd35f54.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/906d42a2666d.jpg"
+      }
+    },
+    {
+      "id": "pair-art.dieux.instant-angel.problem-solution",
+      "product": "Instant Angel Lipid-Rich Firming Moisturizer",
+      "brand": "Dieux",
+      "angle": "problem-solution",
+      "left": {
+        "source": "control",
+        "img": "img/d6d4a3051601.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/2b7504ef0b25.jpg"
+      }
+    },
+    {
+      "id": "pair-art.fishwife.the-spicy-trio.feature",
+      "product": "The Spicy Trio (3-Pack)",
+      "brand": "Fishwife",
+      "angle": "feature",
+      "left": {
+        "source": "art",
+        "img": "img/bb214a2531fe.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/06fbfa64a39d.jpg"
+      }
+    },
+    {
+      "id": "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.lifestyle",
+      "product": "Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole)",
+      "brand": "Allbirds",
+      "angle": "lifestyle",
+      "left": {
+        "source": "art",
+        "img": "img/40b85b6ad620.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/e14a2713b95e.jpg"
+      }
+    },
+    {
+      "id": "pair-art.loopy.java-dots.lifestyle",
+      "product": "Java Dots",
+      "brand": "Loopy®Cases",
+      "angle": "lifestyle",
+      "left": {
+        "source": "control",
+        "img": "img/67a453560589.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/24ae16d9cadc.jpg"
+      }
+    },
+    {
+      "id": "pair-art.loopy.sand-dollar-checkered.problem-solution",
+      "product": "Sand Dollar Checkered",
+      "brand": "Loopy®Cases",
+      "angle": "problem-solution",
+      "left": {
+        "source": "control",
+        "img": "img/fe650ebabbfa.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/482c7073dd02.jpg"
+      }
+    },
+    {
+      "id": "pair-art.dieux.star-powered-skin-gift-set.social-proof",
+      "product": "Star-Powered Skin Kit",
+      "brand": "Dieux",
+      "angle": "social-proof",
+      "left": {
+        "source": "art",
+        "img": "img/70a161bdd617.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/f932ed69147e.jpg"
+      }
+    },
+    {
+      "id": "pair-art.fellow.aiden-precision-coffee-maker.feature",
+      "product": "Aiden Precision Coffee Maker",
+      "brand": "Fellow",
+      "angle": "feature",
+      "left": {
+        "source": "art",
+        "img": "img/fdaae21ace27.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/9b58e095dec8.jpg"
+      }
+    },
+    {
+      "id": "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.problem-solution",
+      "product": "Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole)",
+      "brand": "Allbirds",
+      "angle": "problem-solution",
+      "left": {
+        "source": "control",
+        "img": "img/971adb6baee4.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/c4be14ac0741.jpg"
+      }
+    },
+    {
+      "id": "pair-art.loopy.java-dots.social-proof",
+      "product": "Java Dots",
+      "brand": "Loopy®Cases",
+      "angle": "social-proof",
+      "left": {
+        "source": "art",
+        "img": "img/9c20a56d6160.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/4f01a745fd1b.jpg"
+      }
+    },
+    {
+      "id": "pair-art.dieux.instant-angel.social-proof",
+      "product": "Instant Angel Lipid-Rich Firming Moisturizer",
+      "brand": "Dieux",
+      "angle": "social-proof",
+      "left": {
+        "source": "art",
+        "img": "img/734695299c32.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/81863d95f60e.jpg"
+      }
+    },
+    {
+      "id": "pair-art.fellow.aiden-precision-coffee-maker.social-proof",
+      "product": "Aiden Precision Coffee Maker",
+      "brand": "Fellow",
+      "angle": "social-proof",
+      "left": {
+        "source": "control",
+        "img": "img/a4d1a012a149.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/a534e6db317c.jpg"
+      }
+    },
+    {
+      "id": "pair-art.fellow.aiden-precision-coffee-maker.problem-solution",
+      "product": "Aiden Precision Coffee Maker",
+      "brand": "Fellow",
+      "angle": "problem-solution",
+      "left": {
+        "source": "art",
+        "img": "img/7eb593ed9cd2.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/5778cb832fe5.jpg"
+      }
+    },
+    {
+      "id": "pair-art.dieux.star-powered-skin-gift-set.problem-solution",
+      "product": "Star-Powered Skin Kit",
+      "brand": "Dieux",
+      "angle": "problem-solution",
+      "left": {
+        "source": "art",
+        "img": "img/60823c4a4c23.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/4183f3d7a382.jpg"
+      }
+    },
+    {
+      "id": "pair-art.loopy.sand-dollar-checkered.social-proof",
+      "product": "Sand Dollar Checkered",
+      "brand": "Loopy®Cases",
+      "angle": "social-proof",
+      "left": {
+        "source": "control",
+        "img": "img/6a4d0b38d6c8.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/0a00a956b299.jpg"
+      }
+    },
+    {
+      "id": "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.feature",
+      "product": "Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole)",
+      "brand": "Allbirds",
+      "angle": "feature",
+      "left": {
+        "source": "art",
+        "img": "img/a8d45418d714.jpg"
+      },
+      "right": {
+        "source": "control",
+        "img": "img/27da102233ea.jpg"
+      }
+    },
+    {
+      "id": "pair-art.loopy.sand-dollar-checkered.feature",
+      "product": "Sand Dollar Checkered",
+      "brand": "Loopy®Cases",
+      "angle": "feature",
+      "left": {
+        "source": "control",
+        "img": "img/5f99d99415c9.jpg"
+      },
+      "right": {
+        "source": "art",
+        "img": "img/30d10c999ae5.jpg"
+      }
+    }
+  ],
+  "sets": [
+    {
+      "id": "set-fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp-5f8300",
+      "product": "Smoked Salmon with Fly By Jing Chili Crisp (3-Pack)",
+      "brand": "Fishwife",
+      "source": "art",
+      "imgs": [
+        "img/3e50e502cc89.jpg",
+        "img/51ee7f5ac919.jpg",
+        "img/906d42a2666d.jpg"
+      ]
+    },
+    {
+      "id": "set-fishwife.the-spicy-trio-5baa95",
+      "product": "The Spicy Trio (3-Pack)",
+      "brand": "Fishwife",
+      "source": "control",
+      "imgs": [
+        "img/fdb5ab8ba0de.jpg",
+        "img/06fbfa64a39d.jpg",
+        "img/88282809ff5b.jpg"
+      ]
+    },
+    {
+      "id": "set-dieux.star-powered-skin-gift-set-96bc05",
+      "product": "Star-Powered Skin Kit",
+      "brand": "Dieux",
+      "source": "art",
+      "imgs": [
+        "img/60823c4a4c23.jpg",
+        "img/70a161bdd617.jpg",
+        "img/68777e02bff2.jpg"
+      ]
+    },
+    {
+      "id": "set-allbirds.womens-wool-runner-up-mizzles-medium-grey-7d51cb",
+      "product": "Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole)",
+      "brand": "Allbirds",
+      "source": "control",
+      "imgs": [
+        "img/971adb6baee4.jpg",
+        "img/27da102233ea.jpg",
+        "img/e14a2713b95e.jpg"
+      ]
+    },
+    {
+      "id": "set-dieux.instant-angel-724e93",
+      "product": "Instant Angel Lipid-Rich Firming Moisturizer",
+      "brand": "Dieux",
+      "source": "control",
+      "imgs": [
+        "img/d6d4a3051601.jpg",
+        "img/81863d95f60e.jpg",
+        "img/c3886a2b3a28.jpg"
+      ]
+    },
+    {
+      "id": "set-loopy.sand-dollar-checkered-72ed54",
+      "product": "Sand Dollar Checkered",
+      "brand": "Loopy®Cases",
+      "source": "art",
+      "imgs": [
+        "img/482c7073dd02.jpg",
+        "img/0a00a956b299.jpg",
+        "img/30d10c999ae5.jpg"
+      ]
+    },
+    {
+      "id": "set-loopy.java-dots-196183",
+      "product": "Java Dots",
+      "brand": "Loopy®Cases",
+      "source": "art",
+      "imgs": [
+        "img/24ae16d9cadc.jpg",
+        "img/649360644f24.jpg",
+        "img/9c20a56d6160.jpg"
+      ]
+    },
+    {
+      "id": "set-loopy.java-dots-230a99",
+      "product": "Java Dots",
+      "brand": "Loopy®Cases",
+      "source": "control",
+      "imgs": [
+        "img/67a453560589.jpg",
+        "img/3b05eeb49bcb.jpg",
+        "img/4f01a745fd1b.jpg"
+      ]
+    },
+    {
+      "id": "set-dieux.star-powered-skin-gift-set-0e0eb8",
+      "product": "Star-Powered Skin Kit",
+      "brand": "Dieux",
+      "source": "control",
+      "imgs": [
+        "img/4183f3d7a382.jpg",
+        "img/f932ed69147e.jpg",
+        "img/45f99d9dc580.jpg"
+      ]
+    },
+    {
+      "id": "set-allbirds.womens-wool-runner-up-mizzles-medium-grey-a9d6cf",
+      "product": "Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole)",
+      "brand": "Allbirds",
+      "source": "art",
+      "imgs": [
+        "img/c4be14ac0741.jpg",
+        "img/a8d45418d714.jpg",
+        "img/40b85b6ad620.jpg"
+      ]
+    },
+    {
+      "id": "set-fishwife.the-spicy-trio-cee9ca",
+      "product": "The Spicy Trio (3-Pack)",
+      "brand": "Fishwife",
+      "source": "art",
+      "imgs": [
+        "img/ce267d0b4a0a.jpg",
+        "img/bb214a2531fe.jpg",
+        "img/899f31d78126.jpg"
+      ]
+    },
+    {
+      "id": "set-loopy.sand-dollar-checkered-8cccd1",
+      "product": "Sand Dollar Checkered",
+      "brand": "Loopy®Cases",
+      "source": "control",
+      "imgs": [
+        "img/fe650ebabbfa.jpg",
+        "img/6a4d0b38d6c8.jpg",
+        "img/5f99d99415c9.jpg"
+      ]
+    },
+    {
+      "id": "set-fellow.aiden-precision-coffee-maker-bc6cc8",
+      "product": "Aiden Precision Coffee Maker",
+      "brand": "Fellow",
+      "source": "art",
+      "imgs": [
+        "img/7eb593ed9cd2.jpg",
+        "img/fdaae21ace27.jpg",
+        "img/a534e6db317c.jpg"
+      ]
+    },
+    {
+      "id": "set-fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp-17ecfe",
+      "product": "Smoked Salmon with Fly By Jing Chili Crisp (3-Pack)",
+      "brand": "Fishwife",
+      "source": "control",
+      "imgs": [
+        "img/4795411c5d88.jpg",
+        "img/de19841da763.jpg",
+        "img/f4cafdd35f54.jpg"
+      ]
+    },
+    {
+      "id": "set-fellow.aiden-precision-coffee-maker-3f0b98",
+      "product": "Aiden Precision Coffee Maker",
+      "brand": "Fellow",
+      "source": "control",
+      "imgs": [
+        "img/5778cb832fe5.jpg",
+        "img/9b58e095dec8.jpg",
+        "img/a4d1a012a149.jpg"
+      ]
+    },
+    {
+      "id": "set-dieux.instant-angel-f42aae",
+      "product": "Instant Angel Lipid-Rich Firming Moisturizer",
+      "brand": "Dieux",
+      "source": "art",
+      "imgs": [
+        "img/2b7504ef0b25.jpg",
+        "img/734695299c32.jpg",
+        "img/e8de160c0bed.jpg"
+      ]
+    }
+  ]
+}

@@ -806,7 +806,7 @@ to.
 | `kind` | `version_kind` | `generate` \| `edit` \| `regenerate` |
 | `model` | text | The image model that made it. Edits read this [D1.5] |
 | `prompt` | text | Exactly what was sent |
-| `brief_snapshot` | jsonb | The brief at the time |
+| `brief_snapshot` | jsonb | The brief at the time. With art direction on (§4.4), also `art_direction`: the brief's plan, so edits and regenerations keep the look |
 | `feedback_id` | uuid null | FK → `feedback` |
 | `instruction` | text null | The edit instruction (also covers direct field edits) |
 | `image_path` | text | `{owner_id}/{ad_id}/{version_id}.png` in `ad-images` |
@@ -1268,6 +1268,45 @@ another proposed brief of the run already has.
   abort timeout and SDK `maxRetries: 2`. Any `warnings` are logged into
   `jobs.attempts`.
 
+**Art direction** (`art_direction@1`, Track 5; off until the owner's blind
+labels pick it: `ART_DIRECTION_ENABLED`, default false, §6.5)
+- When on, Generate (§4.2 `generateAds`) makes one structured call per
+  product after the briefs are approved and before the image jobs start
+  (`src/lib/briefs/art-direction.ts`, model `MODELS.artDirection`). It gets
+  the product's briefs, the kit's imagery style, colours and voice, the
+  product, the placement and the rules, and returns one plan per brief:
+  - `archetype`: `hero_still_life`, `lifestyle_in_use`, `flat_lay`,
+    `texture_macro`, `color_block` or `gift_moment`. Defaults by angle:
+    problem-solution and lifestyle → lifestyle_in_use; social-proof →
+    color_block or hero_still_life; gift → gift_moment or flat_lay; feature →
+    texture_macro or hero_still_life; offer → color_block. Defaults, not
+    rules.
+  - `camera` (angle and distance), `product` (frame share in percent of the
+    image height, position, resting surface), `lighting`, `surface`
+    (backdrop), `props` (0-3), `palette_lead` (a kit hex or `natural`),
+    `type_plan` (`negative_space`, `color_band` or `darkened_photo`) and
+    `scene` (one sentence).
+- Code checks (`art-direction-rules.ts`), with one repair call like briefs:
+  one plan per brief in order; at least 2 different archetypes across the
+  set; `palette_lead` is a kit colour or `natural`; at most 3 props, none
+  with text, logos or brand names (a known-brand list, the store's own name,
+  capitalised names, and words like label, sign, book, card unless "blank");
+  the frame share is 25-44% and the position centred (website: the hero zone
+  is 26-70%) or 25-45% and low (Instagram).
+- The plan is stored on the job's `brief_snapshot.art_direction`, so it
+  lands in the version's `brief_snapshot`. An edit copies the snapshot, so it
+  keeps the plan. A regenerate keeps it without its `scene` (the rewritten
+  brief's scene is used) unless the rewrite changed the angle, which drops it.
+- Never blocks an ad: a failed call, or plans that still fail a check after
+  the repair, log a warning and those ads draw with `image_generate@3`.
+- **`image_generate@4`**: with a plan, the prompt's style paragraph comes
+  from the plan (archetype, scene, camera, resting surface and backdrop,
+  lighting, props with "no text or logos", lead colour), the hero zone says
+  the product's size and position from the plan instead of "large,
+  centred", and the type line follows `type_plan`. The text zones, product
+  fidelity, colours and text lines are @3's. Without a plan the prompt is
+  exactly @3, and `ai_calls.prompt_version` says `image_generate@3`.
+
 **Edit**
 - The current version's image plus the instruction: "Change only X. Keep the
   exact product, layout, lighting and every text the instruction doesn't
@@ -1419,6 +1458,7 @@ export const MODELS = {
   textFallback:  'openai/gpt-6-luna',
   researchFallback: 'openai/gpt-6.2-astra',
   briefsFallback: 'openai/gpt-6.2-astra',
+  artDirection:  'anthropic/claude-haiku-5.5', // Track 5, used only with ART_DIRECTION_ENABLED
   imageGenerate: 'openai/gpt-image-2.6-sunburst',
   imageFallback: 'google/gemini-nano-banana-2.1',
   // Off in v1. Switches on only if #22's cross-model edit test passes [D1.5]:
@@ -1442,6 +1482,10 @@ bake-off's other finalist, from another provider (decisions.md, 2026-12-08,
 
 The edit model is not a constant. It is `ad_versions.model` of the version
 being edited, unless `imageEditCrossModel` is set.
+
+`artDirection` plans each product's looks before its image jobs (§4.4), only
+when `ART_DIRECTION_ENABLED` is `true`. It falls back to `textFallback`. Haiku
+won the Track 5 bake-off against Sonnet (decisions.md, 2026-12-09).
 
 ### 6.2 Per-model image settings [S2]
 
@@ -1527,6 +1571,9 @@ The existing ones (CLAUDE.md), plus:
   Vercel environments.
 - `VERCEL_AUTOMATION_BYPASS_SECRET`: preview deployments only, if Deployment
   Protection is on.
+- `ART_DIRECTION_ENABLED`: `true` turns on the art-direction step and
+  `image_generate@4` (§4.4). Unset (false) until the owner's blind labels
+  pick @4 over @3 (Track 5).
 
 ## 7. Out of scope for v1
 
