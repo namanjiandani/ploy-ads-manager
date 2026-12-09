@@ -6,7 +6,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { SAFE_BANDS, type AdPlacement } from "@/lib/placement";
 import { percentile } from "../lib/summary";
-import { CASES } from "./cases";
+import { CASES, type ImageCase } from "./cases";
 import { referencePath, type CaseResult, type ImageAttempt, type OcrRead } from "./suite";
 
 type Ratio = { n: number; d: number };
@@ -202,9 +202,9 @@ async function cell(r: CaseResult | undefined, expected: { headline: string; cta
 </td>`;
 }
 
-export async function contactSheet(title: string, subtitle: string, columns: SheetColumn[]): Promise<string> {
+export async function contactSheet(title: string, subtitle: string, columns: SheetColumn[], cases: ImageCase[] = CASES): Promise<string> {
   const rows: string[] = [];
-  for (const c of CASES) {
+  for (const c of cases) {
     const exp = { headline: c.brief.headline, cta: c.brief.cta, price: c.priceText };
     const ref = c.kind === "generate" ? await thumb(referencePath(c.id), 200) : null;
     const left = `<th class="case"><div class="id">${esc(c.id)}</div><span class="pl ${c.placement}">${c.placement}</span> <span class="b na">${c.kind}</span>

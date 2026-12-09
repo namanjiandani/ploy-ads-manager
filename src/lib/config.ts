@@ -14,6 +14,8 @@ export const MODELS = {
   // Haiku since #245: matched Sonnet on 30/30 text, 29/30 verdicts (as Sonnet matched itself), 12x cheaper (decisions.md, 2026-12-09):
   ocr:           'anthropic/claude-haiku-5.5',
   textFallback:  'openai/gpt-6-luna',
+  // Art direction (art_direction@1, Track 5): Haiku unless it failed >5% of the code checks in the bake-off (decisions.md, 2026-12-09). Falls back to textFallback:
+  artDirection:  'anthropic/claude-haiku-5.5',
   // Research's own fallback: another provider, and the best non-Anthropic kit in the bake-off (decisions.md, 2026-12-08):
   researchFallback: 'openai/gpt-6.2-astra',
   // Briefs' own fallback: the other finalist of the brief bake-off, another provider (decisions.md, 2026-12-08, #226):
@@ -25,6 +27,10 @@ export const MODELS = {
   // Configured, no v1 flow uses it [D1.2, open part]:
   imageDraft:    'bfl/flux-3.1-image',
 } as const;
+
+// Art direction before image jobs (Track 5, spec §4.4). Off until the owner's
+// blind labels pick image_generate@4 over @3: set ART_DIRECTION_ENABLED=true.
+export const ART_DIRECTION_ENABLED = process.env.ART_DIRECTION_ENABLED === "true";
 
 // §6.2 Per-model image settings [S2]
 export const IMAGE_MODELS = {

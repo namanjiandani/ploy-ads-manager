@@ -15,6 +15,7 @@
 // from `pnpm eval:label briefs`.
 //
 // `pnpm eval images`, `images-sheet` and `images-ocr` (#231): see evals/images/main.ts.
+// `pnpm eval art-bakeoff` and `art-images` (Track 5): see evals/images/art.ts.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { metrics, runAgents, type Attempt } from "./agents/suite";
@@ -24,11 +25,12 @@ import { loadRun, pairwise, pairwiseReport, tally } from "./briefs/pairwise";
 import { briefReport, DETERMINISTIC_INTRO, DETERMINISTIC_SECTION, summaryRow, summarySection, SUMMARY_COLUMNS, SUMMARY_INTRO } from "./briefs/report";
 import { JUDGE_MODEL, JUDGE_VERSION, runJudges } from "./briefs/score";
 import { runBriefs, type BriefAttempt } from "./briefs/suite";
+import { artBakeoffMain, artImagesMain } from "./images/art";
 import { imagesMain, imagesOcrMain, imagesSheetMain } from "./images/main";
 import { gitSha } from "./lib/git";
 import { appendSummaryRow } from "./lib/summary";
 
-const SUITES = ["agents", "briefs", "briefs-pairwise", "briefs-rejudge", "images", "images-sheet", "images-ocr"] as const;
+const SUITES = ["agents", "briefs", "briefs-pairwise", "briefs-rejudge", "images", "images-sheet", "images-ocr", "art-bakeoff", "art-images"] as const;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -52,6 +54,8 @@ async function main() {
   if (name === "images") return imagesMain();
   if (name === "images-sheet") return imagesSheetMain();
   if (name === "images-ocr") return imagesOcrMain();
+  if (name === "art-bakeoff") return artBakeoffMain();
+  if (name === "art-images") return artImagesMain();
   const model = (arg("model") ?? process.env.EVAL_MODEL)?.replace(/^chat=/, "");
   const runs = Number(arg("runs") ?? 3);
   const only = arg("only");

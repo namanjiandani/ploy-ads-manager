@@ -12,6 +12,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { KitColors, KitFonts } from "@/lib/brand-kit";
+import type { ArtDirectionPlan } from "@/lib/briefs/art-direction-rules";
 import type { AdPlacement } from "@/lib/placement";
 import { BRANDS, type BrandKey } from "../briefs/fixtures";
 
@@ -38,6 +39,8 @@ export type GenerateCase = {
   rules: string[];
   /** What this case is here to test. */
   note: string;
+  /** Track 5: draw with this art-direction plan (image_generate@4). */
+  artDirection?: ArtDirectionPlan | null;
 };
 
 export type EditCase = {
@@ -57,7 +60,7 @@ export type EditCase = {
 
 export type ImageCase = GenerateCase | EditCase;
 
-const STORE: Record<BrandKey, string> = {
+export const STORE: Record<BrandKey, string> = {
   dieux: "dieuxskin.com",
   loopy: "loopycases.com",
   fishwife: "eatfishwife.com",

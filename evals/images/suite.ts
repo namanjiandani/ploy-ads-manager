@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
-import { PROMPT_VERSIONS } from "@/lib/ai/prompt-versions";
+import { IMAGE_GENERATE_WITH_PLAN, PROMPT_VERSIONS } from "@/lib/ai/prompt-versions";
 import { IMAGE_MODELS } from "@/lib/config";
 import { callImageModel, fetchReference, type ImageModelId } from "@/lib/jobs/image";
 import { checkText, ocrScore, passed, type OcrResult } from "@/lib/jobs/ocr";
@@ -85,6 +85,8 @@ export type RunOptions = {
   runId: string;
   concurrency: number;
   log: (line: string) => void;
+  /** A lower spend cap for this run (Track 5's experiment: $4), checked against the same ledger. */
+  capUsd?: number;
 };
 
 class BudgetError extends Error {}
@@ -189,6 +191,7 @@ function promptInput(c: GenerateCase) {
     kit: kitFor(c.brand),
     rules: c.rules,
     placement: c.placement,
+    artDirection: c.artDirection ?? null,
   };
 }
 
@@ -196,7 +199,7 @@ function promptInput(c: GenerateCase) {
  * Runs one case: up to two images (the retry only after a miss of the
  * production check, `passed`), each read by OCR.
  */
-async function runOne(
+export async function runOne(
   c: ImageCase,
   opts: RunOptions,
   sources: Map<string, { png: string; model: string }>,
@@ -208,7 +211,7 @@ async function runOne(
     kind: c.kind,
     placement: c.placement,
     model,
-    promptVersion: c.kind === "edit" ? PROMPT_VERSIONS.image_edit : PROMPT_VERSIONS.image_generate,
+    promptVersion: c.kind === "edit" ? PROMPT_VERSIONS.image_edit : c.artDirection ? IMAGE_GENERATE_WITH_PLAN : PROMPT_VERSIONS.image_generate,
     attempts: [],
     best: null,
     firstPass: false,
@@ -241,7 +244,8 @@ async function runOne(
     const at: ImageAttempt = { n, model, ok: false, ms: 0, cost: null, prompt };
     result.attempts.push(at);
     const estimate = IMAGE_MODELS[model].pricePerImage;
-    if (spent() + estimate > SPEND_CAP_USD) throw new BudgetError(`spend cap $${SPEND_CAP_USD} reached ($${spent().toFixed(2)} spent)`);
+    const cap = Math.min(opts.capUsd ?? SPEND_CAP_USD, SPEND_CAP_USD);
+    if (spent() + estimate > cap) throw new BudgetError(`spend cap $${cap} reached ($${spent().toFixed(2)} spent)`);
     try {
       const img = await callImageModel(model, prompt, images);
       at.ok = true;
@@ -336,7 +340,7 @@ export function loadImageRun(path: string): CaseResult[] {
     .map((l) => JSON.parse(l) as CaseResult);
 }
 
-async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
+export async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length);
   let next = 0;
   await Promise.all(

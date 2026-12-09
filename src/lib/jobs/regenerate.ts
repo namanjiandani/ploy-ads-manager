@@ -31,7 +31,7 @@ export async function startRegenerate(
   const { data: ad } = await supabase
     .from("ads")
     .select(
-      "id, brand_id, run_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id), ad_runs(placement)",
+      "id, brand_id, run_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id), ad_runs(placement), ad_versions!ads_current_version_id_fkey(brief_snapshot)",
     )
     .eq("id", input.adId)
     .maybeSingle();
@@ -87,7 +87,21 @@ export async function startRegenerate(
   if (feedbackError) console.error("[regenerate] feedback insert failed", feedbackError);
 
   const { angle, headline, cta, scene, show_price } = rewrite.brief;
-  const snapshot = { ...current, angle, headline, cta, scene, show_price, placement: toPlacement(ad.ad_runs?.placement) } satisfies BriefSnapshot;
+  // The ad keeps its art direction (Track 5): same archetype, camera, light
+  // and type plan, but the rewritten brief's scene, not the plan's old one.
+  // A rewrite that changed the angle drops the plan: it was made for the old angle.
+  const kept = (ad.ad_versions?.brief_snapshot as unknown as BriefSnapshot | undefined)?.art_direction;
+  const plan = kept && kept.angle === angle ? kept : null;
+  const snapshot = {
+    ...current,
+    angle,
+    headline,
+    cta,
+    scene,
+    show_price,
+    placement: toPlacement(ad.ad_runs?.placement),
+    ...(plan ? { art_direction: { ...plan, scene: null } } : {}),
+  } satisfies BriefSnapshot;
   const { failed, jobIds } = await startJobs(supabase, [
     {
       ad_id: ad.id,

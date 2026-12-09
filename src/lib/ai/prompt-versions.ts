@@ -13,6 +13,8 @@ export const PROMPT_VERSIONS = {
   briefs: "briefs@3",
   /** src/lib/briefs/draft.ts rewrite task per mode (revise, regenerate, fresh), on top of briefs */
   brief_rewrite: "brief_rewrite@3",
+  /** src/lib/briefs/art-direction.ts ART_DIRECTION_INSTRUCTIONS, artDirectionPrompt and the plan schema (Track 5) */
+  art_direction: "art_direction@1",
   /** src/lib/jobs/ocr.ts PROMPT and OcrSchema */
   ocr: "ocr@1",
   /** src/lib/jobs/prompt.ts imagePrompt, retryNote (@2: placement layouts, #231; @3: website lower zone 70-84%, button ends above 86%, #232) */
@@ -24,5 +26,13 @@ export const PROMPT_VERSIONS = {
   /** src/lib/chat/ad-session.ts instructions, state and tools */
   ad_agent: "ad_agent@3",
 } as const;
+
+/**
+ * imagePrompt with an art-direction plan (Track 5): the plan's archetype,
+ * camera, light and composition replace the generic style line; the text
+ * zones are @3's. Without a plan imagePrompt is exactly image_generate@3, so
+ * a call records this version only when a plan was used.
+ */
+export const IMAGE_GENERATE_WITH_PLAN = "image_generate@4";
 
 export type Skill = keyof typeof PROMPT_VERSIONS;

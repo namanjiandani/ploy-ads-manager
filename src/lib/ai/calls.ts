@@ -19,6 +19,8 @@ export type AiTrace = {
   adId?: string | null;
   jobId?: string | null;
   chatId?: string | null;
+  /** A version other than the skill's (image_generate@4 when the job drew from an art-direction plan). */
+  promptVersion?: string;
   /** Image jobs pick the fallback model themselves: the plan's first model. */
   modelRequested?: string;
 };
@@ -75,7 +77,7 @@ async function insert(trace: AiTrace, calls: AiCall[]): Promise<void> {
     return {
       owner_id: ownerId,
       skill: trace.skill,
-      prompt_version: PROMPT_VERSIONS[trace.skill],
+      prompt_version: trace.promptVersion ?? PROMPT_VERSIONS[trace.skill],
       model_requested: c.modelRequested,
       model: c.model,
       provider: gw.provider,

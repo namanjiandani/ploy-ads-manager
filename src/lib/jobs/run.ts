@@ -9,6 +9,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { AiTrace } from "@/lib/ai/calls";
+import { IMAGE_GENERATE_WITH_PLAN } from "@/lib/ai/prompt-versions";
 import type { TextAttempt } from "@/lib/ai/text";
 import type { KitColors, KitFonts, KitVoice } from "@/lib/brand-kit";
 import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
@@ -98,7 +99,12 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const ctx = await loadJobContext(admin, owner, job.ad_id, input);
     // ai_calls trace ids for this job's image and OCR calls (spec §3.2).
     const trace = { ownerId: owner, brandId: ctx.brandId, runId: ctx.runId, adId: job.ad_id, jobId };
-    const imageTrace: AiTrace = { ...trace, skill: job.kind === "edit" ? "image_edit" : "image_generate" };
+    const imageTrace: AiTrace = {
+      ...trace,
+      skill: job.kind === "edit" ? "image_edit" : "image_generate",
+      // A generate or regenerate drawn from an art-direction plan (Track 5).
+      ...(job.kind !== "edit" && ctx.promptInput.artDirection ? { promptVersion: IMAGE_GENERATE_WITH_PLAN } : {}),
+    };
     const plan = job.kind === "edit" ? await editPlan(admin, owner, job.ad_id, input, ctx) : await generatePlan(ctx);
     attempts.push({ phase: "prepare", ms: Date.now() - t0, ok: true });
     if (!(await beat("generating"))) return;
@@ -428,6 +434,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
       },
       rules,
       placement,
+      artDirection: brief.art_direction ?? null,
     },
   };
 }

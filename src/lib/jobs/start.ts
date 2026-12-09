@@ -4,6 +4,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
+import type { ArtDirectionPlan } from "@/lib/briefs/art-direction-rules";
 import { toPlacement, type AdPlacement } from "@/lib/placement";
 import type { Database, Json, Tables } from "@/lib/supabase/database.types";
 
@@ -25,6 +26,12 @@ export type BriefSnapshot = Pick<
 > & {
   /** The run's placement when the job started (spec §6.3, #231); edits copy it with the snapshot. Missing on older rows: the run's. */
   placement?: AdPlacement;
+  /**
+   * The brief's art-direction plan (Track 5), when art direction ran before
+   * the job. Edits copy it with the snapshot and a regenerate keeps it (minus
+   * its scene), so the ad keeps its look. Missing: image_generate@3.
+   */
+  art_direction?: ArtDirectionPlan | null;
 };
 const SNAPSHOT_COLUMNS = "id, angle, headline, cta, show_price, scene, reference_image_url, product_id" as const;
 
@@ -40,6 +47,8 @@ export async function startAdJobs(
   supabase: SupabaseClient<Database>,
   adIds: string[],
   kind: Kind = "generate",
+  /** Brief id → its art-direction plan (Track 5); briefs without one draw with image_generate@3. */
+  artDirection?: Map<string, ArtDirectionPlan>,
 ): Promise<{ started: string[]; failed: string[] }> {
   if (!adIds.length) return { started: [], failed: [] };
   const { data: ads, error } = await supabase
@@ -58,7 +67,11 @@ export async function startAdJobs(
       ad_id: a.id,
       kind,
       input: {
-        brief_snapshot: { ...a.briefs!, placement: toPlacement(a.ad_runs?.placement) },
+        brief_snapshot: {
+          ...a.briefs!,
+          placement: toPlacement(a.ad_runs?.placement),
+          ...(artDirection?.get(a.briefs!.id) ? { art_direction: artDirection.get(a.briefs!.id) } : {}),
+        },
         source_version_id: a.current_version_id,
       } satisfies JobInput,
     }));

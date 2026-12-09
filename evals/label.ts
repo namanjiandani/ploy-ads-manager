@@ -1,3 +1,6 @@
+// `pnpm eval:label images` (Track 5): blind pairs and sets of finished ads,
+// see evals/images/label-server.ts.
+//
 // `pnpm eval:label briefs` (#226): a local page for labeling blind pairs of
 // saved brief answers, to calibrate the briefs judge. No model calls.
 //
@@ -11,6 +14,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
+import { imagesLabelMain } from "./images/label-server";
 import { blindView, buildPairs, CALIBRATION_PATH, loadCalibration, saveCalibration, type Calibration, type Verdict } from "./briefs/calibration";
 
 const PORT = 4377;
@@ -36,8 +40,9 @@ function newestRun(): string {
 }
 
 function main() {
+  if (process.argv[2] === "images") return imagesLabelMain();
   if (process.argv[2] !== "briefs") {
-    console.error("Usage: pnpm eval:label briefs [--new] [--n 15] [--pair old.jsonl new.jsonl]...");
+    console.error("Usage: pnpm eval:label briefs [--new] [--n 15] [--pair old.jsonl new.jsonl]...\n       pnpm eval:label images [--tally]");
     process.exit(1);
   }
   let cal = loadCalibration();

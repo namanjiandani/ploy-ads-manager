@@ -1,4 +1,6 @@
-// The image prompt (spec §4.4 "Generation"), image_generate@3 / image_edit@3
+// The image prompt (spec §4.4 "Generation"), image_generate@3 / image_edit@3,
+// and image_generate@4 when the brief has an art-direction plan (Track 5;
+// see planStyle below)
 // (#231, #232). Built on S2's arm A prompt (spikes/image-gen/briefs.mjs, `promptA`):
 // the model draws the headline and CTA itself. Placement is given in pixels
 // of the model's own output size, because S2 found that vague wording caused
@@ -16,6 +18,7 @@
 // Both share the same studio art direction and product-fidelity wording.
 import "server-only";
 import type { KitColors, KitFonts } from "@/lib/brand-kit";
+import type { ArtDirectionPlan } from "@/lib/briefs/art-direction-rules";
 import { DEFAULT_PLACEMENT, SAFE_BANDS, type AdPlacement } from "@/lib/placement";
 
 export type ImagePromptInput = {
@@ -36,6 +39,8 @@ export type ImagePromptInput = {
   placement?: AdPlacement;
   /** The model's output size, so the margins are in its own pixels. */
   size: { width: number; height: number };
+  /** The brief's art-direction plan (image_generate@4, Track 5). Without one the prompt is exactly image_generate@3. */
+  artDirection?: ArtDirectionPlan | null;
 };
 
 /**
@@ -74,15 +79,18 @@ export function imagePrompt(input: ImagePromptInput): string {
   const productName = [input.product.title, input.product.productType].filter(Boolean).join(", ");
   const format = placement === "instagram" ? "full-screen Instagram Stories / Reels ad" : "website display ad for a product or landing page";
 
-  const style = [
-    `A studio-grade, art-directed vertical 9:16 ${format} for ${input.kit.name}: premium commercial product photography with the polish of a high-end brand campaign.`,
-    input.kit.imageryStyle && `Imagery style: ${sentence(input.kit.imageryStyle)}`,
-    input.kit.voiceAdjectives.length > 0 && `The ad should feel ${input.kit.voiceAdjectives.join(", ")}.`,
-    `Scene: ${sentence(input.brief.scene)}`,
-    "Art direction: one clear focal point, a restrained palette, soft directional key light with gentle fill, and natural contact shadows so the product sits in the scene, not pasted on. Crisp focus on the product, a calm uncluttered background behind the text.",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const plan = input.artDirection ?? null;
+  const style = plan
+    ? planStyle(plan, input, format)
+    : [
+        `A studio-grade, art-directed vertical 9:16 ${format} for ${input.kit.name}: premium commercial product photography with the polish of a high-end brand campaign.`,
+        input.kit.imageryStyle && `Imagery style: ${sentence(input.kit.imageryStyle)}`,
+        input.kit.voiceAdjectives.length > 0 && `The ad should feel ${input.kit.voiceAdjectives.join(", ")}.`,
+        `Scene: ${sentence(input.brief.scene)}`,
+        "Art direction: one clear focal point, a restrained palette, soft directional key light with gentle fill, and natural contact shadows so the product sits in the scene, not pasted on. Crisp focus on the product, a calm uncluttered background behind the text.",
+      ]
+        .filter(Boolean)
+        .join(" ");
 
   const fidelity = `The product in the reference image is ${productName}. It is the hero: reproduce it faithfully from the reference, with the exact shape, proportions, colours, materials, print, label and details, lit by the same light as the scene. Do not redesign, recolour, crop or simplify the product, do not add text or logos to it, and keep it unobstructed.`;
 
@@ -101,7 +109,9 @@ export function imagePrompt(input: ImagePromptInput): string {
     layout = [
       `Typography is part of the design. The image is ${width}x${height} pixels. Use a balanced three-band editorial layout:`,
       `1. Headline zone, ${head.top}-${head.bottom} px from the top (8% to 28% of the height). ${headline}.`,
-      `2. Hero zone, y=${hero.top} to y=${hero.bottom} (26% to 70%): the product, large, centred and unobstructed, with no text over it. This layout takes precedence over any framing in the scene description.`,
+      plan
+        ? `2. Hero zone, y=${hero.top} to y=${hero.bottom} (26% to 70%): the product, about ${plan.product.frame_share}% of the image height, ${POSITION_WORDS[plan.product.position]} and unobstructed, with no text over it. This layout takes precedence over any framing in the scene description.`
+        : `2. Hero zone, y=${hero.top} to y=${hero.bottom} (26% to 70%): the product, large, centred and unobstructed, with no text over it. This layout takes precedence over any framing in the scene description.`,
       `3. Lower zone, y=${low.top} to y=${low.bottom} (70% to 84%): ${input.priceText ? `first exactly this price line in smaller type, "${input.priceText}", then below it ` : ""}${button}, centred horizontally. The button's bottom edge ends above y=${lowLimit} (86% of the height); below that is empty scene.`,
       bandSentence(input.size, placement),
     ];
@@ -122,7 +132,7 @@ export function imagePrompt(input: ImagePromptInput): string {
 
   const text = [
     ...layout,
-    "Integrate the type cleanly with the scene lighting, with strong contrast against what sits behind it.",
+    plan ? TYPE_PLAN_WORDS[plan.type_plan](plan, textColour) : "Integrate the type cleanly with the scene lighting, with strong contrast against what sits behind it.",
     `No other text, logos, watermarks or UI anywhere in the image${input.priceText ? " besides the headline, the price line and the button" : " besides the headline and the button"}.`,
   ].join(" ");
 
@@ -135,6 +145,56 @@ export function imagePrompt(input: ImagePromptInput): string {
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+// --- image_generate@4: the art-direction plan (Track 5) --------------------------
+
+const ARCHETYPE_WORDS: Record<ArtDirectionPlan["archetype"], string> = {
+  hero_still_life: "a campaign hero still life: the product alone as a sculptural object on a considered surface",
+  lifestyle_in_use: "an editorial lifestyle photograph: the product in real use by a person in a real place, candid and unposed",
+  flat_lay: "an overhead flat lay: the product arranged on a styled surface with a few objects, shot straight down",
+  texture_macro: "a close, tactile detail shot that shows the product's material, finish and contents, the whole product still recognisable",
+  color_block: "a bold colour-block studio shot: a flat, saturated seamless backdrop and crisp graphic shadows",
+  gift_moment: "a gifting moment: the product as a gift, being given or unwrapped, with wrapping paper and ribbon",
+};
+const CAMERA_WORDS: Record<ArtDirectionPlan["camera"]["angle"], string> = {
+  eye_level: "at eye level",
+  three_quarter: "from a three-quarter angle",
+  low_angle: "from a low angle looking slightly up",
+  high_angle: "from a high angle looking down",
+  overhead: "from directly overhead",
+};
+const DISTANCE_WORDS: Record<ArtDirectionPlan["camera"]["distance"], string> = { close_up: "close up", medium: "a medium shot", wide: "a wide shot" };
+const POSITION_WORDS: Record<ArtDirectionPlan["product"]["position"], string> = {
+  center: "centred",
+  center_left: "just left of centre",
+  center_right: "just right of centre",
+  lower_center: "centred low in the frame",
+};
+const TYPE_PLAN_WORDS: Record<ArtDirectionPlan["type_plan"], (p: ArtDirectionPlan, text: string) => string> = {
+  negative_space: () => "Set the type straight on the calm, plain backdrop above and below the product, with strong contrast against it.",
+  color_band: (p, text) =>
+    `Behind the headline, a flat band of ${p.palette_lead === "natural" ? "a colour taken from the scene" : p.palette_lead} spans the full width of the headline zone; set the headline on it in ${text} or white, whichever contrasts more.`,
+  darkened_photo: () => "The photo runs full-bleed; gently darken it behind the headline and the lower zone with a soft gradient so the type reads in white.",
+};
+
+/** The style paragraph from a plan: it replaces @3's generic "premium product photography" lines. */
+function planStyle(plan: ArtDirectionPlan, input: ImagePromptInput, format: string): string {
+  const lead = plan.palette_lead === "natural" ? "the scene's own natural colours lead the palette" : `${plan.palette_lead} leads the palette`;
+  const props = plan.props.length ? `Props: ${plan.props.join(", ")}; plain, with no text or logos on them.` : "No props: the product stands alone.";
+  return [
+    `A studio-grade, art-directed vertical 9:16 ${format} for ${input.kit.name}: ${ARCHETYPE_WORDS[plan.archetype]}.`,
+    input.kit.imageryStyle && `Imagery style: ${sentence(input.kit.imageryStyle)}`,
+    input.kit.voiceAdjectives.length > 0 && `The ad should feel ${input.kit.voiceAdjectives.join(", ")}.`,
+    `Scene: ${sentence(plan.scene ?? input.brief.scene)}`,
+    `Camera: ${DISTANCE_WORDS[plan.camera.distance]}, ${CAMERA_WORDS[plan.camera.angle]}.`,
+    `The product rests on ${sentence(plan.product.resting_surface)} Backdrop: ${sentence(plan.surface)}`,
+    `Lighting: ${sentence(plan.lighting)} Natural contact shadows so the product sits in the scene, not pasted on; crisp focus on the product.`,
+    props,
+    `Colour: ${lead}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** Added to the prompt for the one retry after an OCR miss (spec §4.4): names the problem. */

@@ -3,11 +3,14 @@
 // original input) are checked, set to `approved`, and get one `queued` ad
 // each, and starts one image job per ad (spec §5.1).
 import "server-only";
+import { ART_DIRECTION_ENABLED } from "@/lib/config";
 import { startAdJobs } from "@/lib/jobs/start";
+import { toPlacement } from "@/lib/placement";
 import { LIMITS } from "@/lib/limits";
 import type { createClient } from "@/lib/supabase/server";
+import { draftArtDirection, type ArtDirectionPlan } from "./art-direction";
 import { checkBriefFields } from "./rules";
-import { loadBriefContext, type BriefSubject } from "./write";
+import { loadBriefContext, type BriefContext, type BriefSubject } from "./write";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -52,7 +55,7 @@ export async function startGeneration(
 
   const { data: allBriefs, error } = await supabase
     .from("briefs")
-    .select("id, product_id, headline, cta, scene")
+    .select("id, product_id, angle, headline, cta, scene")
     .eq("run_id", ctx.run.id)
     .eq("status", "proposed");
   if (error) return { ok: false, error: "We couldn't read the briefs. Try again." };
@@ -110,7 +113,10 @@ export async function startGeneration(
   if (runError) console.error("[generate] run status update failed", runError);
   // Awaits only each job route's 202 (spec §5.1). An ad whose job couldn't
   // start is already marked failed with Retry.
-  const { failed } = await startAdJobs(supabase, adIds);
+  // Art direction (Track 5), behind ART_DIRECTION_ENABLED: one plan per
+  // brief before the jobs start. A failure only means image_generate@3.
+  const plans = ART_DIRECTION_ENABLED ? await planArtDirection(supabase, ctx, briefs) : undefined;
+  const { failed } = await startAdJobs(supabase, adIds, "generate", plans);
   const perProduct = ctx.products
     .map((p) => ({ title: p.title, ads: briefs.filter((b) => b.product_id === p.id).length }))
     .filter((p) => p.ads > 0);
@@ -121,4 +127,55 @@ export async function startGeneration(
     : " Nothing else is pending.";
   const summary = `Started ${adIds.length} ads: ${counts}. They render in the background on the right, about 30-60 seconds each, all at once.${notStarted} This is everything that was generated, read from the briefs as the user left them in the editor (edited, removed, added or retried).${rest}`;
   return { ok: true, adIds, perProduct, summary };
+}
+
+/**
+ * One art-direction call per product (art_direction@1): brief id → plan.
+ * Never throws and never blocks an ad: on any failure, or plans that still
+ * fail the code checks after the repair, it logs and returns no plans, and
+ * those ads draw with image_generate@3.
+ */
+async function planArtDirection(
+  supabase: Supabase,
+  ctx: BriefContext,
+  briefs: { id: string; product_id: string; angle: ArtDirectionPlan["angle"]; headline: string; scene: string }[],
+): Promise<Map<string, ArtDirectionPlan>> {
+  const out = new Map<string, ArtDirectionPlan>();
+  try {
+    const { data } = await supabase
+      .from("ad_runs")
+      .select("placement, brands(brand_kits(colors))")
+      .eq("id", ctx.run.id)
+      .maybeSingle();
+    const placement = toPlacement(data?.placement);
+    const colors = (data?.brands?.brand_kits?.colors ?? null) as Record<string, string> | null;
+    await Promise.all(
+      ctx.products.map(async (p) => {
+        const mine = briefs.filter((b) => b.product_id === p.id);
+        if (!mine.length) return;
+        try {
+          const run = await draftArtDirection(
+            {
+              brand: { name: ctx.kit.name, imageryStyle: ctx.kit.imageryStyle, voiceAdjectives: ctx.kit.voiceAdjectives, colors },
+              product: { title: p.title, productType: p.product_type },
+              briefs: mine.map((b) => ({ angle: b.angle, headline: b.headline, scene: b.scene })),
+              placement,
+              rules: ctx.rules,
+            },
+            { trace: { skill: "art_direction", brandId: ctx.run.brandId, runId: ctx.run.id } },
+          );
+          if (!run.plans) {
+            console.warn(`[art_direction] ${p.title}: plans still fail the checks, using image_generate@3 (${run.finalProblems.join("; ")})`);
+            return;
+          }
+          mine.forEach((b, i) => out.set(b.id, run.plans![i]));
+        } catch (error) {
+          console.warn(`[art_direction] ${p.title}: failed, using image_generate@3`, error);
+        }
+      }),
+    );
+  } catch (error) {
+    console.warn("[art_direction] failed, using image_generate@3", error);
+  }
+  return out;
 }
