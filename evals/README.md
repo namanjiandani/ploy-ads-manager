@@ -1,8 +1,8 @@
 # Evals
 
 Offline evals that call the app's **real** prompt and tool code (no copies),
-so a run measures what ships. Three suites: `agents` (#192), `research`
-(#85, below) and `briefs` (#226, below); the layout is the one #84 planned
+so a run measures what ships. Four suites: `agents` (#192), `research`
+(#85, below), `briefs` (#226, below) and `images` (#231, below); the layout is the one #84 planned
 for the others (fidelity).
 
 ```bash
@@ -124,7 +124,7 @@ check at score 1:
 
 ```
 evals/
-  run.ts              CLI: pnpm eval <agents|briefs|briefs-pairwise|briefs-rejudge> [--model chat=<id> | briefs=<id>] [--runs n] [--only x] [--no-write] [--verbose]
+  run.ts              CLI: pnpm eval <agents|briefs|briefs-pairwise|briefs-rejudge|images|images-sheet|images-ocr> [--model chat=<id> | briefs=<id> | <image model>] [--runs n] [--only x] [--no-write] [--verbose]
   label.ts            CLI: pnpm eval:label briefs, the local blind-labeling page for judge calibration
   bt.ts               CLI: pnpm eval:bt <suite>, runs <suite>/<suite>.eval.ts in Braintrust
   lib/git.ts          the short sha (+dirty) both CLIs name a run by
@@ -159,6 +159,12 @@ evals/
     calibration.ts    blind pairs, labels, judge-vs-person agreement
     label.html        the labeling page (A / B / Tie, keys 1 / 2 / 3, a reason)
     calibration.json  the pairs, their hidden sources and the person's labels (committed)
+  images/             #231, local only
+    cases.ts          8 fixed cases: 4 website + 2 instagram generates, 2 edits (5 stores)
+    suite.ts          one case as runAdJob runs it (draw, OCR, one retry), the spend ledger, the edit pixel check
+    report.ts         metrics, the .md report, the summary row, the HTML contact sheet
+    ocr-bakeoff.ts    every image of saved runs read by each OCR model, agreement with Sonnet
+    main.ts           the three `images*` commands
   lib/summary.ts      appends a row to its suite's section of out/summary.md (every suite)
   out/
     summary.md                       one row per run, newest last (committed)
@@ -342,3 +348,57 @@ both reasons, in `evals/out/<date>-briefs-calibration-<judge>.md`.
 tuned and hold-out, every check, the angle mix, per-case failures and
 judge reasons, and each case's first answer), the `.jsonl` of every
 attempt, and a row in `summary.md`'s Briefs table.
+
+## The `images` suite (#231)
+
+Image prompt (K5), image edit (K6) and OCR (K7), **local only**: no
+Braintrust, no database, no Storage.
+
+```bash
+pnpm eval images                                         # MODELS.imageGenerate, 8 cases, 1 run each
+pnpm eval images --model google/gemini-nano-banana-2.1 --tag v2
+pnpm eval images --model google/gemini-nano-banana-2.1 --only edit \
+  --edit-source evals/out/<sunburst run>.jsonl --tag cross # cross-model edit
+pnpm eval images-sheet "v1 Sunburst=evals/out/a.jsonl" "v2 Sunburst=evals/out/b.jsonl" --out <name>
+pnpm eval images-ocr "Sunburst v2=evals/out/b.jsonl" "Nano v2=evals/out/c.jsonl"
+```
+
+**Cases** (`images/cases.ts`): 4 website generates (a price line, an
+offer/promo headline, standing rules, varied aesthetics: studio skincare,
+holiday lifestyle, food tabletop, a minimal appliance), 2 Instagram generates
+(the band and the Reels rail, one with a long price line) and 2 website edits
+(a headline swap; a backdrop/lighting change that must keep all the text).
+Briefs are briefs@3 drafts from the brief bake-off run; kits come from the
+frozen fixtures (`briefs/fixture-data.json` and the research fixtures'
+colours and fonts). Packshots are each product's first Shopify image,
+downloaded once into the gitignored `evals/.cache/images/refs/`. Edit sources
+are the final images of the same run's generate cases, or of `--edit-source`.
+
+**One case** (`images/suite.ts`) runs like `runAdJob`: the real
+`imagePrompt` / `editPrompt`, `callImageModel` (the SDK's 2 retries, no
+fallback model), `checkText` with the case's placement (Sonnet 5.5 with the
+text fallback), and one retry with `retryNote` when the production check
+(`passed`) misses, keeping the better image by `ocrScore`.
+
+**Metrics** per case and in the summary row: exact headline, CTA and price
+(when shown; the app doesn't check the price yet, #83), the placement-aware
+band, first-pass vs final pass, p50/p90 image latency, cost per image (the
+Gateway's billed cost, list price when missing). Edits also report the share
+of pixels that changed outside the text boxes (#22's "keeps the look").
+
+**Contact sheet**: `evals/out/<run>.html`, self-contained (WebP thumbnails
+as data URIs, about 1-3 MB), one row per case: the packshot, each column's
+image, a placement badge, expected vs OCR'd text, pass/fail badges, latency
+and cost, an edit's source and a retried case's other image. The top bar
+toggles the placement-aware safe-band overlay and the OCR boxes.
+
+**Spend**: every image and OCR call is appended to the gitignored
+`evals/.cache/images/spend.jsonl`. A case stops before an image call that
+would take the image total past $5 (the owner's cap for #231) and is recorded
+as failed. Raw PNGs stay in `evals/.cache/images/<run>/` (gitignored).
+
+**OCR bake-off** (`images-ocr`): every image of the given runs (first
+attempts and retries) read by Sonnet 5.5, Haiku 5.5 and GPT-6 Luna with the
+app's prompt and compare code, no fallback. Agreement is per image against
+Sonnet in the same run: the exact/not-exact verdicts on headline, CTA and
+price, and the in/out-of-band verdict.

@@ -1,5 +1,17 @@
 # Eval summary
 
+## images
+
+One row per `pnpm eval images` run (newest last), 1 run per case. `Pass` is every check on the image the job keeps: exact headline, CTA and price (when shown) and inside the placement's band; `1st pass` the same on the first image, before the one retry. Latency is per image call; cost per image is what the Gateway billed (list price when it didn't say).
+
+| Date | Commit | Model | Prompts | Cases | Pass | 1st pass | Headline | CTA | Price | Band | Website gen | Instagram gen | Edits | Image p50 / p90 | Cost / image | Spend (images + OCR) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-08 | `5a26e16` | `openai/gpt-image-2.6-sunburst` | image_generate@1 · image_edit@1 · `c7a21eacfa` | 8 cases | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (4/4) | 100% (8/8) | 100% (4/4) | 100% (2/2) | 100% (2/2) | 28.6 / 31.3 s | $0.053 | $0.42 + $0.05 |
+| 2026-12-08 | `bdccb38` | `openai/gpt-image-2.6-sunburst` | image_generate@2 · image_edit@2 · `d3bab3ea2d` | 8 cases | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (4/4) | 100% (8/8) | 100% (4/4) | 100% (2/2) | 100% (2/2) | 28.3 / 35.4 s | $0.053 | $0.43 + $0.06 |
+| 2026-12-08 | `bdccb38` | `google/gemini-nano-banana-2.1` | image_generate@2 · image_edit@2 · `d3bab3ea2d` | 8 cases | 100% (8/8) | 88% (7/8) | 100% (8/8) | 100% (8/8) | 100% (4/4) | 100% (8/8) | 100% (4/4) | 100% (2/2) | 100% (2/2) | 26.5 / 31.9 s | $0.059 | $0.53 + $0.06 |
+| 2026-12-08 | `bdccb38` | `google/gemini-nano-banana-2.1` | image_generate@2 · image_edit@2 · `d3bab3ea2d` | edit: 2 cases (edits of 2026-12-08-images-bdccb38-gpt-image-2.6-sunburst-v2.jsonl) | 100% (2/2) | 50% (1/2) | 100% (2/2) | 100% (2/2) | 100% (1/1) | 100% (2/2) | n/a | n/a | 100% (2/2) | 22.5 / 25.7 s | $0.057 | $0.17 + $0.02 |
+
+
 ## Briefs, deterministic only (`pnpm eval briefs --no-judge`)
 
 One row per `pnpm eval briefs --no-judge` run (#226): the code checks (pass, first pass, final valid, copy lint, distinct angles and scenes, angle lock), the angle mix, latency and cost, with no judge. The model under test answers with no fallback, so timeouts and schema failures count against it.

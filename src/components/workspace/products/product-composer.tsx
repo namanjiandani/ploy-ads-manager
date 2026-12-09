@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { ARTIFACT_NAME_MAX, differsFromDefaults, runSettingsSchema, type Artifact } from "@/lib/artifacts/schema";
 import { TYPICAL_AD_SECONDS } from "@/lib/briefs/rules";
+import { DEFAULT_PLACEMENT, type AdPlacement } from "@/lib/placement";
 import { tabFillsPlaceholder } from "@/lib/placeholder-fill";
 import { cn } from "@/lib/utils";
 import { EMPTY_DRAFT, GoalField, OfferFields, toDraft, VariationsField, type SettingsDraft } from "../artifacts/settings-fields";
@@ -42,6 +43,7 @@ export function ProductComposer({
   const [photo, setPhoto] = useState<string | null>(product.images[0] ?? null);
   const [choosing, setChoosing] = useState(false);
   const [tell, setTell] = useState("");
+  const [placement, setPlacement] = useState<AdPlacement>(DEFAULT_PLACEMENT);
   const [naming, setNaming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
@@ -95,6 +97,7 @@ export function ProductComposer({
         productId: product.id,
         artifactId,
         settings: parsed.data,
+        placement,
         // The first photo is the default; only a changed one is stored.
         referenceImageUrl: photo && photo !== product.images[0] ? photo : null,
       }).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
@@ -144,6 +147,8 @@ export function ProductComposer({
           {artifactId && <p className="text-xs text-muted-foreground">Changes below apply to this run only.</p>}
         </div>
       )}
+
+      <PlacementToggle id={`${uid}-placement`} value={placement} onChange={setPlacement} />
 
       {/* md+: Variations | Goal, then Offer | Reference photo, so it all fits above the fold. */}
       <div className="grid gap-5 md:grid-cols-2 md:gap-x-8">
@@ -271,5 +276,39 @@ export function ProductComposer({
         </Button>
       </div>
     </section>
+  );
+}
+
+const PLACEMENT_OPTIONS: { value: AdPlacement; label: string; hint: string }[] = [
+  { value: "website", label: "Website", hint: "A 9:16 ad for your own product and landing pages, with clean margins all round." },
+  { value: "instagram", label: "Instagram", hint: "Stories and Reels: text stays clear of Instagram's top bar, bottom buttons and side buttons." },
+];
+
+/** Where the run's ads will run (spec §6.3, #231): sets the layout and the text check's safe area. */
+function PlacementToggle({ id, value, onChange }: { id: string; value: AdPlacement; onChange: (v: AdPlacement) => void }) {
+  return (
+    <div className="space-y-2">
+      <p id={id} className="text-sm font-medium">
+        Where it runs
+      </p>
+      <div role="radiogroup" aria-labelledby={id} className="inline-flex rounded-full border bg-muted p-0.5">
+        {PLACEMENT_OPTIONS.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "h-8 rounded-full px-4 text-sm font-medium transition-colors",
+              value === o.value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">{PLACEMENT_OPTIONS.find((o) => o.value === value)!.hint}</p>
+    </div>
   );
 }

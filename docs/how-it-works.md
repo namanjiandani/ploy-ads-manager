@@ -987,10 +987,20 @@ the card's status:
    packshot, fetched from Shopify's CDN at 2048 px wide and turned into a
    JPEG (GIFs are skipped).
 2. **Image** (`image.ts`, prompt in `prompt.ts`): the prompt holds the scene,
-   the exact headline and button text in quotes, the price line if shown,
-   the brand's colours and style, and the rules. Placement is in pixels of
-   that model's own canvas, e.g. "all text between y=270 and y=1245 of 1920,
-   and at least 65 px from each side" for Sunburst. Sunburst is called with
+   studio art direction (one focal point, soft directional light, natural
+   contact shadows), a product-fidelity line (reproduce the packshot's exact
+   shape, colours, print and details, unobstructed), the exact headline and
+   button text in quotes, the price line if shown, the brand's colours and
+   style, and the rules. The layout follows the run's **placement**
+   (`ad_runs.placement`, picked with the Website / Instagram toggle in the
+   composer; the job copies it into the brief snapshot so edits keep it).
+   A **website** ad gets a three-band editorial layout inside a clean 6%
+   margin: the headline at 8–28% of the height, the hero product at 26–74%,
+   then the price line and a rounded pill button at 74–92%. An
+   **Instagram** ad keeps the Stories/Reels zones: headline at 15–35%,
+   button at 45–63%, nothing in the top 14% or bottom 35%, and nothing low
+   and far right where the Reels buttons sit. Both are given in pixels of
+   that model's own canvas (e.g. "between x=70 and x=1018" on Sunburst's 1088 px). Sunburst is called with
    `generateImage` (1088x1920, high quality); Nano Banana with
    `generateText`, which returns the picture as a file. Each call has a 120 s
    timeout and the SDK's 2 retries; any warnings go into `jobs.attempts`.
@@ -1005,13 +1015,17 @@ the card's status:
    fallback), which lists every text block it sees with a box, as
    structured output. Code then compares: headline and button must match
    exactly (curly and straight apostrophes count as equal), and every box
-   must sit inside Meta's safe band (top 14%, bottom 35%, 6% each side, and
-   below 60% of the height nothing past 79% of the width, where the Reels
-   side buttons sit; one point of tolerance). On a miss, the job draws once more with the problem
+   must sit inside the placement's band (`src/lib/placement.ts`): for a
+   website ad a 6% margin on every side; for an Instagram ad Meta's band (top
+   14%, bottom 35%, 6% each side, and below 60% of the height nothing past
+   79% of the width, where the Reels side buttons sit); one point of
+   tolerance either way. On a miss, the job draws once more with the problem
    named in the prompt ("the headline read … instead of …", "some text was
    above the top margin") and keeps whichever of the two scores better:
    exact text first, then placement. If both miss, the ad is still shown,
-   with a warning such as "The headline may sit under Instagram's top bar."
+   with a warning: "Some text may sit too close to the edge." for a website
+   ad, or one naming Instagram's chrome for an Instagram ad, such as "The
+   headline may sit under Instagram's top bar."
    If the OCR models fail, the ad is shown with "Text not checked".
 5. **Finalize**: an `ad_versions` row (model, exact prompt, brief snapshot,
    OCR result, cost from the Gateway, time taken), then the ad points at it
@@ -1109,10 +1123,13 @@ the buttons (R8 D3):
 Clicking an ad opens its drawer (`src/components/workspace/ads/ad-drawer.tsx`,
 see "The Ads tab and the ad drawer"): a two-column studio from `lg`, one
 column narrower. It shows the image large,
-with three options under it: **Off**, **Safe area** (shades what Instagram's
-top bar, bottom buttons, side margins and side-button rail cover; on by itself
-when the ad has a placement warning) and **Story preview** (a rough sketch of
-a Stories ad's top bar, side buttons and CTA over the image). Its server actions are in
+with options under it that follow the ad's placement. A website ad has
+**Off** and **Margins** (shades the clean 6% frame text must stay inside).
+An Instagram ad has **Off**, **Safe area** (shades what Instagram's top bar,
+bottom buttons, side margins and side-button rail cover) and **Story
+preview** (a rough sketch of a Stories ad's top bar, side buttons and CTA
+over the image). Margins / Safe area turns on by itself when the ad has a
+placement warning. Its server actions are in
 `src/app/brands/[brandId]/ad-detail-actions.ts`; they read the ad's brief
 context from its run. None of them goes through the agent.
 
@@ -1131,7 +1148,7 @@ the current version's PNG from Storage and sends it to the model that made
 that version (Sunburst, or Nano Banana if the first draw fell back), with an
 "Edit this image. Change only … Keep everything else exactly the same"
 prompt (`editPrompt` in `prompt.ts`) that also lists the exact text the
-result must show and the safe band. An edit never switches models, so the
+result must show and the placement's band. An edit never switches models, so the
 look never changes. Then upload, the same text check (one retry on a miss)
 and a new `ad_versions` row of kind `edit`, with the instruction and the
 feedback it came from. The brief takes the new headline or CTA, so the card
@@ -1392,6 +1409,44 @@ is offline only: it sends the fixture data and the model's replies, never
 production traffic, and the app doesn't import Braintrust. Each run's
 report also gives the turn latency (p50 and p90) and the cache-hit rate:
 the share of input tokens the provider served from its prompt cache.
+
+## Evals: the image eval (#231)
+
+**What it answers.** Do the ads come out with the exact headline, button and
+price, inside the safe area for where they will run, and what does each image
+cost and how long does it take? Which image model should draw, can another
+model edit, and which model should read the text back?
+
+**How to run it.** `pnpm eval images` (8 cases, 1 run each, about 70 s and
+$0.45 on Sunburst), `--model <image model>` for another model, `--only edit
+--edit-source <run.jsonl>` for a cross-model edit, `pnpm eval images-sheet`
+to put saved runs side by side, `pnpm eval images-ocr` for the OCR bake-off.
+Local only: no Braintrust, no database.
+
+**How it works.** Each case goes through the app's own prompt, image and text
+check code, the way a job runs: draw, read the text back, and one retry with
+the problem named when the check misses, keeping the better image. There are
+4 website ads (one with a price, one sale headline, one with standing rules,
+different looks), 2 Instagram ads (the band and the side-button rail) and 2
+edits of the website ads the same run drew (a new headline; a warmer
+backdrop that must keep the text). Brand kits come from the frozen fixtures;
+packshots from each store's public Shopify product data, downloaded once.
+Raw images stay in a gitignored cache, and every call is written to a spend
+ledger that stops the eval before it passes $5.
+
+**What you look at.** A single HTML file per run (and one comparing runs):
+one row per case with the packshot, each run's image, a website/Instagram
+badge, the expected and read-back text, pass/fail badges, time and cost, and
+a switch that shades where text must not go for that ad's placement.
+
+**What it found.** Sunburst passed all 8 cases on the first try with both the
+old and the new prompts (the new ones give website ads the editorial layout).
+Nano Banana also passed all 8, one after its retry, so Sunburst stays the
+main model and Nano Banana the fallback. Nano Banana editing Sunburst's ads
+needed a retry on one of two edits, so edits still stay on the model that
+made the ad. Haiku and Luna read the words exactly as Sonnet does, but
+disagree too often on whether a button near the bottom margin is inside it,
+so Sonnet keeps reading the text.
 
 ## Evals: the brief eval (#226)
 

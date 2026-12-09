@@ -85,6 +85,7 @@ export type Database = {
           offer: Json | null
           owner_id: string
           parent_run_id: string | null
+          placement: string
           preferred_angles: Database["public"]["Enums"]["ad_angle"][]
           product_id: string
           reference_image_url: string | null
@@ -106,6 +107,7 @@ export type Database = {
           offer?: Json | null
           owner_id?: string
           parent_run_id?: string | null
+          placement?: string
           preferred_angles?: Database["public"]["Enums"]["ad_angle"][]
           product_id: string
           reference_image_url?: string | null
@@ -126,6 +128,7 @@ export type Database = {
           offer?: Json | null
           owner_id?: string
           parent_run_id?: string | null
+          placement?: string
           preferred_angles?: Database["public"]["Enums"]["ad_angle"][]
           product_id?: string
           reference_image_url?: string | null

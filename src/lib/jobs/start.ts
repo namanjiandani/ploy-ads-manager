@@ -4,6 +4,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
+import { toPlacement, type AdPlacement } from "@/lib/placement";
 import type { Database, Json, Tables } from "@/lib/supabase/database.types";
 
 type JsonValue = NonNullable<Json>;
@@ -21,7 +22,10 @@ export type JobInput = {
 export type BriefSnapshot = Pick<
   Tables<"briefs">,
   "id" | "angle" | "headline" | "cta" | "show_price" | "scene" | "reference_image_url" | "product_id"
->;
+> & {
+  /** The run's placement when the job started (spec §6.3, #231); edits copy it with the snapshot. Missing on older rows: the run's. */
+  placement?: AdPlacement;
+};
 const SNAPSHOT_COLUMNS = "id, angle, headline, cta, show_price, scene, reference_image_url, product_id" as const;
 
 export const COULD_NOT_START = "We couldn't start this ad. Try again.";
@@ -40,7 +44,7 @@ export async function startAdJobs(
   if (!adIds.length) return { started: [], failed: [] };
   const { data: ads, error } = await supabase
     .from("ads")
-    .select(`id, current_version_id, briefs(${SNAPSHOT_COLUMNS})`)
+    .select(`id, current_version_id, briefs(${SNAPSHOT_COLUMNS}), ad_runs(placement)`)
     .in("id", adIds);
   if (error || !ads) {
     console.error("[jobs] loading ads failed", error);
@@ -53,7 +57,10 @@ export async function startAdJobs(
     .map((a) => ({
       ad_id: a.id,
       kind,
-      input: { brief_snapshot: a.briefs!, source_version_id: a.current_version_id } satisfies JobInput,
+      input: {
+        brief_snapshot: { ...a.briefs!, placement: toPlacement(a.ad_runs?.placement) },
+        source_version_id: a.current_version_id,
+      } satisfies JobInput,
     }));
   const result = await startJobs(supabase, rows);
   const missing = adIds.filter((id) => !rows.some((r) => r.ad_id === id));

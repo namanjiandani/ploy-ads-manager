@@ -303,8 +303,8 @@ function DrawerBody({
       )}
       {/* A review aid, kept quiet; Download sits with Approve. */}
       <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-        <OverlayPicker value={overlay} onChange={setOverlay} disabled={!imageUrl} />
-        {!(ad.status === "ready" && ad.warning) && <SafeAreaHelp />}
+        <OverlayPicker value={overlay} onChange={setOverlay} disabled={!imageUrl} instagram={detail?.placement === "instagram"} />
+        {!(ad.status === "ready" && ad.warning) && detail?.placement === "instagram" && <SafeAreaHelp />}
       </div>
     </div>
   );
@@ -396,7 +396,7 @@ function DrawerBody({
                 {overlay === "band" ? "Hide safe area" : "Show safe area"}
               </button>
             )}
-            <SafeAreaHelp />
+            {detail?.placement === "instagram" && <SafeAreaHelp />}
           </div>
         </div>
       )}
@@ -566,7 +566,7 @@ function AdImage({
         </div>
       )}
       {!comparing && overlay === "band" && detail && <SafeBand band={detail.safeBand} />}
-      {!comparing && overlay === "story" && detail && <StoryPreview brand={detail.brand} />}
+      {!comparing && overlay === "story" && detail?.placement === "instagram" && <StoryPreview brand={detail.brand} />}
       {imageUrl && running && !comparing && (
         // Same as the card's: a sweep while drawing, a light veil while checking the text.
         <div className={cn("absolute inset-0 flex items-center justify-center", ad.status === "checking_text" ? "bg-background/30" : "sweep bg-background/50")}>
@@ -722,40 +722,51 @@ function VersionThumb({
   );
 }
 
-/** Shades what Instagram's top bar, bottom buttons and side margins cover (spec §6.3). */
+/**
+ * Shades what the ad's placement keeps text out of (spec §6.3): for a
+ * website ad a clean 6% margin on every side; for an Instagram ad the top
+ * bar, the bottom buttons, the side margins and the Reels button rail.
+ */
 function SafeBand({ band }: { band: AdDetail["safeBand"] }) {
   const pct = (n: number) => `${n * 100}%`;
+  const rail = band.rail;
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
       <div className="absolute inset-x-0 top-0 bg-black/45" style={{ height: pct(band.top) }} />
       <div className="absolute inset-x-0 bottom-0 bg-black/45" style={{ height: pct(band.bottom) }} />
       <div className="absolute left-0 bg-black/45" style={{ top: pct(band.top), bottom: pct(band.bottom), width: pct(band.side) }} />
       <div className="absolute right-0 bg-black/45" style={{ top: pct(band.top), bottom: pct(band.bottom), width: pct(band.side) }} />
-      {/* The Reels side buttons cover the low right corner of the band too (spec §6.3). */}
-      <div
-        className="absolute bg-black/45"
-        style={{ top: pct(band.rail.y), bottom: pct(band.bottom), left: pct(band.rail.x), right: pct(band.side) }}
-      />
-      <div
-        className="absolute border-2 border-dashed border-white"
-        style={{ top: pct(band.top), height: pct(band.rail.y - band.top), left: pct(band.side), right: pct(band.side), borderBottom: 0 }}
-      />
-      <div
-        className="absolute border-2 border-t-0 border-dashed border-white"
-        style={{ top: pct(band.rail.y), bottom: pct(band.bottom), left: pct(band.side), right: pct(1 - band.rail.x) }}
-      />
+      {rail ? (
+        <>
+          {/* The Reels side buttons cover the low right corner of the band too (spec §6.3). */}
+          <div className="absolute bg-black/45" style={{ top: pct(rail.y), bottom: pct(band.bottom), left: pct(rail.x), right: pct(band.side) }} />
+          <div
+            className="absolute border-2 border-dashed border-white"
+            style={{ top: pct(band.top), height: pct(rail.y - band.top), left: pct(band.side), right: pct(band.side), borderBottom: 0 }}
+          />
+          <div
+            className="absolute border-2 border-t-0 border-dashed border-white"
+            style={{ top: pct(rail.y), bottom: pct(band.bottom), left: pct(band.side), right: pct(1 - rail.x) }}
+          />
+        </>
+      ) : (
+        <div
+          className="absolute border-2 border-dashed border-white"
+          style={{ top: pct(band.top), bottom: pct(band.bottom), left: pct(band.side), right: pct(band.side) }}
+        />
+      )}
     </div>
   );
 }
 
 type Overlay = "off" | "band" | "story";
 
-/** Off · Safe area · Story preview: quiet text options under the image. */
-function OverlayPicker({ value, onChange, disabled }: { value: Overlay; onChange: (v: Overlay) => void; disabled: boolean }) {
+/** Off · Safe area (· Story preview, Instagram ads only): quiet text options under the image. */
+function OverlayPicker({ value, onChange, disabled, instagram }: { value: Overlay; onChange: (v: Overlay) => void; disabled: boolean; instagram: boolean }) {
   const options: { key: Overlay; label: string }[] = [
     { key: "off", label: "Off" },
-    { key: "band", label: "Safe area" },
-    { key: "story", label: "Story preview" },
+    { key: "band", label: instagram ? "Safe area" : "Margins" },
+    ...(instagram ? [{ key: "story" as const, label: "Story preview" }] : []),
   ];
   return (
     <span role="group" aria-label="Show over the ad" className="inline-flex items-center gap-1 text-muted-foreground">

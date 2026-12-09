@@ -1585,3 +1585,51 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
   - Fable: about 5× the cost, a 36 s p50 and 6 timeouts in 87 calls.
   - Haiku or Luna: weaker code-check pass rates on briefs@2 (93 % and 82 %).
   - More calibration rounds on the same 15 pairs: overfitting.
+
+## 2026-12-08: Ad placement: website (default) or Instagram (#231, #227)
+- **Decision:** each run has `ad_runs.placement` (`'website' | 'instagram'`, default `'website'`, additive migration `20261209010000_ad_runs_placement.sql`), picked with a Website / Instagram segmented toggle in the Create ad composer. Make another inherits the parent run's; multi-select Create ads uses website. Jobs copy it into the version's `brief_snapshot.placement`, so edits, regenerates, the OCR check and the drawer follow the ad's placement; rows from before read as website.
+  - `SAFE_BANDS.website` = `{ top 0.06, bottom 0.06, side 0.06, tolerance 0.01, rail null }`; `SAFE_BANDS.instagram` = the old `SAFE_BAND` (still exported for `/safe-area`).
+  - `checkText()` / `warningFor()` take the placement (default website). The rail check and the Instagram warning wording apply only to Instagram; a website miss says "Some text may sit too close to the edge."
+  - The drawer shows "Off · Margins" for website ads and "Off · Safe area · Story preview" (plus the `/safe-area` link) for Instagram ads.
+- **Why:** the owner's spec (#231), closing #227: briefs already target on-site ads (#226), and Instagram's chrome made no sense on a website ad.
+- **Where the bands live:** `src/lib/placement.ts`, not server-only `config.ts` (which re-exports them), so the drawer can import the type and the band check has unit tests without the AI SDK. No new library.
+- **Small choices made overnight (no owner to ask):** the toggle sits at the top of the composer as "Where it runs" with a one-line hint; the multi-select bar has no toggle (website); the website overlay is labelled "Margins".
+- **Alternatives rejected:** placement as a run setting inside `runSettingsSchema` (it would need an `ad_artifacts` column too); a per-ad placement (one run, one destination).
+
+## 2026-12-08: image_generate@2 and image_edit@2 (#231)
+- **Decision:** both prompts take the placement.
+  - Website: a three-band editorial layout in the model's pixels: headline 8-28% of the height, an unobstructed hero product 26-74% ("this layout takes precedence over any framing in the scene"), then the optional price line and a high-contrast rounded-pill CTA 74-92%, all inside a 6% margin.
+  - Instagram: S2's zones (headline 15-35%, button 45-63%) and the Reels rail, unchanged.
+  - Both: studio art direction (one focal point, soft directional light, natural contact shadows) and stronger fidelity wording (exact shape, proportions, colours, materials, print, label, unobstructed).
+  - Edit: keep the exact product, composition, camera, lighting and every text the instruction doesn't change, plus the placement's band.
+- **Numbers (`pnpm eval images`, 8 cases, 1 run each, Sunburst):** v1 8/8 pass, 8/8 first pass; v2 8/8 and 8/8, at the same $0.053 per image and 28 s p50. The text checks can't separate them (both perfect): v2 is about the layout the owner asked for, which the contact sheet shows (`evals/out/2026-12-08-images-compare-v1-v2.html`).
+- **Small sample:** 1 run per case, 8 cases. A 100% here means "no misses seen", not a rate.
+
+## 2026-12-08: Image models unchanged: Sunburst primary, Nano Banana fallback; applied by the owner's pre-set rule (#231)
+- **Rule 1 (image primary/fallback):** "Pick the model with the higher combined exact-text + safe-band pass rate on image_generate@2 / image_edit@2 (tie-break: higher 1st-pass rate, then lower cost/latency)."
+  - Sunburst v2: pass 8/8 (website generates 4/4, Instagram 2/2, edits 2/2), first pass 8/8, $0.053 per image, p50/p90 28.3 / 35.4 s.
+  - Nano Banana v2: pass 8/8 (4/4, 2/2, 2/2), first pass 7/8 (the headline edit drew "hours." for "hours," and passed on the retry), $0.059 per image, p50/p90 26.5 / 31.9 s.
+  - Tie on pass; Sunburst wins the first tie-break. `MODELS.imageGenerate` stays `openai/gpt-image-2.6-sunburst`, `MODELS.imageFallback` stays `google/gemini-nano-banana-2.1`.
+- **Sample:** 1 run per case; one first-pass miss is the whole difference.
+
+## 2026-12-08: Cross-model edit stays off; applied by the owner's pre-set rule (#231, #22)
+- **Rule 2:** "Enable MODELS.imageEditCrossModel = 'google/gemini-nano-banana-2.1' ONLY if it passes 2/2 cross-model edit cases cleanly; otherwise leave it null."
+- **Result:** Nano Banana editing Sunburst v2 images passed 2/2 after the retry but only 1/2 cleanly. The headline swap was clean (exact text, in band, 4.2% of pixels changed outside the text vs Sunburst's own 0.1%). The backdrop/lighting edit first moved the button to 97% of the height, out of the 6% margin, and passed only on the retry. "Cleanly" was read as passing on the first attempt. `MODELS.imageEditCrossModel` stays `null`.
+- **Sample:** 2 cases, 1 run each.
+
+## 2026-12-08: OCR stays on Claude Sonnet 5.5; applied by the owner's pre-set rule (#231)
+- **Rule 3:** "Switch MODELS.ocr to anthropic/claude-haiku-5.5 (or openai/gpt-6-luna) ONLY if it achieves >= 95% exact-text AND safe-band agreement with anthropic/claude-sonnet-5.5 on the rendered v2 images and is faster/cheaper; otherwise keep anthropic/claude-sonnet-5.5."
+- **Numbers** (`evals/out/2026-12-08-images-ocr-bdccb38.md`, 20 v2 images: Sunburst, Nano Banana and the cross-model edits, no fallback):
+  - Haiku 5.5: text 20/20, band 16/20 (80%), p50 4.0 s, $0.0006 per check.
+  - GPT-6 Luna: text 19/19, band 13/19 (68%), 1 Gateway 500, p50 5.1 s, $0.0005.
+  - Sonnet 5.5: p50 3.1 s, $0.0070.
+  - Neither reaches 95% band agreement, and neither is faster. `MODELS.ocr` stays `anthropic/claude-sonnet-5.5`.
+- **Noise floor:** Sonnet read again agreed with its own in-run reads on text 20/20 and band 18/20. Every band disagreement, Sonnet's own included, is a website button ending at 94-97% of the height, right at the 95% limit (94% + tolerance). Follow-up issue: move the website lower zone up (e.g. 74-88%) so the band verdict isn't decided by box jitter.
+- **Sample:** 20 images, 1 read per model.
+
+## 2026-12-08: Image eval (K5-K7), local only (#231)
+- **Decision:** `pnpm eval images` (`evals/images/`): 8 fixed cases run through the real prompt, image and OCR code the way `runAdJob` runs them (one retry on a miss), no database. Reports exact headline / CTA / price, the placement band, first vs final pass, p50/p90, cost per image, a summary row, and a self-contained HTML contact sheet (WebP data URIs) with a placement-aware overlay toggle. `images-sheet` builds a side-by-side sheet from saved runs; `images-ocr` is the OCR bake-off.
+- **Guards:** a $5 image-spend cap across runs, from a gitignored ledger (`evals/.cache/images/spend.jsonl`); raw PNGs and packshots stay in the gitignored cache.
+- **Fixtures:** brand kits from the frozen brief and research fixtures; packshots from each product's public Shopify `/products/<handle>.js` (first image). A read-only Supabase pull for the stored kits and images was blocked by a permission check, so the eval doesn't use it.
+- **Price check:** the eval checks the price line exactly; the app still doesn't (#83).
+- **Alternatives rejected:** Braintrust (quota used up); committing full PNGs (2-8 MB each).

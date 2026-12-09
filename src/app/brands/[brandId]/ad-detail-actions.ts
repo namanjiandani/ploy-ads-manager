@@ -3,7 +3,7 @@
 // Server actions of the ad drawer (spec §1.7): direct field edits, Fix text
 // placement, Restore, Approve and Unapprove. They run as the visitor, so RLS
 // applies. None of them asks the agent [D1.5, D2.3].
-import { SAFE_BAND } from "@/lib/config";
+import { SAFE_BANDS } from "@/lib/config";
 import { checkBriefFields } from "@/lib/briefs/rules";
 import { loadBriefContext } from "@/lib/briefs/write";
 import type { AdDetail, AdVersionItem } from "@/lib/jobs/detail-types";
@@ -11,6 +11,7 @@ import { EDIT_REFUSALS, startEdit, type StoredOcr } from "@/lib/jobs/edit";
 import { passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "@/lib/jobs/ocr";
 import { fieldInstruction, placementInstruction } from "@/lib/jobs/prompt";
 import type { BriefSnapshot } from "@/lib/jobs/start";
+import { toPlacement } from "@/lib/placement";
 import { createClient } from "@/lib/supabase/server";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -20,7 +21,7 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
   const supabase = await createClient();
   const { data: ad } = await supabase
     .from("ads")
-    .select("id, run_id, brand_id, current_version_id, briefs(angle, headline, cta), products(title, handle)")
+    .select("id, run_id, brand_id, current_version_id, briefs(angle, headline, cta), products(title, handle), ad_runs(placement)")
     .eq("id", adId)
     .maybeSingle();
   if (!ad || !ad.briefs || !ad.products) return null;
@@ -40,6 +41,9 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
 
   const current = (versions ?? []).find((v) => v.id === ad.current_version_id);
   const snapshot = current?.brief_snapshot as unknown as BriefSnapshot | undefined;
+  // The placement the current image was drawn for, else the run's (spec §6.3).
+  const placement = toPlacement(snapshot?.placement ?? ad.ad_runs?.placement);
+  const band = SAFE_BANDS[placement];
   return {
     id: ad.id,
     productTitle: ad.products.title,
@@ -58,7 +62,8 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
         created_at: v.created_at,
       }),
     ),
-    safeBand: { top: SAFE_BAND.top, bottom: SAFE_BAND.bottom, side: SAFE_BAND.side, rail: SAFE_BAND.rail },
+    placement,
+    safeBand: { top: band.top, bottom: band.bottom, side: band.side, rail: band.rail },
     brand: {
       name: kit?.name || brand?.domain || "Your brand",
       logoUrl: logo?.url ?? null,

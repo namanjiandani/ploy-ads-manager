@@ -6,6 +6,7 @@ import "server-only";
 import { imagesUsedToday } from "@/lib/briefs/generate";
 import { rewriteBrief } from "@/lib/briefs/rewrite";
 import { LIMITS } from "@/lib/limits";
+import { toPlacement } from "@/lib/placement";
 import type { createClient } from "@/lib/supabase/server";
 import { EDIT_REFUSALS } from "./edit";
 import { startJobs, type BriefSnapshot } from "./start";
@@ -30,7 +31,7 @@ export async function startRegenerate(
   const { data: ad } = await supabase
     .from("ads")
     .select(
-      "id, brand_id, run_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id)",
+      "id, brand_id, run_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id), ad_runs(placement)",
     )
     .eq("id", input.adId)
     .maybeSingle();
@@ -86,7 +87,7 @@ export async function startRegenerate(
   if (feedbackError) console.error("[regenerate] feedback insert failed", feedbackError);
 
   const { angle, headline, cta, scene, show_price } = rewrite.brief;
-  const snapshot = { ...current, angle, headline, cta, scene, show_price } satisfies BriefSnapshot;
+  const snapshot = { ...current, angle, headline, cta, scene, show_price, placement: toPlacement(ad.ad_runs?.placement) } satisfies BriefSnapshot;
   const { failed, jobIds } = await startJobs(supabase, [
     {
       ad_id: ad.id,
