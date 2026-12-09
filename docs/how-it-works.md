@@ -995,8 +995,12 @@ the card's status:
    (`ad_runs.placement`, picked with the Website / Instagram toggle in the
    composer; the job copies it into the brief snapshot so edits keep it).
    A **website** ad gets a three-band editorial layout inside a clean 6%
-   margin: the headline at 8–28% of the height, the hero product at 26–74%,
-   then the price line and a rounded pill button at 74–92%. An
+   margin: the headline at 8–28% of the height, the hero product at 26–70%,
+   then the price line and a rounded pill button at 70–84%, with the
+   button's bottom edge above 86%. The model tends to draw the button a
+   little lower than asked, so buttons end at about 87–92%. (At 74–92% they
+   landed at 91–95%, so whether they passed the 94% margin check came down
+   to a point or two of how the text reader drew the box, #232.) An
    **Instagram** ad keeps the Stories/Reels zones: headline at 15–35%,
    button at 45–63%, nothing in the top 14% or bottom 35%, and nothing low
    and far right where the Reels buttons sit. Both are given in pixels of
@@ -1148,7 +1152,9 @@ the current version's PNG from Storage and sends it to the model that made
 that version (Sunburst, or Nano Banana if the first draw fell back), with an
 "Edit this image. Change only … Keep everything else exactly the same"
 prompt (`editPrompt` in `prompt.ts`) that also lists the exact text the
-result must show and the placement's band. An edit never switches models, so the
+result must show and the placement's band (on a website ad, also "the
+button's bottom edge stays above 86%", so an edit doesn't push it back into
+the margin, #232). An edit never switches models, so the
 look never changes. Then upload, the same text check (one retry on a miss)
 and a new `ad_versions` row of kind `edit`, with the instruction and the
 feedback it came from. The brief takes the new headline or CTA, so the card

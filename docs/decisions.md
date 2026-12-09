@@ -1633,3 +1633,12 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Fixtures:** brand kits from the frozen brief and research fixtures; packshots from each product's public Shopify `/products/<handle>.js` (first image). A read-only Supabase pull for the stored kits and images was blocked by a permission check, so the eval doesn't use it.
 - **Price check:** the eval checks the price line exactly; the app still doesn't (#83).
 - **Alternatives rejected:** Braintrust (quota used up); committing full PNGs (2-8 MB each).
+
+## 2026-12-09: Website lower zone moves up to 70-84%, button ends above 86% (image_generate@3, image_edit@3, #232)
+- **Decision:** the website layout's lower zone (price line + button) goes from 74-92% to 70-84% of the height, the hero zone from 26-74% to 26-70%, and the prompt now says "the button's bottom edge ends above 86%". The edit prompt says the same for website ads, so an edit can't push the button back down. Instagram is unchanged.
+- **Why:** at 74-92% Sunburst's buttons ended at 90.5-95.0% (Sonnet's reads), against a band limit of 94% + 1% tolerance, so the band verdict hung on OCR box jitter: Sonnet re-reading its own images flipped 2/20 band verdicts, and every Haiku/Luna band disagreement was a website button at the bottom edge (`evals/out/2026-12-08-images-ocr-bdccb38.md`).
+- **Two steps:** a first try at 72-88% with "ends above 90%" (`evals/out/2026-12-09-images-20e0fee+dirty-gpt-image-2.6-sunburst-v3-try1.*`) still ended buttons at 87.5-93.2%, and Haiku/Luna read three of them at 94.8-95.0%, on the limit. Sunburst lands 2-3 points below the limit it is given, so the limit went to 86%. Final run (`...-sunburst-website-v3.*`, 6 website cases): buttons end at 86.7-91.5% (Sonnet), Haiku's highest read 94.2%, Luna's 93.6%.
+- **Results:** website cases 6/6 pass, first pass 6/6; the try1 run covered all 8 cases (8/8). OCR on the final images (`evals/out/2026-12-09-images-ocr-20e0fee+dirty.md`): Sonnet self re-read band flips 0/6 (was 1/6 on Sunburst v2 website images), Haiku band agreement 6/6 and Luna 6/6 (were 7/8 and 6/8 on Sunburst v2, 16/20 and 13/19 across all v2 images). Informational: OCR stays Sonnet; the samples are too small to revisit rule 3.
+- **Price-shown cases sit lowest** (91.0-91.5%): the price line takes room above the button.
+- **Alternatives rejected:** widening the band tolerance (hides real misses); only adding the "ends above" sentence with the old zone (the zone's own bottom at 92% invites the model to go there).
+- **Sample:** 1 run per case.
