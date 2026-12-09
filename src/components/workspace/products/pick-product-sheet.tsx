@@ -4,7 +4,7 @@ import { SearchIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatMoney } from "@/lib/price";
-import { orderProducts, productActivity, unusableReason, type CatalogProduct } from "@/lib/products/catalog-types";
+import { activityLine, orderProducts, productActivity, unusableReason, type CatalogProduct } from "@/lib/products/catalog-types";
 import { cn } from "@/lib/utils";
 import { useBrandLive } from "../use-brand-live";
 import { useCatalog } from "./use-catalog";
@@ -58,7 +58,7 @@ function SheetBody({ brandId, onPick }: { brandId: string; onPick: (productId: s
     });
     const taken = new Set(suggested.map((s) => s.product.id));
     const ordered = orderProducts(data.products.filter((p) => !taken.has(p.id) && match(p)), activity);
-    const withAds = ordered.filter((p) => activity.has(p.id)).map((p) => ({ product: p, note: activity.get(p.id)!.line }));
+    const withAds = ordered.filter((p) => activity.has(p.id)).map((p) => ({ product: p, note: activityLine(activity.get(p.id)!) }));
     const rest = ordered.filter((p) => !activity.has(p.id)).slice(0, SHOWN).map((p) => ({ product: p, note: null }));
     return [
       { title: "Suggested to start", items: suggested },

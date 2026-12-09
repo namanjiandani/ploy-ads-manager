@@ -142,13 +142,12 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
             <KitScreen brandId={brand.id} onConfirmed={onKitConfirmed} />
           )}
           {approved && url.view === "products" && (
-            // Kept mounted under a product page or run view, so ← Products keeps search, filters and selection.
+            // Kept mounted under a product page or run view, so ← Products keeps search, filters and sort.
             <div hidden={!!url.product || !!runTarget}>
               <ProductsTab
                 brandId={brand.id}
-                onOpen={(id) => go({ product: id })}
+                onOpen={(id, filter) => go({ product: id, filter: filter ?? null })}
                 onCreate={(id) => go({ product: id, create: true, back: "products" })}
-                onViewAds={() => go({ ...CLEAR, view: "ads" })}
               />
             </div>
           )}

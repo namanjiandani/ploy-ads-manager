@@ -1633,3 +1633,16 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Fixtures:** brand kits from the frozen brief and research fixtures; packshots from each product's public Shopify `/products/<handle>.js` (first image). A read-only Supabase pull for the stored kits and images was blocked by a permission check, so the eval doesn't use it.
 - **Price check:** the eval checks the price line exactly; the app still doesn't (#83).
 - **Alternatives rejected:** Braintrust (quota used up); committing full PNGs (2-8 MB each).
+
+## 2026-12-08: One product per Create ad; products grid cards rework (#235)
+- **Decision:**
+  - Multi-select on the Products grid goes (checkboxes, the selection bar, `startRunsForProducts`, `LIMITS.runsAtOnce`, `sendFirstMessage`). This replaces the multi-select part of R10 D4; one product per run stays. Every Create ad opens that product's composer. For more products, come back and Create ad on the next one.
+  - Every usable card has a **Create ad →** footer (before: only "No ads yet" cards).
+  - Status moves from a coloured text line to pills on the packshot: approved (`status-ok`), to review (`status-check`, a button to the product's To review filter), and in progress. The pill colours are the ones the ad cards already use.
+  - Packshots sit on a grey well (`bg-muted`, `object-contain`, `mix-blend-multiply`; normal blend in dark mode).
+  - Sold out and no-photo products are hidden by default behind **Show unavailable (N)**; one with ads or a run always shows.
+  - **Sort** menu (Recent activity, Needs review first, price both ways, A–Z); Needs review is the first chip; research's picks get a **Suggested** badge; Suggested to start folds itself once the brand has ads; visible focus rings; the skeleton matches the card.
+  - Hover motion: the CTA's fill darkens and its arrow moves 3 px (150 ms), the packshot zooms 4% (300 ms); both off under `prefers-reduced-motion`. No CSS library or animation package.
+- **Why:** multi-select skipped the composer, so N runs wrote briefs on default settings with no chance to set the goal, offer, variations or placement (Naman: "selecting two products … directly writes briefs"). Store photos are mostly on white, which vanished into the white card. A one-line status was easy to miss; pills scan faster and the to-review one is a shortcut. ploy.ai's own buttons only change colour on hover and carry an arrow icon, so the motion stays that calm.
+- **Rejected:** a shared composer for N products (keeps batch creation but adds a second composer mode); a review dialog before starting N runs (a weaker copy of the composer); hiding the CTA until hover (no hover on touch); thumbnails of the product's ads on the card (more reads and noise for little gain).
+- **Tested** in the running app (local, allbirds, 314 products): the grey well shows white-background packshots as objects; every card has Create ad; "Show unavailable (1)" takes Show more from 253 to 254 left and back; a research pick carries Suggested (icon only on phones); Create ad on a card opens `?product=…&create=1&back=products`; after Write briefs, ← Products shows the card first with a "Writing briefs" pill, search and the folded Suggested panel kept. Not seen live: the approved and to-review pills (no images were generated).
