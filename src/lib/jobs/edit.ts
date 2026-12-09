@@ -25,7 +25,7 @@ export type EditResult = { ok: true; jobId: string } | { ok: false; error: strin
 
 export const EDIT_REFUSALS = {
   notFound: "Ad not found.",
-  approved: "This ad is approved. Unapprove it to make changes.",
+  approved: "This ad is approved. Click Edit again to make changes.",
   rejected: "This ad is rejected. Restore it to make changes.",
   running: "This ad is already updating. Wait for it to finish.",
   noImage: "This ad has no image to edit yet.",

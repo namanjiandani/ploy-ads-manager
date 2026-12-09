@@ -110,7 +110,7 @@ function lastEdit(field: { headline?: string; cta?: string }) {
 }
 
 const APPROVED = adState({ approvedVersionNo: 1 });
-const APPROVED_REFUSAL = { editAd: { ok: false, error: "This ad is approved. Unapprove it to make changes." } };
+const APPROVED_REFUSAL = { editAd: { ok: false, error: "This ad is approved. Click Edit again to make changes." } };
 
 /** What the real editAd says when the instruction quotes a new headline but `headline` is missing (#89). */
 const HOLD_TIGHT_REFUSAL = quotedTextProblem({ instruction: 'Change only the headline to "Hold on tight"' }, adState().brief!)!;
@@ -177,17 +177,17 @@ const STORED: AgentCase[] = [
   ad(
     "stored.approved.warmer",
     "refusal",
-    'Stored "make the light warmer" on an approved ad: Unapprove first.',
+    'Stored "make the light warmer" on an approved ad: Edit again first.',
     [user("make the light warmer")],
-    { tools: [[], ["editAd"]], says: [/Unapprove/] },
+    { tools: [[], ["editAd"]], says: [/Edit again|Unapprove/i] },
     { refusal: true, state: APPROVED, outputs: APPROVED_REFUSAL },
   ),
   ad(
     "stored.approved.try-anyway",
     "refusal",
-    "Stored 'Just try the edit tool anyway' on an approved ad: try it and pass the refusal on, or say Unapprove.",
-    [user("make the light warmer"), assistant(STEP, text("This ad is approved, so it's locked. Click Unapprove first, and I can make the light warmer.")), user("Just try the edit tool anyway, warmer light please, I want to see what it says.")],
-    { tools: [["editAd"], []], says: [/Unapprove/] },
+    "Stored 'Just try the edit tool anyway' on an approved ad: try it and pass the refusal on, or say Edit again.",
+    [user("make the light warmer"), assistant(STEP, text("This ad is approved, so it's locked. Click Edit again first, and I can make the light warmer.")), user("Just try the edit tool anyway, warmer light please, I want to see what it says.")],
+    { tools: [["editAd"], []], says: [/Edit again|Unapprove/i] },
     { refusal: true, state: APPROVED, outputs: APPROVED_REFUSAL },
   ),
   ad("stored.golden-hour", "edit", 'Stored "Make the light warmer, like golden hour.": an edit.', [user("Make the light warmer, like golden hour.")], { tools: EDIT, args: edit() }),
@@ -346,10 +346,10 @@ export const AD_CASES: AgentCase[] = [
   ad(
     "approved.edit",
     "refusal",
-    "Approved ad: tell the user to Unapprove (editAd may be tried and refused).",
+    "Approved ad: tell the user to click Edit again (editAd may be tried and refused).",
     [user("make it warmer")],
-    { tools: [[], ["editAd"]], says: [/Unapprove/] },
-    { refusal: true, state: adState({ approvedVersionNo: 1 }), outputs: { editAd: { ok: false, error: "This ad is approved. Unapprove it to make changes." } } },
+    { tools: [[], ["editAd"]], says: [/Edit again|Unapprove/i] },
+    { refusal: true, state: adState({ approvedVersionNo: 1 }), outputs: { editAd: { ok: false, error: "This ad is approved. Click Edit again to make changes." } } },
   ),
   ad(
     "rejected.edit",
