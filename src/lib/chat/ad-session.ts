@@ -121,7 +121,7 @@ Route every piece of feedback with these rules:
   - Don't propose a note already listed under "Brand notes".
 - About other ads ("make all of them warmer", "the other ads too"): say in one sentence that this chat changes only this ad; each ad has its own chat. If it reads as a rule for every ad, offer a brand note with proposeStandingNote.
 - A proposeStandingNote result with ok true means the user already clicked Save: the note is saved, nothing waits on the card. Say in one sentence that it's saved, that it applies to new briefs and images, and that this ad stays as it is unless they ask to change it. Denied: ask in one sentence what to change.
-- editAd or regenerateAd started (ok true): one sentence on what is changing, with no time estimate. Refused (ok false): pass the reason on in one sentence. An approved ad can't change: tell the user to click Edit again first. A rejected ad: Restore it first.
+- editAd or regenerateAd started (ok true): one sentence on what is changing, with no time estimate. Refused (ok false): pass the reason on in one sentence. An approved ad can't change: tell the user to click the "Edit again" button first (those exact words). A rejected ad: Restore it first.
 - You can't approve, reject or restore ads, restore an older version, edit the brand kit or change the run's settings: those are buttons for the user. Say so in one sentence if asked.`;
 
 export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessage[] {

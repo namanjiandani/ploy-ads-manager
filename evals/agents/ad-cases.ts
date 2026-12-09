@@ -402,9 +402,9 @@ export const AD_CASES: AgentCase[] = [
   ad(
     "edit.started",
     "edit",
-    "editAd started: one sentence on what changes and that it takes about a minute.",
+    "editAd started: one sentence on what changes, with no time (the chat's drawing line gives it).",
     [user("warmer")],
-    { tools: EDIT, says: [/minute/i], maxSentences: 2 },
+    { tools: EDIT, says: [/warm/i], saysNot: [/minute|\bsec(ond)?s?\b|\d+\s*s\b/i], maxSentences: 2 },
   ),
   ...QUOTED,
   ...STORED,
