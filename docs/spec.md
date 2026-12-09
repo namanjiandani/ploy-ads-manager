@@ -1252,8 +1252,11 @@ another proposed brief of the run already has.
   - the run's **placement** layout (§6.3), in pixel terms of the model's own
     output size. S2 found placement misses partly came from vague wording.
     - `website`: a three-band editorial layout inside a clean 6% margin:
-      headline at 8-28% of the height, the hero product at 26-74%, then the
-      optional price line and a high-contrast rounded-pill CTA at 74-92%.
+      headline at 8-28% of the height, the hero product at 26-70%, then the
+      optional price line and a high-contrast rounded-pill CTA at 70-84%,
+      with the button's bottom edge above 86%. Sunburst lands 2-3 points
+      below the stated limit, so buttons end at about 87-92%, clear of the
+      94% band limit by more than OCR box jitter (`image_generate@3`, #232).
     - `instagram`: S2's zones (headline 15-35%, button 45-63%, the price just
       above the button) inside the Stories/Reels band and left of the rail.
 - Call settings come from `IMAGE_MODELS` in §6.2. Each image call has a 120 s
@@ -1263,7 +1266,8 @@ another proposed brief of the run already has.
 **Edit**
 - The current version's image plus the instruction: "Change only X. Keep the
   exact product, layout, lighting and every text the instruction doesn't
-  change", plus the placement's band (`image_edit@2`, #231).
+  change", plus the placement's band; on a website ad the button's bottom
+  edge stays above 86% (`image_edit@3`, #231, #232).
 - A headline or CTA change is the instruction "Change only the headline to
   '<new>'" [D1.1].
 
