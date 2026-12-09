@@ -1017,19 +1017,28 @@ the card's status:
 4. **Check the text** (`ocr.ts`): the card says "Checking the text". A 720 px
    JPEG copy goes to the OCR model (Claude Sonnet 5.5, with the text
    fallback), which lists every text block it sees with a box, as
-   structured output. Code then compares: headline and button must match
-   exactly (curly and straight apostrophes count as equal), and every box
-   must sit inside the placement's band (`src/lib/placement.ts`): for a
+   structured output. Code then compares (`ocr-compare.ts`): headline and
+   button must match exactly (curly and straight apostrophes count as
+   equal); when the brief shows the price, so must the price line, as code
+   formatted it ("$27.99 (was $39.99)"); no other text may appear (text
+   printed on the product is read apart and doesn't count, and neither does
+   a piece of an expected line, like a headline the reader split in two);
+   and every box must sit inside the placement's band (`src/lib/placement.ts`): for a
    website ad a 6% margin on every side; for an Instagram ad Meta's band (top
    14%, bottom 35%, 6% each side, and below 60% of the height nothing past
    79% of the width, where the Reels side buttons sit); one point of
    tolerance either way. On a miss, the job draws once more with the problem
-   named in the prompt ("the headline read … instead of …", "some text was
-   above the top margin") and keeps whichever of the two scores better:
-   exact text first, then placement. If both miss, the ad is still shown,
-   with a warning: "Some text may sit too close to the edge." for a website
-   ad, or one naming Instagram's chrome for an Instagram ad, such as "The
-   headline may sit under Instagram's top bar."
+   named in the prompt ("the headline read … instead of …", "the price line
+   read … instead of …", "some text was above the top margin", "extra text
+   … appeared") and keeps whichever of the two scores better, in this
+   order: the headline, then the price, then the button, then placement,
+   then no extra text. If both miss, the ad is still shown, with a warning
+   for the first miss in that order: "The price may not read exactly as
+   written.", "Some text may sit too close to the edge." for a website ad
+   (or one naming Instagram's chrome for an Instagram ad, such as "The
+   headline may sit under Instagram's top bar."), or "The image may show
+   text that isn't in the brief." Generate, regenerate and edit all run the
+   same check.
    If the OCR models fail, the ad is shown with "Text not checked".
 5. **Finalize**: an `ad_versions` row (model, exact prompt, brief snapshot,
    OCR result, cost from the Gateway, time taken), then the ad points at it

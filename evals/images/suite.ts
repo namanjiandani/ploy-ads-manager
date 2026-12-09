@@ -13,7 +13,7 @@ import sharp from "sharp";
 import { PROMPT_VERSIONS } from "@/lib/ai/prompt-versions";
 import { IMAGE_MODELS } from "@/lib/config";
 import { callImageModel, fetchReference, type ImageModelId } from "@/lib/jobs/image";
-import { checkText, ocrScore, passed, sameText, type OcrResult } from "@/lib/jobs/ocr";
+import { checkText, ocrScore, passed, type OcrResult } from "@/lib/jobs/ocr";
 import { editPrompt, imagePrompt, retryNote } from "@/lib/jobs/prompt";
 import type { AdPlacement } from "@/lib/placement";
 import { CASES, kitFor, type EditCase, type GenerateCase, type ImageCase } from "./cases";
@@ -33,6 +33,8 @@ export type OcrRead = {
   cta: { text: string | null; exact: boolean };
   /** Null when the case shows no price. */
   price: { text: string | null; exact: boolean } | null;
+  /** Blocks that are not the headline, CTA or price (#83). Missing in runs from before #83. */
+  extra?: string[];
   band: boolean;
   outOfBand: string[];
   problems: string[];
@@ -123,15 +125,15 @@ export function referencePath(caseId: string) {
 }
 
 function readOcr(r: OcrResult, priceText: string | null, ms: number): OcrRead {
-  const hit = priceText ? r.texts.find((t) => sameText(t.text, priceText)) : undefined;
-  const shown = hit ?? r.texts.find((t) => t.role === "price");
   return {
     model: r.model,
     ms,
     cost: r.cost_usd,
     headline: { text: r.headline.text, exact: r.headline.exact },
     cta: { text: r.cta.text, exact: r.cta.exact },
-    price: priceText ? { text: shown?.text ?? null, exact: !!hit } : null,
+    // The app's own price check (#83); before it, the eval matched the price here.
+    price: priceText && r.price ? { text: r.price.text, exact: r.price.exact } : null,
+    extra: r.extra_text ?? [],
     band: r.in_safe_band,
     outOfBand: r.out_of_band,
     problems: r.problems,
@@ -139,9 +141,9 @@ function readOcr(r: OcrResult, priceText: string | null, ms: number): OcrRead {
   };
 }
 
-/** All of the eval's checks: exact headline, CTA, price (when shown), inside the placement's band. */
+/** All of the checks, as the app's `passed` (#83): exact headline, CTA, price (when shown), inside the placement's band, no extra text. */
 export function allPass(o: OcrRead | undefined): boolean {
-  return !!o && !o.error && o.headline.exact && o.cta.exact && (o.price?.exact ?? true) && o.band;
+  return !!o && !o.error && o.headline.exact && o.cta.exact && (o.price?.exact ?? true) && o.band && !o.extra?.length;
 }
 
 /** One OCR check with the app's OCR model (and its fallback), as the job runs it. */
@@ -153,7 +155,7 @@ export async function ocrImage(
   opts: { model?: string; fallback?: boolean } = {},
 ): Promise<{ read: OcrRead; result: OcrResult | null }> {
   const t = Date.now();
-  const r = await checkText(png, expected, undefined, placement, opts);
+  const r = await checkText(png, { ...expected, price: priceText }, undefined, placement, opts);
   const ms = Date.now() - t;
   if (!r.ok) {
     const empty = { text: null, exact: false };
