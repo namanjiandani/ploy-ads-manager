@@ -397,8 +397,10 @@ toggles the placement-aware safe-band overlay and the OCR boxes.
 would take the image total past $5 (the owner's cap for #231) and is recorded
 as failed. Raw PNGs stay in `evals/.cache/images/<run>/` (gitignored).
 
-**OCR bake-off** (`images-ocr`): every image of the given runs (first
-attempts and retries) read by Sonnet 5.5, Haiku 5.5 and GPT-6 Luna with the
-app's prompt and compare code, no fallback. Agreement is per image against
-Sonnet in the same run: the exact/not-exact verdicts on headline, CTA and
-price, and the in/out-of-band verdict.
+**OCR bake-off** (`images-ocr [--tag name]`): every image of the given runs
+(first attempts and retries) read by Sonnet 5.5, Sonnet 5.5 again (the noise
+floor), Haiku 5.5 and GPT-6 Luna with the app's prompt and compare code, no
+fallback. Agreement is per image against Sonnet's first read in the same run,
+reported per check: headline/CTA exact, price exact, extra text found or not,
+in/out of band, all of them, and the overall pass/fail verdict (`passed`,
+what triggers the app's retry).

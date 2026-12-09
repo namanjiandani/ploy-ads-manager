@@ -191,6 +191,13 @@ slower. Every band disagreement was a website button at 94–97%, the issue
 so a cheaper OCR model may be worth a re-test. It is a 12× saving on a 0.7
 cent call.
 
+**Re-test (#245, 2026-12-09).** On 30 current images (image_generate@3 /
+image_edit@4, 15 with a price) Haiku agreed with Sonnet on text 30/30, price
+15/15, extra text 30/30, band and pass/fail 29/30, at p50 4.0 s and
+$0.0006 per check. The one miss was a malformed Sonnet read that Sonnet's own
+re-read also disagreed with. Rule 3 passes; switching is pending with the
+owner (`evals/out/2026-12-09-images-ocr-c274b72-haiku-retest.md`).
+
 ## 5. Chat agents: Claude Haiku 5.5, fallback GPT-6 Luna
 
 **The job.** The run session (writes briefs, starts generation) and the ad

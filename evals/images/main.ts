@@ -3,7 +3,7 @@
 //   pnpm eval images [--model <image model>] [--only <case prefix|generate|edit|website|instagram>]
 //                    [--edit-source <run.jsonl>] [--tag <name>] [--concurrency 6] [--no-write]
 //   pnpm eval images-sheet "<label>=<run.jsonl>"... [--out <name>] [--title <title>]
-//   pnpm eval images-ocr "<label>=<run.jsonl>"...
+//   pnpm eval images-ocr "<label>=<run.jsonl>"... [--tag <name>] [--concurrency 6]
 //
 // `images` writes evals/out/<date>-images-<sha>-<model>[-tag].jsonl, .md and
 // .html (the contact sheet) and appends a row to evals/out/summary.md.
@@ -85,7 +85,7 @@ export async function imagesOcrMain() {
     process.exit(1);
   }
   const date = new Date().toISOString().slice(0, 10);
-  const runId = `${date}-images-ocr-${gitSha(WATCH)}`;
+  const runId = `${date}-images-ocr-${gitSha(WATCH)}${arg("tag") ? `-${arg("tag")}` : ""}`;
   const started = Date.now();
   const { items, rows } = await runOcrBakeoff(runs, { concurrency: Number(arg("concurrency") ?? 6), log: (l) => console.log(l), runId });
   const seconds = Math.round((Date.now() - started) / 1000);
