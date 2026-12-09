@@ -815,7 +815,8 @@ about 500 px at `md`, full screen on a phone.
 - **Keys**: A, X, U and ← / → move through the grid it was opened from (the
   grid passes its order when it opens the drawer); from a pasted link, every
   ad of the brand, newest first. After Approve or Reject the drawer moves to
-  the next ad in that order still to review.
+  the next ready ad in that order still to review, wrapping around past the
+  end (running and failed ads are skipped); when none is left it closes.
 - **Open product** shows only when opened from the Ads tab.
 - **Agent · this ad** is always there (there is no separate feedback box or
   "Iterate in chat"): the ad's saved chat
