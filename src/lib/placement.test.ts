@@ -1,7 +1,7 @@
 // Unit tests for the placement bands (#231). Run with `pnpm test`.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { bandWarning, checkBand, SAFE_BANDS, toPlacement, type BandBox } from "./placement.ts";
+import { bandWarning, checkBand, impossibleBox, SAFE_BANDS, toPlacement, type BandBox } from "./placement.ts";
 
 const box = (role: string, x0: number, y0: number, x1: number, y1: number): BandBox => ({
   text: role,
@@ -56,5 +56,24 @@ describe("bands", () => {
     assert.equal(toPlacement(null), "website");
     assert.equal(toPlacement("instagram"), "instagram");
     assert.equal(toPlacement("tiktok"), "website");
+  });
+});
+
+describe("checkBand: impossible boxes (#245)", () => {
+  it("skips a box with an edge off the image instead of calling a miss", () => {
+    const bad = box("button", 30, 81, 770, 90);
+    assert.equal(impossibleBox(bad), true);
+    assert.deepEqual(checkBand([bad], "website").out, []);
+  });
+  it("skips edges in the wrong order", () => {
+    assert.equal(impossibleBox(box("headline", 80, 10, 20, 20)), true);
+    assert.equal(impossibleBox(box("headline", 10, 30, 90, 20)), true);
+  });
+  it("still checks the other boxes", () => {
+    assert.deepEqual(checkBand([box("button", 30, 81, 770, 90), box("headline", 10, 2, 90, 20)], "website").out, ["top"]);
+  });
+  it("keeps real misses at the image edge", () => {
+    assert.equal(impossibleBox(box("button", 30, 85, 100, 100)), false);
+    assert.deepEqual(checkBand([box("button", 30, 85, 100, 100)], "website").out.sort(), ["bottom", "side"]);
   });
 });

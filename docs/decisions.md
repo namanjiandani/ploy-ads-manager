@@ -1698,3 +1698,10 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Separate finding:** a box coordinate above 100% is a malformed read, but `checkBand` treats it as a real side miss, which would cost a needless retry in the app. Clamping or rejecting coordinates outside 0-100 is its own change.
 - **Eval change:** `pnpm eval images-ocr` now runs four readers (Sonnet, a second Sonnet read, Haiku, Luna) and reports text, price, extra text, band, all-checks and pass/fail verdict agreement separately; `--tag` names the run.
 - **Spend:** $0.98 for 16 new images (with their in-run OCR) + $0.43 for the bake-off = $1.41.
+
+## 2026-12-09: The text check (OCR) moves to Claude Haiku 5.5; impossible boxes skip the band check (#245)
+- **Decision:** (owner: "switch to haiku") `MODELS.ocr` is `anthropic/claude-haiku-5.5`. The fallback stays `textFallback` (GPT-6 Luna). This settles the pending entry above. The OCR prompt and schema are unchanged (`ocr@1`).
+- **Why:** on 30 current images Haiku agreed with Sonnet exactly as often as Sonnet agreed with itself (text 30/30, price 15/15, extra text 30/30, verdict 29/30, the one miss being Sonnet's bad read), at about a twelfth of the cost ($0.0006 against $0.0069 a check). The extra second per check sits beside about 28 s of image generation.
+- **Impossible boxes:** `checkBand` skips a box with an edge outside -1..101% or edges in the wrong order (`impossibleBox` in `src/lib/placement.ts`, unit-tested). Text checks still run on it. Sonnet's `xRightPct: 770` would otherwise have redrawn a good image.
+- **Watch:** the retry and warning rate in #82 after this ships, since the re-test had almost no failing images. If misses start slipping through, switching back is one line.
+- **Alternatives rejected:** keeping Sonnet (12× the cost for no measured difference); clamping impossible edges to 0-100 (770 clamped to 100 still reads as a side miss); Sonnet as the OCR fallback (same provider as Haiku, so it doesn't cover an outage).

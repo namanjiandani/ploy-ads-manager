@@ -15,13 +15,14 @@ what we decided not to do. Current as of 2026-12-09 (main `ff5cf1c`).
 | Brand research (once per brand) | Claude Fable 5.2 | GPT-6.2 Astra | about $0.23 | 41 s | Research eval, 4 models × 6 stores × 3 runs |
 | Brief writing and rewrites | Claude Sonnet 5.5 | GPT-6.2 Astra | about $0.015 | 5.6 s | Owner's 15 blind pairs + code checks, 5 models |
 | Ad image (generate, edit) | GPT Image 2.6 Sunburst | Gemini Nano Banana 2.1 (new images only) | $0.053 | 28 s | S2 spike (6 models) + image eval with pre-set rules |
-| Text check (OCR + margins) | Claude Sonnet 5.5 | GPT-6 Luna | $0.007 | 3.1 s | OCR bake-off against Sonnet, pre-set rule |
+| Text check (OCR + margins) | Claude Haiku 5.5 | GPT-6 Luna | $0.0006 | 4.0 s | Two OCR bake-offs against Sonnet, pre-set rule |
 | Chat agents (run and ad sessions) | Claude Haiku 5.5 | GPT-6 Luna (Gateway fallback) | about $0.0002 a turn | 1.5 s | Agent eval, 4 models × 342 turns |
 | Fast drafts | Flux 3.1 (configured, unused) | none | $0.021 | 5 s | S2: kept out of every flow |
 
 ## Why one model per job
 
-Making one ad touches five AI jobs. From a pasted store URL to the first
+Making one ad touches five AI jobs, run by four models (Haiku does two).
+From a pasted store URL to the first
 three ads for one product:
 
 | Step | Job | Model | Runs | Roughly costs |
@@ -29,10 +30,10 @@ three ads for one product:
 | 1 | Read the store, write the brand kit | Fable 5.2 | once per brand | $0.23 |
 | 2 | Write 3 ad briefs for a product | Sonnet 5.5 | per product, per rewrite | $0.015 |
 | 3 | Draw each ad (product, headline, price, button) | Sunburst | per ad, per edit | $0.053 each |
-| 4 | Read each image back: exact text, inside the margins | Sonnet 5.5 | after every image | $0.007 each |
+| 4 | Read each image back: exact text, inside the margins | Haiku 5.5 | after every image | $0.0006 each |
 | 5 | Chat ("make it warmer", "rewrite the headline") | Haiku 5.5 | every message | $0.0002 a turn |
 
-About $0.43 for those three ads (eval averages; retries add a little), half
+About $0.41 for those three ads (eval averages; retries add a little), half
 of it research, which is paid once per brand.
 
 The jobs want opposite things:
@@ -58,8 +59,8 @@ one-shot text, Gateway model fallback for the streamed chat, a single
 Nano Banana attempt for new images). An ad is always edited by the model that
 drew it.
 
-**The cost of the design:** five models and five providers' quirks to keep
-track of (Sonnet can't be forced to call a tool; OpenAI caches automatically
+**The cost of the design:** four primary models, three fallbacks and three
+providers' quirks to keep track of (Sonnet can't be forced to call a tool; OpenAI caches automatically
 and Anthropic doesn't). That is why each role has its own eval: a quirk shows
 up as a failed check before it reaches a user.
 
@@ -209,7 +210,7 @@ above 86%" put them at 86.7–91.5%. Pass stays 8/8, first pass 8/8. The text
 check now also reads the price exactly and flags extra text (#83): price
 exact 4/4, retries 0/8.
 
-## 4. Text check (OCR): Claude Sonnet 5.5, fallback GPT-6 Luna
+## 4. Text check (OCR): Claude Haiku 5.5, fallback GPT-6 Luna
 
 **The job.** Read every generated image back: is the headline, CTA and price
 exactly right, is there extra text, and is everything inside the margins?
@@ -228,7 +229,7 @@ cheaper):
 | Haiku 5.5 | 20/20 | 16/20 | 4.0 s | $0.0006 |
 | GPT-6 Luna | 19/19 (1 Gateway 500) | 13/19 | 5.1 s | $0.0005 |
 
-**Decision.** Sonnet stays (rule 3, confirmed by the owner). Both cheaper
+**First decision (2026-12-08).** Sonnet stays (rule 3). Both cheaper
 models read text perfectly but disagreed on the margins, and both were
 slower. Every band disagreement was a website button at 94–97%, the issue
 #232 then fixed. After the fix Haiku and Luna agreed 6/6 on website images,
@@ -239,8 +240,15 @@ cent call.
 image_edit@4, 15 with a price) Haiku agreed with Sonnet on text 30/30, price
 15/15, extra text 30/30, band and pass/fail 29/30, at p50 4.0 s and
 $0.0006 per check. The one miss was a malformed Sonnet read that Sonnet's own
-re-read also disagreed with. Rule 3 passes; switching is pending with the
-owner (`evals/out/2026-12-09-images-ocr-c274b72-haiku-retest.md`).
+re-read also disagreed with: Haiku matched Sonnet exactly as often as Sonnet
+matched itself (`evals/out/2026-12-09-images-ocr-c274b72-haiku-retest.md`).
+
+**Decision (2026-12-09).** Rule 3 passes, and the owner switched the text
+check to Haiku. Luna stays the fallback (another provider; it agreed as
+Haiku did). That Sonnet misread (a button at 770% of the width) also showed
+the band check counting impossible boxes as misses; such boxes are now
+skipped, so they no longer redraw a good image. Caveat: the re-test had
+almost no failing images, so watch the retry and warning rate in #82.
 
 ## 5. Chat agents: Claude Haiku 5.5, fallback GPT-6 Luna
 
@@ -292,10 +300,10 @@ so hiding is now limited to what the turn has ruled out.
 ## Caveats and what to watch
 
 - **Small samples.** Images ran 8 cases once; 100% there means "no misses
-  seen", not a rate. Research ran 6 stores × 3; OCR 20 images once.
+  seen", not a rate. Research ran 6 stores × 3; OCR 20 then 30 images once.
 - **No trusted judge for copy.** Brief taste rests on 15 labels by one
   person. Track 5 (creative strategy) is where that gets more data.
 - **The retry rate in production** may rise with the price check (#83);
   watch it in the telemetry report (#82).
-- **Re-test candidates:** Haiku for OCR now that #232 removed the margin
-  jitter; Sonnet as a cheaper research model if Fable's cost ever matters.
+- **Re-test candidates:** Sonnet as a cheaper research model if Fable's
+  cost ever matters. (Haiku for OCR was re-tested and switched, #245.)

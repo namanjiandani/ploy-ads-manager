@@ -38,6 +38,17 @@ export type BandBox = { text: string; role: string; xLeftPct: number; xRightPct:
 export type BandEdge = "top" | "bottom" | "side" | "rail";
 
 /**
+ * A box the OCR model can't have meant: an edge outside 0-100% (with a little
+ * slack for rounding) or edges in the wrong order. Seen in the #245 re-test:
+ * Sonnet gave a button `xRightPct: 770`. The band check skips such boxes
+ * instead of calling them a miss, which would redraw a good image.
+ */
+export function impossibleBox(t: BandBox): boolean {
+  const ok = (v: number) => Number.isFinite(v) && v >= -1 && v <= 101;
+  return ![t.xLeftPct, t.xRightPct, t.yTopPct, t.yBottomPct].every(ok) || t.xLeftPct > t.xRightPct || t.yTopPct > t.yBottomPct;
+}
+
+/**
  * Which edges of the placement's band each text block crosses, with a
  * concrete sentence per miss for the retry prompt (spec §4.4).
  */
@@ -55,6 +66,7 @@ export function checkBand(texts: BandBox[], placement: AdPlacement): { out: Band
     t.role === "button" ? "the button" : t.role === "headline" ? "the headline" : t.role === "price" ? "the price line" : `the text "${t.text}"`;
   const p = (x: number) => Math.round(x * 100);
   for (const t of texts) {
+    if (impossibleBox(t)) continue;
     if (t.yTopPct < top) {
       out.add("top");
       problems.push(`${name(t)} started at ${Math.round(t.yTopPct)}% of the height; it must start below ${p(band.top)}%`);
