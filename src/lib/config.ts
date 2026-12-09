@@ -11,8 +11,8 @@ export const MODELS = {
   research:      'anthropic/claude-fable-5.2',
   briefs:        'anthropic/claude-sonnet-5.5',
   chat:          'anthropic/claude-haiku-5.5',
-  // Haiku since #245: matched Sonnet on 30/30 text, 29/30 verdicts (as Sonnet matched itself), 12x cheaper (decisions.md, 2026-12-09):
-  ocr:           'anthropic/claude-haiku-5.5',
+  // Sonnet again since #249: Haiku (used after #245) read a typo'd headline as the right word on the OCR negative set (decisions.md, 2026-12-09):
+  ocr:           'anthropic/claude-sonnet-5.5',
   textFallback:  'openai/gpt-6-luna',
   // Research's own fallback: another provider, and the best non-Anthropic kit in the bake-off (decisions.md, 2026-12-08):
   researchFallback: 'openai/gpt-6.2-astra',

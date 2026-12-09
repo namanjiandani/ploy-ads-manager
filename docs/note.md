@@ -26,7 +26,7 @@ So the model draws the text. After every image we read the text back with a visi
 Models:
 - **New ads**: GPT Image 2.6 Sunburst. It always got the text and the product right.
 - **Edits**: the same model that made the ad. Sunburst's own edits changed only what was asked. We then tested Nano Banana editing Sunburst's ads: it got the text right, but on one of two edits it first moved the button out of the margin and needed the retry, so edits still don't switch models.
-- **Text check**: Claude Sonnet 5.5. Cheaper readers (Haiku, Luna) read the words the same way, but judged too often differently whether text sat inside the margin.
+- **Text check**: Claude Sonnet 5.5. Cheaper readers (Haiku, Luna) agreed with it on good ads, and Haiku briefly replaced it at a twelfth of the cost. Then we tested 26 ads with deliberate mistakes: Sonnet caught all 26, while Haiku and Luna each "read" one misspelled headline as the right word ("momings" as "mornings"). A silently passed typo is the failure this check exists for, so Sonnet reads the text, at about 0.7 cents a check.
 - **No model picker.** The marketer judges ads, not models. A faster draft model (Flux, 5 seconds and 2 cents) is set up but not used, because it often put text where Instagram's buttons cover it.
 
 Each model is a config change. Taste gets re-tested once the real prompts exist.

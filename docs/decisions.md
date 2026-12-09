@@ -1716,3 +1716,9 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Spend:** $0.70 for 13 Sunburst renders; OCR $0.84 for the bake-off (4 readers × 56 images) and $0.07 for the repeat reads.
 - **Alternatives rejected:** testing only `compare()` with a changed expected brief (it never exercises the model, which is where auto-correct happens); letting Sonnet's read stand in for ground truth (the set's labels are known by construction or checked by eye).
 
+## 2026-12-09: The text check (OCR) goes back to Claude Sonnet 5.5 (#249)
+- **Decision:** `MODELS.ocr` is `anthropic/claude-sonnet-5.5` again, applying the rule in the entry above (Haiku 5.5 auto-corrected a headline typo on the negative set, 6/6 reads). This reverses the 2026-12-09 #245 switch. The fallback stays `textFallback` (GPT-6 Luna); the prompt stays `ocr@1`.
+- **Cost:** about $0.0070 a check instead of $0.0006, so +$0.0064 per image read, beside a $0.053 image. p50 is about 1 s faster (3.1 s against 4.2 s).
+- **Alternatives rejected:** keeping Haiku and adding an `ocr@2` prompt line about rn/m confusions (no prompt change was triggered: Sonnet caught every defect type, and a prompt patch for one glyph pair wouldn't cover the next one); reading with both and failing on any disagreement (doubles calls to buy back a 12x saving on a sub-cent call).
+- **Left open:** Luna, the fallback, auto-corrected a different headline typo. It reads only when Sonnet fails.
+
