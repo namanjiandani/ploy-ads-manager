@@ -1,11 +1,10 @@
 // Limits from docs/spec.md §6.4. Kept apart from config.ts because the UI
-// shows some of them (headline length, runs at once), and config.ts
+// shows some of them (headline length, variations), and config.ts
 // is server-only. Import from "@/lib/config" on the server, from here in
 // Client Components.
 export const LIMITS = {
   briefsPerProduct: { default: 3, min: 1, max: 6 },        // [D1.7]
   suggestedProducts: 3,  // research's picks [D2.1]
-  runsAtOnce: 10,        // multi-select Create ads [R10 D4]
   confirmAdsAbove: 12,   // Generate asks first above this many ads [R9 D4]
   smallPhotoPx: 800,     // product photos narrower than this get a warning [R9 D3]
   headlineMaxChars: 40, ctaMaxChars: 20, ctaMaxWords: 4, sceneMaxChars: 700, // [S3]
