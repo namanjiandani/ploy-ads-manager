@@ -303,7 +303,10 @@ checklist follows over Supabase Realtime.
    `generateTextWithFallback` (`src/lib/ai/text.ts`): on a 429, a 5xx, a
    timeout or a malformed answer it runs once more on `MODELS.researchFallback`
    (GPT-6.2 Astra; other text calls fall back to `MODELS.textFallback`),
-   and the kit records which model answered. The prompt fences the site's
+   and the kit records which model answered. It has no prompt-cache marker
+   (#234): its fixed part (instructions + schema, about 2.4k tokens) would
+   only be reused by another brand's research within 5 minutes, which a
+   single user rarely does, so the 25 % write surcharge wouldn't pay back. The prompt fences the site's
    text and the product list as untrusted data (`<sources>`, `<products>`)
    and tells the model to ignore instructions inside them, and to keep site
    furniture (menus, buttons, cart and checkout text, shipping thresholds,
@@ -541,37 +544,42 @@ while ads draw, and an "N drafts" chip for runs waiting in `review`) and
   `syncCatalogIfStale`: a catalog over 24 h old is re-read from Shopify's
   `products.json` (no Firecrawl, no model) and the list reloads. The header
   says "Checking the catalog…" meanwhile, then "Checked 3 hours ago".
-- **Status lines** come from the live ads and runs (`productActivity` in
-  `src/lib/products/catalog-types.ts`): a run in `briefing` reads "Writing
-  briefs…", one in `review` "Briefs waiting for you", ads being drawn "3
-  drawing…", otherwise "2 approved · 1 to review". Rejected ads don't count.
-  A product with none reads "No ads yet" and gets a **+ Create ad** footer.
-  They change live, since they read the workspace's Realtime copy.
-- **Order and paging.** Products with ads or runs come first, newest
-  activity first, then the rest by title. The grid shows 60 at a time with
-  **Show more**. Search (title, type, tags), the chips (Has ads · N, Needs
-  review · N, On sale, New, Bestsellers) and the Type menu filter in the
-  browser, over the whole catalog. A chip that would match every product or
-  none hides; the Type menu shows with 2+ types. One badge per card:
-  Bestseller, else New, else On sale.
-- **Unusable products.** Sold out or no photo: the card is muted, says why,
-  and can't be selected or start a run (R9 D3).
+- **Status pills** come from the live ads and runs (`productActivity` in
+  `src/lib/products/catalog-types.ts`), bottom left of each packshot: a green
+  ✓ with the approved count, a yellow eye with the to-review count (a button:
+  it opens the product page on `?filter=to_review`), and what's in progress:
+  "Writing briefs" (a run in `briefing`), "Briefs waiting" (a run in
+  `review`) or "3 drawing". Rejected ads don't count. A product with none
+  says "No ads yet" after its price. They change live, since they read the
+  workspace's Realtime copy.
+- **The card.** The packshot sits on a grey well with `object-contain` and
+  `mix-blend-multiply`, so a photo with a white background shows the product
+  on grey instead of melting into the white card; it zooms 4% on hover.
+  Every usable card ends in a **Create ad →** footer; hover darkens it and
+  nudges the arrow 3 px. Both motions are off under reduced motion. One
+  badge top right (Bestseller, else New, else On sale), and **Suggested** top
+  left for research's picks.
+- **Order, filters and paging.** By default products with ads or runs come
+  first, newest activity first, then the rest by title; the **Sort** menu
+  also offers Needs review first, price either way and A–Z. The grid shows
+  60 at a time with **Show more**. Search (title, type, tags), the chips
+  (Needs review · N, Has ads · N, On sale, New, Bestsellers) and the Type menu
+  filter in the browser, over the whole catalog. A chip that would match
+  every product or none hides; the Type menu shows with 2+ types.
+- **Unusable products.** Sold out or no photo: hidden, unless **Show
+  unavailable (N)** is ticked; then the card is muted, says why and has no
+  Create ad (R9 D3). A product that already has ads or a run always shows.
 - **Suggested to start.** Research's picks with a reason and **Create ad**.
-  Open while the brand has no ads, then one collapsed line.
-- **Multi-select.** Each card has a checkbox, up to 10. The bar shows "N
-  selected", **Use saved artifact** (when the brand has any) and **Create ads
-  for N products**, which calls `startRunsForProducts` and then posts each
-  run's first message ("Write the briefs.") without waiting on the replies
-  (`sendFirstMessage`, `src/lib/chat/first-message.ts`). A toast says "N
-  drafts started" with **View in Ads**, where each run is a row under In
-  progress. The cards move to the top and change from "Writing briefs…" to
-  "Briefs waiting for you" as the sessions finish. With one product
-  selected the button reads Create ad and opens that product's composer.
+  Open while the brand has no ads, then one collapsed line; once the user
+  opens or folds it, their choice stays.
+- **One product per Create ad** (#235). There's no multi-select: every
+  Create ad opens that product's composer, so the goal, offer, variations
+  and placement are set before any brief is written.
 - **Product page.** Clicking a card opens `?product=<id>`. A card's Create
-  ad, Suggested to start and the 1-selected bar open the composer in the run
-  view, `?product=<id>&create=1&back=products` (back link "← Products"). The
-  tab stays mounted (hidden) under the product page and the run view, so
-  ← Products keeps the search, filters and selection.
+  ad and Suggested to start open the composer in the run view,
+  `?product=<id>&create=1&back=products` (back link "← Products"). The tab
+  stays mounted (hidden) under the product page and the run view, so
+  ← Products keeps the search, filters and sort.
 - **Pick a product** (`pick-product-sheet.tsx`, spec §1.4b): Create ad on
   the Ads tab opens a dialog with search, research's picks, products with
   ads (with their status), then the rest. Picking one opens the composer in
@@ -589,7 +597,6 @@ can wait for Generate at once.
    run's (More angles, Make another), else the saved artifact's, else the
    defaults. Editing or archiving an artifact later never changes the run. It
    inserts the run's chat and returns `{ runId, chatId }`.
-   `startRunsForProducts` does the same for up to 10 products at once.
 2. **First message.** The browser posts the user's words (else "Write the
    briefs.") to `POST /api/chat` with `{ chatId, message }`. The route loads
    the chat (RLS: only the visitor's) and its run, and builds the
@@ -638,8 +645,7 @@ can wait for Generate at once.
      anyway and then tell the user to "try again later".
 4. **No browser needed.** The route reads the model stream to the end and
    drains a copy of the UI stream in `after()`, so the reply is saved even if
-   nobody reads it. Multi-select relies on this: it fires N first messages
-   and doesn't wait.
+   nobody reads it.
 5. **Generate later.** If the user kept chatting, the waiting approval is no
    longer the newest message, and the AI SDK can't resume it.
    `generateRunFromEditor` does the same work as a server action, closes the
@@ -741,7 +747,7 @@ back keeps their state).
   - A run started in this tab streams its first turn into the panel. The
     send waits one tick: `useChat` stops its chat when unmounted, and React's
     dev double-mount would otherwise abort it.
-  - A run started elsewhere (multi-select) is written by the server alone;
+  - A run whose turn the browser stopped reading (the user left the page) is written by the server alone;
     when its status changes the panel reads the saved chat again.
   - **Generate.** If the session's newest message is the waiting
     `generateAds` approval, Generate answers it in the chat, which resumes
@@ -781,7 +787,7 @@ first, from the workspace's live copy (Realtime), so cards change as jobs run.
   and title (`loadRunRows`, read again when a run shows up that isn't known
   yet). At most 5 show, then **Show all (N)**. **Open** goes to
   `?view=ads&run=<id>` (back link "← Ads"). It shows on the empty Ads tab too,
-  so drafts from multi-select are reachable before any ad exists. Drafts are
+  so drafts are reachable before any ad exists. Drafts are
   runs, so they never count in the status pills.
 - **Select** turns clicks into selection. **Download (.zip)** takes the
   selection, else the approved ads shown; with no filter narrowing the list it
@@ -809,7 +815,8 @@ about 500 px at `md`, full screen on a phone.
 - **Keys**: A, X, U and ← / → move through the grid it was opened from (the
   grid passes its order when it opens the drawer); from a pasted link, every
   ad of the brand, newest first. After Approve or Reject the drawer moves to
-  the next ad in that order still to review.
+  the next ready ad in that order still to review, wrapping around past the
+  end (running and failed ads are skipped); when none is left it closes.
 - **Open product** shows only when opened from the Ads tab.
 - **Agent · this ad** is always there (there is no separate feedback box or
   "Iterate in chat"): the ad's saved chat
@@ -858,6 +865,18 @@ ideas count. For the run's product:
    `offer` only if the run has an offer, `social-proof` only if the kit has
    proof points, minus the run's excluded angles. The number is the run's
    ideas count (1–6, default 3), unless the call asks for a count.
+
+   **No prompt cache (#234).** The brief call has no Anthropic cache
+   marker, on purpose. Anthropic puts the answer's schema in front of the
+   system text, so the only reusable part is schema + instructions (about
+   1,950 tokens), and a call can reuse it only when its schema is
+   identical: the same allowed angles and the same count. Writing a set
+   starts every product at once, so on a cold cache they all miss. Each
+   rewrite gets its own angle list (and the next set excludes the angles
+   already used), so rewrites rarely match either. In a measured session
+   (3 products, then 4 rewrites) only the one repair hit, and caching cost
+   3 % more than no cache. It would only pay back if over about 21 % of
+   calls hit. The numbers are in decisions.md (2026-12-09).
 3. **Code checks** (`rules.ts`): different angles, allowed angles, the
    preferred angles present, headline ≤ 40 characters, CTA ≤ 20 characters
    and 4 words, scene ≤ 700, no avoid term (whole word, any case), the copy lint (prices, discounts,
