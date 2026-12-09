@@ -23,3 +23,4 @@ truth; if the two disagree, fix the doc and republish the explainer.
 | [ui-craft.md](ui-craft.md) (R6, #57) | [UI Craft Research](https://claude.ai/artifact/93Jmm1qSnn4H5twGYq9JGF), mocks: [UI Craft Before/After](https://claude.ai/artifact/Wy4e4DnW7e3TkyuS2fK83r) |
 | [brand-product-ad.md](brand-product-ad.md) (R10) | Mocks: [Brand → Product → Ad mocks](https://claude.ai/artifact/1cxabkagTfSJ4Y9wYf7GCf) |
 | [../ai-audit.md](../ai-audit.md) (R10 audit) | [Ploy AI System Map](https://claude.ai/artifact/12kv7F1tAvpSxCBBjBfvv3) |
+| [model-selection.md](model-selection.md) (AI polish, Tracks 1-4) | [Ploy Model Selection](https://claude.ai/artifact/Mi7MyF86KHHuTpRPiRQwCm) |
