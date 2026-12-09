@@ -13,8 +13,12 @@ One row per `pnpm eval images` run (newest last), 1 run per case. `Pass` is ever
 | 2026-12-09 | `20e0fee+dirty` | `openai/gpt-image-2.6-sunburst` | image_generate@3 · image_edit@3 · `43fb8c305c` | 8 cases | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (4/4) | 100% (8/8) | 100% (4/4) | 100% (2/2) | 100% (2/2) | 25.5 / 28.1 s | $0.053 | $0.43 + $0.06 |
 | 2026-12-09 | `20e0fee+dirty` | `openai/gpt-image-2.6-sunburst` | image_generate@3 · image_edit@3 · `fa49c3590e` | website: 6 cases | 100% (6/6) | 100% (6/6) | 100% (6/6) | 100% (6/6) | 100% (3/3) | 100% (6/6) | 100% (4/4) | n/a | 100% (2/2) | 24.3 / 30.7 s | $0.054 | $0.32 + $0.04 |
 | 2026-12-09 | `76d645f` | `openai/gpt-image-2.6-sunburst` | image_generate@3 · image_edit@4 · `fa49c3590e` | 8 cases | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (4/4) | 100% (8/8) | 100% (4/4) | 100% (2/2) | 100% (2/2) | 28.2 / 32.3 s | $0.053 | $0.43 + $0.06 |
+| 2026-12-09 | `c274b72` | `openai/gpt-image-2.6-sunburst` | image_generate@3 · image_edit@4 · `fa49c3590e` | 8 cases | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (4/4) | 100% (8/8) | 100% (4/4) | 100% (2/2) | 100% (2/2) | 26.1 / 31.3 s | $0.053 | $0.43 + $0.06 |
+| 2026-12-09 | `c274b72` | `openai/gpt-image-2.6-sunburst` | image_generate@3 · image_edit@4 · `fa49c3590e` | 8 cases | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (8/8) | 100% (4/4) | 100% (8/8) | 100% (4/4) | 100% (2/2) | 100% (2/2) | 26.0 / 28.8 s | $0.053 | $0.43 + $0.06 |
 
 **#232 (`20e0fee+dirty` = the uncommitted prompt change).** `43fb8c305c` is a first try (lower zone 72-88%, button ends above 90%; `...-sunburst-v3-try1.*`): buttons still ended at 87.5-93.2%. `fa49c3590e` is the shipped image_generate@3 (70-84%, ends above 86%; `...-sunburst-website-v3.*`): buttons end at 86.7-91.5%. Instagram prompts are the same in both.
+
+**OCR re-test (#245).** The two `c274b72` rows (`...-sunburst-ocr-retest-r1/r2.*`) are the image set for the Haiku 5.5 OCR re-test, with `76d645f` and the `fa49c3590e` website run: 30 images. `pnpm eval images-ocr ... --tag haiku-retest` (`2026-12-09-images-ocr-c274b72-haiku-retest.md`), agreement with Sonnet 5.5's read: Haiku text 30/30, price 15/15, extra text 30/30, band 29/30, pass/fail verdict 29/30, p50 4.0 s, $0.0006 per check. Sonnet re-reading itself: band and verdict 29/30 too. The one disagreement is the same image for every reader: Sonnet's first read gave the button `xRightPct: 770`. Rule 3 passes; the switch is the owner's call.
 
 
 ## Briefs, deterministic only (`pnpm eval briefs --no-judge`)
