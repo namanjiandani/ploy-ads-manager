@@ -5,21 +5,23 @@ import { useActionState, useRef, useState, startTransition } from "react";
 import { startBrand, type StartBrandState } from "@/app/actions";
 import { whenSignedIn } from "@/components/auth/anonymous-sign-in";
 import { PloyButton } from "@/components/landing/ploy-button";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 
-// Public Shopify stores whose /products.json answers (checked 2026-12-08).
-// The first three made the ads on the landing page.
+// Public Shopify stores, each tagged with what it stress-tests. Five come
+// from the 2026-12-06 live stress test; gymshark.com was added for catalog
+// scale. /products.json answered for all six on 2026-12-10.
 const DEMO_STORES = [
-  "loopycases.com",
-  "allbirds.com",
-  "fiadh.ie",
-  "gymshark.com",
-  "glossier.com",
-  "brooklinen.com",
-];
+  { domain: "loopycases.com", stress: "Brand voice" }, // playful UGC voice, holiday promos
+  { domain: "eatfishwife.com", stress: "Packaging art" }, // illustrated CPG tins, dense palette
+  { domain: "allbirds.com", stress: "Product photography" }, // colorway packshots, no alt text
+  { domain: "fellowproducts.com", stress: "Dark product shots" }, // matte-black hardware, low-contrast photos
+  { domain: "gymshark.com", stress: "Huge catalog" }, // 2,000+ products
+  { domain: "dieuxskin.com", stress: "Small catalog" }, // ~24 products, clinical claims, kits
+] as const;
 
 // Copy from spec §1.2.
 const MESSAGES: Record<Extract<StartBrandState, { status: "error" }>["reason"], string> = {
@@ -131,7 +133,7 @@ export function StartBrandForm({
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span>No store handy?</span>
           <Select
-            value={DEMO_STORES.includes(url) ? url : ""}
+            value={DEMO_STORES.some((s) => s.domain === url) ? url : ""}
             onValueChange={(store) => {
               setUrl(store);
               setEditedSinceError(true);
@@ -143,12 +145,25 @@ export function StartBrandForm({
               className="rounded-full border-0 bg-secondary text-secondary-foreground hover:bg-secondary/80"
               aria-label="Pick a demo store"
             >
-              <SelectValue placeholder="Pick one" />
+              {/* Children override the item text, so the trigger shows only the domain. */}
+              <SelectValue placeholder="Pick one">{url}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {DEMO_STORES.map((store) => (
-                <SelectItem key={store} value={store}>
-                  {store}
+              {DEMO_STORES.map(({ domain, stress }) => (
+                <SelectItem
+                  key={domain}
+                  value={domain}
+                  textValue={domain}
+                  className="whitespace-nowrap *:[span]:last:flex-1"
+                >
+                  {domain}
+                  <span className="sr-only">, stresses {stress.toLowerCase()}</span>
+                  <Badge
+                    aria-hidden
+                    className="ml-auto rounded-full bg-muted text-muted-foreground in-data-highlighted:bg-background"
+                  >
+                    {stress}
+                  </Badge>
                 </SelectItem>
               ))}
             </SelectContent>
