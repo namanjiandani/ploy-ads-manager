@@ -154,6 +154,8 @@ export function AdDrawer({
           // R8 D3: A approves, X rejects, U undoes, ←/→ move. Shown beside the buttons.
           if (!review || !ad || pending) return;
           const can = decisions(ad);
+          // Moving between ads stays open while a draw runs; deciding or undoing waits.
+          const idle = !isRunning(ad);
           const run = (fn: (() => void) | null, allowed = true) => {
             if (!fn || !allowed) return;
             e.preventDefault();
@@ -161,9 +163,9 @@ export function AdDrawer({
           };
           if (e.key === "ArrowLeft") run(review.onPrev);
           else if (e.key === "ArrowRight") run(review.onNext);
-          else if (e.key.toLowerCase() === "a") run(review.onApprove, can.approve);
-          else if (e.key.toLowerCase() === "x") run(review.onReject, can.reject);
-          else if (e.key.toLowerCase() === "u") run(review.onUndo);
+          else if (e.key.toLowerCase() === "a") run(review.onApprove, idle && can.approve);
+          else if (e.key.toLowerCase() === "x") run(review.onReject, idle && can.reject);
+          else if (e.key.toLowerCase() === "u") run(review.onUndo, idle);
         }}
         className={cn(
           "@container fixed inset-0 z-40 flex flex-col bg-background outline-none",
@@ -237,7 +239,9 @@ function DrawerBody({
   const approved = !!ad.approved_version_id;
   const rejected = !!ad.rejected_at;
   const can = decisions(ad);
-  const locked = approved || rejected || running || !!acting;
+  // Something is in flight (a draw, an action here, or a review decision): every action waits.
+  const busy = running || !!acting || pending;
+  const locked = approved || rejected || busy;
   const elapsed = formatElapsed(now - Date.parse(ad.status_changed_at));
   const current = detail?.versions.find((v) => v.id === ad.current_version_id) ?? null;
   const preview = previewId && previewId !== ad.current_version_id ? (detail?.versions.find((v) => v.id === previewId) ?? null) : null;
@@ -398,11 +402,11 @@ function DrawerBody({
             {imageUrl ? " The current image is unchanged." : ""}
           </p>
           <div className="flex gap-2">
-            <Button size="sm" onClick={onRetry} disabled={pending}>
+            <Button size="sm" onClick={onRetry} disabled={busy}>
               Retry
             </Button>
             {imageUrl && (
-              <Button size="sm" variant="outline" onClick={onDismiss} disabled={pending}>
+              <Button size="sm" variant="outline" onClick={onDismiss} disabled={busy}>
                 Dismiss
               </Button>
             )}
@@ -481,12 +485,11 @@ function DrawerBody({
     // One row at any width: the note gives way (two lines at most), the buttons never wrap under it.
     // In the ~500 px drawer the note takes its own line; wider, it sits left of the buttons.
     <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-card px-4 py-3 sm:px-5">
-      {(running || approved || review) && (
-        <p className={cn("line-clamp-2 min-w-0 basis-full text-xs text-muted-foreground @xl:basis-0 @xl:flex-1", !running && !approved && "hidden @xl:block")}>
+      {/* Approved or rejected, the chat is folded: no note, and no chat hints. */}
+      {(running || (review && !approved && !rejected)) && (
+        <p className={cn("line-clamp-2 min-w-0 basis-full text-xs text-muted-foreground @xl:basis-0 @xl:flex-1", !running && "hidden @xl:block")}>
           {running ? (
-            "Updating… Approve waits until it's done."
-          ) : approved ? (
-            "Ready to run."
+            "Updating… Actions wait until it's done."
           ) : (
             <>
               <Kbd>←</Kbd> <Kbd>→</Kbd> move · <Kbd>U</Kbd> undo · <Kbd>E</Kbd> chat
@@ -495,23 +498,29 @@ function DrawerBody({
         </p>
       )}
       {/* The current version's file, approved or not (single-ad counterpart of the library's .zip). */}
-      {current && detail && (
-        <Button variant="outline" className="shrink-0" asChild>
-          <a href={downloadUrl(current.image_url, pngName(detail, current))} download>
+      {current && detail &&
+        (busy ? (
+          // A link can't be disabled; a disabled button stands in while something is in flight.
+          <Button variant="outline" className="shrink-0" disabled>
             <Download aria-hidden /> <span className="sr-only sm:not-sr-only">Download </span>PNG
-          </a>
-        </Button>
-      )}
+          </Button>
+        ) : (
+          <Button variant="outline" className="shrink-0" asChild>
+            <a href={downloadUrl(current.image_url, pngName(detail, current))} download>
+              <Download aria-hidden /> <span className="sr-only sm:not-sr-only">Download </span>PNG
+            </a>
+          </Button>
+        ))}
       {review && rejected ? (
-        <Button variant="outline" className="shrink-0" disabled={pending} onClick={review.onRestore}>
+        <Button variant="outline" className="shrink-0" disabled={busy} onClick={review.onRestore}>
           <RotateCcw aria-hidden /> Restore
         </Button>
       ) : review && !approved ? (
         <>
-          <Button variant="outline" className="shrink-0" disabled={pending || !can.reject} onClick={review.onReject}>
+          <Button variant="outline" className="shrink-0" disabled={busy || !can.reject} onClick={review.onReject}>
             <X aria-hidden /> Reject <Kbd className="hidden sm:inline-flex">X</Kbd>
           </Button>
-          <Button size="pill" className="shrink-0" disabled={pending || locked || !can.approve} onClick={review.onApprove}>
+          <Button size="pill" className="shrink-0" disabled={locked || !can.approve} onClick={review.onApprove}>
             <Check aria-hidden /> Approve <Kbd className="hidden bg-background/20 text-background sm:inline-flex">A</Kbd>
           </Button>
         </>
@@ -519,7 +528,7 @@ function DrawerBody({
         <Button
           variant="outline"
           className="shrink-0"
-          disabled={!!acting}
+          disabled={busy}
           title="Unapproves it, then puts the cursor in the chat"
           onClick={() =>
             void act("unapprove", async () => {
