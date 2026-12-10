@@ -274,12 +274,13 @@ run view, §1.5a).
 this product that is `briefing`, `review`, or `generated` with any ad still
 queued, drawing or checking text, newest first. Same rows as the Ads tab's
 In progress (§1.9), without the product name:
-- "Writing briefs…" (run `briefing`)
+- "Writing briefs…" with **Open** (run `briefing`)
 - "N drafts waiting for you · Open": one row per run in `review`, "Check
   briefs · 3 ads" with **Open**
 - "Generating 2/3" while its ads draw
-A `review` row's **Open** goes to its run view. A generating row has no
-button: its ads are already in the grid below.
+A `briefing` or `review` row opens its run view from **Open** or a click
+anywhere on the row [#273]. A generating row has no button: its ads are
+already in the grid below.
 
 **Ads** (when the product has any): filter pills **To review · Approved ·
 Rejected · All** (default To review while anything is to review, running or
@@ -349,6 +350,10 @@ not listed here; they're under In progress (§1.5, §1.9).
   its column stays reserved, and it slides in once there are briefs. The
   chat hides the default first message "Write the briefs." (the app sent
   it, not the user); a typed first message still shows.
+- **A `briefing` run with no chat message** [#273]: the tab that started it
+  sends its queued first message. Opened anywhere else (nothing queued), the
+  first message never went out, so the run moves to `review` and the editor
+  shows the product with Retry, as after a failed write.
 - **Brief cards** (all fields edited in place, saved as the user types,
   debounced server action on `briefs`; approval reads the saved rows):
   - the photo the ad is drawn from (`briefs.reference_image_url`), large at
@@ -574,9 +579,10 @@ Every ad of the brand, newest first. It replaces the R7 Approved tab.
   filters: one row per run that is `briefing`, `review`, or `generated` with
   any ad still queued, drawing or checking text, newest first. Each row has
   the product's packshot and title, the run label, and its state:
-  - "Writing briefs…" (run `briefing`)
-  - "Check briefs · 3 ads" with **Open** (run `review`): goes to its run
-    view (§1.5a), back link "← Ads"
+  - "Writing briefs…" with **Open** (run `briefing`) [#273]
+  - "Check briefs · 3 ads" with **Open** (run `review`)
+  Both go to the run view (§1.5a) from **Open** or a click on the row,
+  back link "← Ads"
   - "Generating 2/3" (ads drawing): no button; the ads are in the grid
   At most 5 rows show; **Show all (N)** expands the rest. Rows leave as runs
   finish, are discarded, or their ads are all drawn or failed. Drafts are
@@ -671,7 +677,7 @@ is the run's or the artifact's `rules`, not a note.
   snapshot, its optional artifact, its chat, its briefs and its ads.
 - **Run status** (`run_status`): `briefing` (agent writing) → `review`
   (pause 2 waiting) → `generated` (Generate approved), or `cancelled`
-  (**Discard run**). A failed brief write leaves `review` with the
+  (**Discard run**, or a phantom, below). A failed brief write leaves `review` with the
   editor's Retry. Set by the tools in §4.2; Realtime drives the product
   cards' status pills and the In progress rows (§1.5, §1.9).
 - **A run never stays `briefing`** [#191]. Two ways out, both to `review`
@@ -683,8 +689,18 @@ is the run's or the artifact's `rules`, not a note.
   - the **stale rule**: a `briefing` run whose row and newest chat message
     are both older than `LIMITS.run.briefingStaleMs` (330 s; a turn can't
     outlive the route's 300 s) has no live turn. `sweepStaleBriefing(brandId)`
-    runs when the brand's live data loads (with the job sweep, §5.3) and on
-    each poll of the run's session panel.
+    runs when the brand's live data loads (with the job sweep, §5.3), which
+    feeds every In progress list, and on each poll of the run's session panel.
+- **A phantom run is cancelled** [#273]. A `briefing` run whose chat has no
+  message at all, older than `LIMITS.run.phantomMs` (60 s), never had its
+  first message sent (a double submit, a tab closed right after Write
+  briefs). The same sweep sets it `cancelled`, silently: the user never
+  asked it anything. The sweep is one read of the brand's `briefing` runs
+  older than 60 s with their chats' message times; updates only if any.
+- **No double submit** [#273]. Write briefs locks from the first click until
+  the run view opens. `startRun` also returns the product's run made in the
+  last `LIMITS.run.duplicateWindowMs` (10 s) from the same parent that is
+  still `briefing` with no chat message, instead of making a second one.
 - In pause 2 the run stays `review` while the user keeps talking, and
   becomes `cancelled` with **Discard run** (beside Generate). There is no
   separate Cancel: chatting doesn't need the approval denied first.
@@ -1099,6 +1115,8 @@ parent run's, else the artifact's, else the defaults; `ideasCount` alone
 overrides the variations of what it copies (Make another: 1). It checks the kit is confirmed, the
 product is the brand's and the reference photo is one of the product's, inserts
 `ad_runs` (`status = 'briefing'`) and its chat, and returns `{ runId, chatId }`.
+A product's run made in the last 10 s from the same parent, still `briefing`
+with no chat message, is returned instead of a new one (§2.4, #273).
 The browser then sends the first message to the session: the user's text,
 else "Write the briefs." If the chat insert fails the run is deleted.
 
@@ -1572,7 +1590,9 @@ export const LIMITS = {
   ocrAttempts: 2,                                          // [D1.1]
   job: { maxDurationS: 300, deadlineMs: 280_000, minMsForImageCall: 125_000,
          imageCallTimeoutMs: 120_000, staleAfterMs: 330_000 },  // [D2.5]
-  run: { briefingStaleMs: 330_000 },  // stuck `briefing` → review (§2.4) [#191]
+  run: { briefingStaleMs: 330_000,     // stuck `briefing` → review (§2.4) [#191]
+         phantomMs: 60_000,            // no chat message → cancelled [#273]
+         duplicateWindowMs: 10_000 },  // startRun returns the run just made [#273]
   firecrawlTimeoutMs: 30_000, storeDetectTimeoutMs: 5_000,
   imagesPerOwnerPerDay: 60, // spend guard for anonymous visitors [D2.4]
 } as const;

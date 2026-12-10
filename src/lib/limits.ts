@@ -14,7 +14,10 @@ export const LIMITS = {
          imageCallTimeoutMs: 120_000, staleAfterMs: 330_000 },  // [D2.5]
   // A run still `briefing` with no chat message this long is stuck: a chat
   // turn can't outlive /api/chat's 300 s maxDuration [#191].
-  run: { briefingStaleMs: 330_000 },
+  // A run still `briefing` whose chat has no message at all this long is a
+  // phantom: its first message never went out (a double submit, a closed
+  // tab). It's cancelled silently [#273]. A run being made waits ~10 s.
+  run: { briefingStaleMs: 330_000, phantomMs: 60_000, duplicateWindowMs: 10_000 },
   firecrawlTimeoutMs: 30_000, storeDetectTimeoutMs: 5_000,
   imagesPerOwnerPerDay: 60, // spend guard for anonymous visitors [D2.4]
 } as const;

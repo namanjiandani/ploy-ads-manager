@@ -4,11 +4,12 @@
 // A run is open while it's writing briefs, waiting in review (a draft), or
 // generated with any of its ads still queued, drawing or checking text.
 // The product page lists its product's runs; the Ads tab lists the brand's.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { loadRunRows, type RunRowInfo } from "@/app/brands/[brandId]/workspace-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { BrandAd, BrandRun } from "@/lib/brand-live/types";
+import { cn } from "@/lib/utils";
 import { isRunning } from "../ads/ad-card";
 import { runLabel } from "./run-review";
 
@@ -88,8 +89,15 @@ export function InProgress({
       <ul className="divide-y rounded-xl border bg-card">
         {shown.map(({ run, drawn, total }) => {
           const i = info[run.id];
+          // A run writing or waiting on its briefs opens on a click anywhere
+          // in its row (#273); its Open button is the keyboard way in.
+          const openable = run.status === "briefing" || run.status === "review";
           return (
-            <li key={run.id} className="flex min-h-14 items-center gap-3 px-3 py-2">
+            <li
+              key={run.id}
+              className={cn("flex min-h-14 items-center gap-3 px-3 py-2", openable && "cursor-pointer transition-colors hover:bg-muted/50")}
+              onClick={openable ? () => onOpen(run.id) : undefined}
+            >
               {showProduct &&
                 (i?.packshot ? (
                   // eslint-disable-next-line @next/next/no-img-element -- remote store images
@@ -116,10 +124,20 @@ export function InProgress({
 }
 
 function RowState({ run, drawn, total, onOpen }: OpenRun & { onOpen: () => void }) {
+  // The row opens the run too: the button stops its click there.
+  const open = (e: MouseEvent) => {
+    e.stopPropagation();
+    onOpen();
+  };
   if (run.status === "briefing") {
     return (
-      <span className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
-        <Spinner className="size-3.5" /> Writing briefs…
+      <span className="flex shrink-0 items-center gap-3 text-sm">
+        <span className="flex items-center gap-1.5 text-muted-foreground">
+          <Spinner className="size-3.5" /> Writing briefs…
+        </span>
+        <Button size="sm" variant="outline" onClick={open} aria-label="Open run: writing briefs">
+          Open
+        </Button>
       </span>
     );
   }
@@ -128,7 +146,7 @@ function RowState({ run, drawn, total, onOpen }: OpenRun & { onOpen: () => void 
     return (
       <span className="flex shrink-0 items-center gap-3 text-sm">
         <span className="hidden text-muted-foreground sm:inline">Check briefs · {ads}</span>
-        <Button size="sm" onClick={onOpen} aria-label={`Open draft: check briefs, ${ads}`}>
+        <Button size="sm" onClick={open} aria-label={`Open draft: check briefs, ${ads}`}>
           Open
         </Button>
       </span>

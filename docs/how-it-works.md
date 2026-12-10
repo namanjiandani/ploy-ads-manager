@@ -264,10 +264,17 @@ go through `sessionTurn` (`src/lib/chat/session-turn.ts`):
    end to hook, so a stale rule covers it: `sweepStaleBriefing` moves a
    `briefing` run to `review` when the run and its newest chat message are
    both older than 330 s (a turn can't outlive the route's 300 s). It runs
-   when the brand's live data loads (next to the job sweep) and each time the
-   run panel polls its saved chat. Either way the run has no briefs, so the
-   editor shows the product with Retry, which writes them as a failed write
-   would (`retryProductBriefs`).
+   when the brand's live data loads (next to the job sweep), which is what
+   every In progress list reads, and each time the run panel polls its saved
+   chat. Either way the run has no briefs, so the editor shows the product
+   with Retry, which writes them as a failed write would (`retryProductBriefs`).
+   A run whose chat has **no message at all** is different: its first message
+   never went out (it's queued in the tab that made the run, so a double
+   click or a closed tab loses it). Once it's older than 60 s the same sweep
+   cancels it, silently, since nothing was ever asked. The sweep reads the
+   brand's `briefing` runs older than 60 s with their chats' message times in
+   one query, and `sweepChoice` (`briefing-sweep.ts`, unit tested) picks
+   cancel or review for each.
 
 **The research run** (`runResearch`, `src/lib/research/run.ts`) is an
 async generator. Each `yield` is a progress snapshot, which the starter
@@ -598,7 +605,10 @@ can wait for Generate at once.
    (`briefing`) with a copy of its settings: the composer's, else the parent
    run's (More angles, Make another), else the saved artifact's, else the
    defaults. Editing or archiving an artifact later never changes the run. It
-   inserts the run's chat and returns `{ runId, chatId }`.
+   inserts the run's chat and returns `{ runId, chatId }`. If the product
+   already has a run made in the last 10 s from the same parent, still
+   `briefing` with an empty chat, it returns that one instead: a second
+   submit of the same click.
 2. **First message.** The browser posts the user's words (else "Write the
    briefs.") to `POST /api/chat` with `{ chatId, message }`. The route loads
    the chat (RLS: only the visitor's) and its run, and builds the
@@ -677,8 +687,9 @@ without a reload.
    runs). `openRuns` picks the runs that are `briefing`, `review`, or
    `generated` with an ad still queued, drawing or checking text, newest
    first. One row each, with the run label and its state: "Writing
-   briefs…", "Check briefs · 3 ads" with **Open** (the run's `ideas_count`;
-   opens `?product=<id>&run=<runId>`), or "Generating 2/3" (ads done of the
+   briefs…" with **Open**, "Check briefs · 3 ads" with **Open** (the run's
+   `ideas_count`), both opening `?product=<id>&run=<runId>` (a click on the
+   row does too), or "Generating 2/3" (ads done of the
    run's ads; no button, the ads are in the grid below). A heading line says
    "N drafts waiting for you" while any run is in review.
 3. **Empty.** A product with no ads and no open runs replaces its URL with
@@ -722,7 +733,9 @@ back keeps their state).
   fields, reloads the live runs, then replaces the URL with `?run=<id>`
   (keeping `?product` only when it came from the product page), so Back
   doesn't reopen an empty composer. The run's panel then sends "Tell the
-  agent" (else "Write the briefs.") as the first message.
+  agent" (else "Write the briefs.") as the first message. The button stays
+  disabled from the first click until the URL changes (a ref blocks a
+  second click in the same tick), unless `startRun` fails.
 - **Brief review** (`?run=<id>`, `run-review.tsx`). Shown while the run is
   `briefing` or `review`. The left side is the brief editor (`BriefEditor`
   with `{ runId }`); the right is the run session (`SessionPanel`, the same
@@ -748,6 +761,10 @@ back keeps their state).
     it isn't the default) over N skeleton cards shaped like brief cards.
     The `SessionPanel` isn't rendered then, so progress shows in one place;
     the chat (`useSession`) still lives in the parent and keeps streaming.
+  - A `briefing` run with no saved message: the tab that made it sends its
+    queued first message. Any other tab has nothing queued, so the first
+    message was lost; `releaseEmptyRun` moves the run to `review` (only if
+    its chat is still empty) and the editor shows the product with Retry.
     Once briefs exist the panel slides in with "Wrote N briefs" already in
     it. The panel hides a first user message that is exactly "Write the
     briefs.", since the app sent it for the user.

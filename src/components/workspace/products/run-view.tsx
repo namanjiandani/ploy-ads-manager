@@ -84,7 +84,8 @@ export function RunView({
 
   const started = async (id: string, message: string) => {
     queueFirstMessage(id, message);
-    await live.reload();
+    // The composer stays locked until this navigates (#273), so a failed reload still goes on.
+    await live.reload().catch(() => {});
     onRunStarted(id);
   };
 
