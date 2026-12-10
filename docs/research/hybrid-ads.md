@@ -12,8 +12,8 @@ Issue #264. Run 2026-12-09 through Vercel AI Gateway, AI SDK 7.1.1, Node 22, Sat
 - Direction under test: docs/decisions.md, 2026-12-09, "Hybrid ads: the model makes the photo,
   code designs the ad". Eng issue #265 waits on this doc.
 
-**Status:** the owner's blind judgment of the sheet is still to come. Everything below is measured
-or seen by me; the go/no-go at the end is conditional on that judgment.
+**Status:** the owner judged the sheet blind on 2026-12-09: today's pipeline got **0 of 6** "run"
+marks, the hybrid **9 of 12** and all 3 "best" picks. The recommendation is **go** (see the end).
 
 ## TL;DR
 
@@ -208,10 +208,39 @@ one image call.
   plain ground.
 - A Gateway-hosted removal model (none listed on 2026-12-09).
 
-## Recommendation for #265: go, conditional on the blind sheet
+## Owner's blind judgment (2026-12-09)
 
-If the owner's blind marks prefer the hybrid ads (more "run" marks and most "best" picks per
-brief), **go**, with this shape:
+The owner marked all 18 ads on the sheet before revealing the labels (key: `out/sheet-key.json`).
+
+| | Run | Best |
+|---|---|---|
+| Today's pipeline (2 per brief) | **0 / 6** | 0 / 3 |
+| Hybrid (4 per brief) | **9 / 12** | **3 / 3** |
+
+By template:
+
+| Template | Gingerbread (web) | Java (Instagram) | Sand Dollar (web) | Run | Best |
+|---|---|---|---|---|---|
+| Review-quote card | run, **best** | run, **best** | run | 3 / 3 | 2 |
+| Full-bleed + scrim | run | run | run | 3 / 3 | 0 |
+| Feature callouts | run | don't run | run, **best** | 2 / 3 | 1 |
+| Colour-block panel | run | don't run | don't run | 1 / 3 | 0 |
+
+Reading:
+- Not one of today's ads was marked "run", on any brief. The hybrid won all three briefs.
+- The review card and the scrim never missed. Both put the photo full-bleed and keep the type
+  in a card or on a soft scrim.
+- The colour-block panel was the weakest hybrid format (1/3), though it was the one expected to
+  be safest. A guess, not tested: the flat mint block takes 40-48% of the canvas and reads more
+  like a banner than a photo ad.
+- The one callouts miss is the Instagram version, where the 14-65% text band squeezed the case
+  to 500 px between the headline and the CTA. The website callouts won Sand Dollar.
+- Small sample: one judge, 18 ads, one brand. The gap (0/6 vs 9/12, 3/3 best) is wide enough to
+  act on, but not to rank the four formats finely.
+
+## Recommendation for #265: go
+
+The owner's blind marks prefer the hybrid ads, so **go**, with this shape:
 
 1. **One image call per ad: the scene.** Text-free, product-free, with the template's reserved
    patch in percent and the cliché ban list. No relight call; shadows in code.
@@ -223,12 +252,13 @@ brief), **go**, with this shape:
    Instance variable fonts to static weights at kit time, which needs a font instancer (fontTools
    in a build step or service). Fall back to the Google font when the family is on Google Fonts.
 4. **Logo with a dark/light variant made at kit time, and a chip** when the area under it is busy.
-5. **Start with the panel, scrim and review-card formats.** They carry their own text space. Keep
-   callouts for studio product shots only.
+5. **Start with the review-card and scrim formats** (3/3 each in the blind pass), then callouts
+   for website placements on studio shots. Don't put callouts on Instagram as built here (the band
+   leaves the product too small), and rework the colour-block panel (1/3) before shipping it:
+   for example, a smaller block, or a block colour taken from the product rather than the brand.
 6. **Keep a "lifestyle" format on today's model-drawn path** (or on the store's own lifestyle
    photos with code-set type) for brands like Loopy whose story is the product in a hand. The
    hybrid can't show that.
 
-If the owner's marks favour today's ads, **no-go** on replacing the pipeline. The cheapest
-salvage is code-set type and logo over today's model images, which fixes the font, logo and fake
-pill but not product drift.
+Had the marks favoured today's ads, the fallback was code-set type and logo over today's model
+images. That is not needed now.
