@@ -69,12 +69,15 @@ anonymously, so every visitor gets their own workspace [D2.4].
 
 ### 1.2 Home (`/`)
 
-**Empty state (no brands yet): the landing page** [2026-12-08]. Home reads
+**Home is the landing page, for every visitor** [2026-12-08, revised
+2026-12-09: one Home whether or not the visitor has brands]. Home reads
 like a Ploy feature page (modelled on ploy.ai/features/ai-website-builder),
 full width, top to bottom:
 1. Nav: the Ploy wordmark (ploy.ai's SVG, linking to ploy.ai) then "Ads
-   Manager", How it works, FAQ, and **Sign in** (anonymous only, not in the
-   shared demo), which scrolls to and opens the sign-in form in section 8.
+   Manager", How it works, FAQ, **Your brands** (only with brands; scrolls
+   to the brand list), and **Sign in** (anonymous only, not in the shared
+   demo), which scrolls to and opens the sign-in form (in Your brands, or in
+   section 8 with no brands).
 2. Hero: "New in Ploy" pill (ploy.ai's "Built in Ploy" pill: #212121 with
    #C3DBFF text), "The AI ad maker built for stores.", "Ploy reads your brand
    and makes ads for your products, in your colours, in your voice.", the URL
@@ -83,6 +86,8 @@ full width, top to bottom:
    a dropdown of six public Shopify stores that fills the input, and three
    tilted, gently floating approved ads. Make ads never greys out; pressed
    with an empty input it focuses the input.
+2a. **Your brands** (only with brands), right under the hero: a card headed
+   "Your brands" with one card per brand, then Save your work / Sign in.
 3. Logo wall: ploy.ai's "Trusted by high-horsepower founding teams at" strip,
    the same 14 teams and marks (from Ploy's CDN), drifting left; each mark
    turns from grey to colour on hover.
@@ -94,19 +99,20 @@ full width, top to bottom:
 6. "Ads, shipped with Ploy.": a looping strip of ten approved ads made in this
    app (`public/landing/`), each labelled with its store. Pauses on hover.
 7. Who it's for: Shopify founders; Agencies and Any store marked Coming soon.
-8. FAQ (six questions), then Save your work / Sign in (anonymous only). No
+8. FAQ (six questions), then Save your work / Sign in (anonymous only, and
+   only with no brands: with brands it sits under the brand list). No
    closing URL input.
 - Reduced motion: the heading renders filled, the balloon shows its still
   poster, the hero ads, ad strip and logo wall stand still, and Make ads
   doesn't animate.
 
-**With brands**: the same input, and below it one card per brand (logo, name,
+**Brand cards** (in Your brands): one card per brand, newest activity first (logo, name,
 domain, "N approved ads · M products with ads", last activity). Clicking a
 card opens the workspace on Products [R10 D1].
 - Kit `draft` (research done, never confirmed): the card says "Brand kit not
   approved yet" and has **Finish setup**, which opens the kit screen (§1.4).
 - **Save your work** (§3.5): a quiet link under the brand list (and at the
-  end of the landing page) while the user is anonymous, next to "Already saved your work?
+  end of the landing page with no brands) while the user is anonymous, next to "Already saved your work?
   Sign in". Once an email is saved, it shows "Signed in as <email>" and
   "Sign out" [R7 D10, revised 2026-12-06: email and password].
   - **Hidden while the shared demo workspace is on** (§3.5, #133): every
@@ -365,9 +371,13 @@ not listed here; they're under In progress (§1.5, §1.9).
   approval is no longer the newest message. Quick prompts sit directly over
   its input ("Punchier headlines", "Lead with the offer", "More playful",
   "Shorter copy") and put that text in the box, ready to edit or send.
-- **After Generate** the view returns to the back link's page: the product
-  page (filter To review) or the Ads tab, where the run's ads draw at the
-  top, newest first, and its In progress row reads "Generating 0/3".
+- **After Generate** the view goes to the Ads tab with To review selected,
+  wherever the run was opened from (Products grid, product page or Ads),
+  replacing the run in history so Back doesn't reopen it. The run's ads draw
+  at the top, newest first, and its In progress row reads "Generating 0/3".
+  Both ways to Generate (answering the waiting approval, or "only the ones
+  that fit" from the over-limit confirm) land there. Discard run still
+  returns to the back link's page.
 
 | Case | Behaviour |
 |---|---|
@@ -1205,6 +1215,14 @@ Firecrawl-only path can be added later (#24) [D1.3].
   `products.page_copy`, and `/products/<handle>.js` adds image alt text
   [D1.3]. If Firecrawl fails, the model gets the Shopify title, tags and
   `body_html` instead, and is told the copy is thin.
+- The brief's reference photo (the run's photo, else the variant packshot)
+  is chosen before writing and sent to the model as an image with the text
+  [#255], on the fallback too. Every scene must match it: the same people
+  (number, gender, apparent age, skin tone), product variant, colour and
+  worn or held state; only the setting, light and action change. A packshot
+  may get a person added who doesn't contradict the product. With no photo,
+  or one that can't be fetched or is refused, the call runs text-only.
+  Rewrites send the brief's own `reference_image_url`.
 - Schema: an array of exactly `count` briefs (`min`/`max` in the schema, not
   only in the prompt [S3]). Each brief has `angle`, `headline`, `cta`,
   `show_price` and `scene`.

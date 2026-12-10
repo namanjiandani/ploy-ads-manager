@@ -1,8 +1,7 @@
 import { Suspense } from "react";
-import { BrandCard, type BrandCardData } from "@/components/home/brand-card";
+import type { BrandCardData } from "@/components/home/brand-card";
 import { relativeTime } from "@/lib/relative-time";
-import { SaveYourWork, type Account } from "@/components/home/save-your-work";
-import { StartBrandForm } from "@/components/home/start-brand-form";
+import type { Account } from "@/components/home/save-your-work";
 import { LandingPage } from "@/components/landing/landing-page";
 import { isSharedWorkspace } from "@/lib/demo-workspace";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 // §5.4), within this budget.
 export const maxDuration = 300;
 
-// Home (spec §1.2): the URL input, and the visitor's brands once they have any.
+// Home (spec §1.2): the landing page, with the visitor's brands once they have any.
 export default function Home() {
   return (
     <main className="flex w-full flex-1 flex-col">
@@ -24,31 +23,12 @@ export default function Home() {
 
 async function HomeContent() {
   const [brands, email] = await Promise.all([loadBrands(), loadEmail()]);
-  // R7 D10: an empty Home in a new browser is where "Save your work" matters most.
+  // R7 D10: Save your work / Sign in.
   // Hidden while everyone shares the demo workspace (#133); null hides it.
   const account: Account | null = isSharedWorkspace() ? null : { email, brandNames: brands.map((b) => b.name) };
-  // First visit: the landing page (spec §1.2). With brands: the compact Home.
-  if (brands.length === 0) return <LandingPage account={account} />;
-
-  return (
-    <div className="mx-auto w-full max-w-2xl space-y-10 px-4 py-10 sm:px-6 sm:py-16">
-      <section className="space-y-4">
-        <h1 className="font-display text-4xl sm:text-5xl">Make ads for a store</h1>
-        <StartBrandForm />
-      </section>
-      <section className="space-y-3">
-        <h2 className="eyebrow">Your brands</h2>
-        <ul className="grid gap-3">
-          {brands.map((brand) => (
-            <li key={brand.id}>
-              <BrandCard brand={brand} />
-            </li>
-          ))}
-        </ul>
-      </section>
-      {account && <SaveYourWork account={account} />}
-    </div>
-  );
+  // One Home for everyone (spec §1.2): the landing page, with the visitor's
+  // brands under the hero once they have any.
+  return <LandingPage account={account} brands={brands} />;
 }
 
 function HomeSkeleton() {
