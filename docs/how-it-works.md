@@ -1048,7 +1048,7 @@ the card's status:
 3. **Upload** the PNG to `ad-images` at `{owner}/{ad}/{version}.png`, tried
    twice before "Couldn't save the image."
 4. **Check the text** (`ocr.ts`): the card says "Checking the text". A 720 px
-   JPEG copy goes to the OCR model (Claude Haiku 5.5, with the text
+   JPEG copy goes to the OCR model (Claude Sonnet 5.5, with the text
    fallback), which lists every text block it sees with a box, as
    structured output. Code then compares (`ocr-compare.ts`): headline and
    button must match exactly (curly and straight apostrophes count as
@@ -1496,7 +1496,10 @@ disagree too often on whether a button near the bottom margin is inside it,
 so Sonnet kept reading the text. After #232 moved website buttons clear of
 the margin, a re-test on 30 current images (#245) found Haiku agreeing with
 Sonnet exactly as often as Sonnet agrees with itself, at a twelfth of the
-cost, so Haiku reads the text now. Any box with an edge off the image is
+cost, so Haiku read the text for a while. Then a set of 26 deliberately
+broken ads (#249) caught Haiku reading "momings" as "mornings": a typo
+that would ship with no retry and no warning. Sonnet caught every one, so
+Sonnet reads the text again. Any box with an edge off the image is
 skipped by the margin check: Sonnet once put a button at 770% of the width,
 which used to trigger a needless redraw.
 

@@ -1415,7 +1415,7 @@ export const MODELS = {
   research:      'anthropic/claude-fable-5.2',
   briefs:        'anthropic/claude-sonnet-5.5',
   chat:          'anthropic/claude-haiku-5.5',
-  ocr:           'anthropic/claude-haiku-5.5', // since #245
+  ocr:           'anthropic/claude-sonnet-5.5', // Haiku after #245, back to Sonnet since #249
   textFallback:  'openai/gpt-6-luna',
   researchFallback: 'openai/gpt-6.2-astra',
   briefsFallback: 'openai/gpt-6.2-astra',
