@@ -33,13 +33,12 @@ Each model is a config change. Taste gets re-tested once the real prompts exist.
 
 **We tried art direction and kept it out.** A planning step that picks a shot type for each ad (lifestyle, close-up, flat lay, colour block) before drawing it sounded like an easy win for variety. In a blind test I preferred the plain prompt 16 to 7: it looked cleaner and more professional, and kept the product in focus. Art direction only won on lifestyle shots for problem-solution ads, and two of its wide lifestyle shots pushed the button out of the margin. So ads use the plain prompt; a narrower version is the next thing to try.
 
-**Where this is going: the model makes the photo, code designs the ad.** The text was right, but the ads still looked AI-made: every one used the same centred layout and a generic font, there was no logo, the scenes were stock clichés, and the product was redrawn rather than photographed. A marketer wouldn't run them. So we're changing who does what:
-- The image model makes only the photo, with no text in it.
-- The real product photo is cut out, placed in the scene and relit, so its details are the real ones.
-- Code sets the headline, price, button and logo in the brand's own font, so the text is always exact and editing it is instant.
-- The brief writer picks one of 6-8 ad formats per brief (a colour panel, a review card, feature callouts and so on), so a set reads like a campaign rather than nine copies of one layout.
+**We tested a hybrid and kept the model-drawn ad.** The ads still looked AI-made: the same centred layout and generic font on every one, no logo, stock-cliché scenes, and a product the model redraws. So we tested a hybrid: the model makes only a text-free photo, the real product photo is cut out and placed in it, and code sets the headline, price, button and logo in the brand's own font. In a blind test I marked 9 of 12 hybrid ads "would run" and 0 of 6 of today's. We still haven't switched:
+- Cutting the product out only worked for phone cases. No model on the Gateway could do it, and the trick that worked needs a simple convex shape.
+- A pasted-in product can't be shown in a hand, which is how Loopy sells.
+- It would replace a pipeline that works end to end, including its text check and edits.
 
-We rejected this hybrid at first because models don't leave clean space. Formats that bring their own space (a colour panel, a scrim, a card) fix that. A blind side-by-side test against today's ads decides whether it ships. The handoff stays a 9:16 image.
+If we pick it up again, it goes alongside today's ads rather than replacing them: hybrid formats when the cutout is clean, the model-drawn ad for lifestyle shots and as the fallback.
 
 ## Research: Shopify for facts, Firecrawl for the brand
 v1 supports Shopify stores, as the brief allows. Every Shopify store exposes its whole catalog at public URLs: exact prices, sale prices, variants, stock and every product photo, free and in about a second. Firecrawl renders the site, so it sees the colours and fonts the brand actually uses, and it reads the voice, value proposition and product copy. Its product extraction gave different prices and variants on two runs of the same page, so we don't use it for facts an ad states. A store that isn't on Shopify gets a clear message. Supporting other stores is a fallback we can add behind the same interface.
