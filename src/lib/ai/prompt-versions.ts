@@ -9,10 +9,10 @@
 export const PROMPT_VERSIONS = {
   /** src/lib/research/prompt.ts */
   research: "research@3",
-  /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back */
-  briefs: "briefs@3",
-  /** src/lib/briefs/draft.ts rewrite task per mode (revise, regenerate, fresh), on top of briefs */
-  brief_rewrite: "brief_rewrite@3",
+  /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back (@4: the reference photo is attached and the scene must match it, #255) */
+  briefs: "briefs@4",
+  /** src/lib/briefs/draft.ts rewrite task per mode (revise, regenerate, fresh), on top of briefs (@4: briefs@4's photo, #255) */
+  brief_rewrite: "brief_rewrite@4",
   /** src/lib/jobs/ocr.ts PROMPT and OcrSchema */
   ocr: "ocr@1",
   /** src/lib/jobs/prompt.ts imagePrompt, retryNote (@2: placement layouts, #231; @3: website lower zone 70-84%, button ends above 86%, #232) */
