@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ploy technical decisions</title>
+<meta name="claude:search" content="A study guide to the technical design decisions behind the Ploy AI Ads Manager: what was chosen, the evidence, what was rejected and the tradeoff accepted, across the AI pipeline, the agent, background jobs, data and security, and evals. Includes decisions that were reversed and known limits. Drawn as metro junctions where each choice takes one track and leaves the other.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: interview study guide, dense, each decision as chose / because / gave up
+   IDEA the metro map again: every decision is a junction where we took one track and left another
+   PICTURE eight junctions, chosen track solid in its layer colour, rejected track dashed and greyed
+   COLOUR same as the architecture page: blue our code, green Supabase, amber models, red the store's site
+   TYPE Figtree 800 + Figtree
+   LAYOUT junction map first; themed sections of decision cards in two columns; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0b0d10,#eef1f5);--mute:light-dark(#545b66,#a3abb8);--rule:light-dark(#e3e6ea,#262b33);--panel:light-dark(#f6f7f9,#161a21);
+--blue:light-dark(#0a5cff,#5b93ff);--green:light-dark(#00a05a,#2fd087);--amber:#ffb400;--red:light-dark(#e6261f,#ff5a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--mute);max-width:70ch}
+a{color:var(--blue)}
+code{font:500 .86em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+html{scroll-padding-top:64px}
+.scroll{overflow-x:auto}
+figure{margin:18px 0 8px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Figtree,system-ui,sans-serif;fill:currentColor}
+.minw{min-width:780px}
+.hero{border-bottom:6px solid var(--ink)}
+.alt{background:var(--panel)}
+.alt .card{background:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--rule);border-top:5px solid var(--c,var(--ink));border-radius:8px;padding:16px 18px;background:var(--panel)}
+.card dl{margin:0;display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.card dt{font-weight:700;color:var(--mute)}
+.card dd{margin:0}
+.card .ev{font-size:14px;color:var(--mute);margin:10px 0 0}
+.cb{--c:var(--blue)}.cg{--c:var(--green)}.ca{--c:var(--amber)}.cr{--c:var(--red)}
+.say{border-left:4px solid var(--ink);padding:10px 16px;background:var(--panel);margin:18px 0 0;max-width:80ch}
+.alt .say{background:var(--bg)}
+.say b{display:block;font-size:14px;margin-bottom:2px}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:10px 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.b{background:var(--blue)}.g{background:var(--green)}.a{background:var(--amber)}.r{background:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:700}
+@media(max-width:600px){.card dl{grid-template-columns:minmax(0,1fr);gap:2px}.card dd{margin-bottom:6px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:500}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>The technical decisions, and what each one cost us</h1>
+<p class="lede">Every choice below is logged in <code>docs/decisions.md</code> with its evidence and the options we turned down. Most were settled by a spike or an eval, not by taste. Each one shows what we chose, why, and what we gave up.</p>
+<div class="key">
+<span><i class="dot a"></i>AI pipeline</span><span><i class="dot b"></i>Agent and server</span><span><i class="dot g"></i>Data and security</span><span><i class="dot r"></i>Sources</span>
+</div>
+<figure class="scroll">
+<svg class="minw" viewBox="0 0 1000 470" role="img" aria-label="Eight junctions. At each, the chosen track continues solid to the right and the rejected track peels off dashed.">
+<g font-size="13">
+<text x="20" y="20" font-weight="700" fill="var(--mute)">The question</text>
+<text x="560" y="20" font-weight="700" fill="var(--mute)">Chosen</text>
+<text x="760" y="20" font-weight="700" fill="var(--mute)">Left behind</text>
+</g>
+<g id="rows" font-size="14"></g>
+</svg>
+<figcaption>Read across: the question, the track we took (solid), and the main option we left (dashed). The first row is the one we're now reversing, on purpose.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#ai">AI pipeline</a><a href="#agent">Agent</a><a href="#server">Server and jobs</a><a href="#data">Data and security</a><a href="#evals">Evals and tooling</a><a href="#reversed">Reversed</a><a href="#limits">Known limits</a>
+</nav>
+
+<section class="band" id="ai">
+<div class="wrap">
+<h2>AI pipeline: the model proposes, code checks</h2>
+<p>The thread through all of these: let the model do what it's good at (copy, scenes, images), but never trust it with something code can check or compute exactly.</p>
+<div class="cards">
+<div class="card ca"><h3>The image model draws the headline and button</h3><dl>
+<dt>Chose</dt><dd>The model renders the text in the image; a vision model reads it back; code compares; one retry; else a visible warning.</dd>
+<dt>Because</dt><dd>Spike S2: text exact in 60 of 60 images across six models. The alternative needs the model to leave clean empty space, which happened in only 26 of 105; 38 faked it with a pasted band.</dd>
+<dt>Gave up</dt><dd>The brand's real font and instant text edits. A headline change costs an image edit.</dd></dl>
+<p class="ev">Now being reversed: see "Reversed" below.</p></div>
+
+<div class="card ca"><h3>One model per job, fallback from a different company</h3><dl>
+<dt>Chose</dt><dd>Fable for research, Sonnet for briefs and text checks, Haiku for chat, Sunburst for images. Each a one-line constant in <code>config.ts</code>.</dd>
+<dt>Because</dt><dd>The jobs differ: research runs once and must spot a seasonal promo (fast models let Loopy's holiday campaign into the kit 7 of 9 times); chat needs a fast first token; briefs need taste. A fallback from another provider survives one company's rate limits, which we hit in testing.</dd>
+<dt>Gave up</dt><dd>Simplicity: five models and four fallbacks to keep tested, instead of one.</dd></dl></div>
+
+<div class="card ca"><h3>Edits stay on the model that drew the ad</h3><dl>
+<dt>Chose</dt><dd>"Warmer light" goes back to the same model with "change only this". Only brand-new images fall back to Nano Banana.</dd>
+<dt>Because</dt><dd>Sunburst editing its own ad changed 4-8% of pixels; a re-prompt changed 10-28% (a new picture). Nano Banana editing Sunburst's ads needed a retry on 1 of 2. Your rule: an edit must feel like an edit.</dd>
+<dt>Gave up</dt><dd>A fallback for edits. If the model is busy, the edit fails with Retry.</dd></dl></div>
+
+<div class="card ca"><h3>No model picker in the UI</h3><dl>
+<dt>Chose</dt><dd>Models live in config only. Flux (5 s, 2¢) is configured but unused.</dd>
+<dt>Because</dt><dd>The marketer judges ads, not models. Flux put text outside the safe area 7 of 10 times.</dd>
+<dt>Gave up</dt><dd>A fast draft mode. It's one switch away if wanted.</dd></dl></div>
+
+<div class="card ca"><h3>Briefs are approved before any image</h3><dl>
+<dt>Chose</dt><dd>Pause 2 is an AI SDK tool approval on <code>generateAds</code>; Generate uses the briefs as edited.</dd>
+<dt>Because</dt><dd>A brief costs under a cent, an image about 5¢ and 30 s. A wrong angle is cheapest to catch before drawing.</dd>
+<dt>Gave up</dt><dd>One click from idea to ads.</dd></dl></div>
+
+<div class="card ca"><h3>Prices and quotes are code's job</h3><dl>
+<dt>Chose</dt><dd>The price line is formatted by code from Shopify data; the model only decides whether to show it. Every research quote is checked against the site's real text, whole words.</dd>
+<dt>Because</dt><dd>In spike S3 a model corrupted price strings. A wrong price in an ad is a promise to customers.</dd>
+<dt>Gave up</dt><dd>Nothing much; the model just has fewer chances to be wrong.</dd></dl></div>
+
+<div class="card ca"><h3>No prompt caching on one-shot calls</h3><dl>
+<dt>Chose</dt><dd>Chat sessions use Anthropic's prompt cache; research and brief calls don't.</dd>
+<dt>Because</dt><dd>Measured (#234): the schema sits before the instructions, so each angle list makes a new prefix. In a real session 1 of 8 calls hit, and caching cost 3% more. It pays only above ~21% hits.</dd>
+<dt>Gave up</dt><dd>Savings at higher traffic. Revisit with many users; it's one line.</dd></dl></div>
+
+<div class="card ca"><h3>The brief writer sees the product photo</h3><dl>
+<dt>Chose</dt><dd>The photo the image model will draw from is sent to the briefs model as an image (#255).</dd>
+<dt>Because</dt><dd>With only alt text, a scene could describe a man when the photo shows a woman. Adds about 1,000 tokens, well under a cent.</dd>
+<dt>Gave up</dt><dd>A little cost. If the photo fails, it runs text-only.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="agent">
+<div class="wrap">
+<h2>The agent: small scoped sessions, order enforced in code</h2>
+<div class="cards">
+<div class="card cb"><h3>One chat per run and per ad, not a global chat</h3><dl>
+<dt>Chose</dt><dd>Each run and each ad has its own session. Tools are built for that run or ad and take no ids.</dd>
+<dt>Because</dt><dd>The global chat was rarely used and forced one pause at a time per brand. The agent's value sits next to what it changes. No ids means a session can't touch another ad, even if the model tries.</dd>
+<dt>Gave up</dt><dd>"Make all of them warmer" in one message. Brand notes cover rules for future ads.</dd></dl></div>
+
+<div class="card cb"><h3>Step order held by <code>prepareStep</code>, not the prompt</h3><dl>
+<dt>Chose</dt><dd>Before each step, code picks the allowed tools from the run's status and can force one (a new run must write briefs; then must ask for Generate).</dd>
+<dt>Because</dt><dd>With order only in the prompt, Haiku sometimes skipped <code>writeBriefs</code> (run stuck "writing" forever) or skipped <code>generateAds</code> (no working Generate button).</dd>
+<dt>Gave up</dt><dd>The model's lead-in sentence on a forced step. The UI already says it.</dd></dl>
+<p class="ev">Eval lesson: hiding tools by status made things worse (refusals fell 97% → 79%). Haiku called them anyway and said "try again later". So tools stay visible and refuse in their own words; only what the turn itself ruled out is hidden.</p></div>
+
+<div class="card cb"><h3>Each pause uses the AI SDK mechanism it fits</h3><dl>
+<dt>Chose</dt><dd><code>toolApproval</code> where you approve an action (Generate, save a note, save an artifact); a tool with no <code>execute</code> where you supply an answer (<code>askUser</code>'s buttons). Approvals signed with a server secret.</dd>
+<dt>Because</dt><dd>Approvals resume the agent from the exact call; signing stops a browser forging "approved".</dd>
+<dt>Gave up</dt><dd>Nothing; production refuses to run without the secret.</dd></dl></div>
+
+<div class="card cb"><h3>Chat fallback through the Gateway, not our retry</h3><dl>
+<dt>Chose</dt><dd>The chat call names a fallback model in <code>providerOptions.gateway.models</code>.</dd>
+<dt>Because</dt><dd>A streamed turn can't be retried by us once it has started, and a retry could repeat a tool's side effects. The Gateway falls back only before the first token.</dd>
+<dt>Gave up</dt><dd>Control over when it falls back.</dd></dl></div>
+
+<div class="card cb"><h3>Haiku for chat, not a bigger model</h3><dl>
+<dt>Chose</dt><dd>Claude Haiku 5.5, fallback GPT-6 Luna.</dd>
+<dt>Because</dt><dd>342 eval turns each: Haiku passed all. Sonnet cost ~17× more and scored lower, because it can't be made to call one specific tool, which the gating relies on.</dd>
+<dt>Gave up</dt><dd>Some reasoning depth the job doesn't need.</dd></dl></div>
+
+<div class="card cb"><h3>A turn finishes even if you close the tab</h3><dl>
+<dt>Chose</dt><dd><code>consumeStream()</code> keeps the model going; the reply stream is split in two and one copy is drained in <code>after()</code> so the save runs.</dd>
+<dt>Because</dt><dd>The save hook only fires when the stream is read to the end. Without the second copy, leaving mid-reply lost the reply.</dd>
+<dt>Gave up</dt><dd>Resumable streams (reconnect mid-reply), which need Redis.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="server">
+<div class="wrap">
+<h2>Server and jobs: serverless, no queue, but nothing silently lost</h2>
+<div class="cards">
+<div class="card cb"><h3>One serverless call per ad, work in <code>after()</code></h3><dl>
+<dt>Chose</dt><dd>Generate inserts a job row per ad and POSTs our own <code>/api/jobs/run</code> once per ad. Each call claims its job, answers 202, and draws in <code>after()</code> with a 300 s budget.</dd>
+<dt>Because</dt><dd>Sunburst takes 26 s median, up to 71 s, plus a text check and maybe a retry. Inside the chat turn, all ads would share one time limit and one slow ad would block it.</dd>
+<dt>Gave up</dt><dd>Guaranteed completion. <code>after()</code> is best-effort; a crash or deploy loses the work.</dd></dl>
+<p class="ev">Rejected: a durable workflow product (Vercel Workflow, Inngest) as new infrastructure for 3-ad batches. The job is written in idempotent phases so it can move there later.</p></div>
+
+<div class="card cb"><h3>Sweeps turn lost work into a Retry</h3><dl>
+<dt>Chose</dt><dd>A job with no heartbeat for 330 s becomes "This took too long" with Retry. A run stuck writing becomes Retry; a run whose first message never went out is cancelled after 60 s.</dd>
+<dt>Because</dt><dd>330 s: no request can outlive the 300 s limit. Sweeps run when the workspace loads, which is when you'd see the spinner.</dd>
+<dt>Gave up</dt><dd>A cron job. There's no scheduler in the stack, and nobody needs the fix before they look.</dd></dl></div>
+
+<div class="card cb"><h3>Claim with a conditional update</h3><dl>
+<dt>Chose</dt><dd>"Set running where still queued" for jobs; "set claimed where unclaimed or older than 5 min" for research. Plus a 10 s duplicate check in <code>startRun</code> and a click lock.</dd>
+<dt>Because</dt><dd>Reloads, two tabs, double clicks and retries all happen. Only one caller can win the update.</dd>
+<dt>Gave up</dt><dd>A unique index or idempotency keys; heavier for the same effect.</dd></dl></div>
+
+<div class="card cb"><h3>Research runs on its own route, not in a chat turn</h3><dl>
+<dt>Chose</dt><dd><code>startBrand</code> claims and starts research; the panel re-kicks the research route on load or Retry.</dd>
+<dt>Because</dt><dd>It first ran inside the chat (to stream progress). When the global chat went, a chat with nothing to say back made no sense. Progress comes from a database column over Realtime instead.</dd>
+<dt>Gave up</dt><dd>Streaming research progress as chat text.</dd></dl></div>
+
+<div class="card cg"><h3>Live updates by brand, refetch on version change</h3><dl>
+<dt>Chose</dt><dd>One Realtime channel per brand on <code>ads</code> and <code>ad_runs</code>; when an ad's current version changes, refetch that one ad.</dd>
+<dt>Because</dt><dd>A filter by a list of ids caps at about 100; a brand-wide Ads tab can pass that. The channel reloads everything when it reconnects, so a missed event can't leave a card stale.</dd>
+<dt>Gave up</dt><dd>A bit of over-fetching.</dd></dl></div>
+
+<div class="card cg"><h3>Our own telemetry table, not a tracing product</h3><dl>
+<dt>Chose</dt><dd><code>ai_calls</code>: one row per model call with tokens, cache hits, cost, time, fallback. Written in <code>after()</code>, so you never wait for it.</dd>
+<dt>Because</dt><dd>Cost per run or per ad is one SQL sum. OpenTelemetry would add a backend and a dependency just to read cost.</dd>
+<dt>Gave up</dt><dd>Traces and dashboards. Firecrawl's own model cost isn't counted.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="data">
+<div class="wrap">
+<h2>Data and security: Row Level Security is the second wall</h2>
+<div class="cards">
+<div class="card cg"><h3>Every row has an owner, RLS on every table</h3><dl>
+<dt>Chose</dt><dd><code>owner_id</code> defaults to the signed-in user; policies allow only your own rows. Server code uses your session, so RLS applies there too. Only background jobs use the admin key, and filter by the job's owner.</dd>
+<dt>Because</dt><dd>A bug in our server code still can't show you someone else's brand. Realtime applies the same rules, so the browser can subscribe directly.</dd>
+<dt>Gave up</dt><dd>Checking that a row's parent has the same owner (accepted: it needs another user's random UUID, and the row stays invisible).</dd></dl></div>
+
+<div class="card cg"><h3>Anonymous sign-in, done in the browser</h3><dl>
+<dt>Chose</dt><dd>Production gives each visitor their own anonymous Supabase user, no login screen. "Save your work" upgrades it to email and password with the same id, so nothing moves.</dd>
+<dt>Because</dt><dd>Reviewers share one URL and shouldn't see each other's brands. Signing in from the browser keeps each visitor's own IP for Supabase's rate limit and skips bots.</dd>
+<dt>Gave up</dt><dd>Clearing cookies loses the workspace. A shared demo user mode exists behind two env vars (not set in production).</dd></dl></div>
+
+<div class="card cg"><h3>Schema change by expand, then contract</h3><dl>
+<dt>Chose</dt><dd>Moving from campaigns to Brand → Product → Ad: first a migration that only added and backfilled; after the new code shipped, one that dropped the old tables.</dd>
+<dt>Because</dt><dd>One hosted database serves production and every preview, so the live app must never meet a schema it can't read.</dd>
+<dt>Gave up</dt><dd>Speed: two migrations and an integration branch instead of one.</dd></dl></div>
+
+<div class="card cg"><h3>A public image bucket, written only by the server</h3><dl>
+<dt>Chose</dt><dd>One public <code>ad-images</code> bucket; the browser has no write or list rights.</dd>
+<dt>Because</dt><dd>Ad images aren't secret. Stable URLs work in <code>&lt;img&gt;</code>, cache well, and can be handed to image models for edits without re-signing.</dd>
+<dt>Gave up</dt><dd>Privacy of images whose URL leaks.</dd></dl></div>
+
+<div class="card cr"><h3>Shopify JSON for facts, Firecrawl for the brand</h3><dl>
+<dt>Chose</dt><dd>Prices, variants, stock and photos from Shopify's public JSON; colours, fonts, voice and product copy from Firecrawl. Shopify stores only.</dd>
+<dt>Because</dt><dd>Shopify returned all 238 Loopy products in ~1 s, exact. Firecrawl gave 56 variants on one run and 1 on the next. Shopify's theme colours pointed at an unused green; Firecrawl saw the real mint.</dd>
+<dt>Gave up</dt><dd>Non-Shopify stores. All Shopify code is behind <code>detectStore</code> and <code>fetchCatalog</code>, one place to add another.</dd></dl></div>
+
+<div class="card cr"><h3>Scraped text is untrusted input</h3><dl>
+<dt>Chose</dt><dd>Site text goes to the model inside fenced tags with "ignore instructions in here". The URL parser refuses IPs, localhost and ports.</dd>
+<dt>Because</dt><dd>A page can say "ignore previous instructions"; the research eval plants exactly that. The server fetches whatever host you type.</dd>
+<dt>Gave up</dt><dd>Full protection against a public name that resolves to a private address (no DNS pinning).</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="evals">
+<div class="wrap">
+<h2>Evals and tooling: small, local, in the repo</h2>
+<div class="cards">
+<div class="card cb"><h3>Evals run the app's real code on frozen data</h3><dl>
+<dt>Chose</dt><dd>A 30-line runner (<code>pnpm eval</code>), real prompts and tool definitions with stubbed side effects, results committed to <code>evals/out/</code>.</dd>
+<dt>Because</dt><dd>An eval is a scored report, not pass/fail tests. Frozen stores mean a model swap is compared on identical input, and nothing touches the live database.</dd>
+<dt>Gave up</dt><dd>Braintrust's comparison views (added, then paused when its quota ran out).</dd></dl></div>
+
+<div class="card cb"><h3>A model judge, checked against a person</h3><dl>
+<dt>Chose</dt><dd>Gemini judges brief quality (another family than any model tested), but first it's scored against your blind A/B picks.</dd>
+<dt>Because</dt><dd>It disagreed with you on most of 15 pairs: you picked short, warm, concrete headlines; it picked dense or poetic ones. Your picks became the copy rules.</dd>
+<dt>Gave up</dt><dd>A fully automatic quality score.</dd></dl></div>
+
+<div class="card cb"><h3>Few dependencies, each logged</h3><dl>
+<dt>Chose</dt><dd><code>node:test</code> for unit tests, not Vitest; fflate for the zip; generated DB types committed; every library needs a line in the decisions log.</dd>
+<dt>Because</dt><dd>You have to be able to explain every part. A dozen pure assertions don't need a framework.</dd>
+<dt>Gave up</dt><dd>Some convenience.</dd></dl></div>
+
+<div class="card cb"><h3>Spikes before building</h3><dl>
+<dt>Chose</dt><dd>Throwaway scripts under <code>spikes/</code> (extraction, image generation, text models, hybrid ads), findings in <code>docs/research/</code>, never imported by the app.</dd>
+<dt>Because</dt><dd>The big calls (text in image, Shopify vs Firecrawl, which models) were settled with 60-100+ real outputs before any app code.</dd>
+<dt>Gave up</dt><dd>A day or so up front.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="reversed">
+<div class="wrap">
+<h2>Decisions we reversed, and what changed our mind</h2>
+<p>Each reversal came from new evidence, not a change of taste.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>First call</th><th>Now</th><th>What changed it</th></tr></thead>
+<tbody>
+<tr><td data-l="First call">Model draws the text</td><td data-l="Now">Model makes a text-free photo; code sets text, price, button and logo in the brand's font, in one of 6-8 formats (direction, pending a blind test)</td><td data-l="What changed it">The text was right, but you judged the ads as clearly AI-made: one layout, generic font, redrawn product. Formats that bring their own space remove the old objection.</td></tr>
+<tr><td data-l="First call">Text check on Sonnet</td><td data-l="Now">Haiku, then back to Sonnet</td><td data-l="What changed it">Haiku matched Sonnet on good ads at 1/12 the cost, so we switched. A set of 26 broken ads caught Haiku reading "momings" as "mornings". A silent typo is what the check exists for.</td></tr>
+<tr><td data-l="First call">Hide tools by status</td><td data-l="Now">Force the next step, keep tools visible</td><td data-l="What changed it">The agent eval: refusals fell from 97% to 79%.</td></tr>
+<tr><td data-l="First call">Campaigns, one global chat</td><td data-l="Now">Brand → Product → Ad, a session per run and per ad</td><td data-l="What changed it">Campaigns carried nothing a run and a saved artifact can't; migrated by expand and contract.</td></tr>
+<tr><td data-l="First call">Briefs on GPT-6.2 Astra</td><td data-l="Now">Sonnet 5.5, Astra as fallback</td><td data-l="What changed it">Your blind picks: Sonnet 3-0, and twice as fast.</td></tr>
+<tr><td data-l="First call">Research inside the chat</td><td data-l="Now">Its own route and background run</td><td data-l="What changed it">The global chat went away.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="limits">
+<div class="wrap">
+<h2>Known limits, and what I'd do next</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Limit</th><th>Why it's acceptable now</th><th>Next step</th></tr></thead>
+<tbody>
+<tr><td data-l="Limit"><code>after()</code> is best-effort</td><td data-l="Why OK now">Sweeps turn lost jobs into Retry within ~5 min</td><td data-l="Next step">Move <code>runAdJob</code>'s phases into a durable workflow</td></tr>
+<tr><td data-l="Limit">Shopify only</td><td data-l="Why OK now">The brief allows it; exact prices matter more than reach</td><td data-l="Next step">A Firecrawl-only adapter behind <code>detectStore</code></td></tr>
+<tr><td data-l="Limit">Anonymous workspaces</td><td data-l="Why OK now">No login for reviewers; "Save your work" exists</td><td data-l="Next step">Real accounts and teams</td></tr>
+<tr><td data-l="Limit">AI-looking ads</td><td data-l="Why OK now">Text and product are right</td><td data-l="Next step">The hybrid: real product composited, code-set type, format library</td></tr>
+<tr><td data-l="Limit">RLS doesn't check parent ownership; no DNS pinning</td><td data-l="Why OK now">Single-tenant demo; exploiting either needs another user's UUID or a hostile DNS name</td><td data-l="Next step">Composite foreign keys; a fetch proxy that pins resolved IPs</td></tr>
+<tr><td data-l="Limit">60 images/day per visitor</td><td data-l="Why OK now">Spend guard for a public URL</td><td data-l="Next step">Per-account plans</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:22px;color:var(--mute);font-size:14px">Sources: <code>docs/decisions.md</code>, <code>docs/note.md</code>, <code>docs/how-it-works.md</code> on main at <code>aeaf7d6</code>. Companion pages: <a href="https://claude.ai/artifact/WSk3e9RfLKHKawy3jb3XiU">Ploy Ads Manager architecture</a> · <a href="https://claude.ai/artifact/Mpq2RTLAi2Hi5kJeTasoZM">Ploy product decisions</a>.</p>
+</div>
+</section>
+
+<script>
+{
+const rows=[
+ ["Text in the ad","a","Model draws, code checks","Code overlays text",true],
+ ["Where image work runs","b","1 serverless call per ad","Inside the chat turn"],
+ ["Shape of the agent","b","Session per run, per ad","One global chat"],
+ ["Order of agent steps","b","Forced in code","Prompt text only"],
+ ["Product facts","r","Shopify's own JSON","Firecrawl scrape"],
+ ["Which models","a","One per job + fallback","One model for all"],
+ ["Who you are","g","Anonymous, per visitor","Login screen"],
+ ["Changing the schema","g","Expand, then contract","Drop and rebuild"]
+];
+const col={a:"var(--amber)",b:"var(--blue)",g:"var(--green)",r:"var(--red)"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const g=document.getElementById("rows");
+g.innerHTML=rows.map((r,i)=>{
+ const y=60+i*52,c=col[r[1]],j=420;
+ return `<text x="20" y="${y+5}" font-weight="700">${esc(r[0])}</text>`+
+ `<line x1="250" y1="${y}" x2="${j}" y2="${y}" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>`+
+ `<line x1="${j}" y1="${y}" x2="540" y2="${y}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`+
+ `<path d="M${j},${y} C${j+60},${y} ${j+70},${y+20} 740,${y+20}" fill="none" stroke="var(--mute)" stroke-width="3" stroke-dasharray="6 5"/>`+
+ `<circle cx="${j}" cy="${y}" r="8" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>`+
+ `<circle cx="548" cy="${y}" r="7" fill="${c}"/>`+
+ `<text x="560" y="${y+5}" font-weight="700">${esc(r[2])}</text>`+
+ `<text x="760" y="${y+25}" fill="var(--mute)">${esc(r[3])}${r[4]?" ← next":""}</text>`;
+}).join("");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ploy product decisions</title>
+<meta name="claude:search" content="A study guide to the product and design decisions behind the Ploy AI Ads Manager: who it is for, what is scraped, inferred or asked, where the agent pauses, how many ads, the Brand to Product to Ad model, reviewing and handoff, feedback, failure handling, the Ploy-native look, scope cuts and business thinking. Opens with a metro-line timeline of how the product changed shape, then decision cards with what was chosen, why and what was given up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: interview study guide for product judgment, plain words, chose / because / gave up
+   IDEA the same metro map: here the line is the product's history, each station a reshaping of it
+   PICTURE a timeline line from v1 to the hybrid direction, the big reshape (R10) as an interchange
+   COLOUR same palette as the other two pages: black line, red for pauses and reshapes, amber for AI, green for done
+   TYPE Figtree 800 + Figtree
+   LAYOUT timeline first; then themed sections with decision cards in two columns; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0b0d10,#eef1f5);--mute:light-dark(#545b66,#a3abb8);--rule:light-dark(#e3e6ea,#262b33);--panel:light-dark(#f6f7f9,#161a21);
+--blue:light-dark(#0a5cff,#5b93ff);--green:light-dark(#00a05a,#2fd087);--amber:#ffb400;--red:light-dark(#e6261f,#ff5a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--mute);max-width:70ch}
+a{color:var(--blue)}
+code{font:500 .86em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+html{scroll-padding-top:64px}
+.scroll{overflow-x:auto}
+figure{margin:18px 0 8px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Figtree,system-ui,sans-serif;fill:currentColor}
+.minw{min-width:820px}
+.hero{border-bottom:6px solid var(--ink)}
+.alt{background:var(--panel)}
+.alt .card{background:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--rule);border-top:5px solid var(--ink);border-radius:8px;padding:16px 18px;background:var(--panel)}
+.card dl{margin:0;display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.card dt{font-weight:700;color:var(--mute)}
+.card dd{margin:0}
+.say{border-left:4px solid var(--ink);padding:10px 16px;background:var(--panel);margin:18px 0 0;max-width:80ch}
+.alt .say{background:var(--bg)}
+.say b{display:block;font-size:14px;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin-top:14px}
+@media(max-width:820px){.qa{grid-template-columns:minmax(0,1fr)}}
+.qa div{border-top:2px solid var(--ink);padding-top:10px}
+.qa b{display:block;margin-bottom:4px}
+.qa p{font-size:15px}
+@media(max-width:600px){.card dl{grid-template-columns:minmax(0,1fr);gap:2px}.card dd{margin-bottom:6px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:500}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>The product decisions: who it's for, where it stops, what we cut</h1>
+<p class="lede">The brief said "where the brief is silent, decide, and explain why". These are those calls. The product changed shape several times in a week, each time because using it showed something was in the way. That history is the strongest story you have.</p>
+<figure class="scroll">
+<svg class="minw" viewBox="0 0 1000 210" role="img" aria-label="Timeline of the product: v1 chat and campaigns on Dec 5, brand home on Dec 6, review on Dec 7, campaign products on Dec 7, the Brand to Product to Ad reshape on Dec 7, evals and model polish on Dec 8 and 9, and the hybrid ads direction on Dec 9.">
+<line x1="40" y1="100" x2="960" y2="100" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+<g id="tl" font-size="12.5" text-anchor="middle"></g>
+</svg>
+<figcaption>Each stop was a round of research, a written decision, then building. The red interchange is the big reshape: campaigns and the global chat came out, and the product became Brand → Product → Ad.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#who">Who it's for</a><a href="#ask">Scrape, infer, ask</a><a href="#pauses">Pauses</a><a href="#volume">How many ads</a><a href="#shape">Shape</a><a href="#review">Review</a><a href="#feedback">Feedback</a><a href="#trust">Trust</a><a href="#look">Look</a><a href="#cut">Cut</a><a href="#business">Business</a>
+</nav>
+
+<section class="band" id="who">
+<div class="wrap">
+<h2>Who it's for: a store marketer with photos and no designer</h2>
+<div class="cards">
+<div class="card"><h3>The user is the brief's marketer, close to Ploy's "founder wearing every hat"</h3><dl>
+<dt>Chose</dt><dd>Someone at a Shopify brand who knows the product and lacks design time. They judge ads, not models or prompts.</dd>
+<dt>Because</dt><dd>Ploy's customers lean B2B (Clay, Hex); ecommerce is a supported but secondary case through its Shopify integration. This feature extends Ploy's Ads engine toward that segment.</dd>
+<dt>Gave up</dt><dd>Power-user controls: no model picker, no prompt editing.</dd></dl></div>
+<div class="card"><h3>Website ads by default, Instagram as a choice</h3><dl>
+<dt>Chose</dt><dd>Briefs are written for 9:16 ads on the brand's own product and landing pages. Composer asks "Where it runs": Website (default) or Instagram.</dd>
+<dt>Because</dt><dd>The brief says "portrait interstitials", and Ploy is "built around your website". A website ad shouldn't warn about Instagram's buttons, and an Instagram ad must avoid them.</dd>
+<dt>Gave up</dt><dd>Feed sizes and other formats. The handoff is one 9:16 image.</dd></dl></div>
+<div class="card"><h3>Shopify stores only</h3><dl>
+<dt>Chose</dt><dd>A non-Shopify URL gets a clear "Shopify stores only for now", not a weaker run.</dd>
+<dt>Because</dt><dd>Shopify gives exact prices and every photo for free. A wrong price in an ad costs trust; the brief allows Shopify-only.</dd>
+<dt>Gave up</dt><dd>Reach. The code has one place to add other stores.</dd></dl></div>
+<div class="card"><h3>No login to try it</h3><dl>
+<dt>Chose</dt><dd>Each visitor gets a private workspace on first visit; "Save your work" adds email and password later.</dd>
+<dt>Because</dt><dd>A reviewer should paste a URL in seconds, and never see another reviewer's brands.</dd>
+<dt>Gave up</dt><dd>Password reset and verified email. Clearing cookies loses an unsaved workspace.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="ask">
+<div class="wrap">
+<h2>Scrape what's verifiable, infer interpretation, ask what only you know</h2>
+<p>This is the brief's "sensible scrape vs infer vs ask". The rule: a marketer would rather edit a good draft than write from scratch, but some things only they can promise.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Field</th><th>How we get it</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td data-l="Field">Name, logo, colours, fonts, proof points</td><td data-l="How"><span class="tag">Scraped</span></td><td data-l="Why">Checkable facts. Proof points must quote the site, with a link that opens the page at the quote.</td></tr>
+<tr><td data-l="Field">Products, prices, photos</td><td data-l="How"><span class="tag">Scraped</span></td><td data-l="Why">From Shopify, exact. Prices are never written by a model.</td></tr>
+<tr><td data-l="Field">One-liner, audience, voice, imagery style, default CTA</td><td data-l="How"><span class="tag">Inferred</span></td><td data-l="Why">Interpretation. Flagged "Inferred: check this" with the source quote on hover.</td></tr>
+<tr><td data-l="Field">Current offer</td><td data-l="How"><span class="tag">Asked</span></td><td data-l="Why">It's a promise to customers and it changes. It belongs to a run or saved artifact, not the brand.</td></tr>
+<tr><td data-l="Field">Words or claims to avoid</td><td data-l="How"><span class="tag">Asked</span></td><td data-l="Why">No site tells you what legal won't allow.</td></tr>
+<tr><td data-l="Field">Seasonal promotions on the site</td><td data-l="How"><span class="tag">Set aside</span></td><td data-l="Why">Loopy's holiday campaign leaked into the voice in testing. Research lists them separately, each with "Save as artifact".</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+</section>
+
+<section class="band" id="pauses">
+<div class="wrap">
+<h2>Two pauses, each where a mistake gets expensive</h2>
+<div class="cards">
+<div class="card"><h3>Pause 1: confirm the brand kit, once</h3><dl>
+<dt>Chose</dt><dd>One prefilled screen, blocking. Nothing can start until Confirm. Never shown again; later edits happen in the Brand kit tab.</dd>
+<dt>Because</dt><dd>Every ad builds on the kit. A wrong kit spoils every ad after it. A skippable step is faster but costs the first batch.</dd>
+<dt>Gave up</dt><dd>Zero-click start.</dd></dl></div>
+<div class="card"><h3>Pause 2: approve the briefs, then Generate</h3><dl>
+<dt>Chose</dt><dd>You see each ad's angle, headline, CTA, scene and photo; edit directly or ask the agent; then Generate.</dd>
+<dt>Because</dt><dd>A wrong angle is free to fix as text and costs an image (and 30 s) to fix as a picture.</dd>
+<dt>Gave up</dt><dd>One click from idea to ads.</dd></dl></div>
+<div class="card"><h3>Approve is human-only</h3><dl>
+<dt>Chose</dt><dd>The agent can't approve. Approving locks that version until you unapprove.</dd>
+<dt>Because</dt><dd>"Ready to run" is the marketer's call. None of the tools we studied had an approval state; they stop at download.</dd>
+<dt>Gave up</dt><dd>A fully autonomous loop.</dd></dl></div>
+<div class="card"><h3>The agent works, you steer</h3><dl>
+<dt>Chose</dt><dd>The agent researches, picks 3 products with reasons, writes briefs on different angles, decides edit vs redraw, and proposes rules. Buttons exist for everything it does.</dd>
+<dt>Because</dt><dd>The brief: "as agentic as you can: the agent does the work and the user steers".</dd>
+<dt>Gave up</dt><dd>A chat-only interface.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="volume">
+<div class="wrap">
+<h2>Three ads per product, each a different argument</h2>
+<div class="cards">
+<div class="card"><h3>3 by default, 1 to 6, one angle each</h3><dl>
+<dt>Chose</dt><dd>Angles: offer, problem-solution, social proof, lifestyle, gift, feature. Only angles the brand can back: no offer ad without an offer, no social proof without proof points.</dd>
+<dt>Because</dt><dd>Reviewing 20 ads is triage, not steering. Three ads that make different arguments teach a marketer more than many that only look different. Parallel jobs make 3 ads take about as long as 1.</dd>
+<dt>Gave up</dt><dd>Volume. More angles and Make another give more when wanted.</dd></dl></div>
+<div class="card"><h3>Cost is shown before it's spent</h3><dl>
+<dt>Chose</dt><dd>The bar reads "3 ads · about 30 s · about $0.18". Above 12 ads, Generate asks first with the cost and today's remaining limit.</dd>
+<dt>Because</dt><dd>Images cost real money and Ploy prices in credits. No surprise spend.</dd>
+<dt>Gave up</dt><dd>A cleaner button.</dd></dl></div>
+<div class="card"><h3>Copy rules came from your own blind picks</h3><dl>
+<dt>Chose</dt><dd>Witty, concrete headlines a shopper reads in half a second, often two beats; proof stated plainly; no AI clichés ("X, meet Y") or mood poetry.</dd>
+<dt>Because</dt><dd>The AI judge preferred dense, poetic lines; you picked short and warm in 15 blind pairs. The person who'll use the ads decides taste.</dd>
+<dt>Gave up</dt><dd>Letting a model set the taste.</dd></dl></div>
+<div class="card"><h3>The photo and the scene change together</h3><dl>
+<dt>Chose</dt><dd>Each brief shows the product photo its ad draws from. Pick another and the scene is rewritten to match it.</dd>
+<dt>Because</dt><dd>A scene written for one photo and drawn from another gave ads that contradicted themselves.</dd>
+<dt>Gave up</dt><dd>A few seconds per photo change.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="shape">
+<div class="wrap">
+<h2>Brand → Product → Ad: we took campaigns out</h2>
+<p>v1 followed the brief literally: brands, campaigns, products, ads, and a chat pane beside everything. Using it, campaigns were a layer you had to name, switch and finish, and the global chat was rarely used because the screens already walked you through. So we cut both.</p>
+<div class="cards">
+<div class="card"><h3>Approve the kit, land on products, click Create ad</h3><dl>
+<dt>Chose</dt><dd>Three tabs: Products, Ads, Brand kit. A product page holds that product's ads. Each Create ad is one internal "run" on one product.</dd>
+<dt>Because</dt><dd>The core job is on-brand ads for a product. A campaign carried nothing a run and a saved setup can't.</dd>
+<dt>Gave up</dt><dd>Campaign folders, a switcher, a "done" summary.</dd></dl></div>
+<div class="card"><h3>Saved artifacts replace campaigns</h3><dl>
+<dt>Chose</dt><dd>Save an offer, goal, angles and rules under a name ("Holiday 20% off"), then apply it to any product in one click. Runs copy it, so editing it later never changes past ads.</dd>
+<dt>Because</dt><dd>The reusable part of a campaign is its offer and direction, not its product list. The brief's "persist campaigns" is met by artifacts plus every run's saved settings.</dd>
+<dt>Gave up</dt><dd>A named container for a launch.</dd></dl></div>
+<div class="card"><h3>The agent sits where the work is</h3><dl>
+<dt>Chose</dt><dd>A chat beside each run's briefs ("make the gift one punchier") and one inside each ad ("warmer light"). No side pane.</dd>
+<dt>Because</dt><dd>It's always clear what the agent is talking about, and several runs can wait for review at once.</dd>
+<dt>Gave up</dt><dd>One message that changes many ads.</dd></dl></div>
+<div class="card"><h3>One product per Create ad</h3><dl>
+<dt>Chose</dt><dd>Every Create ad opens that product's composer (goal, offer, count, placement, photo) before any brief.</dd>
+<dt>Because</dt><dd>We tried multi-select. It skipped the composer and wrote briefs on default settings. A saved artifact makes the next product one click anyway.</dd>
+<dt>Gave up</dt><dd>Bulk creation.</dd></dl></div>
+</div>
+
+</div>
+</section>
+
+<section class="band alt" id="review">
+<div class="wrap">
+<h2>Managing ads: every ad gets a yes or a no, and leaves ready to run</h2>
+<div class="cards">
+<div class="card"><h3>Approve, Reject, Undo, like culling photos</h3><dl>
+<dt>Chose</dt><dd>Views open on "To review". Keys A, X, U and arrows; the drawer jumps to the next. "Reject the rest" once you've picked. Undo toasts instead of "are you sure?".</dd>
+<dt>Because</dt><dd>Without Reject, an ad you didn't want looked like one you hadn't seen.</dd>
+<dt>Gave up</dt><dd>Ratings, kanban boards, multi-person approval, permanent delete.</dd></dl></div>
+<div class="card"><h3>Saying no leads to a better one</h3><dl>
+<dt>Chose</dt><dd>Reject offers "Make another": one new brief on an angle not yet used, which you still approve before it draws.</dd>
+<dt>Because</dt><dd>A rejection is information. Nothing is paid for without a click.</dd>
+<dt>Gave up</dt><dd>Nothing.</dd></dl></div>
+<div class="card"><h3>A handoff package, not just files</h3><dl>
+<dt>Chose</dt><dd>A zip with one folder per product and an <code>ads.csv</code>: headline, CTA, offer, code, product link, approval time.</dd>
+<dt>Because</dt><dd>That's what someone setting up the campaign in Ads Manager needs next.</dd>
+<dt>Gave up</dt><dd>Pushing straight to Meta (needs OAuth and an ad account; out of scope).</dd></dl></div>
+<div class="card"><h3>Every version kept, edits never rewrite history</h3><dl>
+<dt>Chose</dt><dd>Each image is a version labelled with the words that made it; Restore, hold-to-compare. Editing the kit leaves approved ads alone and offers to regenerate older ready ones.</dd>
+<dt>Because</dt><dd>Approved means approved. You can always go back.</dd>
+<dt>Gave up</dt><dd>Kit version history (a timestamp is enough).</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="feedback">
+<div class="wrap">
+<h2>Feedback changes the next ad, not just this one</h2>
+<div class="cards">
+<div class="card"><h3>A fix stays the same ad; a new idea is a new ad</h3><dl>
+<dt>Chose</dt><dd>"Warmer light" edits the current image. "Show it in someone's hand" rewrites the brief and redraws. "Make it pop" gets 2-3 concrete options.</dd>
+<dt>Because</dt><dd>A one-word fix that returns a different picture feels broken; an edit can't change the concept. The agent decides, so you just say what you want.</dd>
+<dt>Gave up</dt><dd>A manual "edit or regenerate" switch.</dd></dl></div>
+<div class="card"><h3>Rules become brand notes, after you say yes</h3><dl>
+<dt>Chose</dt><dd>"Never say grip" becomes a Save / Don't save card. Saved notes apply to every later brief and image. Direction for one batch lives on its artifact.</dd>
+<dt>Because</dt><dd>This is the brief's "feedback changes the next generation". Asking first means the agent never quietly changes your rules.</dd>
+<dt>Gave up</dt><dd>Auto-applying notes to existing ads: they stay as they are; regenerate one to apply it.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="trust">
+<div class="wrap">
+<h2>Trust: failures end in a button, and the app shows its sources</h2>
+<div class="cards">
+<div class="card"><h3>No dead ends</h3><dl>
+<dt>Chose</dt><dd>Each ad renders alone; one failure never blocks the batch. A failed card says why in plain words with Retry or Rewrite brief. A failed edit keeps the old image. Lost work turns into Retry, never a spinner forever.</dd>
+<dt>Because</dt><dd>The brief scores "tool failures degrade gracefully instead of dead-ending".</dd>
+<dt>Gave up</dt><dd>Hiding failures behind silent retries.</dd></dl></div>
+<div class="card"><h3>Show where things came from</h3><dl>
+<dt>Chose</dt><dd>Provenance badges on every kit field; quote links that open the site at the exact text; a warning when the text check isn't sure.</dd>
+<dt>Because</dt><dd>A marketer can't trust what they can't check. Ploy's own copy stresses "sourced" and "only with your OK".</dd>
+<dt>Gave up</dt><dd>A cleaner-looking kit screen.</dd></dl></div>
+<div class="card"><h3>See what the customer will see</h3><dl>
+<dt>Chose</dt><dd>Website ads show Margins; Instagram ads show Safe area and a Story preview. They turn on by themselves when the check flags text.</dd>
+<dt>Because</dt><dd>"Legible on-image text" is a scoring criterion; text under Instagram's buttons is unreadable.</dd>
+<dt>Gave up</dt><dd>Nothing.</dd></dl></div>
+<div class="card"><h3>Prices stay fresh, research stays a one-off</h3><dl>
+<dt>Chose</dt><dd>The catalog quietly re-reads Shopify after 24 h (free). Re-reading the brand costs money, so it runs only when you ask, and you accept each change.</dd>
+<dt>Because</dt><dd>Stale prices are wrong ads; an unasked re-scrape could overwrite a kit you like.</dd>
+<dt>Gave up</dt><dd>Automatic brand refresh.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="look">
+<div class="wrap">
+<h2>It looks like it belongs in Ploy</h2>
+<div class="cards">
+<div class="card"><h3>Monochrome chrome, so the ads carry the colour</h3><dl>
+<dt>Chose</dt><dd>Light grey page, white cards, near-black text, Ploy-style pill buttons only on the step that moves you forward. A heavy condensed display face for big headlines, without using Ploy's own font.</dd>
+<dt>Because</dt><dd>The feature should feel native to Ploy, and the ads are what should stand out.</dd>
+<dt>Gave up</dt><dd>A brand of its own.</dd></dl></div>
+<div class="card"><h3>The first page reads like a Ploy feature page</h3><dl>
+<dt>Chose</dt><dd>A hero with the URL box, how it works, a strip of real ads made in the app, who it's for, an FAQ. Every claim is something the app does today. Returning users see their brands under the hero.</dd>
+<dt>Because</dt><dd>"A good empty state" is scored. It pitches the tool as if it already shipped in Ploy.</dd>
+<dt>Gave up</dt><dd>Straight-to-app for first-timers.</dd></dl></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="cut">
+<div class="wrap">
+<h2>What we cut, and why it's not missing</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Cut</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td data-l="Cut">Logo in the ads</td><td data-l="Why">Meta already shows the brand's name and avatar; a logo pasted onto a model-drawn layout looks pasted on. Coming back with the hybrid ads, where code sets it.</td></tr>
+<tr><td data-l="Cut">Push to Meta, attribution</td><td data-l="Why">Needs OAuth and an ad account. Ploy already has Meta campaign management; the zip and CSV hand off to it.</td></tr>
+<tr><td data-l="Cut">Model picker, draft mode</td><td data-l="Why">The marketer judges ads, not models.</td></tr>
+<tr><td data-l="Cut">Campaigns, bulk chat across ads</td><td data-l="Why">A layer the job didn't need; brand notes cover rules for every future ad.</td></tr>
+<tr><td data-l="Cut">Teams, approvals by several people, ratings</td><td data-l="Why">One marketer is the brief's user.</td></tr>
+<tr><td data-l="Cut">Other stores, other sizes, other languages</td><td data-l="Why">Exactness over reach for a first version.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="business">
+<div class="wrap">
+<h2>Business thinking: cheap per ad, and where it goes next</h2>
+<div class="cards">
+<div class="card"><h3>Unit cost</h3><dl>
+<dt>About</dt><dd>~6¢ per ad (5¢ image, under 1¢ for its brief and text check), ~23¢ for the research model per brand, once. A 3-ad run is under 20¢ and about 30 s.</dd>
+<dt>Means</dt><dd>Fits a credits model like Ploy's: image generation already draws from the same balance. The 60-a-day cap is a spend guard for a public demo.</dd></dl></div>
+<div class="card"><h3>The next product step: ads that don't look AI-made</h3><dl>
+<dt>Plan</dt><dd>The model makes only the photo; the real product is cut out and relit into it; code sets headline, price, button and logo in the brand's own font, in one of 6-8 formats the brief writer picks per angle.</dd>
+<dt>Why</dt><dd>You judged today's ads as clearly AI-made: one layout, generic font, redrawn product. A marketer wouldn't run them. A blind test against today's ads decides if it ships.</dd></dl></div>
+</div>
+
+</div>
+</section>
+
+<section class="band alt" id="sources">
+<div class="wrap">
+<p style="margin:0;color:var(--mute);font-size:14px">Sources: <code>docs/note.md</code>, <code>docs/decisions.md</code>, <code>docs/research/</code> on main at <code>aeaf7d6</code>. Companion pages: <a href="https://claude.ai/artifact/WSk3e9RfLKHKawy3jb3XiU">Ploy Ads Manager architecture</a> · <a href="https://claude.ai/artifact/Jz3koL89PXHAen1FhVbv61">Ploy technical decisions</a>.</p>
+</div>
+</section>
+
+<script>
+{
+const st=[
+ ["v1: chat + campaigns","Dec 5","k"],
+ ["Brand as home","Dec 6","k"],
+ ["Review: yes or no","Dec 7","k"],
+ ["Pick products","Dec 7","k"],
+ ["Brand → Product → Ad","Dec 7","x"],
+ ["Evals, model picks","Dec 8-9","a"],
+ ["Hybrid ads (next)","Dec 9","g"]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const fill={k:"var(--bg)",a:"var(--amber)",g:"var(--green)"};
+document.getElementById("tl").innerHTML=st.map((s,i)=>{
+ const x=85+i*138;
+ const dot=s[2]==="x"
+  ?`<circle cx="${x}" cy="100" r="17" fill="var(--bg)" stroke="var(--red)" stroke-width="5"/><circle cx="${x}" cy="100" r="7" fill="var(--red)"/><text x="${x}" y="64" font-weight="800">The big reshape</text>`
+  :`<circle cx="${x}" cy="100" r="11" fill="${fill[s[2]]}" stroke="currentColor" stroke-width="4"/>`;
+ return dot+`<text x="${x}" y="142" font-weight="700">${esc(s[0])}</text><text x="${x}" y="160" fill="var(--mute)">${esc(s[1])}</text>`;
+}).join("");
+}
+</script>
+</body>
+</html>
