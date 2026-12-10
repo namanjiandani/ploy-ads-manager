@@ -176,6 +176,7 @@ export async function draftRewrite(i: RewriteInput, opts: DraftOptions = {}): Pr
     direction: i.direction ?? undefined,
     task: rewriteTask(i.current, i.mode, i.feedback, siblings),
   });
+  if (i.mode === "photo") return photoRefit(i, prompt, angles, siblings, opts);
   // The repair fixes everything below; only the hard checks (limits, avoid,
   // angle) block the rewrite after it, as before (spec §4.3).
   const hard: Check = (d) => findProblems(d, angles, i.base.avoid);
@@ -185,6 +186,28 @@ export async function draftRewrite(i: RewriteInput, opts: DraftOptions = {}): Pr
   ];
   const run = await draftWithRepair(prompt, angles, 1, "ad_brief", check, "rewrite", opts);
   return { ...run, angles, finalProblems: hard(run.drafts) };
+}
+
+/**
+ * The `photo` mode (#267): only the scene is the model's. Angle, headline,
+ * CTA and show price are copied from the current brief whatever the model
+ * returns, so only the scene is checked (the user's own headline may be
+ * over a limit; that is the editor's to flag, not a reason to refuse the
+ * refit). Without the photo the model can't fit the scene to it, so a run
+ * that didn't see it counts as a miss.
+ */
+async function photoRefit(i: RewriteInput, prompt: string, angles: Angle[], siblings: Sibling[], opts: DraftOptions) {
+  const pin = (d: BriefDraft[]): BriefDraft[] =>
+    d.map((x) => ({ ...x, angle: i.current.angle, headline: i.current.headline, cta: i.current.cta, show_price: i.current.show_price }));
+  const sceneProblems: Check = (d) =>
+    pin(d).flatMap((x) => {
+      const e = checkBriefFields(x, i.base.avoid).scene;
+      return e ? [`Scene: ${e}`] : [];
+    });
+  const check: Check = (d) => [...sceneProblems(d), ...pin(d).flatMap((x) => siblingProblems(x, i.current, siblings, "photo"))];
+  const run = await draftWithRepair(prompt, angles, 1, "ad_brief", check, "rewrite", opts);
+  const finalProblems = [...sceneProblems(run.drafts), ...(run.sawPhoto ? [] : ["The model didn't see the photo."])];
+  return { ...run, drafts: pin(run.drafts), angles, finalProblems };
 }
 
 function lintContext(i: Pick<BriefPromptInput, "brand" | "run">): LintContext {

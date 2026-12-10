@@ -193,10 +193,18 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     } else if (job.kind === "regenerate") {
       // A regenerate's rewritten brief becomes the brief once its image is
       // shown, so a failed regenerate leaves the brief matching the old image (E8).
+      // A photo change (#267) is a regenerate with a new reference photo.
       const b = ctx.snapshot;
       await admin
         .from("briefs")
-        .update({ angle: b.angle, headline: b.headline, cta: b.cta, scene: b.scene, show_price: b.show_price })
+        .update({
+          angle: b.angle,
+          headline: b.headline,
+          cta: b.cta,
+          scene: b.scene,
+          show_price: b.show_price,
+          ...(b.reference_image_url ? { reference_image_url: b.reference_image_url } : {}),
+        })
         .eq("id", b.id)
         .eq("owner_id", owner);
     }

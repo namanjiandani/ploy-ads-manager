@@ -11,7 +11,7 @@ import { rejectAds, restoreAds } from "@/app/brands/[brandId]/review-actions";
 import { Button } from "@/components/ui/button";
 import { isToReview, type BrandAd } from "@/lib/brand-live/types";
 import { cn } from "@/lib/utils";
-import { AdCard, isRunning } from "../ads/ad-card";
+import { AdCard, EditHint, isRunning } from "../ads/ad-card";
 import { useDecide } from "../ads/use-decide";
 import type { AdFilter } from "../use-workspace-url";
 import { useNow } from "../use-now";
@@ -140,6 +140,8 @@ export function ProductAds({
           </Button>
         </div>
       </div>
+
+      <EditHint ads={shown} />
 
       {sorted.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">{EMPTY[filter]}</p>

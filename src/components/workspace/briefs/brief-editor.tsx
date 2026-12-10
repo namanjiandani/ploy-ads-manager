@@ -1,6 +1,6 @@
 "use client";
 
-import { ImageIcon, PencilIcon, PenLineIcon, PlusIcon, RotateCwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, PenLineIcon, PlusIcon, RotateCwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -20,13 +20,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { PhotoPicker } from "@/components/workspace/photo-picker";
 import type { EditorSubject } from "@/app/brands/[brandId]/brief-actions";
 import type { EditorBrief, EditorData, EditorProduct } from "@/lib/briefs/editor-types";
 import {
@@ -110,6 +110,9 @@ export function BriefEditor({
   const [adding, setAdding] = useState<Record<string, Angle | undefined>>({});
   const [retrying, setRetrying] = useState<Record<string, boolean>>({});
   const [rewriting, setRewriting] = useState<Record<string, boolean>>({});
+  // A photo change refits the scene (#267): a spinner on the card meanwhile, a note if the refit missed.
+  const [refitting, setRefitting] = useState<Record<string, boolean>>({});
+  const [photoNotes, setPhotoNotes] = useState<Record<string, string | undefined>>({});
   const [groupErrors, setGroupErrors] = useState<Record<string, string | undefined>>({});
   const [reload, setReload] = useState(0);
 
@@ -241,19 +244,33 @@ export function BriefEditor({
       ps.map((p) => (p.id === productId ? { ...p, briefs: p.briefs.map((b) => (b.id === brief.id ? brief : b)) } : p)),
     );
 
-  /** Change photo (R9 D2): shown at once, put back if the save fails. */
+  /**
+   * Change photo (R9 D2, #267): shown at once, then saved and the scene refit
+   * to it. Pending edits save first, so they can't land on top of the refit.
+   * The photo is put back if the save fails; a missed refit keeps the new
+   * photo and the old scene, with a note on the card.
+   */
   const changePhoto = async (productId: string, brief: EditorBrief, url: string) => {
     setBrief(productId, { ...brief, reference_image_url: url });
-    const res = await setBriefPhoto(brief.id, url).catch(() => ({ ok: false as const, error: "Couldn't change the photo. Try again." }));
+    setRefitting((r) => ({ ...r, [brief.id]: true }));
+    setPhotoNotes((n) => ({ ...n, [brief.id]: undefined }));
+    setGroupErrors((e) => ({ ...e, [productId]: undefined }));
+    await flush();
+    const res = await setBriefPhoto(brandId, brief.id, url).catch(() => ({ ok: false as const, error: "Couldn't change the photo. Try again." }));
+    setRefitting((r) => ({ ...r, [brief.id]: false }));
     if (!res.ok) {
       setBrief(productId, brief);
       setGroupErrors((e) => ({ ...e, [productId]: res.error }));
+      return;
     }
+    setBrief(productId, res.brief);
+    setPhotoNotes((n) => ({ ...n, [brief.id]: res.note ?? undefined }));
   };
 
   /** Rewrite one brief (R9 D5). Pending edits save first, so they can't land on top of the rewrite. */
   const rewrite = async (productId: string, briefId: string) => {
     setRewriting((w) => ({ ...w, [briefId]: true }));
+    setPhotoNotes((n) => ({ ...n, [briefId]: undefined }));
     setGroupErrors((e) => ({ ...e, [productId]: undefined }));
     await flush();
     const res = await rewriteOneBrief(brandId, briefId).catch(() => ({ ok: false as const, error: "Couldn't rewrite it. Try again." }));
@@ -304,7 +321,8 @@ export function BriefEditor({
   const count = visible.reduce((n, p) => n + p.briefs.length, 0);
   const invalid = [...errorsById.values()].filter((e) => Object.keys(e).length > 0).length;
   const working =
-    Object.values(adding).some(Boolean) || Object.values(retrying).some(Boolean) || Object.values(rewriting).some(Boolean);
+    Object.values(adding).some(Boolean) || Object.values(retrying).some(Boolean) || Object.values(rewriting).some(Boolean) ||
+    Object.values(refitting).some(Boolean);
   const saveFailed = Object.keys(saveErrors).length > 0;
   // Over today's limit with some room left isn't a block: Generate's
   // confirm offers the ones that fit (R9 D4). With none left it is.
@@ -386,6 +404,8 @@ export function BriefEditor({
             adding={adding[p.id]}
             retrying={!!retrying[p.id]}
             rewriting={rewriting}
+            refitting={refitting}
+            photoNotes={photoNotes}
             groupError={groupErrors[p.id]}
             failed={p.briefs.length === 0}
             onEdit={(briefId, patch, delay) => edit(p.id, briefId, patch, delay)}
@@ -439,6 +459,8 @@ function ProductGroup({
   adding,
   retrying,
   rewriting,
+  refitting,
+  photoNotes,
   groupError,
   failed,
   onEdit,
@@ -457,6 +479,8 @@ function ProductGroup({
   adding: Angle | undefined;
   retrying: boolean;
   rewriting: Record<string, boolean>;
+  refitting: Record<string, boolean>;
+  photoNotes: Record<string, string | undefined>;
   groupError: string | undefined;
   failed: boolean;
   onEdit: (briefId: string, patch: Patch, delay?: number) => void;
@@ -549,6 +573,8 @@ function ProductGroup({
             brief={b}
             images={product.images}
             rewriting={!!rewriting[b.id]}
+            refitting={!!refitting[b.id]}
+            photoNote={photoNotes[b.id]}
             // R9 D5: a scene close to a sibling's would draw the same picture.
             lookalike={product.briefs.find((o) => o.id !== b.id && scenesTooSimilar(o.scene, b.scene))?.angle ?? null}
             priceLine={product.priceLine}
@@ -582,6 +608,8 @@ function BriefCard({
   brief,
   images,
   rewriting,
+  refitting,
+  photoNote,
   lookalike,
   priceLine,
   errors,
@@ -595,6 +623,10 @@ function BriefCard({
   brief: EditorBrief;
   images: string[];
   rewriting: boolean;
+  /** The scene is being refit to a new photo (#267). */
+  refitting: boolean;
+  /** Why the last refit missed, if it did. */
+  photoNote: string | undefined;
   /** The angle of a sibling brief whose scene is nearly the same, if any. */
   lookalike: Angle | null;
   priceLine: string | null;
@@ -609,183 +641,153 @@ function BriefCard({
   const id = (f: string) => `${brief.id}-${f}`;
   // The scene is a two-line preview until asked for (R6 §3.3); a problem opens it.
   const [sceneOpen, setSceneOpen] = useState(false);
-  const [choosing, setChoosing] = useState(false);
   const showScene = sceneOpen || !!errors.scene;
+  const busy = rewriting || refitting;
   return (
-    // Laid out like the ad reads: angle, headline, CTA, then price and scene.
-    <article
-      className={cn("relative flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card", rewriting && "opacity-60")}
-      aria-busy={rewriting}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <Badge variant="quiet" className="min-w-0 shrink truncate">
-          {ANGLE_LABELS[brief.angle]}
-        </Badge>
-        <span className="flex-1" />
-        <Button variant="ghost" size="sm" onClick={onRewrite} disabled={rewriting} title="Write a new version of this brief, same angle">
-          {rewriting ? <Spinner className="size-3.5" /> : <SparklesIcon className="size-3.5" />}
-          {rewriting ? "Rewriting…" : "Rewrite"}
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={onRemove}
-          disabled={!canRemove}
-          aria-label="Remove this brief"
-          title={canRemove ? "Remove this brief" : "Each product keeps at least one brief"}
-        >
-          <Trash2Icon className="size-3.5" />
-        </Button>
-      </div>
-
-      <FieldRow
-        label="Headline"
-        htmlFor={id("headline")}
-        error={errors.headline}
-      >
-        {/* Edited in place, in the title style; the border shows on hover and focus. */}
-        <Textarea
-          id={id("headline")}
-          value={brief.headline}
-          rows={1}
-          aria-invalid={!!errors.headline}
-          onChange={(e) => onEdit({ headline: e.currentTarget.value.replace(/\n/g, " ") })}
-          className="min-h-0 resize-none border-transparent bg-transparent px-1.5 py-1 text-lg leading-snug font-semibold tracking-tight shadow-none hover:border-input focus-visible:border-ring md:text-lg"
-        />
-      </FieldRow>
-
-      <FieldRow
-        label="CTA"
-        htmlFor={id("cta")}
-        error={errors.cta}
-      >
-        {/* Edited in place like the headline (border and pencil on hover and focus), with
-            a preview of the ad's pill beside it, or under it on a narrow card. The pill
-            used to be the input itself and read as a button (decisions.md, 2026-12-09). */}
-        <div className="@container">
-          <div className="flex flex-col items-start gap-2 @xs:flex-row @xs:items-center">
-            <div className="group/cta relative w-full min-w-0 @xs:flex-1">
-              <Input
-                id={id("cta")}
-                value={brief.cta}
-                aria-invalid={!!errors.cta}
-                onChange={(e) => onEdit({ cta: e.currentTarget.value })}
-                className="h-8 border-transparent bg-transparent px-1.5 pr-7 text-sm font-medium shadow-none hover:border-input focus-visible:border-ring dark:bg-transparent"
-                placeholder="Shop now"
-              />
-              <PencilIcon
-                aria-hidden
-                className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground opacity-0 transition-opacity group-hover/cta:opacity-100 group-focus-within/cta:opacity-0"
-              />
+    // Laid out like the ad reads: the photo it's drawn from, angle, headline, CTA, then price and scene.
+    <article className="relative flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card" aria-busy={busy}>
+      {/* The product photo the image model works from (R9 D2), large so it's clear who and
+          what the ad shows. A click opens the picker; picking refits the scene (#267). */}
+      <PhotoPicker
+        images={images}
+        current={brief.reference_image_url}
+        onPick={onPhoto}
+        disabled={busy}
+        description="The ad is drawn from this photo. The scene is rewritten to fit it; the headline, CTA and angle stay."
+        overlay={
+          refitting && (
+            <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-lg bg-background/70 text-sm font-medium">
+              <Spinner className="size-4" /> Fitting the scene to this photo…
             </div>
-            {/* Not a control: a label, so a click lands in the field. */}
-            <label
-              htmlFor={id("cta")}
-              aria-hidden
-              className="inline-flex h-7 max-w-full shrink-0 cursor-text items-center truncate rounded-full bg-foreground px-3.5 text-xs font-semibold text-background select-none"
-            >
-              <span className={cn("truncate", !brief.cta.trim() && "opacity-60")}>{brief.cta.trim() || "Shop now"}</span>
-            </label>
-          </div>
+          )
+        }
+      />
+
+      {/* Locked while the model rewrites the brief, so a typed edit can't race its save. */}
+      <fieldset disabled={busy} className={cn("flex min-w-0 flex-col gap-3", busy && "opacity-60")}>
+        <div className="flex items-center justify-between gap-2">
+          <Badge variant="quiet" className="min-w-0 shrink truncate">
+            {ANGLE_LABELS[brief.angle]}
+          </Badge>
+          <span className="flex-1" />
+          <Button variant="ghost" size="sm" onClick={onRewrite} disabled={busy} title="Write a new version of this brief, same angle">
+            {rewriting ? <Spinner className="size-3.5" /> : <SparklesIcon className="size-3.5" />}
+            {rewriting ? "Rewriting…" : "Rewrite"}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onRemove}
+            disabled={!canRemove}
+            aria-label="Remove this brief"
+            title={canRemove ? "Remove this brief" : "Each product keeps at least one brief"}
+          >
+            <Trash2Icon className="size-3.5" />
+          </Button>
         </div>
-      </FieldRow>
 
-      <div className="flex items-center justify-between gap-3 rounded-md bg-muted/60 px-3 py-2 text-sm">
-        <label htmlFor={id("price")} className={cn(!brief.show_price && "text-muted-foreground line-through")}>
-          {priceLine ?? "No price for this product"}
-        </label>
-        <Switch
-          id={id("price")}
-          aria-label="Show price on the ad"
-          checked={brief.show_price}
-          disabled={!priceLine}
-          onCheckedChange={(checked) => onEdit({ show_price: checked }, 0)}
-        />
-      </div>
-
-      {showScene ? (
         <FieldRow
-          label="Scene"
-          htmlFor={id("scene")}
-          counter={`${brief.scene.trim().length}/${LIMITS.sceneMaxChars}`}
-          error={errors.scene}
+          label="Headline"
+          htmlFor={id("headline")}
+          error={errors.headline}
         >
+          {/* Edited in place, in the title style; the border shows on hover and focus. */}
           <Textarea
-            id={id("scene")}
-            value={brief.scene}
-            rows={4}
-            autoFocus={sceneOpen}
-            aria-invalid={!!errors.scene}
-            onChange={(e) => onEdit({ scene: e.currentTarget.value })}
-            onBlur={() => !errors.scene && setSceneOpen(false)}
-            className="text-sm"
+            id={id("headline")}
+            value={brief.headline}
+            rows={1}
+            aria-invalid={!!errors.headline}
+            onChange={(e) => onEdit({ headline: e.currentTarget.value.replace(/\n/g, " ") })}
+            className="min-h-0 resize-none border-transparent bg-transparent px-1.5 py-1 text-lg leading-snug font-semibold tracking-tight shadow-none hover:border-input focus-visible:border-ring md:text-lg"
           />
         </FieldRow>
-      ) : (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">Scene</p>
-          <p className="line-clamp-2 text-sm text-muted-foreground">{brief.scene}</p>
-          <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setSceneOpen(true)}>
-            <PencilIcon className="size-3" /> Edit scene
-          </Button>
-        </div>
-      )}
 
-      {lookalike && (
-        <p className="text-xs text-status-check-foreground">
-          This scene reads like the {ANGLE_LABELS[lookalike].toLowerCase()} brief&apos;s: the two ads may look the same.
-          Edit one, or Rewrite.
-        </p>
-      )}
+        <FieldRow
+          label="CTA"
+          htmlFor={id("cta")}
+          error={errors.cta}
+        >
+          {/* Edited in place like the headline (border and pencil on hover and focus), with
+              a preview of the ad's pill beside it, or under it on a narrow card. The pill
+              used to be the input itself and read as a button (decisions.md, 2026-12-09). */}
+          <div className="@container">
+            <div className="flex flex-col items-start gap-2 @xs:flex-row @xs:items-center">
+              <div className="group/cta relative w-full min-w-0 @xs:flex-1">
+                <Input
+                  id={id("cta")}
+                  value={brief.cta}
+                  aria-invalid={!!errors.cta}
+                  onChange={(e) => onEdit({ cta: e.currentTarget.value })}
+                  className="h-8 border-transparent bg-transparent px-1.5 pr-7 text-sm font-medium shadow-none hover:border-input focus-visible:border-ring dark:bg-transparent"
+                  placeholder="Shop now"
+                />
+                <PencilIcon
+                  aria-hidden
+                  className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground opacity-0 transition-opacity group-hover/cta:opacity-100 group-focus-within/cta:opacity-0"
+                />
+              </div>
+              {/* Not a control: a label, so a click lands in the field. */}
+              <label
+                htmlFor={id("cta")}
+                aria-hidden
+                className="inline-flex h-7 max-w-full shrink-0 cursor-text items-center truncate rounded-full bg-foreground px-3.5 text-xs font-semibold text-background select-none"
+              >
+                <span className={cn("truncate", !brief.cta.trim() && "opacity-60")}>{brief.cta.trim() || "Shop now"}</span>
+              </label>
+            </div>
+          </div>
+        </FieldRow>
 
-      {/* The product photo the image model works from (R9 D2). */}
-      <div className="flex items-center gap-2" title="The ad is drawn from this photo">
-        <div className="size-10 shrink-0 overflow-hidden rounded-md border bg-muted">
-          {brief.reference_image_url && (
-            // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN
-            <img src={brief.reference_image_url} alt="" className="size-full object-cover" />
-          )}
+        <div className="flex items-center justify-between gap-3 rounded-md bg-muted/60 px-3 py-2 text-sm">
+          <label htmlFor={id("price")} className={cn(!brief.show_price && "text-muted-foreground line-through")}>
+            {priceLine ?? "No price for this product"}
+          </label>
+          <Switch
+            id={id("price")}
+            aria-label="Show price on the ad"
+            checked={brief.show_price}
+            disabled={!priceLine}
+            onCheckedChange={(checked) => onEdit({ show_price: checked }, 0)}
+          />
         </div>
-        <p className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">Photo</p>
-        {images.length > 1 && (
-          <Button variant="outline" size="sm" disabled={rewriting} onClick={() => setChoosing(true)}>
-            <ImageIcon className="size-3.5" /> Change
-          </Button>
+
+        {showScene ? (
+          <FieldRow
+            label="Scene"
+            htmlFor={id("scene")}
+            counter={`${brief.scene.trim().length}/${LIMITS.sceneMaxChars}`}
+            error={errors.scene}
+          >
+            <Textarea
+              id={id("scene")}
+              value={brief.scene}
+              rows={4}
+              autoFocus={sceneOpen}
+              aria-invalid={!!errors.scene}
+              onChange={(e) => onEdit({ scene: e.currentTarget.value })}
+              onBlur={() => !errors.scene && setSceneOpen(false)}
+              className="text-sm"
+            />
+          </FieldRow>
+        ) : (
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Scene</p>
+            <p className="line-clamp-2 text-sm text-muted-foreground">{brief.scene}</p>
+            <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setSceneOpen(true)}>
+              <PencilIcon className="size-3" /> Edit scene
+            </Button>
+          </div>
         )}
-      </div>
-      <Dialog open={choosing} onOpenChange={setChoosing}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Choose the photo</DialogTitle>
-            <DialogDescription>The ad is drawn from this photo of the product.</DialogDescription>
-          </DialogHeader>
-          <ul className="grid max-h-[60vh] grid-cols-4 gap-2 overflow-y-auto p-0.5 sm:grid-cols-5">
-            {images.map((url) => {
-              const current = url === brief.reference_image_url;
-              return (
-                <li key={url}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!current) onPhoto(url);
-                      setChoosing(false);
-                    }}
-                    aria-label={current ? "Current photo" : "Use this photo"}
-                    aria-pressed={current}
-                    className={cn(
-                      "block aspect-square w-full overflow-hidden rounded-md border bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                      current ? "ring-2 ring-foreground" : "hover:border-foreground/40",
-                    )}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN */}
-                    <img src={url} alt="" className="size-full object-cover" loading="lazy" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </DialogContent>
-      </Dialog>
+
+        {lookalike && (
+          <p className="text-xs text-status-check-foreground">
+            This scene reads like the {ANGLE_LABELS[lookalike].toLowerCase()} brief&apos;s: the two ads may look the same.
+            Edit one, or Rewrite.
+          </p>
+        )}
+
+        {photoNote && <p className="text-xs text-status-check-foreground">{photoNote}</p>}
+      </fieldset>
 
       {saveError && <p className="text-xs text-destructive">{saveError}</p>}
     </article>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind ad sheet</title>
+<style>
+:root { --bg:#f6f4ef; --fg:#1d1c19; --muted:#6c675d; --card:#fff; --line:#e3ddd2; --yes:#1f8a4c; --no:#b4372c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#161513; --fg:#eeeae2; --muted:#a39d91; --card:#22201d; --line:#3a3631; --yes:#4cc27e; --no:#e06a5f; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui, -apple-system, sans-serif; }
+main { max-width: 1400px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+h2 { font-size: 19px; margin: 40px 0 4px; }
+p.lead, .meta { color: var(--muted); max-width: 820px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 14px; }
+.ad { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display:flex; flex-direction:column; gap:8px; }
+.ad img { width:100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 6px; cursor: zoom-in; display:block; }
+.row { display:flex; gap:6px; align-items:center; }
+.num { font-weight: 700; width: 28px; }
+button { font: inherit; font-size: 14px; border:1px solid var(--line); background: transparent; color: var(--fg); border-radius: 999px; padding: 4px 10px; cursor:pointer; }
+button.on.yes { background: var(--yes); border-color: var(--yes); color:#fff; }
+button.on.no { background: var(--no); border-color: var(--no); color:#fff; }
+button.on.best { background: var(--fg); color: var(--bg); }
+.reveal { display:none; font-size: 13px; color: var(--muted); }
+body.revealed .reveal { display:block; }
+body.revealed .ad.baseline { outline: 3px solid #c9a227; }
+.bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 16px; display:flex; gap:10px; flex-wrap: wrap; align-items:center; justify-content:center; }
+#tally { color: var(--muted); }
+dialog { border:none; padding:0; background:transparent; max-width: 96vw; }
+dialog img { max-height: 92vh; max-width: 96vw; display:block; border-radius: 8px; }
+dialog::backdrop { background: rgba(0,0,0,.8); }
+</style></head>
+<body><main>
+<h1>Which ads would you run?</h1>
+<p class="lead">Three Loopy briefs, six ads each, in a shuffled order. Some come from today's pipeline and some from the hybrid spike (#264); the labels are hidden. For each ad mark <b>Run</b> or <b>Don't run</b>, and pick one <b>Best</b> per brief. Click an ad to see it full size. Press <b>Reveal</b> only when you're done. Your marks are kept in this browser.</p>
+<h2>Gingerbread Lane: “Holiday sale ends Dec 24. Loop in.”</h2>
+<div class="meta">Website placement · CTA “Shop holiday cases” · $39.99</div>
+<div class="grid"><div class="ad hybrid" data-id="gingerbread-1" data-brief="gingerbread"><img src="out/ads/gingerbread-scrim.jpg" alt="Ad 1" loading="lazy">
+<div class="row"><span class="num">1</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Full-bleed photo + scrim</div></div><div class="ad baseline" data-id="gingerbread-2" data-brief="gingerbread"><img src="out/baseline/gingerbread-r1.jpg" alt="Ad 2" loading="lazy">
+<div class="row"><span class="num">2</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Today's pipeline, run 1</div></div><div class="ad hybrid" data-id="gingerbread-3" data-brief="gingerbread"><img src="out/ads/gingerbread-review.jpg" alt="Ad 3" loading="lazy">
+<div class="row"><span class="num">3</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Review-quote card</div></div><div class="ad hybrid" data-id="gingerbread-4" data-brief="gingerbread"><img src="out/ads/gingerbread-callouts.jpg" alt="Ad 4" loading="lazy">
+<div class="row"><span class="num">4</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Feature callouts</div></div><div class="ad baseline" data-id="gingerbread-5" data-brief="gingerbread"><img src="out/baseline/gingerbread-r2.jpg" alt="Ad 5" loading="lazy">
+<div class="row"><span class="num">5</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Today's pipeline, run 2</div></div><div class="ad hybrid" data-id="gingerbread-6" data-brief="gingerbread"><img src="out/ads/gingerbread-panel.jpg" alt="Ad 6" loading="lazy">
+<div class="row"><span class="num">6</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Colour-block panel + photo</div></div></div>
+<h2>Java Dots: “Latte in one hand. Phone in the other.”</h2>
+<div class="meta">Instagram Stories / Reels placement · CTA “Find your loop”</div>
+<div class="grid"><div class="ad hybrid" data-id="java-1" data-brief="java"><img src="out/ads/java-review.jpg" alt="Ad 1" loading="lazy">
+<div class="row"><span class="num">1</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Review-quote card</div></div><div class="ad baseline" data-id="java-2" data-brief="java"><img src="out/baseline/java-r2.jpg" alt="Ad 2" loading="lazy">
+<div class="row"><span class="num">2</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Today's pipeline, run 2</div></div><div class="ad hybrid" data-id="java-3" data-brief="java"><img src="out/ads/java-scrim.jpg" alt="Ad 3" loading="lazy">
+<div class="row"><span class="num">3</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Full-bleed photo + scrim</div></div><div class="ad hybrid" data-id="java-4" data-brief="java"><img src="out/ads/java-panel.jpg" alt="Ad 4" loading="lazy">
+<div class="row"><span class="num">4</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Colour-block panel + photo</div></div><div class="ad hybrid" data-id="java-5" data-brief="java"><img src="out/ads/java-callouts.jpg" alt="Ad 5" loading="lazy">
+<div class="row"><span class="num">5</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Feature callouts</div></div><div class="ad baseline" data-id="java-6" data-brief="java"><img src="out/baseline/java-r1.jpg" alt="Ad 6" loading="lazy">
+<div class="row"><span class="num">6</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Today's pipeline, run 1</div></div></div>
+<h2>Sand Dollar Checkered: “70,000+ five-star reviews. Still loopy.”</h2>
+<div class="meta">Website placement · CTA “See why” · $33.99</div>
+<div class="grid"><div class="ad baseline" data-id="sanddollar-1" data-brief="sanddollar"><img src="out/baseline/sanddollar-r2.jpg" alt="Ad 1" loading="lazy">
+<div class="row"><span class="num">1</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Today's pipeline, run 2</div></div><div class="ad hybrid" data-id="sanddollar-2" data-brief="sanddollar"><img src="out/ads/sanddollar-callouts.jpg" alt="Ad 2" loading="lazy">
+<div class="row"><span class="num">2</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Feature callouts</div></div><div class="ad baseline" data-id="sanddollar-3" data-brief="sanddollar"><img src="out/baseline/sanddollar-r1.jpg" alt="Ad 3" loading="lazy">
+<div class="row"><span class="num">3</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Today's pipeline, run 1</div></div><div class="ad hybrid" data-id="sanddollar-4" data-brief="sanddollar"><img src="out/ads/sanddollar-review.jpg" alt="Ad 4" loading="lazy">
+<div class="row"><span class="num">4</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Review-quote card</div></div><div class="ad hybrid" data-id="sanddollar-5" data-brief="sanddollar"><img src="out/ads/sanddollar-panel.jpg" alt="Ad 5" loading="lazy">
+<div class="row"><span class="num">5</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Colour-block panel + photo</div></div><div class="ad hybrid" data-id="sanddollar-6" data-brief="sanddollar"><img src="out/ads/sanddollar-scrim.jpg" alt="Ad 6" loading="lazy">
+<div class="row"><span class="num">6</span><button class="yes" data-v="yes">Run</button><button class="no" data-v="no">Don't run</button><button class="best" data-v="best">Best</button></div>
+<div class="reveal">Hybrid: Full-bleed photo + scrim</div></div></div>
+</main>
+<div class="bar"><span id="tally"></span><button id="copy">Copy my marks</button><button id="reveal">Reveal</button><button id="reset">Clear</button></div>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+const KEY = {"gingerbread-1":"hybrid","gingerbread-2":"baseline","gingerbread-3":"hybrid","gingerbread-4":"hybrid","gingerbread-5":"baseline","gingerbread-6":"hybrid","java-1":"hybrid","java-2":"baseline","java-3":"hybrid","java-4":"hybrid","java-5":"hybrid","java-6":"baseline","sanddollar-1":"baseline","sanddollar-2":"hybrid","sanddollar-3":"baseline","sanddollar-4":"hybrid","sanddollar-5":"hybrid","sanddollar-6":"hybrid"};
+const LABEL = {"gingerbread-1":"Hybrid: Full-bleed photo + scrim","gingerbread-2":"Today's pipeline, run 1","gingerbread-3":"Hybrid: Review-quote card","gingerbread-4":"Hybrid: Feature callouts","gingerbread-5":"Today's pipeline, run 2","gingerbread-6":"Hybrid: Colour-block panel + photo","java-1":"Hybrid: Review-quote card","java-2":"Today's pipeline, run 2","java-3":"Hybrid: Full-bleed photo + scrim","java-4":"Hybrid: Colour-block panel + photo","java-5":"Hybrid: Feature callouts","java-6":"Today's pipeline, run 1","sanddollar-1":"Today's pipeline, run 2","sanddollar-2":"Hybrid: Feature callouts","sanddollar-3":"Today's pipeline, run 1","sanddollar-4":"Hybrid: Review-quote card","sanddollar-5":"Hybrid: Colour-block panel + photo","sanddollar-6":"Hybrid: Full-bleed photo + scrim"};
+const store = { get() { try { return JSON.parse(localStorage.getItem('hybrid-sheet') || '{}'); } catch { return {}; } }, set(v) { try { localStorage.setItem('hybrid-sheet', JSON.stringify(v)); } catch {} } };
+let marks = store.get();
+function paint() {
+  document.querySelectorAll('.ad').forEach((ad) => {
+    const m = marks[ad.dataset.id] || {};
+    ad.querySelector('.yes').classList.toggle('on', m.run === 'yes');
+    ad.querySelector('.no').classList.toggle('on', m.run === 'no');
+    ad.querySelector('.best').classList.toggle('on', !!m.best);
+  });
+  const n = Object.values(marks).filter((m) => m.run).length;
+  let t = n + ' of 18 marked';
+  if (document.body.classList.contains('revealed')) {
+    const c = { baseline: [0, 0, 0], hybrid: [0, 0, 0] };
+    for (const [id, m] of Object.entries(marks)) { const k = KEY[id]; if (m.run) c[k][1]++; if (m.run === 'yes') c[k][0]++; if (m.best) c[k][2]++; }
+    t += ' · today: ' + c.baseline[0] + '/' + c.baseline[1] + ' run, ' + c.baseline[2] + ' best · hybrid: ' + c.hybrid[0] + '/' + c.hybrid[1] + ' run, ' + c.hybrid[2] + ' best';
+  }
+  document.getElementById('tally').textContent = t;
+}
+document.querySelectorAll('.ad button').forEach((b) => b.addEventListener('click', () => {
+  const ad = b.closest('.ad'), id = ad.dataset.id, v = b.dataset.v;
+  const m = (marks[id] ||= {});
+  if (v === 'best') {
+    const was = m.best;
+    document.querySelectorAll('.ad[data-brief="' + ad.dataset.brief + '"]').forEach((o) => { if (marks[o.dataset.id]) marks[o.dataset.id].best = false; });
+    m.best = !was;
+  } else m.run = m.run === v ? undefined : v;
+  store.set(marks); paint();
+}));
+document.querySelectorAll('.ad img').forEach((img) => img.addEventListener('click', () => { const d = document.getElementById('zoom'); d.querySelector('img').src = img.src; d.showModal(); }));
+document.getElementById('zoom').addEventListener('click', (e) => e.currentTarget.close());
+document.getElementById('reveal').addEventListener('click', () => { document.body.classList.toggle('revealed'); paint(); });
+document.getElementById('reset').addEventListener('click', () => { marks = {}; store.set(marks); paint(); });
+document.getElementById('copy').addEventListener('click', async () => {
+  const lines = Object.keys(KEY).map((id) => { const m = marks[id] || {}; return id + ': ' + (m.run || '-') + (m.best ? ' BEST' : ''); });
+  try { await navigator.clipboard.writeText(lines.join('\n')); document.getElementById('copy').textContent = 'Copied'; } catch { alert(lines.join('\n')); }
+});
+paint();
+</script></body></html>

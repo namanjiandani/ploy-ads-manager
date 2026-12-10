@@ -1,0 +1,92 @@
+{
+  "gingerbread-1": {
+    "src": "out/ads/gingerbread-scrim.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Full-bleed photo + scrim"
+  },
+  "gingerbread-2": {
+    "src": "out/baseline/gingerbread-r1.jpg",
+    "kind": "baseline",
+    "label": "Today's pipeline, run 1"
+  },
+  "gingerbread-3": {
+    "src": "out/ads/gingerbread-review.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Review-quote card"
+  },
+  "gingerbread-4": {
+    "src": "out/ads/gingerbread-callouts.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Feature callouts"
+  },
+  "gingerbread-5": {
+    "src": "out/baseline/gingerbread-r2.jpg",
+    "kind": "baseline",
+    "label": "Today's pipeline, run 2"
+  },
+  "gingerbread-6": {
+    "src": "out/ads/gingerbread-panel.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Colour-block panel + photo"
+  },
+  "java-1": {
+    "src": "out/ads/java-review.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Review-quote card"
+  },
+  "java-2": {
+    "src": "out/baseline/java-r2.jpg",
+    "kind": "baseline",
+    "label": "Today's pipeline, run 2"
+  },
+  "java-3": {
+    "src": "out/ads/java-scrim.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Full-bleed photo + scrim"
+  },
+  "java-4": {
+    "src": "out/ads/java-panel.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Colour-block panel + photo"
+  },
+  "java-5": {
+    "src": "out/ads/java-callouts.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Feature callouts"
+  },
+  "java-6": {
+    "src": "out/baseline/java-r1.jpg",
+    "kind": "baseline",
+    "label": "Today's pipeline, run 1"
+  },
+  "sanddollar-1": {
+    "src": "out/baseline/sanddollar-r2.jpg",
+    "kind": "baseline",
+    "label": "Today's pipeline, run 2"
+  },
+  "sanddollar-2": {
+    "src": "out/ads/sanddollar-callouts.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Feature callouts"
+  },
+  "sanddollar-3": {
+    "src": "out/baseline/sanddollar-r1.jpg",
+    "kind": "baseline",
+    "label": "Today's pipeline, run 1"
+  },
+  "sanddollar-4": {
+    "src": "out/ads/sanddollar-review.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Review-quote card"
+  },
+  "sanddollar-5": {
+    "src": "out/ads/sanddollar-panel.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Colour-block panel + photo"
+  },
+  "sanddollar-6": {
+    "src": "out/ads/sanddollar-scrim.jpg",
+    "kind": "hybrid",
+    "label": "Hybrid: Full-bleed photo + scrim"
+  }
+}

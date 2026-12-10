@@ -35,3 +35,17 @@ export async function loadBriefPhoto(url: string | null | undefined): Promise<Bu
     return null;
   }
 }
+
+/**
+ * The product's photo URLs, packshots first: what a brief's photo may be
+ * (brief card and ad drawer pickers, R9 D2, #267). Anything else is refused,
+ * so a brief can't point the image job at an arbitrary URL.
+ */
+export function productPhotoUrls(images: unknown): string[] {
+  if (!Array.isArray(images)) return [];
+  const list = images as { url?: string; kind?: string }[];
+  const urls = [...list.filter((i) => i?.kind === "packshot"), ...list.filter((i) => i?.kind !== "packshot")]
+    .map((i) => i?.url)
+    .filter((u): u is string => typeof u === "string");
+  return [...new Set(urls)];
+}
