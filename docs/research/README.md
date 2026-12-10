@@ -10,8 +10,11 @@ header links:
 - Explainer: [Title](https://claude.ai/artifact/...) (Claude artifact, YYYY-MM-DD)
 ```
 
-Store only the link, not the artifact's HTML. The doc stays the source of
-truth; if the two disagree, fix the doc and republish the explainer.
+Usually store only the link. A few explainers also have a standalone HTML
+copy in [../explainers/](../explainers/) that opens without a claude.ai
+sign-in; it is a snapshot, so re-export it after republishing. The doc stays
+the source of truth; if the two disagree, fix the doc and republish the
+explainer.
 
 | Doc | Explainer |
 |---|---|
@@ -23,4 +26,7 @@ truth; if the two disagree, fix the doc and republish the explainer.
 | [ui-craft.md](ui-craft.md) (R6, #57) | [UI Craft Research](https://claude.ai/artifact/93Jmm1qSnn4H5twGYq9JGF), mocks: [UI Craft Before/After](https://claude.ai/artifact/Wy4e4DnW7e3TkyuS2fK83r) |
 | [brand-product-ad.md](brand-product-ad.md) (R10) | Mocks: [Brand → Product → Ad mocks](https://claude.ai/artifact/1cxabkagTfSJ4Y9wYf7GCf) |
 | [../ai-audit.md](../ai-audit.md) (R10 audit) | [Ploy AI System Map](https://claude.ai/artifact/12kv7F1tAvpSxCBBjBfvv3) |
-| [model-selection.md](model-selection.md) (AI polish, Tracks 1-4) | [Ploy Model Selection](https://claude.ai/artifact/Mi7MyF86KHHuTpRPiRQwCm) |
+| [model-selection.md](model-selection.md) (AI polish, Tracks 1-4) | [Ploy Model Selection](https://claude.ai/artifact/Mi7MyF86KHHuTpRPiRQwCm) ([HTML](../explainers/ploy-model-selection.html)) |
+| [../how-it-works.md](../how-it-works.md) (founder interview) | [Ploy Ads Manager architecture](https://claude.ai/artifact/WSk3e9RfLKHKawy3jb3XiU) ([HTML](../explainers/ploy-architecture.html)) |
+| [../decisions.md](../decisions.md) (founder interview) | [Ploy technical decisions](https://claude.ai/artifact/Jz3koL89PXHAen1FhVbv61) ([HTML](../explainers/ploy-technical-decisions.html)) |
+| [../note.md](../note.md) (founder interview) | [Ploy product decisions](https://claude.ai/artifact/Mpq2RTLAi2Hi5kJeTasoZM) ([HTML](../explainers/ploy-product-decisions.html)) |

@@ -6,7 +6,7 @@ what we decided not to do. Current as of 2026-12-09 (main `ff5cf1c`).
   2026-12-05 to 2026-12-09), `evals/out/summary.md` (one row per eval
   run), `evals/out/*.md|jsonl` (per-case reports), the spikes S2
   ([image-gen.md](image-gen.md)) and S3 ([text-model.md](text-model.md)).
-- Explainer: [Ploy Model Selection](https://claude.ai/artifact/Mi7MyF86KHHuTpRPiRQwCm) (Claude artifact, 2026-12-09)
+- Explainer: [Ploy Model Selection](https://claude.ai/artifact/Mi7MyF86KHHuTpRPiRQwCm) (Claude artifact, 2026-12-09); HTML copy: [ploy-model-selection.html](../explainers/ploy-model-selection.html)
 
 ## TL;DR
 
