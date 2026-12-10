@@ -1722,3 +1722,8 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Alternatives rejected:** keeping Haiku and adding an `ocr@2` prompt line about rn/m confusions (no prompt change was triggered: Sonnet caught every defect type, and a prompt patch for one glyph pair wouldn't cover the next one); reading with both and failing on any disagreement (doubles calls to buy back a 12x saving on a sub-cent call).
 - **Left open:** Luna, the fallback, auto-corrected a different headline typo. It reads only when Sonnet fails.
 
+
+## 2026-12-09: One Home: the landing page, with Your brands under the hero
+- **Decision:** Home always renders the landing page. A visitor with brands gets a "Your brands" section right under the hero (brand cards in a grid, then Save your work / Sign in), a "Your brands" nav link to it, and the workspace's back arrow goes to `/#brands`. The compact Home ("Make ads for a store" + list) is gone.
+- **Why:** Home switched design on brand count, so a new (incognito) browser saw the Ploy landing page and a returning browser saw the older compact Home. The owner read this as two different sign-in flows. Chosen by the owner.
+- **Alternatives rejected:** keeping a separate compact Home restyled to match (still two pages to keep in step); landing at `/` with brands at a new `/brands` route (an extra route and click for the returning user).
