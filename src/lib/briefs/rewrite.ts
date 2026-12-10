@@ -38,6 +38,8 @@ export async function rewriteBrief(
     feedback: string;
     /** The product's other briefs in the run, so the new one doesn't repeat them (R9 D5, #226). */
     siblings?: Sibling[];
+    /** The brief's own photo (`briefs.reference_image_url`); the model sees it so the scene fits it (#255). */
+    referenceImageUrl?: string | null;
   },
 ): Promise<RewriteResult> {
   const ctx = await loadBriefContext(supabase, input.subject);
@@ -73,7 +75,11 @@ export async function rewriteBrief(
         direction: ctx.run.direction,
         siblings: input.siblings,
       },
-      { trace: { skill: "brief_rewrite", brandId: ctx.run.brandId, runId: ctx.run.id }, label: product.title },
+      {
+        trace: { skill: "brief_rewrite", brandId: ctx.run.brandId, runId: ctx.run.id },
+        label: product.title,
+        photoUrl: input.referenceImageUrl ?? ctx.referenceImageUrl ?? facts.referenceImageUrl,
+      },
     );
     // Still over a limit or using an avoid term after the rewrite: the image
     // would draw it, so don't start a job with it.

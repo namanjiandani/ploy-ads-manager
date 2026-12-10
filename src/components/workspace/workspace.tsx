@@ -87,7 +87,11 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
     (run: string) => go({ run, create: false, back: null, ...(fromProduct ? {} : { product: null }) }, "replace"),
     [go, fromProduct],
   );
-  // After Generate: the back link's page with the run's ads drawing in To review.
+  // After Generate, from wherever the run was opened: Ads → To review, where
+  // the run's ads draw in (owner's call, 2026-12-09). Replace, so Back
+  // doesn't reopen the closed run.
+  const onRunGenerated = useCallback(() => go({ ...CLEAR, view: "ads", filter: "to_review" }, "replace"), [go]);
+  // After Discard: the back link's page.
   const onRunDone = useCallback(() => leaveRun("replace", "to_review"), [leaveRun]);
   const onRunGone = useCallback((product: string | null) => go({ ...CLEAR, view: "products", product }, "replace"), [go]);
   const openRun = (run: string) => go({ run, create: false, back: null, ad: null });
@@ -112,7 +116,7 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
     <BrandLiveProvider value={live}>
       <div className="flex h-dvh flex-col">
         <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b bg-card px-4 py-2 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" aria-label="All brands">
+          <Link href="/#brands" className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" aria-label="All brands">
             <ArrowLeftIcon className="size-4" aria-hidden />
             <span className="hidden sm:inline">Brands</span>
           </Link>
@@ -186,6 +190,7 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
               backLabel={backLabel}
               onBack={() => leaveRun("push")}
               onRunStarted={onRunStarted}
+              onGenerated={onRunGenerated}
               onDone={onRunDone}
               onGone={onRunGone}
               onManage={() => go({ ...CLEAR, view: "kit" })}

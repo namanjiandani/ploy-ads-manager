@@ -37,8 +37,10 @@ export class TextCallError extends Error {
   constructor(
     message: string,
     readonly attempts: TextAttempt[],
+    /** The last attempt's error, so callers can read its status (`statusCode`). */
+    cause?: unknown,
   ) {
-    super(message);
+    super(message, { cause });
     this.name = "TextCallError";
   }
 }
@@ -114,7 +116,7 @@ export async function generateTextWithFallback<OUTPUT = string>(
   } catch (error) {
     if (!fallback || !shouldFallBack(error)) {
       record();
-      throw new TextCallError(`${primary} failed: ${describe(error)}`, attempts);
+      throw new TextCallError(`${primary} failed: ${describe(error)}`, attempts, error);
     }
     console.warn(`[text] ${role}: ${primary} failed (${describe(error)}), trying ${fallbackModel}`);
   }
@@ -125,7 +127,7 @@ export async function generateTextWithFallback<OUTPUT = string>(
     return { ...result, model: fallbackModel, attempts };
   } catch (error) {
     record();
-    throw new TextCallError(`${primary} and ${fallbackModel} both failed: ${describe(error)}`, attempts);
+    throw new TextCallError(`${primary} and ${fallbackModel} both failed: ${describe(error)}`, attempts, error);
   }
 }
 

@@ -1,13 +1,15 @@
 import Image from "next/image";
 import { CheckIcon, PlusIcon } from "lucide-react";
+import { BrandCard, type BrandCardData } from "@/components/home/brand-card";
 import { SaveYourWork, type Account } from "@/components/home/save-your-work";
 import { StartBrandForm } from "@/components/home/start-brand-form";
 import { Balloon } from "./balloon";
 import { ScrollFill } from "./scroll-fill";
 
-// Home's empty state as a Ploy feature page (spec §1.2, decisions.md
-// 2026-12-08). Laid out like ploy.ai/features/ai-website-builder: hero,
-// scroll-fill statement, how it works, gallery, who it's for, FAQ.
+// Home as a Ploy feature page (spec §1.2, decisions.md 2026-12-08 and
+// 2026-12-09). Laid out like ploy.ai/features/ai-website-builder: hero, the
+// visitor's brands (once they have any), scroll-fill statement, how it works,
+// gallery, who it's for, FAQ.
 
 // Approved ads made with this app (public/landing/), 9:16.
 const ADS = [
@@ -123,23 +125,26 @@ const FAQ = [
   },
 ];
 
-export function LandingPage({ account }: { account: Account | null }) {
+export function LandingPage({ account, brands }: { account: Account | null; brands: BrandCardData[] }) {
+  const hasBrands = brands.length > 0;
   return (
     <div className="w-full overflow-x-clip">
-      <Nav showSignIn={!!account && !account.email} />
+      <Nav showSignIn={!!account && !account.email} showBrands={hasBrands} />
       <Hero />
+      {hasBrands && <YourBrands brands={brands} account={account} />}
       <LogoWall />
       <Statement />
       <HowItWorks />
       <Gallery />
       <Audiences />
       <Faq />
-      <SignIn account={account} />
+      {/* With brands, the account line sits under the brand list instead. */}
+      {!hasBrands && <SignIn account={account} />}
     </div>
   );
 }
 
-function Nav({ showSignIn }: { showSignIn: boolean }) {
+function Nav({ showSignIn, showBrands }: { showSignIn: boolean; showBrands: boolean }) {
   return (
     <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6">
       <span className="flex items-baseline gap-2">
@@ -155,6 +160,11 @@ function Nav({ showSignIn }: { showSignIn: boolean }) {
         <a href="#faq" className="hidden px-2 py-1 hover:underline sm:inline">
           FAQ
         </a>
+        {showBrands && (
+          <a href="#brands" className="px-2 py-1 hover:underline">
+            Your brands
+          </a>
+        )}
         {showSignIn && (
           <a href="#sign-in" className="rounded-full border bg-card px-4 py-2 font-medium hover:bg-muted">
             Sign in
@@ -209,6 +219,31 @@ function HeroAds() {
         </div>
       ))}
     </div>
+  );
+}
+
+// The visitor's brands, newest activity first, right under the hero so a
+// returning visitor lands on the same page as a new one and finds their work
+// one scroll (or the nav's "Your brands") away.
+function YourBrands({ brands, account }: { brands: BrandCardData[]; account: Account | null }) {
+  return (
+    <section id="brands" className="mx-auto w-full max-w-7xl scroll-mt-6 px-4 pb-8 sm:px-6">
+      <div className="space-y-6 rounded-3xl bg-card p-6 shadow-card sm:p-10">
+        <h2 className="font-display text-4xl sm:text-5xl">Your brands</h2>
+        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {brands.map((brand) => (
+            <li key={brand.id}>
+              <BrandCard brand={brand} />
+            </li>
+          ))}
+        </ul>
+        {account && (
+          <div id="sign-in" className="scroll-mt-24">
+            <SaveYourWork account={account} />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
