@@ -867,7 +867,7 @@ ideas count. For the run's product:
    words from the session go in as "direction". Those words are saved on
    the run (`ad_runs.direction`, #226), so a later set (Retry, Add angle),
    every rewrite of the run's briefs and the ad chat still see them; a
-   call without words uses the saved ones. The instructions (`briefs@3`)
+   call without words uses the saved ones. The instructions (`briefs@3`, plus the photo rule of `briefs@4`)
    come from what won the owner's blind labels: a witty, concrete headline
    a shopper reads in half a second, often two beats (a setup and a
    payoff); proof points, numbers, ingredients or materials stated plainly;
@@ -883,6 +883,24 @@ ideas count. For the run's product:
    `offer` only if the run has an offer, `social-proof` only if the kit has
    proof points, minus the run's excluded angles. The number is the run's
    ideas count (1–6, default 3), unless the call asks for a count.
+
+   **The photo (#255).** The model also *sees* the reference photo the
+   image model will draw from (the run's photo, else the packshot from
+   step 1), so its scenes don't contradict it. Before #255 it only read the
+   photos' alt text, so a scene could describe a man when the photo showed
+   a woman. `loadBriefPhoto` (`photo.ts`) fetches the photo at 1024 px,
+   re-encodes it as JPEG, and `draftBriefs` sends it as an image part
+   before the text, with a line saying it is the PHOTO (the primary and
+   the fallback model both get it; so does the one repair). The scene
+   rules (`briefs@4`) say: keep the same people (how many, gender,
+   apparent age, skin tone, hair), the same variant and colour, and the
+   same worn or held state; change only the setting, light and action. A
+   packshot with no person may get one, as long as the product matches.
+   If there is no photo, the fetch fails, or the model refuses the request
+   with the image (a 4xx), the call runs text-only, as before: a photo
+   never fails brief writing. The photo adds about 1,000-1,200 input
+   tokens per call (well under a cent) and no wall time the eval could
+   tell apart from noise.
 
    **No prompt cache (#234).** The brief call has no Anthropic cache
    marker, on purpose. Anthropic puts the answer's schema in front of the
@@ -988,6 +1006,8 @@ Every mode gets the run's saved direction and the product's other briefs
 theirs (`scenesTooSimilar`), a changed angle against theirs, and, for
 `fresh`, that the headline is new. After the repair, only the hard checks
 (limits, avoid terms, allowed angle) make the rewrite fail, as before.
+Every mode also sends the brief's own photo (`briefs.reference_image_url`,
+which may differ from the run's if the user changed it) as above (#255).
 
 **More briefs for a product.** There is no "More" in a run. The product
 page's **More angles** and Reject's **Make another** start a new run from
@@ -1566,6 +1586,19 @@ disagreement and both sides' reasons, so the judge's prompt can be fixed
 before it picks a model.
 
 **What it found.** The baseline (Astra, briefs@1) passed 98 % of the code checks. briefs@2 fixed the rest and, by the Sonnet-judged scores, improved direction (0.86 to 0.96), locality (0.77 to 0.85) and creative quality (0.54 to 0.67). The Gemini judge then disagreed with the owner on most of 15 blind pairs: the owner picked short, warm, concrete headlines, the judge dense or poetic ones. So the owner's picks set the copy rules (briefs@3) and the model: Sonnet 5.5 beat Astra 3-0 with one tie. On briefs@3 both pass all 87 attempts with clean copy. Sonnet answers in 5.6 s at the median and is the briefs model; Astra, at 10.8 s and from another provider, is its fallback.
+
+## Evals: brief photo fit (#255)
+`pnpm eval briefs-photo [--runs 2]` (`evals/briefs/photo-fit.ts`, local
+only) checks that brief scenes match the reference photo. Four fixture
+products get a real store photo picked by hand: three Loopy photos of
+different women holding the case, and an Allbirds sock packshot. Two of the
+Loopy cases run again with the alt text removed (the reported bug: nothing
+in the text says who is in the photo), and one is an editor Rewrite. Each
+case runs twice text-only ("before") and twice with the photo ("after")
+through the real `draftBriefs` / `draftRewrite`. Gemini 2.5 Pro sees the
+photo and each scene and says whether the scene contradicts it (a different
+person, variant, colour, or worn/held state). The report and one line per
+attempt go to `evals/out/<date>-briefs-photo-<sha>.{md,jsonl}`.
 
 ## Evals: the research eval (#85)
 

@@ -1206,6 +1206,14 @@ Firecrawl-only path can be added later (#24) [D1.3].
   `products.page_copy`, and `/products/<handle>.js` adds image alt text
   [D1.3]. If Firecrawl fails, the model gets the Shopify title, tags and
   `body_html` instead, and is told the copy is thin.
+- The brief's reference photo (the run's photo, else the variant packshot)
+  is chosen before writing and sent to the model as an image with the text
+  [#255], on the fallback too. Every scene must match it: the same people
+  (number, gender, apparent age, skin tone), product variant, colour and
+  worn or held state; only the setting, light and action change. A packshot
+  may get a person added who doesn't contradict the product. With no photo,
+  or one that can't be fetched or is refused, the call runs text-only.
+  Rewrites send the brief's own `reference_image_url`.
 - Schema: an array of exactly `count` briefs (`min`/`max` in the schema, not
   only in the prompt [S3]). Each brief has `angle`, `headline`, `cta`,
   `show_price` and `scene`.
