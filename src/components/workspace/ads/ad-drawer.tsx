@@ -222,7 +222,6 @@ function DrawerBody({
   const [error, setError] = useState<string | null>(null);
   // A non-blocking note after an action that worked (a Change photo whose scene refit missed).
   const [note, setNote] = useState<string | null>(null);
-  const [choosingPhoto, setChoosingPhoto] = useState(false);
   // A version shown in the big image before restoring it (R6 §3.5).
   const [previewId, setPreviewId] = useState<string | null>(null);
   // The current version when the preview opened: a newer one landing meanwhile is called out.
@@ -470,39 +469,21 @@ function DrawerBody({
             onApply={(v) => void act("cta", () => applyFieldEdit(ad.id, "cta", v))}
           />
           {/* Change photo (#267): the scene is refit to the picked photo and a new version drawn from it. */}
-          <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-2">
+          <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2">
             <span className="flex items-center gap-1 text-sm font-medium">
               Photo
               {(approved || rejected) && <Lock className="size-3 text-muted-foreground" aria-label="Locked while approved" />}
             </span>
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="size-9 shrink-0 overflow-hidden rounded-md border bg-muted">
-                {detail.photoUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN
-                  <img src={detail.photoUrl} alt="The product photo this ad is drawn from" className="size-full object-cover" />
-                )}
-              </div>
-              <span className="truncate text-xs text-muted-foreground">
-                {detail.photos.length > 1 ? "A new photo draws a new version (1 image)" : "The product has one photo"}
-              </span>
-            </div>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={locked || detail.photos.length < 2}
-              onClick={() => setChoosingPhoto(true)}
-            >
-              <ImageIcon aria-hidden /> {acting === "photo" ? "Starting…" : "Change photo"}
-            </Button>
+            <PhotoPicker
+              variant="row"
+              images={detail.photos}
+              current={detail.photoUrl}
+              disabled={locked}
+              hint={acting === "photo" ? "Starting…" : detail.photos.length > 1 ? "A new photo draws a new version (1 image)" : "The product has one photo"}
+              description="A new version is drawn from this photo, with the scene rewritten to fit it. It uses 1 image of today's limit; the current version stays in the history."
+              onPick={(url) => void act("photo", () => changeAdPhoto(ad.id, url))}
+            />
           </div>
-          <PhotoPicker
-            open={choosingPhoto}
-            onOpenChange={setChoosingPhoto}
-            images={detail.photos}
-            current={detail.photoUrl}
-            description="A new version is drawn from this photo, with the scene rewritten to fit it. It uses 1 image of today's limit; the current version stays in the history."
-            onPick={(url) => void act("photo", () => changeAdPhoto(ad.id, url))}
-          />
         </div>
       )}
 

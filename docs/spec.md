@@ -320,8 +320,15 @@ Save as artifact and Write briefs included, fits without scrolling.
 - **Offer**: text, code, end date. Shown when Sale is picked or an artifact
   sets one; otherwise a quiet "+ Add an offer" link, so an evergreen product
   is still one click. The `offer` angle needs offer text [D1.7].
-- **Reference photo**: the first available packshot, **Change** lists the
-  product's images [R9 D2].
+- **Reference photo**: the first available packshot, shown about 160 px
+  tall and uncropped [R9 D2, #269]. With two or more photos, clicking it
+  opens the shared photo picker: a large preview of the hovered, focused or
+  selected photo beside large uncropped tiles (2-3 columns; a full-height
+  sheet on a phone, preview on top), arrow-key navigation, and **Use this
+  photo** to confirm. With one photo it is shown and nothing opens. Only a
+  changed photo is stored on the run; no scene refit here (no briefs yet).
+  The brief card and the ad drawer's Change photo (§1.5, §1.7) use the same
+  picker.
 - **Tell the agent what you want** (optional): becomes the run session's
   first message.
 - **Save as artifact** (enabled when any setting differs from the defaults)
@@ -346,8 +353,8 @@ not listed here; they're under In progress (§1.5, §1.9).
   debounced server action on `briefs`; approval reads the saved rows):
   - the photo the ad is drawn from (`briefs.reference_image_url`), large at
     the top of the card, shown even when the product has one photo [R9 D2,
-    #267]. With two or more photos, clicking it opens the picker with all of
-    the product's photos (only those are accepted). Picking one saves it and
+    #267]. With two or more photos, clicking it opens the shared photo
+    picker (§1.5a) with all of the product's photos (only those are accepted). Picking one saves it and
     rewrites only the scene to fit it (`rewriteBrief` in `photo` mode, §4.3),
     with a spinner on the card meanwhile; angle, headline, CTA and show price
     stay. If the refit fails the new photo stays with the old scene, and the

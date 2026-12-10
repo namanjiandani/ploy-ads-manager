@@ -1,6 +1,6 @@
 "use client";
 
-import { ImageIcon, PencilIcon, PenLineIcon, PlusIcon, RotateCwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, PenLineIcon, PlusIcon, RotateCwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -643,53 +643,26 @@ function BriefCard({
   const ctaWords = wordCount(brief.cta);
   // The scene is a two-line preview until asked for (R6 §3.3); a problem opens it.
   const [sceneOpen, setSceneOpen] = useState(false);
-  const [choosing, setChoosing] = useState(false);
   const showScene = sceneOpen || !!errors.scene;
   const busy = rewriting || refitting;
-  const canPick = images.length > 1 && !busy;
-  const photo = brief.reference_image_url ? (
-    // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN
-    <img src={brief.reference_image_url} alt="" className="size-full object-contain" />
-  ) : (
-    <ImageIcon className="size-6 text-muted-foreground" aria-hidden />
-  );
   return (
     // Laid out like the ad reads: the photo it's drawn from, angle, headline, CTA, then price and scene.
     <article className="relative flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card" aria-busy={busy}>
       {/* The product photo the image model works from (R9 D2), large so it's clear who and
           what the ad shows. A click opens the picker; picking refits the scene (#267). */}
-      <div className="relative">
-        {canPick ? (
-          <button
-            type="button"
-            onClick={() => setChoosing(true)}
-            title="Change the photo this ad is drawn from"
-            aria-label="Change photo"
-            className="group/photo flex h-44 w-full items-center justify-center overflow-hidden rounded-lg border bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            {photo}
-            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium shadow-card transition-opacity md:opacity-0 md:group-hover/photo:opacity-100 md:group-focus-visible/photo:opacity-100">
-              <ImageIcon className="size-3.5" /> Change photo
-            </span>
-          </button>
-        ) : (
-          <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-lg border bg-muted" title="The ad is drawn from this photo">
-            {photo}
-          </div>
-        )}
-        {refitting && (
-          <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-lg bg-background/70 text-sm font-medium">
-            <Spinner className="size-4" /> Fitting the scene to this photo…
-          </div>
-        )}
-      </div>
       <PhotoPicker
-        open={choosing}
-        onOpenChange={setChoosing}
         images={images}
         current={brief.reference_image_url}
-        description="The ad is drawn from this photo. The scene is rewritten to fit it; the headline, CTA and angle stay."
         onPick={onPhoto}
+        disabled={busy}
+        description="The ad is drawn from this photo. The scene is rewritten to fit it; the headline, CTA and angle stay."
+        overlay={
+          refitting && (
+            <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-lg bg-background/70 text-sm font-medium">
+              <Spinner className="size-4" /> Fitting the scene to this photo…
+            </div>
+          )
+        }
       />
 
       {/* Locked while the model rewrites the brief, so a typed edit can't race its save. */}

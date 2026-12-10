@@ -710,7 +710,12 @@ back keeps their state).
   artifact chips fill the fields (click again to clear); Variations shows the
   estimate from the real per-image price; the Offer stays a "+ Add an offer"
   link unless Sale or an artifact sets one; the reference photo defaults to
-  the first packshot and only a changed one is stored on the run. From `md`
+  the first packshot and only a changed one is stored on the run. It is
+  shown with `PhotoPicker` (`photo-picker.tsx`, #269), the one picker the
+  brief card and the ad drawer also use: the current photo large and
+  uncropped; with 2+ photos a click opens a dialog with a big preview (of
+  the hovered, focused or selected tile), uncropped tiles, arrow keys, and
+  **Use this photo** to confirm (double-click works too). From `md`
   the fields are a two-column grid (Variations | Goal, Offer | Reference
   photo) so the composer fits a 1280×900 screen. **Save as artifact** saves
   the fields under a name. **Write briefs →** calls `startRun` with the
