@@ -761,9 +761,13 @@ back keeps their state).
     **Discard run** (in the totals bar, beside Generate) sets the run
     `cancelled` and drops its waiting briefs.
 - **Leaving.** Generate and Discard run mark the view as "acted". When the
-  live run turns `generated` or `cancelled`, an acted view replaces the URL
-  with the back link's page (with `?filter=to_review` on the product page and
-  Ads tab, so the new ads show drawing at the top). If the run closed
+  live run turns `generated`, an acted view replaces the URL with
+  `?view=ads&filter=to_review` (run, product, back and ad cleared), wherever
+  the run was opened from, so the new ads show drawing at the top of To
+  review. When it turns `cancelled` (Discard), it replaces the URL with the
+  back link's page instead. Both Generate paths (the approval answer and the
+  "only the ones that fit" server action) end in `generated`, so they land
+  in the same place. If the run closed
   somewhere else (another tab, an old link), the view goes to the run's
   product page instead; a run the visitor can't see goes to Products. The
   chat route keeps the turn running on the server (`consumeStream`), so

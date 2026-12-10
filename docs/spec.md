@@ -368,9 +368,13 @@ not listed here; they're under In progress (§1.5, §1.9).
   approval is no longer the newest message. Quick prompts sit directly over
   its input ("Punchier headlines", "Lead with the offer", "More playful",
   "Shorter copy") and put that text in the box, ready to edit or send.
-- **After Generate** the view returns to the back link's page: the product
-  page (filter To review) or the Ads tab, where the run's ads draw at the
-  top, newest first, and its In progress row reads "Generating 0/3".
+- **After Generate** the view goes to the Ads tab with To review selected,
+  wherever the run was opened from (Products grid, product page or Ads),
+  replacing the run in history so Back doesn't reopen it. The run's ads draw
+  at the top, newest first, and its In progress row reads "Generating 0/3".
+  Both ways to Generate (answering the waiting approval, or "only the ones
+  that fit" from the over-limit confirm) land there. Discard run still
+  returns to the back link's page.
 
 | Case | Behaviour |
 |---|---|
