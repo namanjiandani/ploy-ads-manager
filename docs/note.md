@@ -31,6 +31,14 @@ Models:
 
 Each model is a config change. Taste gets re-tested once the real prompts exist.
 
+**Where this is going: the model makes the photo, code designs the ad.** The text was right, but the ads still looked AI-made: every one used the same centred layout and a generic font, there was no logo, the scenes were stock clichés, and the product was redrawn rather than photographed. A marketer wouldn't run them. So we're changing who does what:
+- The image model makes only the photo, with no text in it.
+- The real product photo is cut out, placed in the scene and relit, so its details are the real ones.
+- Code sets the headline, price, button and logo in the brand's own font, so the text is always exact and editing it is instant.
+- The brief writer picks one of 6-8 ad formats per brief (a colour panel, a review card, feature callouts and so on), so a set reads like a campaign rather than nine copies of one layout.
+
+We rejected this hybrid at first because models don't leave clean space. Formats that bring their own space (a colour panel, a scrim, a card) fix that. A blind side-by-side test against today's ads decides whether it ships. The handoff stays a 9:16 image.
+
 ## Research: Shopify for facts, Firecrawl for the brand
 v1 supports Shopify stores, as the brief allows. Every Shopify store exposes its whole catalog at public URLs: exact prices, sale prices, variants, stock and every product photo, free and in about a second. Firecrawl renders the site, so it sees the colours and fonts the brand actually uses, and it reads the voice, value proposition and product copy. Its product extraction gave different prices and variants on two runs of the same page, so we don't use it for facts an ad states. A store that isn't on Shopify gets a clear message. Supporting other stores is a fallback we can add behind the same interface.
 
