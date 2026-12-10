@@ -663,15 +663,35 @@ function BriefCard({
         counter={`${brief.cta.trim().length}/${LIMITS.ctaMaxChars} · ${ctaWords}/${LIMITS.ctaMaxWords} words`}
         error={errors.cta}
       >
-        {/* A pill, as it will look on the ad. */}
-        <Input
-          id={id("cta")}
-          value={brief.cta}
-          aria-invalid={!!errors.cta}
-          onChange={(e) => onEdit({ cta: e.currentTarget.value })}
-          className="h-8 w-auto max-w-full min-w-24 rounded-full bg-foreground px-4 text-sm font-semibold text-background [field-sizing:content] placeholder:text-background/60"
-          placeholder="Shop now"
-        />
+        {/* Edited in place like the headline (border and pencil on hover and focus), with
+            a preview of the ad's pill beside it, or under it on a narrow card. The pill
+            used to be the input itself and read as a button (decisions.md, 2026-12-09). */}
+        <div className="@container">
+          <div className="flex flex-col items-start gap-2 @xs:flex-row @xs:items-center">
+            <div className="group/cta relative w-full min-w-0 @xs:flex-1">
+              <Input
+                id={id("cta")}
+                value={brief.cta}
+                aria-invalid={!!errors.cta}
+                onChange={(e) => onEdit({ cta: e.currentTarget.value })}
+                className="h-8 border-transparent bg-transparent px-1.5 pr-7 text-sm font-medium shadow-none hover:border-input focus-visible:border-ring dark:bg-transparent"
+                placeholder="Shop now"
+              />
+              <PencilIcon
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground opacity-0 transition-opacity group-hover/cta:opacity-100 group-focus-within/cta:opacity-0"
+              />
+            </div>
+            {/* Not a control: a label, so a click lands in the field. */}
+            <label
+              htmlFor={id("cta")}
+              aria-hidden
+              className="inline-flex h-7 max-w-full shrink-0 cursor-text items-center truncate rounded-full bg-foreground px-3.5 text-xs font-semibold text-background select-none"
+            >
+              <span className={cn("truncate", !brief.cta.trim() && "opacity-60")}>{brief.cta.trim() || "Shop now"}</span>
+            </label>
+          </div>
+        </div>
       </FieldRow>
 
       <div className="flex items-center justify-between gap-3 rounded-md bg-muted/60 px-3 py-2 text-sm">
