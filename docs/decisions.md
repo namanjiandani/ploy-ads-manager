@@ -1722,3 +1722,8 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Alternatives rejected:** keeping Haiku and adding an `ocr@2` prompt line about rn/m confusions (no prompt change was triggered: Sonnet caught every defect type, and a prompt patch for one glyph pair wouldn't cover the next one); reading with both and failing on any disagreement (doubles calls to buy back a 12x saving on a sub-cent call).
 - **Left open:** Luna, the fallback, auto-corrected a different headline typo. It reads only when Sonnet fails.
 
+
+## 2026-12-09: After Generate, go to Ads → To review from anywhere (#254)
+- **Decision (owner's call):** a successful Generate in the run view lands on the Ads tab with To review selected (`?view=ads&filter=to_review`), whether the run was opened from the Products grid, a product page or Ads. The URL is replaced, so Back doesn't reopen the closed run. Discard run keeps returning to the back link's page. `RunView` tells them apart by the run's final status (`generated` vs `cancelled`) and calls `onGenerated` or `onDone`.
+- **Why:** after Generate the next job is reviewing the new ads as they draw. Returning to the Products grid showed nothing of them, and the product page showed only that product's. To review on the Ads tab is the one place that shows the run's ads drawing in.
+- **Alternatives rejected:** keeping the back link's page (spec before this change; the owner found landing on Products confusing); sending Discard to Ads too (nothing was drawn, so there is nothing to review there).
