@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, Check, Eye, Pencil, RotateCcw, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ export function AdCard({
   attached = false,
   olderKit = false,
   review,
+  openHint = true,
 }: {
   ad: LibraryAd;
   now: number;
@@ -48,6 +49,8 @@ export function AdCard({
    * read-only (the Approved tab).
    */
   review?: { onApprove: () => void; onReject: () => void; onRestore: () => void; busy: boolean };
+  /** Show the "Edit" pill that says a click opens the drawer. Off while selecting. */
+  openHint?: boolean;
 }) {
   const running = isRunning(ad);
   const hasImage = !!ad.image_url;
@@ -71,7 +74,7 @@ export function AdCard({
           type="button"
           onClick={onOpen}
           className="absolute inset-0 z-[1] cursor-pointer rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          aria-label={`Open ${[angle, ad.headline].filter(Boolean).join(": ") || "ad"}`}
+          aria-label={`Open to edit: ${[angle, ad.headline].filter(Boolean).join(": ") || "ad"}`}
         />
         {hasImage && (
           // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage public URL, full size
@@ -79,7 +82,7 @@ export function AdCard({
             src={ad.image_url!}
             alt={ad.headline ?? ""}
             className={cn(
-              "size-full object-cover transition-opacity",
+              "size-full object-cover transition-[opacity,filter] pointer-fine:group-hover:brightness-95",
               (ad.status === "checking_text" || ad.rejected_at) && "opacity-50",
             )}
           />
@@ -147,12 +150,16 @@ export function AdCard({
 
         {ad.status === "ready" && ad.warning && (
           <span
-            className="pointer-events-none absolute top-2 left-2 z-[2] flex max-w-[85%] items-center gap-1 rounded-full bg-status-check px-2 py-0.5 text-xs font-semibold text-status-check-foreground"
+            className="pointer-events-none absolute top-2 left-2 z-[2] flex max-w-[calc(100%-5.5rem)] items-center gap-1 rounded-full bg-status-check px-2 py-0.5 text-xs font-semibold text-status-check-foreground"
             title={ad.warning}
           >
             <AlertTriangle className="size-3 shrink-0" aria-hidden />
             <span className="truncate">{ad.warning}</span>
           </span>
+        )}
+
+        {openHint && hasImage && !running && ad.status !== "failed" && (
+          <OpenHint locked={!!ad.approved_version_id} />
         )}
 
         {review && <ReviewButtons ad={ad} review={review} label={[angle, ad.headline].filter(Boolean).join(": ") || "ad"} />}
@@ -223,6 +230,37 @@ function ReviewButtons({
         </Button>
       )}
     </div>
+  );
+}
+
+/**
+ * One line over a grid with ads still to edit: what a click on a card does.
+ * Shown while any ready ad in the grid isn't approved.
+ */
+export function EditHint({ ads }: { ads: LibraryAd[] }) {
+  if (!ads.some((a) => a.status === "ready" && !a.approved_version_id && !a.rejected_at)) return null;
+  return (
+    <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <Pencil className="size-3.5 shrink-0" aria-hidden />
+      Open any ad to refine it: edit the headline or CTA, or tell the agent what to change.
+    </p>
+  );
+}
+
+/**
+ * Top-right pill saying a click opens the drawer to edit; cards didn't read
+ * as clickable without it. Always shown on touch, on hover or focus with a mouse,
+ * like the review buttons. An approved ad's edits are locked, so it says View.
+ */
+function OpenHint({ locked }: { locked: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute top-2 right-2 z-[2] flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold shadow-card transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100"
+    >
+      {locked ? <Eye className="size-3.5" /> : <Pencil className="size-3.5" />}
+      {locked ? "View" : "Edit"}
+    </span>
   );
 }
 
