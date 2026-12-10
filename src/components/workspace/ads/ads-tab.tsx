@@ -20,7 +20,7 @@ import { startNextRun } from "../products/next-run";
 import { useBrandLive } from "../use-brand-live";
 import { useNow } from "../use-now";
 import type { AdFilter } from "../use-workspace-url";
-import { AdCard, isRunning } from "./ad-card";
+import { AdCard, EditHint, isRunning } from "./ad-card";
 import { useDecide } from "./use-decide";
 
 const ALL = "all";
@@ -206,6 +206,8 @@ export function AdsTab({
         </div>
       </div>
 
+      {!selecting && <EditHint ads={shown} />}
+
       {live.ads === undefined ? null : shown.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">{EMPTY[status]}</p>
       ) : (
@@ -227,6 +229,7 @@ export function AdsTab({
                   onDismiss={() => void decide.dismiss(ad)}
                   onRewrite={() => onOpenAd(ad.id, list)}
                   onOpen={() => (selecting ? toggle(ad.id) : onOpenAd(ad.id, list))}
+                  openHint={!selecting}
                   review={
                     selecting
                       ? undefined

@@ -418,6 +418,14 @@ Cards update live through Realtime on `ads` by brand (§3.4).
 | Rejected | Not in the grid; listed under Rejected with **Restore** [R8 D1] |
 | Edit or regenerate running on a ready ad | The current image with an "Updating…" overlay |
 
+**Opening an ad to edit**: a click anywhere on a card opens the drawer
+(§1.7). So that reads as clickable, a ready card shows an **Edit** pill top
+right (**View** once approved, since edits are locked): always on touch, on
+hover and focus on desktop, like ✓ / ✕. Over each grid, while any ready ad in
+it isn't approved, one muted line says "Open any ad to refine it: edit the
+headline or CTA, or tell the agent what to change." Hidden while selecting
+for the zip.
+
 Ready cards whose current version was made before the kit's last edit
 (`ad_versions.created_at < brand_kits.kit_updated_at`) show a small "Older
 kit" label [R7 D4].
