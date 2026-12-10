@@ -692,7 +692,8 @@ function BriefCard({
         onPick={onPhoto}
       />
 
-      <div className={cn("flex flex-col gap-3", busy && "opacity-60")}>
+      {/* Locked while the model rewrites the brief, so a typed edit can't race its save. */}
+      <fieldset disabled={busy} className={cn("flex min-w-0 flex-col gap-3", busy && "opacity-60")}>
         <div className="flex items-center justify-between gap-2">
           <Badge variant="quiet" className="min-w-0 shrink truncate">
             {ANGLE_LABELS[brief.angle]}
@@ -817,7 +818,7 @@ function BriefCard({
         )}
 
         {photoNote && <p className="text-xs text-status-check-foreground">{photoNote}</p>}
-      </div>
+      </fieldset>
 
       {saveError && <p className="text-xs text-destructive">{saveError}</p>}
     </article>
