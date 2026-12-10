@@ -12,7 +12,7 @@ looks up that object on the server and shows it from its public URL, with the
 upload time appended as a cache-buster so a re-upload is visible.
 
 ## Home and adding a store
-**The home page** (`src/app/page.tsx`) asks for a store URL. With no brands it
+**The home page** (`src/app/page.tsx`) asks for a store URL. It always
 shows the landing page (`src/components/landing/landing-page.tsx`): a Ploy-style
 feature page with the URL input in the hero. Three small client
 components animate it: `PloyButton` is ploy.ai's call-to-action button
@@ -22,7 +22,9 @@ GSAP's elastic and power eases written out as CSS `linear()` curves; `ScrollFill
 heading's position in the viewport (a CSS gradient clipped to the text paints
 the filled part in ink), and `Balloon` plays Ploy's balloon video only while
 it's on screen. The ads in the hero and the strip are static files in
-`public/landing/`, copied from approved ads. With brands it shows the same input above one card per brand (logo, name, domain,
+`public/landing/`, copied from approved ads. With brands, a "Your brands" section sits right
+under the hero (the nav gains a "Your brands" link to it, and the workspace's
+back arrow goes to `/#brands`), with one card per brand (logo, name, domain,
 "N approved ads · M products with ads · last activity"). Cards come from one
 query of `brands` with their kit name, logo and `kit_status` and their ads
 (`ads.brand_id`). Rejected ads don't count towards "products with ads"; last
@@ -114,8 +116,8 @@ different id and sees none of the first one's brands, even when it asks for
 one by id.
 
 **Save your work** (R7 D10, revised: email and password;
-`components/home/save-your-work.tsx`): Home's account line, on the empty
-state and under the brand list. No email is sent: "Confirm email" is off in
+`components/home/save-your-work.tsx`): Home's account line: under the brand list,
+or at the end of the landing page when there are no brands. No email is sent: "Confirm email" is off in
 Supabase Auth.
 - **Anonymous:** "Save your work" and "Already saved your work? Sign in".
   - **Save** calls `auth.updateUser({ email, password })` on the anonymous
