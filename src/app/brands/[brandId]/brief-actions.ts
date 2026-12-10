@@ -180,6 +180,7 @@ export async function rewriteOneBrief(brandId: string, briefId: string): Promise
     mode: "fresh",
     feedback: "",
     siblings: siblings ?? [],
+    referenceImageUrl: brief.reference_image_url,
   });
   if (!result.ok) return { ok: false, error: "Couldn't rewrite it. The brief is unchanged; try again." };
   const { headline, cta, scene, show_price } = result.brief;

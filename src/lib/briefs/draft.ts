@@ -6,8 +6,9 @@
 import "server-only";
 import { Output } from "ai";
 import type { AiTrace } from "@/lib/ai/calls";
-import { generateTextWithFallback, TextCallError, type TextAttempt, type TextCallResult } from "@/lib/ai/text";
-import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, rewritePrompt, type BriefDraft, type BriefPromptInput, type BriefsOutput } from "./prompt";
+import { generateTextWithFallback, statusCode, TextCallError, type TextAttempt, type TextCallResult } from "@/lib/ai/text";
+import { loadBriefPhoto } from "./photo";
+import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, PHOTO_NOTE, rewritePrompt, type BriefDraft, type BriefPromptInput, type BriefsOutput } from "./prompt";
 import { copyLint, rewriteAngles, rewriteTask, scenesTooSimilar, siblingProblems, type CurrentBrief, type LintContext, type RewriteMode, type Sibling } from "./lint";
 import { checkBriefFields, type Angle } from "./rules";
 
@@ -19,6 +20,12 @@ const PRIMARY_TIMEOUT_MS = 60_000;
 const FALLBACK_TIMEOUT_MS = 45_000;
 
 export type DraftOptions = {
+  /**
+   * The brief's reference photo (#255): the model sees it, so the scene fits
+   * the person and variant the image model will draw from. Missing or
+   * unreadable: the call runs text-only.
+   */
+  photoUrl?: string | null;
   /** `ai_calls` telemetry; the eval leaves it out (no database). */
   trace?: AiTrace;
   /** Eval only: the model under test instead of `MODELS.briefs`, with no fallback. */
@@ -45,6 +52,8 @@ export type DraftRun = {
   repairFailed: boolean;
   calls: DraftCall[];
   prompt: string;
+  /** The model saw the reference photo (on the call that wrote `drafts`). */
+  sawPhoto: boolean;
 };
 
 type Check = (drafts: BriefDraft[]) => string[];
@@ -60,11 +69,17 @@ async function draftWithRepair(
 ): Promise<DraftRun> {
   const schema = briefsSchema(angles, count);
   const calls: DraftCall[] = [];
-  const call = async (p: string) => {
+  let photo = await loadBriefPhoto(opts.photoUrl);
+  const once = async (p: string) => {
+    // With a photo, the prompt is one user message: the image, then the
+    // text. `Output.object` works the same with `messages` as with `prompt`.
+    const input = photo
+      ? { messages: [{ role: "user" as const, content: [{ type: "file" as const, mediaType: "image/jpeg", data: photo }, { type: "text" as const, text: `${PHOTO_NOTE}\n\n${p}` }] }] }
+      : { prompt: p };
     try {
       const r = await generateTextWithFallback<BriefsOutput>(
         "briefs",
-        { instructions: BRIEF_INSTRUCTIONS, prompt: p, output: Output.object({ schema, name }) },
+        { instructions: BRIEF_INSTRUCTIONS, ...input, output: Output.object({ schema, name }) },
         { timeoutMs: PRIMARY_TIMEOUT_MS, fallbackTimeoutMs: FALLBACK_TIMEOUT_MS, trace: opts.trace, model: opts.model, fallback: !opts.noFallback },
       );
       calls.push({ attempts: r.attempts, model: r.model, costUsd: r.costUsd, usage: r.usage });
@@ -72,6 +87,20 @@ async function draftWithRepair(
     } catch (error) {
       calls.push({ attempts: error instanceof TextCallError ? error.attempts : [], model: opts.model ?? "", costUsd: null, usage: null });
       throw error;
+    }
+  };
+  const call = async (p: string) => {
+    try {
+      return await once(p);
+    } catch (error) {
+      // A request the model refused with the photo (a 4xx other than 429:
+      // an image it can't read) is tried once more text-only, so a bad
+      // photo never fails brief writing. Busy errors already had the fallback.
+      const status = statusCode(error);
+      if (!photo || status === undefined || status === 429 || status >= 500) throw error;
+      if (!opts.quiet) console.warn(`[${tag}] ${opts.label ?? ""}: the call with the photo was refused (${status}), retrying text-only`);
+      photo = null;
+      return once(p);
     }
   };
 
@@ -92,7 +121,7 @@ async function draftWithRepair(
       if (!opts.quiet) console.warn(`[${tag}] rewrite failed`, error instanceof TextCallError ? error.attempts : error);
     }
   }
-  return { drafts, model, firstDrafts: first.output.briefs, firstProblems: problems, repairFailed, calls, prompt };
+  return { drafts, model, firstDrafts: first.output.briefs, firstProblems: problems, repairFailed, calls, prompt, sawPhoto: !!photo };
 }
 
 /** A new set's angles (spec §4.3): allowed minus excluded, the count, and the preferred ones to use first. */
