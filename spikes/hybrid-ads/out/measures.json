@@ -1,0 +1,350 @@
+{
+  "gingerbread:panel": {
+    "scene": {
+      "ms": 26092,
+      "cost": 0.054335,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: a warm cream tabletop with two gifts wrapped in brown kraft paper and candy-red ribbon at the left and bottom edges, a spool of red-and-white baker's twine and a pair of brass scissors near the right edge. Leave a clear, empty patch of plain surface from 26% to 78% of the width and 5% to 91% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 33125,
+      "cost": 0.063739
+    },
+    "relightDiff": {
+      "productMeanAbs": 23,
+      "productPctOver40": 13.3,
+      "sceneMeanAbs": 7.8,
+      "colourGain": [
+        0.955,
+        0.908,
+        0.87
+      ]
+    },
+    "layout": {
+      "ms": 147,
+      "logo": {
+        "variant": "dark",
+        "mean": 255,
+        "sd": 0
+      }
+    }
+  },
+  "gingerbread:callouts": {
+    "scene": {
+      "ms": 16958,
+      "cost": 0.041135,
+      "prompt": "A real studio product photograph, straight-on at eye level, of an empty seamless backdrop. The scene: a seamless studio paper backdrop in soft warm cream, fading to a pale candy pink near the floor, softbox light from the upper left, a faint natural floor shadow area in the middle. Leave a clear, empty patch of plain surface from 25% to 75% of the width and 26% to 77% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the backdrop completely plain and evenly lit around the empty middle: labels will sit on the left and right. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 29113,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 19.1,
+      "productPctOver40": 11.1,
+      "sceneMeanAbs": 2.8,
+      "colourGain": [
+        0.968,
+        0.927,
+        0.922
+      ]
+    },
+    "layout": {
+      "ms": 368,
+      "logo": {
+        "variant": "dark",
+        "mean": 239,
+        "sd": 6
+      }
+    }
+  },
+  "java:panel": {
+    "scene": {
+      "ms": 25783,
+      "cost": 0.04121,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: an open light canvas tote bag on a pale oak bench seen from above, with car keys on a ring, a folded paper grocery list, a tangerine and a reusable steel water bottle spilling out near the edges. Leave a clear, empty patch of plain surface from 26% to 77% of the width and 51% to 100% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the top 45% of the frame plain and calm, with nothing important in it: a solid colour panel will cover it. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 27324,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 14.5,
+      "productPctOver40": 3,
+      "sceneMeanAbs": 6.3,
+      "colourGain": [
+        1.281,
+        1.219,
+        1.119
+      ]
+    },
+    "layout": {
+      "ms": 123,
+      "logo": {
+        "variant": "dark",
+        "mean": 226,
+        "sd": 1
+      }
+    }
+  },
+  "gingerbread:review": {
+    "scene": {
+      "ms": 28300,
+      "cost": 0.041155,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: a baking sheet lined with parchment on a pale wooden counter, a few gingerbread cookies with white icing near the top and left edges, a piping bag of white icing near the right edge, a light dusting of flour. Leave a clear, empty patch of plain surface from 40% to 89% of the width and 9% to 58% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the bottom half of the frame simple: a card will cover it. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 28426,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 21.5,
+      "productPctOver40": 11,
+      "sceneMeanAbs": 7.4,
+      "colourGain": [
+        0.962,
+        0.906,
+        0.875
+      ]
+    },
+    "layout": {
+      "ms": 371,
+      "logo": {
+        "variant": "chip",
+        "mean": 158,
+        "sd": 54
+      }
+    }
+  },
+  "gingerbread:scrim": {
+    "scene": {
+      "ms": 28658,
+      "cost": 0.04115,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: loose sheets of red-and-white candy-striped wrapping paper and plain kraft paper overlapping on a pale wooden floor, a roll of clear tape and a few blank kraft gift tags tied with red string near the edges. Leave a clear, empty patch of plain surface from 29% to 82% of the width and 7% to 60% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the bottom 40% of the frame low in detail: text will sit there. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 31958,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 25.5,
+      "productPctOver40": 14.4,
+      "sceneMeanAbs": 10.3,
+      "colourGain": [
+        0.947,
+        0.884,
+        0.833
+      ]
+    },
+    "layout": {
+      "ms": 138,
+      "logo": {
+        "variant": "chip",
+        "mean": 198,
+        "sd": 17
+      }
+    }
+  },
+  "java:scrim": {
+    "scene": {
+      "ms": 20373,
+      "cost": 0.041105,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: the tan leather passenger seat of a car seen straight from above, a canvas tote and a set of keys on the seat edge, soft daylight from the window. Leave a clear, empty patch of plain surface from 25% to 78% of the width and 47% to 100% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the top 60% of the frame low in detail: text will sit there. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 28794,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 11.6,
+      "productPctOver40": 2.2,
+      "sceneMeanAbs": 9.4,
+      "colourGain": [
+        1.184,
+        1.102,
+        0.975
+      ]
+    },
+    "layout": {
+      "ms": 410,
+      "logo": {
+        "variant": "dark",
+        "mean": 159,
+        "sd": 5
+      }
+    }
+  },
+  "java:callouts": {
+    "scene": {
+      "ms": 16243,
+      "cost": 0.0411,
+      "prompt": "A real studio product photograph, straight-on at eye level, of an empty seamless backdrop. The scene: a seamless studio paper backdrop in light sand beige with a soft warm gradient to a pale latte tone near the floor, softbox light from the upper left. Leave a clear, empty patch of plain surface from 31% to 69% of the width and 26% to 62% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the backdrop completely plain and evenly lit around the empty middle: labels will sit on the left and right. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 23358,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 13.5,
+      "productPctOver40": 2.7,
+      "sceneMeanAbs": 2.7,
+      "colourGain": [
+        1.184,
+        1.181,
+        1.147
+      ]
+    },
+    "layout": {
+      "ms": 125,
+      "logo": {
+        "variant": "dark",
+        "mean": 220,
+        "sd": 4
+      }
+    }
+  },
+  "java:review": {
+    "scene": {
+      "ms": 23695,
+      "cost": 0.041165,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: a light stone kitchen counter seen from above with a brown paper grocery bag at the top edge, three green apples, a loaf of bread in paper and a set of keys near the edges. Leave a clear, empty patch of plain surface from 42% to 88% of the width and 56% to 100% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the middle band, 30% to 65% of the height, simple: a card will cover it. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 34754,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 12.2,
+      "productPctOver40": 3.2,
+      "sceneMeanAbs": 8.7,
+      "colourGain": [
+        1.136,
+        1.079,
+        0.994
+      ]
+    },
+    "layout": {
+      "ms": 333,
+      "logo": {
+        "variant": "chip",
+        "mean": 158,
+        "sd": 53
+      }
+    }
+  },
+  "sanddollar:panel": {
+    "scene": {
+      "ms": 30259,
+      "cost": 0.05428,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: fine pale beach sand seen from above with the corner of a blue-and-white striped beach towel at the bottom left and a straw hat brim at the top right edge. Leave a clear, empty patch of plain surface from 26% to 78% of the width and 5% to 91% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 35749,
+      "cost": 0.063739
+    },
+    "relightDiff": {
+      "productMeanAbs": 16.5,
+      "productPctOver40": 5.3,
+      "sceneMeanAbs": 12.5,
+      "colourGain": [
+        0.947,
+        0.922,
+        0.902
+      ]
+    },
+    "layout": {
+      "ms": 90,
+      "logo": {
+        "variant": "dark",
+        "mean": 255,
+        "sd": 0
+      }
+    }
+  },
+  "sanddollar:scrim": {
+    "scene": {
+      "ms": 22979,
+      "cost": 0.04113,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: sun-bleached white wooden boardwalk planks seen from above with the corner of a sand-coloured beach towel and a pair of tan sandals near the edges, crisp midday sun. Leave a clear, empty patch of plain surface from 29% to 82% of the width and 7% to 60% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the bottom 40% of the frame low in detail: text will sit there. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 26977,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 24.4,
+      "productPctOver40": 12.8,
+      "sceneMeanAbs": 11.3,
+      "colourGain": [
+        0.917,
+        0.888,
+        0.867
+      ]
+    },
+    "layout": {
+      "ms": 437,
+      "logo": {
+        "variant": "chip",
+        "mean": 197,
+        "sd": 34
+      }
+    }
+  },
+  "sanddollar:callouts": {
+    "scene": {
+      "ms": 16516,
+      "cost": 0.041075,
+      "prompt": "A real studio product photograph, straight-on at eye level, of an empty seamless backdrop. The scene: a seamless studio paper backdrop in soft sand beige fading to a pale peach near the floor, softbox light from the upper left. Leave a clear, empty patch of plain surface from 25% to 75% of the width and 26% to 77% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the backdrop completely plain and evenly lit around the empty middle: labels will sit on the left and right. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 26115,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 23.3,
+      "productPctOver40": 11.1,
+      "sceneMeanAbs": 3.3,
+      "colourGain": [
+        0.928,
+        0.888,
+        0.859
+      ]
+    },
+    "layout": {
+      "ms": 389,
+      "logo": {
+        "variant": "dark",
+        "mean": 222,
+        "sd": 10
+      }
+    }
+  },
+  "sanddollar:review": {
+    "scene": {
+      "ms": 26380,
+      "cost": 0.041135,
+      "prompt": "A real photograph shot straight down from directly overhead (a top-down flat view, camera parallel to the surface). The scene: the edge of a swimming pool seen from above: pale blue tiles and clear rippling water at the top, a warm sandstone deck in the middle and bottom, a folded white towel near the right edge. Leave a clear, empty patch of plain surface from 40% to 89% of the width and 9% to 58% of the height: a phone case will be placed there later. Do not draw any phone, phone case, tablet or screen anywhere. Keep the bottom half of the frame simple: a card will cover it. Bright, clean, natural daylight with soft shadows falling down and to the right, true-to-life colours, real textures with small imperfections, like a casual lifestyle shoot for a cheerful phone accessory brand. Not CGI, not a 3D render, not an illustration. Rules: No dark backgrounds. Avoid these stock-photo clichés: leaf, palm or window-blind shadows (gobo shadows), coffee cups or lattes, houseplants or eucalyptus sprigs, dried flowers, linen cloth, marble, candles, fairy lights, golden-hour haze, bokeh circles. No text, letters, numbers, logos, labels, price tags, signage or watermarks anywhere in the image."
+    },
+    "relight": {
+      "ms": 33364,
+      "cost": 0.052479
+    },
+    "relightDiff": {
+      "productMeanAbs": 19.7,
+      "productPctOver40": 10.5,
+      "sceneMeanAbs": 7.4,
+      "colourGain": [
+        0.953,
+        0.913,
+        0.877
+      ]
+    },
+    "layout": {
+      "ms": 370,
+      "logo": {
+        "variant": "chip",
+        "mean": 166,
+        "sd": 20
+      }
+    }
+  }
+}

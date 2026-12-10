@@ -1,0 +1,137 @@
+{
+  "gingerbread": {
+    "flood": {
+      "ms": 63,
+      "cost": 0,
+      "width": 399,
+      "height": 791,
+      "opaque": 237069,
+      "partial": 18402,
+      "transparent": 60138
+    },
+    "isnet": {
+      "ms": 1970,
+      "cost": 0,
+      "width": 525,
+      "height": 832,
+      "opaque": 147346,
+      "partial": 166026,
+      "transparent": 123428,
+      "vsFlood": {
+        "meanAbsDiff": 68.5,
+        "pctOver40": 64.1
+      }
+    },
+    "hull": {
+      "ms": 2116,
+      "cost": 0,
+      "width": 397,
+      "height": 789,
+      "opaque": 298557,
+      "partial": 5842,
+      "transparent": 8834
+    },
+    "mai-image-2.7": {
+      "cached": true,
+      "width": 1024,
+      "height": 1536,
+      "opaque": 1572864,
+      "partial": 0,
+      "transparent": 0,
+      "vsFlood": {
+        "meanAbsDiff": 63.7,
+        "pctOver40": 53.8
+      }
+    }
+  },
+  "java": {
+    "flood": {
+      "ms": 53,
+      "cost": 0,
+      "width": 390,
+      "height": 787,
+      "opaque": 292190,
+      "partial": 4947,
+      "transparent": 9793
+    },
+    "isnet": {
+      "ms": 1381,
+      "cost": 0,
+      "width": 396,
+      "height": 790,
+      "opaque": 290441,
+      "partial": 10463,
+      "transparent": 11936,
+      "vsFlood": {
+        "meanAbsDiff": 5,
+        "pctOver40": 2.2
+      }
+    },
+    "hull": {
+      "ms": 1496,
+      "cost": 0,
+      "width": 386,
+      "height": 785,
+      "opaque": 292652,
+      "partial": 5760,
+      "transparent": 4598
+    },
+    "mai-image-2.7": {
+      "cached": true,
+      "width": 1024,
+      "height": 1536,
+      "opaque": 1572864,
+      "partial": 0,
+      "transparent": 0,
+      "vsFlood": {
+        "meanAbsDiff": 81.9,
+        "pctOver40": 58.3
+      }
+    }
+  },
+  "sanddollar": {
+    "flood": {
+      "ms": 58,
+      "cost": 0,
+      "width": 390,
+      "height": 791,
+      "opaque": 271314,
+      "partial": 6934,
+      "transparent": 30242
+    },
+    "isnet": {
+      "ms": 1459,
+      "cost": 0,
+      "width": 542,
+      "height": 893,
+      "opaque": 195165,
+      "partial": 129373,
+      "transparent": 159468,
+      "vsFlood": {
+        "meanAbsDiff": 48.6,
+        "pctOver40": 48.2
+      }
+    },
+    "hull": {
+      "ms": 1588,
+      "cost": 0,
+      "width": 389,
+      "height": 794,
+      "opaque": 296072,
+      "partial": 5531,
+      "transparent": 7263
+    },
+    "mai-image-2.7": {
+      "cached": true,
+      "width": 1024,
+      "height": 1536,
+      "opaque": 1572864,
+      "partial": 0,
+      "transparent": 0,
+      "vsFlood": {
+        "meanAbsDiff": 40.5,
+        "pctOver40": 44.7
+      }
+    }
+  }
+}
