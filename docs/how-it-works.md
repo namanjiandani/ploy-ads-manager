@@ -825,6 +825,20 @@ about 500 px at `md`, full screen on a phone.
   with none). The elapsed clock stays on the image.
 - **A newer version while previewing**: the drawer remembers the current
   version when a preview opened; if it changes, the pill offers "vN is ready · View".
+- **Change photo** (#267), under Headline and CTA: the brief's photo and a
+  button that opens `PhotoPicker` with the product's photos
+  (`AdDetail.photos`). `changeAdPhoto` → `startPhotoSwap` (`regenerate.ts`)
+  runs the same checks as a regenerate (`loadForRedraw`: the brand's ad,
+  not approved or rejected, no job running, under today's limit), checks the
+  URL is one of the product's photos, refits the scene (`refitScene`), then
+  claims the ad and starts a `regenerate` job whose snapshot has the new
+  photo and scene. The job's `instruction` is "New photo": a regenerate
+  doesn't send it to the image model, it only labels the version in the
+  strip. When the image is saved, `runAdJob` copies the snapshot's scene and
+  photo onto the brief, as for any regenerate, so a failed job leaves the
+  brief matching the old image. Restore copies the restored version's photo
+  back too. A missed refit still draws, with the old scene, and the drawer
+  says so.
 - The v1 controls stay: Off · Safe area · Story preview, Headline and CTA
   with Apply, Versions with Restore, Approve / Unapprove, Reject / Restore,
   Download PNG. Their server actions read a run ad's brief context from its
@@ -953,10 +967,17 @@ failed shows "Couldn't write briefs for …" with **Retry**
 (`retryProductBriefs`), which runs the same writer again.
 
 Per brief (R9 D2, D5):
-- **Photo**: each card shows the product photo the image model will get
-  (`briefs.reference_image_url`, which the job snapshots). **Change** opens
-  a grid of the product's own photos, packshots first; `setBriefPhoto`
-  refuses any URL that isn't one of them.
+- **Photo** (#267): each card shows the product photo the image model will
+  get (`briefs.reference_image_url`, which the job snapshots), large at the
+  top. With two or more photos, clicking it opens `PhotoPicker`
+  (`photo-picker.tsx`), a grid of the product's own photos, packshots first
+  (`productPhotoUrls`, `photo.ts`). Picking one saves pending edits, then
+  calls `setBriefPhoto`, which refuses any URL that isn't one of them, saves
+  the photo, and runs `refitScene` (`rewrite.ts`): `rewriteBrief` in `photo`
+  mode, so the briefs model sees the new photo and rewrites only the scene.
+  The card shows "Fitting the scene to this photo…" over the photo
+  meanwhile. If the refit misses, the new photo stays with the old scene and
+  the card says so.
 - **Rewrite**: `rewriteOneBrief` saves pending edits first, then runs
   `rewriteBrief` in `fresh` mode: a new headline, CTA and scene for the
   same angle, unlike the product's other briefs. The row is updated in
@@ -1003,6 +1024,13 @@ the user just keeps chatting; the run stays in review until Generate or
 - `regenerate`, the ad chat's `regenerateAd`: a new visual concept for the
   same message; headline and CTA stay unless the feedback is about them.
 - `fresh`, the editor's Rewrite: a new execution of the same angle.
+- `photo`, a photo change (brief card or ad drawer, #267): only the scene,
+  refit to the new photo. `draftRewrite` hands it to `photoRefit`, which
+  copies angle, headline, CTA and show price from the current brief over
+  whatever the model returns and checks only the scene (limits, avoid,
+  siblings): the user's own over-long headline is not the refit's problem.
+  If the model couldn't see the photo (a GIF, a failed fetch), the refit
+  counts as a miss, since it can't fit a photo it hasn't seen.
 Every mode gets the run's saved direction and the product's other briefs
 (angle and scene). Inside the one repair, code checks the new scene against
 theirs (`scenesTooSimilar`), a changed angle against theirs, and, for

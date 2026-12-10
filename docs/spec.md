@@ -344,6 +344,15 @@ not listed here; they're under In progress (§1.5, §1.9).
   it, not the user); a typed first message still shows.
 - **Brief cards** (all fields edited in place, saved as the user types,
   debounced server action on `briefs`; approval reads the saved rows):
+  - the photo the ad is drawn from (`briefs.reference_image_url`), large at
+    the top of the card, shown even when the product has one photo [R9 D2,
+    #267]. With two or more photos, clicking it opens the picker with all of
+    the product's photos (only those are accepted). Picking one saves it and
+    rewrites only the scene to fit it (`rewriteBrief` in `photo` mode, §4.3),
+    with a spinner on the card meanwhile; angle, headline, CTA and show price
+    stay. If the refit fails the new photo stays with the old scene, and the
+    card notes "Couldn't update the scene for the new photo; edit it or click
+    Rewrite."
   - angle chip [D1.7]
   - headline with counter (max 40 characters)
   - CTA with counter (max 20 characters, max 4 words): a plain field edited in
@@ -352,7 +361,6 @@ not listed here; they're under In progress (§1.5, §1.9).
     the ad's button as you type [#256]
   - **Show price** checkbox and the price, formatted in code from Shopify
   - scene (max 700 characters)
-  - **Photo · Change** (writes `briefs.reference_image_url`) [R9 D2]
   - **Rewrite** (one brief, by the model) and **Remove** (down to 1) [R9 D5]
 - **Add angle** (allowed angles not yet used, up to 6) and **Write my own**
   [R9 D5], in the run header.
@@ -459,8 +467,18 @@ sheet on phones. Opens from any card (`?ad=<id>`).
   that link.
 - **Headline** and **CTA** fields. Changing one and clicking **Apply** runs
   the edit path with no agent involved [D1.5]. Limits as in §1.5.
+- **Photo · Change photo** [#267]: the photo the ad is drawn from, and a
+  picker of the product's photos (only those are accepted; off when the
+  product has one). Picking one refits the scene to it (`photo` mode, §4.3)
+  and starts a `regenerate` job from the same brief with the new photo: a
+  NEW version, 1 image against the daily limit. Same guards as any edit:
+  one job at a time, never on an approved or rejected ad. The brief takes
+  the new photo and scene only when the image is saved, like a regenerate
+  (E8). A missed refit still draws, with the old scene, and says so. The
+  version is labelled **New photo**; Restore of an older version puts back
+  its photo and scene with its text.
 - **Versions** strip: thumbnails v1…vN, each labelled with its kind and
-  feedback ("Edit: warmer light", "Regenerated: lifestyle scene"), plus
+  feedback ("Edit: warmer light", "Regenerated: lifestyle scene", "New photo"), plus
   **Restore**. Restore makes that version current and generates nothing.
 - **Approve**: sets `approved_version_id` to the current version and locks
   the edit controls. **Edit again** unapproves and puts the cursor in the
@@ -1252,6 +1270,12 @@ Firecrawl-only path can be added later (#24) [D1.3].
   message; headline and CTA stay unless the feedback is about them.
 - `fresh` (the editor's Rewrite): a new execution of the same angle, with a
   new headline, CTA and scene.
+- `photo` (the brief card's photo picker and the drawer's Change photo,
+  #267): only the scene, rewritten to fit the new photo (its people and
+  variant), which the model sees. Angle, headline, CTA and show price are
+  copied from the current brief in code whatever the model returns, so only
+  the scene is checked (limits, avoid, sibling similarity). A run where the
+  model couldn't see the photo counts as a miss.
 Every mode gets the run's `direction` and the scenes of the product's other
 briefs in the run. In code, inside the one rewrite: the new scene must not be
 too similar to any of theirs, and in `revise` a changed angle must not be one
