@@ -1,7 +1,7 @@
 // Unit tests for the brief copy lint and rewrite checks (#226). Run with `pnpm test`.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { asksForNewAngle, copyLint, offerCode, rewriteAngleChoices, rewriteAngles, rewriteTask, scenesTooSimilar, siblingProblems, type Sibling } from "./lint.ts";
+import { asksForNewAngle, copyLint, offerCode, rewriteAngleChoices, rewriteAngles, rewriteTask, scenesTooSimilar, siblingProblems, type RewriteMode, type Sibling } from "./lint.ts";
 
 const ctx = { sampleLines: ["Tired of dropping your phone?", "Get in the Loop™ and StoptheDrop® today!", "Have Mercy"], offer: "20% off holiday cases, code MERRY20, ends 2026-12-24" };
 const lint = (headline: string, cta = "Get in the Loop") => copyLint({ headline, cta }, ctx).map((x) => `${x.field}: ${x.reason}`);
@@ -105,7 +105,7 @@ describe("rewrite modes", () => {
     { angle: "problem-solution", scene: "An entryway, hands full" },
     { angle: "offer", scene: "A flat lay on a desk" },
   ];
-  const angles = (mode: "revise" | "regenerate" | "fresh", feedback: string) => rewriteAngles({ allowed: [...allowed], current, mode, feedback, siblings });
+  const angles = (mode: RewriteMode, feedback: string) => rewriteAngles({ allowed: [...allowed], current, mode, feedback, siblings });
 
   it("fresh always keeps the angle", () => {
     assert.deepEqual(angles("fresh", ""), ["lifestyle"]);
@@ -126,5 +126,12 @@ describe("rewrite modes", () => {
     const fresh = rewriteTask(current, "fresh", "ignored", siblings);
     assert.doesNotMatch(fresh, /ignored|MARKETER/);
     assert.match(fresh, /new execution of this brief's angle/);
+  });
+  it("photo keeps the angle and asks for the scene only, with no user words (#267)", () => {
+    assert.deepEqual(angles("photo", "lead with the sale"), ["lifestyle"]);
+    const photo = rewriteTask(current, "photo", "ignored", siblings);
+    assert.doesNotMatch(photo, /ignored|INSTRUCTION|FEEDBACK/);
+    assert.match(photo, /Rewrite only the scene so it fits that photo/);
+    assert.match(photo, /Copy the angle, headline, CTA and show price word for word/);
   });
 });

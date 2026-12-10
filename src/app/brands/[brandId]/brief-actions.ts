@@ -9,7 +9,8 @@ import { COST_BUFFER, IMAGE_MODELS, MODELS } from "@/lib/config";
 import type { EditorBrief, EditorData } from "@/lib/briefs/editor-types";
 import { imagesUsedToday } from "@/lib/briefs/generate";
 import { allowedAngles, ANGLE_LABELS, ANGLES, type Angle } from "@/lib/briefs/rules";
-import { rewriteBrief } from "@/lib/briefs/rewrite";
+import { productPhotoUrls } from "@/lib/briefs/photo";
+import { REFIT_FAILED, refitScene, rewriteBrief } from "@/lib/briefs/rewrite";
 import { loadBriefContext, writeBriefs, type ProductResult } from "@/lib/briefs/write";
 import { LIMITS } from "@/lib/limits";
 import { priceText } from "@/lib/price";
@@ -50,7 +51,7 @@ export async function loadBriefEditor(brandId: string, subject: EditorSubject): 
         id: p.id,
         title: p.title,
         image: packshotUrl(p.images),
-        images: imageUrls(p.images),
+        images: productPhotoUrls(p.images),
         priceLine: priceText(p.price, p.compare_at_price, ctx.currency),
         briefs: briefs.filter((b) => b.product_id === p.id && b.status === "proposed").map(toEditorBrief),
         approvedAngles: briefs.filter((b) => b.product_id === p.id && b.status === "approved").map((b) => b.angle),
@@ -132,23 +133,60 @@ export async function addAngle(
 }
 
 /**
- * Change photo (R9 D2): the brief's reference image, which the image model
- * gets, becomes another of the product's own photos. Nothing else is
- * accepted, so a brief can't point the job at an arbitrary URL.
+ * Change photo (R9 D2, #267): the brief's reference image, which the image
+ * model gets, becomes another of the product's own photos (nothing else is
+ * accepted), then its scene is refit to the new photo (`refitScene`):
+ * angle, headline, CTA and show price stay. The photo is saved first, so a
+ * failed refit keeps the new photo and the old scene, with a note.
  */
-export async function setBriefPhoto(briefId: string, url: string): Promise<{ ok: true } | Fail> {
+export async function setBriefPhoto(
+  brandId: string,
+  briefId: string,
+  url: string,
+): Promise<{ ok: true; brief: EditorBrief; note: string | null } | Fail> {
   const supabase = await createClient();
   const { data: brief } = await supabase
     .from("briefs")
-    .select("id, products(images)")
+    .select(`${BRIEF_COLUMNS}, run_id, brand_id, products(images)`)
     .eq("id", briefId)
     .eq("status", "proposed")
     .maybeSingle();
-  if (!brief?.products) return { ok: false, error: "This brief can't be edited any more." };
-  if (!imageUrls(brief.products.images).includes(url)) return { ok: false, error: "That photo isn't one of this product's." };
-  const { error } = await supabase.from("briefs").update({ reference_image_url: url }).eq("id", briefId).eq("status", "proposed");
-  if (error) return { ok: false, error: "Couldn't change the photo. Try again." };
-  return { ok: true };
+  if (!brief?.products || !brief.run_id || brief.brand_id !== brandId) return { ok: false, error: "This brief can't be edited any more." };
+  if (!productPhotoUrls(brief.products.images).includes(url)) return { ok: false, error: "That photo isn't one of this product's." };
+  if (url === brief.reference_image_url) return { ok: true, brief: toEditorBrief(brief), note: null };
+  const { data: saved, error } = await supabase
+    .from("briefs")
+    .update({ reference_image_url: url })
+    .eq("id", briefId)
+    .eq("status", "proposed")
+    .select(BRIEF_COLUMNS)
+    .maybeSingle();
+  if (error || !saved) return { ok: false, error: "Couldn't change the photo. Try again." };
+
+  const { data: siblings } = await supabase
+    .from("briefs")
+    .select("angle, scene")
+    .eq("run_id", brief.run_id)
+    .eq("product_id", brief.product_id)
+    .eq("status", "proposed")
+    .neq("id", briefId);
+  const refit = await refitScene(supabase, {
+    subject: { runId: brief.run_id },
+    productId: brief.product_id,
+    current: saved,
+    siblings: siblings ?? [],
+    photoUrl: url,
+  });
+  if (!refit.ok) return { ok: true, brief: toEditorBrief(saved), note: refit.error };
+  const { data, error: sceneError } = await supabase
+    .from("briefs")
+    .update({ scene: refit.scene })
+    .eq("id", briefId)
+    .eq("status", "proposed")
+    .select(BRIEF_COLUMNS)
+    .maybeSingle();
+  if (sceneError || !data) return { ok: true, brief: toEditorBrief(saved), note: REFIT_FAILED };
+  return { ok: true, brief: toEditorBrief(data), note: null };
 }
 
 /**
@@ -288,16 +326,6 @@ function toEditorBrief(b: {
     scene: b.scene,
     reference_image_url: b.reference_image_url,
   };
-}
-
-/** The product's photo URLs, packshots first (Change photo, R9 D2). */
-function imageUrls(images: Json): string[] {
-  if (!Array.isArray(images)) return [];
-  const list = images as { url?: string; kind?: string }[];
-  const urls = [...list.filter((i) => i?.kind === "packshot"), ...list.filter((i) => i?.kind !== "packshot")]
-    .map((i) => i?.url)
-    .filter((u): u is string => typeof u === "string");
-  return [...new Set(urls)];
 }
 
 function packshotUrl(images: Json): string | null {

@@ -2,6 +2,9 @@
 import type { AdPlacement } from "@/lib/placement";
 import type { AdAngle } from "./library-types";
 
+/** What a Change photo version is labelled in the history (`ad_versions.instruction`, #267). */
+export const NEW_PHOTO_LABEL = "New photo";
+
 export type VersionKind = "generate" | "edit" | "regenerate";
 
 export type AdVersionItem = {
@@ -25,6 +28,9 @@ export type AdDetail = {
   angle: AdAngle | null;
   headline: string;
   cta: string;
+  /** The product's photos (Change photo, #267) and the one the brief draws from now. */
+  photos: string[];
+  photoUrl: string | null;
   /** Avoid terms for this ad's run (spec §2.3), checked as the user types. */
   avoid: string[];
   /** Newest first. */

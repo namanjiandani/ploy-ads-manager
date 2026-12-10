@@ -1,15 +1,17 @@
 "use server";
 
 // Server actions of the ad drawer (spec §1.7): direct field edits, Fix text
-// placement, Restore, Approve and Unapprove. They run as the visitor, so RLS
+// placement, Change photo, Restore, Approve and Unapprove. They run as the visitor, so RLS
 // applies. None of them asks the agent [D1.5, D2.3].
 import { SAFE_BANDS } from "@/lib/config";
 import { checkBriefFields } from "@/lib/briefs/rules";
+import { productPhotoUrls } from "@/lib/briefs/photo";
 import { loadBriefContext } from "@/lib/briefs/write";
 import type { AdDetail, AdVersionItem } from "@/lib/jobs/detail-types";
 import { EDIT_REFUSALS, startEdit, type StoredOcr } from "@/lib/jobs/edit";
 import { passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "@/lib/jobs/ocr";
 import { fieldInstruction, placementInstruction } from "@/lib/jobs/prompt";
+import { startPhotoSwap } from "@/lib/jobs/regenerate";
 import type { BriefSnapshot } from "@/lib/jobs/start";
 import { toPlacement } from "@/lib/placement";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +23,7 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
   const supabase = await createClient();
   const { data: ad } = await supabase
     .from("ads")
-    .select("id, run_id, brand_id, current_version_id, briefs(angle, headline, cta), products(title, handle), ad_runs(placement)")
+    .select("id, run_id, brand_id, current_version_id, briefs(angle, headline, cta, reference_image_url), products(title, handle, images), ad_runs(placement)")
     .eq("id", adId)
     .maybeSingle();
   if (!ad || !ad.briefs || !ad.products) return null;
@@ -54,6 +56,8 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
     angle: ad.briefs.angle,
     headline: ad.briefs.headline,
     cta: ad.briefs.cta,
+    photos: productPhotoUrls(ad.products.images),
+    photoUrl: ad.briefs.reference_image_url,
     avoid: ctx?.avoid ?? [],
     versions: (versions ?? []).map(
       (v): AdVersionItem => ({
@@ -102,6 +106,22 @@ export async function applyFieldEdit(adId: string, field: "headline" | "cta", va
   });
 }
 
+/**
+ * Change photo (#267): refit the scene to another of the product's photos
+ * and draw a new version from it (`startPhotoSwap`). One image against the
+ * daily limit; same guards as any edit.
+ */
+export async function changeAdPhoto(adId: string, url: string): Promise<Result & { note?: string }> {
+  const supabase = await createClient();
+  const { data: ad } = await supabase.from("ads").select("brand_id").eq("id", adId).maybeSingle();
+  if (!ad?.brand_id) return { ok: false, error: EDIT_REFUSALS.notFound };
+  const res = await startPhotoSwap(supabase, ad.brand_id, { adId, photoUrl: url });
+  if (!res.ok) return res;
+  return res.sceneRefit ? { ok: true } : { ok: true, note: REFIT_FAILED_AD };
+}
+
+const REFIT_FAILED_AD = "Couldn't update the scene for the new photo, so the new version keeps the old scene.";
+
 /** "Fix text placement" on a warning (spec §1.7): an edit that names what the check found. */
 export async function fixTextPlacement(adId: string): Promise<Result> {
   const supabase = await createClient();
@@ -122,8 +142,8 @@ export async function fixTextPlacement(adId: string): Promise<Result> {
 
 /**
  * Restore (spec §1.7): that version becomes current, nothing is generated.
- * The brief's text follows the version (so the card and later edits read
- * what the image shows), and the warning is recomputed from its check.
+ * The brief's text and photo follow the version (so the card and later
+ * edits read what the image shows), and the warning is recomputed from its check.
  */
 export async function restoreVersion(adId: string, versionId: string): Promise<Result> {
   const supabase = await createClient();
@@ -143,7 +163,14 @@ export async function restoreVersion(adId: string, versionId: string): Promise<R
   const snap = v.brief_snapshot as unknown as BriefSnapshot;
   await supabase
     .from("briefs")
-    .update({ headline: snap.headline, cta: snap.cta, scene: snap.scene, show_price: snap.show_price })
+    .update({
+      headline: snap.headline,
+      cta: snap.cta,
+      scene: snap.scene,
+      show_price: snap.show_price,
+      // The photo it was drawn from follows too (#267), so a later regenerate draws from it.
+      ...(snap.reference_image_url ? { reference_image_url: snap.reference_image_url } : {}),
+    })
     .eq("id", ad.brief_id);
   const { data: moved } = await supabase
     .from("ads")
