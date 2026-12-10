@@ -117,8 +117,10 @@ export function scenesTooSimilar(a: string, b: string): boolean {
  * - revise: the run chat's `reviseBriefs`, with the user's instruction.
  * - regenerate: the ad chat's `regenerateAd`, a new picture from feedback.
  * - fresh: the brief editor's Rewrite button, no words from the user.
+ * - photo: the brief's photo changed (brief card or ad drawer, #267); only
+ *   the scene is rewritten to fit the new photo, the rest stays as it is.
  */
-export type RewriteMode = "revise" | "regenerate" | "fresh";
+export type RewriteMode = "revise" | "regenerate" | "fresh" | "photo";
 
 export type Sibling = { angle: Angle; scene: string };
 
@@ -171,6 +173,7 @@ export function siblingProblems(
 /**
  * The angles a rewrite may use:
  * - fresh: the current one (the product's other briefs hold the other angles);
+ * - photo: the current one (only the scene changes);
  * - revise: the current one, unless the instruction asks for a different
  *   message; then also every allowed angle no sibling has;
  * - regenerate: the current one or any allowed angle ("lead with the sale"
@@ -179,7 +182,7 @@ export function siblingProblems(
  */
 export function rewriteAngles(i: { allowed: Angle[]; current: { angle: Angle }; mode: RewriteMode; feedback: string; siblings?: Sibling[] }): Angle[] {
   const current = i.current.angle;
-  if (i.mode === "fresh") return [current];
+  if (i.mode === "fresh" || i.mode === "photo") return [current];
   if (i.mode === "revise") return rewriteAngleChoices(i.allowed, current, i.siblings ?? [], !asksForNewAngle(i.feedback));
   return i.allowed.includes(current) ? i.allowed : [current, ...i.allowed];
 }
@@ -191,6 +194,8 @@ const MODE_TASK: Record<RewriteMode, string> = {
     "The ad was drawn from this brief and the marketer wants a new picture. Rewrite the scene to fix what the feedback is about. Keep the setting, palette and light where the feedback doesn't touch them and they still fit; change them only if the feedback asks for a new look or a different picture. Keep the headline, CTA and angle word for word unless the feedback is about the words or asks for a different message.",
   fresh:
     "Write a new execution of this brief's angle: a new headline, CTA and scene that sell the same angle another way. Don't reuse the current headline; the new one follows the headline rules above. Make the scene clearly unlike the current one and the other briefs' scenes.",
+  photo:
+    "The marketer picked a different product photo for this brief, and the ad will be drawn from it. Rewrite only the scene so it fits that photo: the same people (or none, if it shows none), the same variant and colour of the product. Keep the current scene's setting, light and story wherever they still fit the photo. Copy the angle, headline, CTA and show price word for word.",
 };
 
 export function rewriteTask(c: CurrentBrief, mode: RewriteMode, feedback: string, siblings: Sibling[] = []): string {
@@ -202,7 +207,7 @@ export function rewriteTask(c: CurrentBrief, mode: RewriteMode, feedback: string
     `Show price: ${c.show_price}`,
     `Scene: ${c.scene}`,
     "",
-    ...(mode === "fresh" ? [] : [mode === "revise" ? "INSTRUCTION FROM THE MARKETER" : "FEEDBACK FROM THE MARKETER ON THE DRAWN AD", `"${feedback}"`, ""]),
+    ...(mode === "fresh" || mode === "photo" ? [] : [mode === "revise" ? "INSTRUCTION FROM THE MARKETER" : "FEEDBACK FROM THE MARKETER ON THE DRAWN AD", `"${feedback}"`, ""]),
     ...(siblings.length
       ? ["THE PRODUCT'S OTHER BRIEFS (don't repeat their angle or scene)", ...siblings.map((s) => `- ${s.angle}: ${s.scene}`), ""]
       : []),

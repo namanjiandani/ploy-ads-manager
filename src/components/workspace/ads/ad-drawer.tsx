@@ -1,10 +1,11 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, Download, Heart, HelpCircle, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, Download, Heart, HelpCircle, ImageIcon, Lock, MessageCircle, MoreHorizontal, PencilLine, RefreshCw, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   applyFieldEdit,
   approveAd,
+  changeAdPhoto,
   fixTextPlacement,
   loadAdDetail,
   restoreVersion,
@@ -17,7 +18,8 @@ import { Kbd } from "@/components/ui/kbd";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ANGLE_LABELS, checkBriefFields } from "@/lib/briefs/rules";
-import type { AdDetail, AdVersionItem } from "@/lib/jobs/detail-types";
+import { PhotoPicker } from "@/components/workspace/photo-picker";
+import { NEW_PHOTO_LABEL, type AdDetail, type AdVersionItem } from "@/lib/jobs/detail-types";
 import type { LibraryAd } from "@/lib/jobs/library-types";
 import { cn } from "@/lib/utils";
 import { isRunning } from "./ad-card";
@@ -220,6 +222,8 @@ function DrawerBody({
   const [overlay, setOverlay] = useState<Overlay>(ad.status === "ready" && ad.warning ? "band" : "off");
   const [acting, setActing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A non-blocking note after an action that worked (a Change photo whose scene refit missed).
+  const [note, setNote] = useState<string | null>(null);
   // A version shown in the big image before restoring it (R6 §3.5).
   const [previewId, setPreviewId] = useState<string | null>(null);
   // The current version when the preview opened: a newer one landing meanwhile is called out.
@@ -261,12 +265,14 @@ function DrawerBody({
   const approvedNo = detail?.versions.find((v) => v.id === ad.approved_version_id)?.version_no;
   const title = [detail?.productTitle, ad.angle && ANGLE_LABELS[ad.angle]].filter(Boolean).join(" · ") || "Ad";
 
-  const act = async (key: string, fn: () => Promise<Result>) => {
+  const act = async (key: string, fn: () => Promise<Result & { note?: string }>) => {
     setActing(key);
     setError(null);
+    setNote(null);
     const res = await fn();
     setActing(null);
     if (!res.ok) setError(res.error);
+    else if (res.note) setNote(res.note);
   };
 
   // Opaque, with a border, so nothing scrolls under it.
@@ -466,8 +472,26 @@ function DrawerBody({
             applying={acting === "cta"}
             onApply={(v) => void act("cta", () => applyFieldEdit(ad.id, "cta", v))}
           />
+          {/* Change photo (#267): the scene is refit to the picked photo and a new version drawn from it. */}
+          <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2">
+            <span className="flex items-center gap-1 text-sm font-medium">
+              Photo
+              {(approved || rejected) && <Lock className="size-3 text-muted-foreground" aria-label="Locked while approved" />}
+            </span>
+            <PhotoPicker
+              variant="row"
+              images={detail.photos}
+              current={detail.photoUrl}
+              disabled={locked}
+              hint={acting === "photo" ? "Starting…" : detail.photos.length > 1 ? "A new photo draws a new version (1 image)" : "The product has one photo"}
+              description="A new version is drawn from this photo, with the scene rewritten to fit it. It uses 1 image of today's limit; the current version stays in the history."
+              onPick={(url) => void act("photo", () => changeAdPhoto(ad.id, url))}
+            />
+          </div>
         </div>
       )}
+
+      {note && <p className="text-sm text-status-check-foreground">{note}</p>}
 
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -753,8 +777,9 @@ function VersionThumb({
   viewing: boolean;
   onView: () => void;
 }) {
-  const { label: kind, Icon } = KIND[v.kind];
-  const label = v.label ? `${kind}: ${v.label.replace(/^Change only /, "")}` : kind;
+  const photo = v.kind === "regenerate" && v.label === NEW_PHOTO_LABEL;
+  const { label: kind, Icon } = photo ? { label: NEW_PHOTO_LABEL, Icon: ImageIcon } : KIND[v.kind];
+  const label = v.label && !photo ? `${kind}: ${v.label.replace(/^Change only /, "")}` : kind;
   return (
     <li className="shrink-0">
       <Tooltip>

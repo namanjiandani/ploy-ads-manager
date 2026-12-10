@@ -101,3 +101,26 @@ export async function rewriteBrief(
     },
   };
 }
+
+export const REFIT_FAILED = "Couldn't update the scene for the new photo; edit it or click Rewrite.";
+
+/**
+ * Scene refit (#267): the brief's scene rewritten to fit a new photo, with
+ * angle, headline, CTA and show price kept (`photo` mode). The caller saves
+ * it; on a miss the caller keeps the old scene.
+ */
+export async function refitScene(
+  supabase: Supabase,
+  input: { subject: BriefSubject; productId: string; current: CurrentBrief; siblings: Sibling[]; photoUrl: string },
+): Promise<{ ok: true; scene: string } | { ok: false; error: string }> {
+  const r = await rewriteBrief(supabase, {
+    subject: input.subject,
+    productId: input.productId,
+    current: input.current,
+    mode: "photo",
+    feedback: "",
+    siblings: input.siblings,
+    referenceImageUrl: input.photoUrl,
+  });
+  return r.ok ? { ok: true, scene: r.brief.scene } : { ok: false, error: REFIT_FAILED };
+}
