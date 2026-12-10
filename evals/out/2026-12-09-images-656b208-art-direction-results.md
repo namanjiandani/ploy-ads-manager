@@ -52,3 +52,23 @@ The control arm has no archetypes; its sameness is what the set view in the labe
 | `art.fellow.aiden-precision-coffee-maker.problem-solution` | pass | pass |
 | `art.fellow.aiden-precision-coffee-maker.feature` | pass | pass |
 | `art.fellow.aiden-precision-coffee-maker.social-proof` | pass | pass |
+
+## Owner's blind labels (2026-12-10, `evals/images/labels.json`)
+
+**Pairs: control 16, art 7, tie 1 (24/24 labelled).** By the art arm's archetype:
+
+| Archetype (art arm) | Art | Control | Tie |
+|---|---|---|---|
+| lifestyle_in_use, problem-solution briefs | 5 | 3 | 0 |
+| lifestyle_in_use, other angles | 0 | 3 | 0 |
+| texture_macro | 1 | 4 | 0 |
+| color_block | 0 | 2 | 0 |
+| flat_lay | 0 | 2 | 0 |
+| hero_still_life | 0 | 1 | 0 |
+| gift_moment | 1 | 1 | 1 |
+
+- Reasons for control: "more professional", "cleaner", "better lighting", "product in focus", "packaging matters when it's a gift".
+- Reasons for art: "brighter and more eye catching", "warmer colors", "better contrast and color variation", "size of product looks more correct".
+- **Sets (8/16 rated):** variety art 2.75 vs control 2.50 (n = 4 each), too few to read.
+
+**Verdict: `image_generate@4` does not ship as is.** The only place art direction won is lifestyle shots for problem-solution briefs (5-3); the macro, colour-block, flat-lay and still-life plans lost 1-9. `ART_DIRECTION_ENABLED` stays false.

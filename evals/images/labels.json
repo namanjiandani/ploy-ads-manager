@@ -1,0 +1,335 @@
+{
+  "set": "2026-12-09-656b208",
+  "pairs": {
+    "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.gift": {
+      "id": "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.gift",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "right",
+      "winner": "art",
+      "reason": "size of product looks more correct",
+      "at": "2026-12-10T01:11:29.347Z"
+    },
+    "pair-art.fishwife.the-spicy-trio.gift": {
+      "id": "pair-art.fishwife.the-spicy-trio.gift",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "tie",
+      "winner": null,
+      "reason": "",
+      "at": "2026-12-10T01:11:48.260Z"
+    },
+    "pair-art.loopy.java-dots.problem-solution": {
+      "id": "pair-art.loopy.java-dots.problem-solution",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "product is more in focus",
+      "at": "2026-12-10T01:12:01.939Z"
+    },
+    "pair-art.dieux.star-powered-skin-gift-set.gift": {
+      "id": "pair-art.dieux.star-powered-skin-gift-set.gift",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "packaging matters when its a \"gift\"",
+      "at": "2026-12-10T01:13:44.994Z"
+    },
+    "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.problem-solution": {
+      "id": "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.problem-solution",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "right",
+      "winner": "art",
+      "reason": "brighter and more eye catching",
+      "at": "2026-12-10T01:14:00.716Z"
+    },
+    "pair-art.fishwife.the-spicy-trio.problem-solution": {
+      "id": "pair-art.fishwife.the-spicy-trio.problem-solution",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "right",
+      "winner": "art",
+      "reason": "",
+      "at": "2026-12-10T01:14:45.173Z"
+    },
+    "pair-art.dieux.instant-angel.feature": {
+      "id": "pair-art.dieux.instant-angel.feature",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "more of the humans face is shown",
+      "at": "2026-12-10T01:15:05.462Z"
+    },
+    "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.feature": {
+      "id": "pair-art.fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp.feature",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "right",
+      "winner": "art",
+      "reason": "right is more eye catching",
+      "at": "2026-12-10T01:15:25.282Z"
+    },
+    "pair-art.dieux.instant-angel.problem-solution": {
+      "id": "pair-art.dieux.instant-angel.problem-solution",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "right",
+      "winner": "art",
+      "reason": "warmer colors",
+      "at": "2026-12-10T01:16:06.549Z"
+    },
+    "pair-art.fishwife.the-spicy-trio.feature": {
+      "id": "pair-art.fishwife.the-spicy-trio.feature",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "more professional",
+      "at": "2026-12-10T01:16:13.865Z"
+    },
+    "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.lifestyle": {
+      "id": "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.lifestyle",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "clearer art direction a clearer contrast",
+      "at": "2026-12-10T01:16:35.164Z"
+    },
+    "pair-art.loopy.java-dots.lifestyle": {
+      "id": "pair-art.loopy.java-dots.lifestyle",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "left",
+      "winner": "control",
+      "reason": "neater",
+      "at": "2026-12-10T01:16:45.938Z"
+    },
+    "pair-art.loopy.sand-dollar-checkered.problem-solution": {
+      "id": "pair-art.loopy.sand-dollar-checkered.problem-solution",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "right",
+      "winner": "art",
+      "reason": "better contrast and color variation",
+      "at": "2026-12-10T01:17:01.698Z"
+    },
+    "pair-art.dieux.star-powered-skin-gift-set.social-proof": {
+      "id": "pair-art.dieux.star-powered-skin-gift-set.social-proof",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "cleaner, better color, easier to read",
+      "at": "2026-12-10T01:17:19.252Z"
+    },
+    "pair-art.fellow.aiden-precision-coffee-maker.feature": {
+      "id": "pair-art.fellow.aiden-precision-coffee-maker.feature",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "better lighting",
+      "at": "2026-12-10T01:21:18.671Z"
+    },
+    "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.problem-solution": {
+      "id": "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.problem-solution",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "left",
+      "winner": "control",
+      "reason": "product in focus better",
+      "at": "2026-12-10T01:21:36.809Z"
+    },
+    "pair-art.loopy.java-dots.social-proof": {
+      "id": "pair-art.loopy.java-dots.social-proof",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "better lighting and art direvtion",
+      "at": "2026-12-10T01:21:54.541Z"
+    },
+    "pair-art.dieux.instant-angel.social-proof": {
+      "id": "pair-art.dieux.instant-angel.social-proof",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "more prefessional",
+      "at": "2026-12-10T01:22:02.257Z"
+    },
+    "pair-art.fellow.aiden-precision-coffee-maker.social-proof": {
+      "id": "pair-art.fellow.aiden-precision-coffee-maker.social-proof",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "left",
+      "winner": "control",
+      "reason": "more professional and modern and cleaner",
+      "at": "2026-12-10T01:22:20.491Z"
+    },
+    "pair-art.fellow.aiden-precision-coffee-maker.problem-solution": {
+      "id": "pair-art.fellow.aiden-precision-coffee-maker.problem-solution",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "",
+      "at": "2026-12-10T01:22:49.448Z"
+    },
+    "pair-art.dieux.star-powered-skin-gift-set.problem-solution": {
+      "id": "pair-art.dieux.star-powered-skin-gift-set.problem-solution",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "left",
+      "winner": "art",
+      "reason": "",
+      "at": "2026-12-10T01:23:00.148Z"
+    },
+    "pair-art.loopy.sand-dollar-checkered.social-proof": {
+      "id": "pair-art.loopy.sand-dollar-checkered.social-proof",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "left",
+      "winner": "control",
+      "reason": "",
+      "at": "2026-12-10T01:23:08.347Z"
+    },
+    "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.feature": {
+      "id": "pair-art.allbirds.womens-wool-runner-up-mizzles-medium-grey.feature",
+      "sources": {
+        "left": "art",
+        "right": "control"
+      },
+      "pick": "right",
+      "winner": "control",
+      "reason": "",
+      "at": "2026-12-10T01:23:12.893Z"
+    },
+    "pair-art.loopy.sand-dollar-checkered.feature": {
+      "id": "pair-art.loopy.sand-dollar-checkered.feature",
+      "sources": {
+        "left": "control",
+        "right": "art"
+      },
+      "pick": "left",
+      "winner": "control",
+      "reason": "",
+      "at": "2026-12-10T01:23:19.620Z"
+    }
+  },
+  "sets": {
+    "set-fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp-5f8300": {
+      "id": "set-fishwife.smoked-salmon-with-flybyjing-sichuan-chili-crisp-5f8300",
+      "product": "Smoked Salmon with Fly By Jing Chili Crisp (3-Pack)",
+      "source": "art",
+      "variety": 3,
+      "reason": "",
+      "at": "2026-12-10T01:17:47.450Z"
+    },
+    "set-fishwife.the-spicy-trio-5baa95": {
+      "id": "set-fishwife.the-spicy-trio-5baa95",
+      "product": "The Spicy Trio (3-Pack)",
+      "source": "control",
+      "variety": 2,
+      "reason": "",
+      "at": "2026-12-10T01:19:15.506Z"
+    },
+    "set-dieux.star-powered-skin-gift-set-96bc05": {
+      "id": "set-dieux.star-powered-skin-gift-set-96bc05",
+      "product": "Star-Powered Skin Kit",
+      "source": "art",
+      "variety": 3,
+      "reason": "",
+      "at": "2026-12-10T01:19:43.533Z"
+    },
+    "set-allbirds.womens-wool-runner-up-mizzles-medium-grey-7d51cb": {
+      "id": "set-allbirds.womens-wool-runner-up-mizzles-medium-grey-7d51cb",
+      "product": "Women's Wool Runner-up Mizzle - Medium Grey (Light Grey Sole)",
+      "source": "control",
+      "variety": 3,
+      "reason": "",
+      "at": "2026-12-10T01:20:27.683Z"
+    },
+    "set-dieux.instant-angel-724e93": {
+      "id": "set-dieux.instant-angel-724e93",
+      "product": "Instant Angel Lipid-Rich Firming Moisturizer",
+      "source": "control",
+      "variety": 3,
+      "reason": "",
+      "at": "2026-12-10T01:20:36.415Z"
+    },
+    "set-loopy.sand-dollar-checkered-72ed54": {
+      "id": "set-loopy.sand-dollar-checkered-72ed54",
+      "product": "Sand Dollar Checkered",
+      "source": "art",
+      "variety": 3,
+      "reason": "",
+      "at": "2026-12-10T01:20:43.420Z"
+    },
+    "set-loopy.java-dots-196183": {
+      "id": "set-loopy.java-dots-196183",
+      "product": "Java Dots",
+      "source": "art",
+      "variety": 2,
+      "reason": "",
+      "at": "2026-12-10T01:20:59.641Z"
+    },
+    "set-loopy.java-dots-230a99": {
+      "id": "set-loopy.java-dots-230a99",
+      "product": "Java Dots",
+      "source": "control",
+      "variety": 2,
+      "reason": "",
+      "at": "2026-12-10T01:21:02.886Z"
+    }
+  }
+}
