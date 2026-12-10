@@ -31,6 +31,8 @@ Models:
 
 Each model is a config change. Taste gets re-tested once the real prompts exist.
 
+**We tried art direction and kept it out.** A planning step that picks a shot type for each ad (lifestyle, close-up, flat lay, colour block) before drawing it sounded like an easy win for variety. In a blind test I preferred the plain prompt 16 to 7: it looked cleaner and more professional, and kept the product in focus. Art direction only won on lifestyle shots for problem-solution ads, and two of its wide lifestyle shots pushed the button out of the margin. So ads use the plain prompt; a narrower version is the next thing to try.
+
 ## Research: Shopify for facts, Firecrawl for the brand
 v1 supports Shopify stores, as the brief allows. Every Shopify store exposes its whole catalog at public URLs: exact prices, sale prices, variants, stock and every product photo, free and in about a second. Firecrawl renders the site, so it sees the colours and fonts the brand actually uses, and it reads the voice, value proposition and product copy. Its product extraction gave different prices and variants on two runs of the same page, so we don't use it for facts an ad states. A store that isn't on Shopify gets a clear message. Supporting other stores is a fallback we can add behind the same interface.
 
