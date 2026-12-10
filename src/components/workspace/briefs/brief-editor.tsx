@@ -34,7 +34,6 @@ import {
   checkBriefFields,
   scenesTooSimilar,
   TYPICAL_AD_SECONDS,
-  wordCount,
   type Angle,
   type FieldErrors,
 } from "@/lib/briefs/rules";
@@ -608,7 +607,6 @@ function BriefCard({
   onRewrite: () => void;
 }) {
   const id = (f: string) => `${brief.id}-${f}`;
-  const ctaWords = wordCount(brief.cta);
   // The scene is a two-line preview until asked for (R6 §3.3); a problem opens it.
   const [sceneOpen, setSceneOpen] = useState(false);
   const [choosing, setChoosing] = useState(false);
@@ -643,7 +641,6 @@ function BriefCard({
       <FieldRow
         label="Headline"
         htmlFor={id("headline")}
-        counter={`${brief.headline.trim().length}/${LIMITS.headlineMaxChars}`}
         error={errors.headline}
       >
         {/* Edited in place, in the title style; the border shows on hover and focus. */}
@@ -660,7 +657,6 @@ function BriefCard({
       <FieldRow
         label="CTA"
         htmlFor={id("cta")}
-        counter={`${brief.cta.trim().length}/${LIMITS.ctaMaxChars} · ${ctaWords}/${LIMITS.ctaMaxWords} words`}
         error={errors.cta}
       >
         {/* Edited in place like the headline (border and pencil on hover and focus), with
@@ -805,7 +801,7 @@ function FieldRow({
 }: {
   label: string;
   htmlFor: string;
-  counter: string;
+  counter?: string;
   error: string | undefined;
   children: React.ReactNode;
 }) {
