@@ -61,6 +61,7 @@ export async function startRegenerate(
     mode: "regenerate",
     feedback: input.feedbackText,
     siblings: siblings ?? [],
+    referenceImageUrl: current.reference_image_url,
   });
   if (!rewrite.ok) return rewrite;
 

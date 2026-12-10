@@ -232,6 +232,8 @@ async function writeForProduct(
 
   const facts = await loadProductFacts(supabase, ctx.storeUrl, product);
   const priceLine = priceText(product.price, product.compare_at_price, ctx.currency);
+  // Chosen before drafting, so the model writes scenes that fit it (#255).
+  const photoUrl = ctx.referenceImageUrl ?? facts.referenceImageUrl;
 
   let drafts: BriefDraft[];
   let model: string;
@@ -257,7 +259,7 @@ async function writeForProduct(
         avoid: ctx.avoid,
         rules: ctx.rules,
       },
-      { trace: { skill: "briefs", brandId: ctx.run.brandId, runId: ctx.run.id }, label: product.title },
+      { trace: { skill: "briefs", brandId: ctx.run.brandId, runId: ctx.run.id }, label: product.title, photoUrl },
     );
     drafts = r.drafts;
     model = r.model;
@@ -300,7 +302,7 @@ async function writeForProduct(
         cta: d.cta.trim(),
         show_price: priceLine ? d.show_price : false,
         scene: d.scene.trim(),
-        reference_image_url: ctx.referenceImageUrl ?? facts.referenceImageUrl,
+        reference_image_url: photoUrl,
         status: "proposed" as const,
         set_no: setNo,
         model,

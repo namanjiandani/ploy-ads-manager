@@ -44,6 +44,7 @@ const ANGLE_GUIDE: Record<Angle, string> = {
   feature: "sells one concrete feature or material of the product",
 };
 
+// briefs@4 (#255): the scene must match the attached PHOTO.
 // briefs@3 (#226): the copy rules that won the owner's blind labels
 // (evals/briefs/calibration.json: short, witty, concrete hooks beat bland,
 // cliché or mood lines), invented Good / Bad examples (none from the eval
@@ -87,7 +88,12 @@ Scene (what the image model photographs), three or four short sentences:
 - The subject: the real product from the photo, clearly visible and in focus, acting out the headline (its problem or payoff happening, not just the product placed somewhere).
 - A modern, relatable setting with light and colours that fit the brand's imagery style; in a set, each brief gets its own shot type and light.
 - Composition: keep the upper and middle of the frame calm and uncluttered (a plain wall, sky or soft background) so the headline and button read cleanly.
-- Do not write the headline, CTA or any other text in the scene; the app adds the text.`;
+- Do not write the headline, CTA or any other text in the scene; the app adds the text.
+- When the PHOTO is attached, the scene must match it, because the image model draws the ad from that photo. Keep the same people (how many, gender, apparent age, skin tone, hair), the same product variant and colour, and the same state (worn, held, on a surface). Change only the setting, light and action around them. Never introduce a different person, swap who wears it or describe a colour, variant or item the photo doesn't show. If the photo shows no person, the scene may add one, but must not contradict the product in it.`;
+
+/** Put before the prompt when the reference photo is attached (#255). */
+export const PHOTO_NOTE =
+  "PHOTO: the attached image is the product photo the image model will use as its reference. Every scene must match it (see the Scene rules).";
 
 export type BriefPromptInput = {
   brand: {

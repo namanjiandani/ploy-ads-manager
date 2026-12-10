@@ -159,6 +159,7 @@ evals/
     calibration.ts    blind pairs, labels, judge-vs-person agreement
     label.html        the labeling page (A / B / Tie, keys 1 / 2 / 3, a reason)
     calibration.json  the pairs, their hidden sources and the person's labels (committed)
+    photo-fit.ts      #255: scenes vs the reference photo, text-only vs photo attached (`pnpm eval briefs-photo`)
   images/             #231, local only
     cases.ts          8 fixed cases: 4 website + 2 instagram generates, 2 edits (5 stores)
     suite.ts          one case as runAdJob runs it (draw, OCR, one retry), the spend ledger, the edit pixel check

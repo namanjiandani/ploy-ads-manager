@@ -14,6 +14,7 @@
 // judges; `pnpm eval briefs --calibrate` checks the judge against the labels
 // from `pnpm eval:label briefs`.
 //
+// `pnpm eval briefs-photo [--runs 2]` (#255): scenes vs the reference photo, evals/briefs/photo-fit.ts.
 // `pnpm eval images`, `images-sheet` and `images-ocr` (#231): see evals/images/main.ts.
 // `pnpm eval images-negatives` (#249): the OCR negative set, evals/images/negatives/build.ts.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -21,6 +22,7 @@ import { join } from "node:path";
 import { metrics, runAgents, type Attempt } from "./agents/suite";
 import { agreement, AGREEMENT_TARGET, calibrate, calibrationReport, loadCalibration } from "./briefs/calibration";
 import { CASES } from "./briefs/cases";
+import { photoFitMain } from "./briefs/photo-fit";
 import { loadRun, pairwise, pairwiseReport, tally } from "./briefs/pairwise";
 import { briefReport, DETERMINISTIC_INTRO, DETERMINISTIC_SECTION, summaryRow, summarySection, SUMMARY_COLUMNS, SUMMARY_INTRO } from "./briefs/report";
 import { JUDGE_MODEL, JUDGE_VERSION, runJudges } from "./briefs/score";
@@ -30,7 +32,7 @@ import { negativesMain } from "./images/negatives/build";
 import { gitSha } from "./lib/git";
 import { appendSummaryRow } from "./lib/summary";
 
-const SUITES = ["agents", "briefs", "briefs-pairwise", "briefs-rejudge", "images", "images-sheet", "images-ocr", "images-negatives"] as const;
+const SUITES = ["agents", "briefs", "briefs-pairwise", "briefs-rejudge", "briefs-photo", "images", "images-sheet", "images-ocr", "images-negatives"] as const;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -51,6 +53,7 @@ async function main() {
   if (name === "briefs") return briefsMain();
   if (name === "briefs-rejudge") return rejudgeMain();
   if (name === "briefs-pairwise") return pairwiseMain();
+  if (name === "briefs-photo") return photoFitMain();
   if (name === "images") return imagesMain();
   if (name === "images-sheet") return imagesSheetMain();
   if (name === "images-ocr") return imagesOcrMain();

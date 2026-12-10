@@ -275,7 +275,7 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
         const { data: rows } = ids.length
           ? await supabase
               .from("briefs")
-              .select("id, product_id, angle, headline, cta, show_price, scene, status")
+              .select("id, product_id, angle, headline, cta, show_price, scene, reference_image_url, status")
               .eq("run_id", runId)
               .eq("status", "proposed")
               .in("id", ids)
@@ -292,6 +292,7 @@ export function runTools(supabase: Supabase, runId: string, brandId: string, sou
               mode: "revise",
               feedback: c.instruction,
               siblings: (all ?? []).filter((b) => b.id !== brief.id).map((b) => ({ angle: b.angle, scene: b.scene })),
+              referenceImageUrl: brief.reference_image_url,
             });
             if (!r.ok) return { briefId: c.briefId, error: "Couldn't rewrite it; the brief is unchanged." };
             const { angle, headline, cta, scene, show_price } = r.brief;
