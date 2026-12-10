@@ -17,12 +17,19 @@ export function NotesList({
   refreshKey,
   hideWhenEmpty = false,
   heading,
+  onAvoidRemoved,
 }: {
   brandId: string;
   refreshKey?: string;
   /** The setup screen shows the list only once there are notes. */
   hideWhenEmpty?: boolean;
   heading?: React.ReactNode;
+  /**
+   * An archived avoid note took its term out of the kit's `voice.avoid` (the
+   * server does that when no other active avoid note has the same term), so a
+   * kit form on the page can drop it too and not save it back.
+   */
+  onAvoidRemoved?: (term: string) => void;
 }) {
   const [notes, setNotes] = useState<NoteRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +53,11 @@ export function NotesList({
       const res = await archiveNote(brandId, note.id).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
       setArchiving(null);
       if (!res.ok) return setError(res.error);
+      if (note.kind === "avoid") {
+        const term = note.text.toLowerCase();
+        const shared = notes?.some((n) => n.id !== note.id && n.status === "active" && n.kind === "avoid" && n.text.toLowerCase() === term);
+        if (!shared) onAvoidRemoved?.(note.text);
+      }
       setNotes((ns) => ns?.map((n) => (n.id === note.id ? { ...n, status: "archived" } : n)) ?? ns);
     });
   };

@@ -1455,8 +1455,11 @@ active note shows its text ("Never say …" for an avoid note) and "Avoid
 word" or "Rule", with **Archive**. Archived notes sit below in a collapsed
 "Archived (N)", struck through. Archiving an avoid note
 (`archiveStandingNote`) also removes the word from the kit's `voice.avoid`,
-unless another active avoid note has it. Archived notes stop applying to new
-briefs and images; ads already made don't change.
+unless another active avoid note has it. The Brand kit tab's form drops the
+word from "Words and claims to avoid" at the same moment (`onAvoidRemoved`),
+so a later **Save brand kit**, which writes the whole kit, doesn't put it
+back. Archived notes stop applying to new briefs and images; ads already made
+don't change.
 
 ## Evals: the agent trajectory eval (#192)
 

@@ -95,6 +95,8 @@ export function BrandKitPanel({
         onSaved(summary);
         void listOlderKitAds(brandId).then((ids) => setOlderAds(ids.length));
       }}
+      // Keeps the copy Cancel resets to in step with the saved kit.
+      onAvoidRemoved={(term) => setLoaded((l) => (l ? { ...l, kit: withoutAvoid(l.kit, term) } : l))}
       after={olderAds ? <OlderKitOffer brandId={brandId} count={olderAds} onDone={() => setOlderAds(null)} /> : null}
     />
   );
@@ -105,12 +107,15 @@ function KitForm({
   brandName,
   initial,
   onSaved,
+  onAvoidRemoved,
   after,
 }: {
   brandId: string;
   brandName: string;
   initial: { kit: KitDraft; provenance: Provenance; summary: KitSummary };
   onSaved: (summary: KitSummary, kit: KitDraft, provenance: Provenance) => void;
+  /** An archived note took this term out of the saved kit's voice.avoid. */
+  onAvoidRemoved: (term: string) => void;
   after?: ReactNode;
 }) {
   const form = useKitForm(initial.kit, initial.provenance);
@@ -199,7 +204,16 @@ function KitForm({
           <BrandSection brandId={brandId} kit={form.kit} update={form.update} badge={form.badge} cite={form.cite} errors={form.errors} />
         </fieldset>
 
-        <NotesList brandId={brandId} heading={<h2 className="font-semibold">Brand notes</h2>} />
+        <NotesList
+          brandId={brandId}
+          heading={<h2 className="font-semibold">Brand notes</h2>}
+          onAvoidRemoved={(term) => {
+            // The server already took the term out of voice.avoid: drop it here
+            // too, or the next Save brand kit would write it back.
+            form.update("voice", withoutAvoid(form.kit, term).voice, false);
+            onAvoidRemoved(term);
+          }}
+        />
         <SavedArtifacts brandId={brandId} />
         <DeleteBrand brandId={brandId} brandName={brandName} />
       </div>
@@ -234,6 +248,12 @@ function KitForm({
       )}
     </div>
   );
+}
+
+/** The kit without `term` in voice.avoid, matched ignoring case as the server does. */
+function withoutAvoid(kit: KitDraft, term: string): KitDraft {
+  const t = term.toLowerCase();
+  return { ...kit, voice: { ...kit.voice, avoid: kit.voice.avoid.filter((a) => a.toLowerCase() !== t) } };
 }
 
 function capitalise(s: string): string {
