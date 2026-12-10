@@ -48,6 +48,11 @@ export function ProductComposer({
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   const [starting, startStarting] = useTransition();
+  // Locked from the first click until the run view takes over (#273): the
+  // transition ends before the page navigates, and a second click then made
+  // a second run. The ref blocks a click in the same tick; the state draws it.
+  const submitted = useRef(false);
+  const [locked, setLocked] = useState(false);
   const offerRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -88,10 +93,13 @@ export function ProductComposer({
       setNaming(null);
     });
 
-  const write = () =>
+  const write = () => {
+    if (submitted.current) return;
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check the settings.");
+    submitted.current = true;
+    setLocked(true);
     startStarting(async () => {
       setError(null);
-      if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check the settings.");
       const res = await startRun({
         brandId,
         productId: product.id,
@@ -101,9 +109,14 @@ export function ProductComposer({
         // The first photo is the default; only a changed one is stored.
         referenceImageUrl: photo && photo !== product.images[0] ? photo : null,
       }).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
-      if (!res.ok) return setError(res.error);
+      if (!res.ok) {
+        submitted.current = false;
+        setLocked(false);
+        return setError(res.error);
+      }
       onStarted(res.runId, tell);
     });
+  };
 
   return (
     <section aria-labelledby={`${uid}-h`} className="space-y-5 rounded-xl border bg-card p-4 sm:p-5">
@@ -244,8 +257,8 @@ export function ProductComposer({
             </Button>
           </form>
         )}
-        <Button size="pill" onClick={write} disabled={starting}>
-          {starting && <Spinner />} Write briefs →
+        <Button size="pill" onClick={write} disabled={starting || locked}>
+          {(starting || locked) && <Spinner />} Write briefs →
         </Button>
       </div>
     </section>

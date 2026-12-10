@@ -74,6 +74,12 @@ async function createRun(
     return { ok: false, error: "That photo isn't one of this product's." };
   }
 
+  // A second submit of the same thing (#273): a run of this product made in
+  // the last few seconds whose first message hasn't gone out is returned
+  // instead of a second run.
+  const recent = await sameRunJustMade(supabase, productId, opts.parentRunId ?? null);
+  if (recent) return { ok: true, productId, ...recent };
+
   const { data: run, error } = await supabase
     .from("ad_runs")
     .insert({
@@ -110,6 +116,25 @@ async function createRun(
     return { ok: false, error: "Couldn't start the run. Try again." };
   }
   return { ok: true, productId, runId: run.id, chatId: chat.id };
+}
+
+/**
+ * The product's newest run, if it was made in the last
+ * `LIMITS.run.duplicateWindowMs` from the same parent, is still `briefing`
+ * and its chat has no message yet: what a double click on Write briefs made.
+ */
+async function sameRunJustMade(supabase: Supabase, productId: string, parentRunId: string | null): Promise<{ runId: string; chatId: string } | null> {
+  const since = new Date(Date.now() - LIMITS.run.duplicateWindowMs).toISOString();
+  let query = supabase
+    .from("ad_runs")
+    .select("id, chats(id, chat_messages(id))")
+    .eq("product_id", productId)
+    .eq("status", "briefing")
+    .gte("created_at", since);
+  query = parentRunId ? query.eq("parent_run_id", parentRunId) : query.is("parent_run_id", null);
+  const { data } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const chat = data?.chats;
+  return data && chat && chat.chat_messages.length === 0 ? { runId: data.id, chatId: chat.id } : null;
 }
 
 /** The settings a new run starts from (spec §2.4): the composer's, else the parent run's, else the artifact's. */
@@ -209,6 +234,20 @@ export async function discardRun(runId: string): Promise<{ ok: true } | Fail> {
   if (error || !data?.length) return { ok: false, error: "This run can't be discarded." };
   await supabase.from("briefs").update({ status: "discarded" }).eq("run_id", runId).eq("status", "proposed");
   return { ok: true };
+}
+
+/**
+ * A `briefing` run opened in a tab that has no first message queued for it,
+ * whose chat has no message (#273): its first message never went out, so no
+ * turn will write its briefs. It moves to `review`, where the editor shows
+ * the product with Retry, as a failed write does.
+ */
+export async function releaseEmptyRun(runId: string): Promise<void> {
+  if (!z.uuid().safeParse(runId).success) return;
+  const supabase = await createClient();
+  const { data: chat } = await supabase.from("chats").select("id, chat_messages(id)").eq("run_id", runId).maybeSingle();
+  if (!chat || chat.chat_messages.length) return;
+  await supabase.from("ad_runs").update({ status: "review" }).eq("id", runId).eq("status", "briefing");
 }
 
 async function openRun(supabase: Supabase, runId: string) {

@@ -8,7 +8,7 @@ import { BookmarkIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveRunAsArtifact, type ProductRun } from "@/app/brands/[brandId]/product-actions";
-import { cancelRunFromEditor, discardRun, generateRunFromEditor } from "@/app/brands/[brandId]/run-actions";
+import { cancelRunFromEditor, discardRun, generateRunFromEditor, releaseEmptyRun } from "@/app/brands/[brandId]/run-actions";
 import { loadRunSession } from "@/app/brands/[brandId]/session-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -207,6 +207,14 @@ function Loaded({
     }, 0);
     return () => clearTimeout(t);
   }, [initial.length, run.id, sendMessage]);
+
+  // A run still briefing with no message and none queued here: its first
+  // message never went out (#273). It moves to review, where the product
+  // shows Retry, as a failed write does (the page follows over Realtime).
+  const empty = run.status === "briefing" && initial.length === 0 && !firstQueue.has(run.id);
+  useEffect(() => {
+    if (empty) void releaseEmptyRun(run.id);
+  }, [empty, run.id]);
 
   // A turn this tab isn't streaming (multi-select, another tab, or a stream
   // cut off) is written by the server alone: the user's message is saved
