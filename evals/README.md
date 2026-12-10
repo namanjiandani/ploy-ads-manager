@@ -124,7 +124,7 @@ check at score 1:
 
 ```
 evals/
-  run.ts              CLI: pnpm eval <agents|briefs|briefs-pairwise|briefs-rejudge|images|images-sheet|images-ocr> [--model chat=<id> | briefs=<id> | <image model>] [--runs n] [--only x] [--no-write] [--verbose]
+  run.ts              CLI: pnpm eval <agents|briefs|briefs-pairwise|briefs-rejudge|images|images-sheet|images-ocr|images-negatives> [--model chat=<id> | briefs=<id> | <image model>] [--runs n] [--only x] [--no-write] [--verbose]
   label.ts            CLI: pnpm eval:label briefs, the local blind-labeling page for judge calibration
   bt.ts               CLI: pnpm eval:bt <suite>, runs <suite>/<suite>.eval.ts in Braintrust
   lib/git.ts          the short sha (+dirty) both CLIs name a run by
@@ -361,6 +361,8 @@ pnpm eval images --model google/gemini-nano-banana-2.1 --only edit \
   --edit-source evals/out/<sunburst run>.jsonl --tag cross # cross-model edit
 pnpm eval images-sheet "v1 Sunburst=evals/out/a.jsonl" "v2 Sunburst=evals/out/b.jsonl" --out <name>
 pnpm eval images-ocr "Sunburst v2=evals/out/b.jsonl" "Nano v2=evals/out/c.jsonl"
+pnpm eval images-negatives --synthetic --render --sheet   # build the OCR negative set (#249)
+pnpm eval images-ocr --set negatives "r1=evals/out/<good run>.jsonl" ...  # score it, the runs as known-good
 ```
 
 **Cases** (`images/cases.ts`): 4 website generates (a price line, an
@@ -404,3 +406,15 @@ fallback. Agreement is per image against Sonnet's first read in the same run,
 reported per check: headline/CTA exact, price exact, extra text found or not,
 in/out of band, all of them, and the overall pass/fail verdict (`passed`,
 what triggers the app's retry).
+
+**OCR negative set** (`images-ocr --set negatives`, #249): 26 images in
+`images/negatives/` (`manifest.json` + `img/`), each with one known text
+defect and the correct brief: Sunburst renders asked to draw the text wrong
+(`--render`, about $0.05 each, checked by eye on `evals/out/negatives-sheet.html`
+before `verified` is set) and sharp edits of #245 images (`--synthetic`, free:
+text moved past a margin, a sticker added, a headline re-set in SVG with a
+typo). The same four readers read every checked entry plus the given runs
+(treated as good), scored against ground truth: recall by defect type
+(headline, CTA, price, extra text, margin), auto-corrects (the reader
+returned the brief's text where the image shows a typo), false alarms on
+the good images, p50 and cost.

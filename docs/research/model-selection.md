@@ -250,6 +250,34 @@ the band check counting impossible boxes as misses; such boxes are now
 skipped, so they no longer redraw a good image. Caveat: the re-test had
 almost no failing images, so watch the retry and warning rate in #82.
 
+**Negative set (#249, 2026-12-09).** Both bake-offs only had good images,
+so they measured agreement, not whether a reader catches a bad one. The
+main risk with a vision model is that it quietly "auto-corrects" a
+misspelling into the word it expects. The OCR prompt never sees the brief,
+so only the model can make that mistake, and a test that only changes the
+expected text can't find it. So we built 26 images with one known defect
+each (`evals/images/negatives/`). 13 are Sunburst renders asked to draw the
+text wrong (every one checked by eye; Sunburst drew each defect as asked).
+13 are sharp edits of #245 images: text moved past a margin, a sticker
+added, or a headline re-set in SVG with a subtle typo. All three readers
+also re-read the 30 good #245 images for false alarms:
+
+| Model | Recall (26) | Headline (9) | CTA / price / extra / margin | Auto-correct | False alarms (30 good) | p50 | Per check |
+|---|---|---|---|---|---|---|---|
+| Sonnet 5.5 | 26/26 | 9/9 | 3/3 · 3/3 · 5/5 · 6/6 | none | 1 (a re-read: 0) | 3.1 s | $0.0070 |
+| Haiku 5.5 | 25/26 | 8/9 | 3/3 · 3/3 · 5/5 · 6/6 | "momings" read as "mornings" | 0 | 4.2 s | $0.0006 |
+| GPT-6 Luna | 25/26 | 8/9 | 3/3 · 3/3 · 5/5 · 6/6 | "mornigs" read as "mornings" | 0 | 4.9 s | $0.0005 |
+
+Both auto-corrects are repeatable (6/6 reads each at temperature 0), and
+Sonnet caught both images 12/12. The rule set before the run was: keep
+Haiku if its recall is at least Sonnet's minus 1 and it never auto-corrects
+a headline or price. Recall passes; auto-correct doesn't. So the rule sends
+the text check **back to Sonnet 5.5** (a separate PR, for the owner). Every
+defect type was caught by at least one model, so no prompt change (`ocr@2`)
+was needed. Luna, the fallback, made the same kind of mistake on a
+different image; see Caveats. Report:
+`evals/out/2026-12-09-images-ocr-374afca-negatives.md`.
+
 ## 5. Chat agents: Claude Haiku 5.5, fallback GPT-6 Luna
 
 **The job.** The run session (writes briefs, starts generation) and the ad
@@ -306,4 +334,10 @@ so hiding is now limited to what the turn has ruled out.
 - **The retry rate in production** may rise with the price check (#83);
   watch it in the telemetry report (#82).
 - **Re-test candidates:** Sonnet as a cheaper research model if Fable's
-  cost ever matters. (Haiku for OCR was re-tested and switched, #245.)
+  cost ever matters. (Haiku for OCR was re-tested and switched, #245, then
+  failed the negative set on an auto-correct, #249.)
+- **The OCR fallback auto-corrects too.** GPT-6 Luna read "mornigs" as
+  "mornings" 6/6 (#249). It only reads when the primary fails, but a
+  fallback that doesn't auto-correct is worth a look.
+- **Negative set size.** 26 images, 9 headline typos; each cheaper model
+  missed one. That is one image each, but the miss repeats on every read.

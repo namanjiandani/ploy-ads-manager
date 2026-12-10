@@ -21,6 +21,18 @@ One row per `pnpm eval images` run (newest last), 1 run per case. `Pass` is ever
 **OCR re-test (#245).** The two `c274b72` rows (`...-sunburst-ocr-retest-r1/r2.*`) are the image set for the Haiku 5.5 OCR re-test, with `76d645f` and the `fa49c3590e` website run: 30 images. `pnpm eval images-ocr ... --tag haiku-retest` (`2026-12-09-images-ocr-c274b72-haiku-retest.md`), agreement with Sonnet 5.5's read: Haiku text 30/30, price 15/15, extra text 30/30, band 29/30, pass/fail verdict 29/30, p50 4.0 s, $0.0006 per check. Sonnet re-reading itself: band and verdict 29/30 too. The one disagreement is the same image for every reader: Sonnet's first read gave the button `xRightPct: 770`. Rule 3 passes; the switch is the owner's call.
 
 
+## images-ocr negatives (`pnpm eval images-ocr --set negatives`)
+
+One row per reader per run (#249). The negative set is `evals/images/negatives/manifest.json`, 26 images with one known text defect each (13 Sunburst renders drawn wrong on purpose, 13 sharp edits of #245 images; contact sheet `evals/out/negatives-sheet.html`), scored against ground truth. **Recall**: the check matching the defect failed. **Auto-correct**: the image shows a wrong headline/CTA/price but the reader returned the brief's text. **False alarms**: the 30 good #245 images that failed `passed`. Same prompt (`ocr@1`) and compare code as the app, no fallback.
+
+| Date | Commit | Reader | Recall | Headline | CTA | Price | Extra text | Margin | Auto-correct | False alarms (30 good) | p50 / p90 | $/check | Report |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-09 | `374afca` | `anthropic/claude-sonnet-5.5` | 100% (26/26) | 9/9 | 3/3 | 3/3 | 5/5 | 6/6 | 0 | 1/30 (a re-read: 0/30) | 3.1 / 3.6 s | $0.0070 | `2026-12-09-images-ocr-374afca-negatives.md` |
+| 2026-12-09 | `374afca` | `anthropic/claude-haiku-5.5` | 96% (25/26) | 8/9 | 3/3 | 3/3 | 5/5 | 6/6 | 1 headline (rn→m, 6/6 reads) | 0/30 | 4.2 / 6.2 s | $0.0006 | same |
+| 2026-12-09 | `374afca` | `openai/gpt-6-luna` | 96% (25/26) | 8/9 | 3/3 | 3/3 | 5/5 | 6/6 | 1 headline (dropped letter, 6/6 reads) | 0/30 | 4.9 / 9.2 s | $0.0005 | same |
+
+**Verdict (#249 rule: keep Haiku only if its recall is at least Sonnet's minus 1 and it never auto-corrects a headline or price):** recall passes (25 vs 26), auto-correct fails, so the rule says back to Sonnet. Sonnet's one false alarm was the coffee maker's own "ready" display read as extra text.
+
 ## Briefs, deterministic only (`pnpm eval briefs --no-judge`)
 
 One row per `pnpm eval briefs --no-judge` run (#226): the code checks (pass, first pass, final valid, copy lint, distinct angles and scenes, angle lock), the angle mix, latency and cost, with no judge. The model under test answers with no fallback, so timeouts and schema failures count against it.
