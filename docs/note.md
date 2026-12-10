@@ -1,5 +1,6 @@
 # Submission note: draft of the product decisions and the reasons behind them.
 
+- Architecture diagram (Excalidraw): [PNG](architecture.png), editable scene [architecture.excalidraw](architecture.excalidraw) (open it at excalidraw.com; the PNG also carries the scene, so it can be dropped back into Excalidraw)
 - Wireframes and system diagrams for the whole v1 flow: [Ads Manager Wireframes](https://claude.ai/artifact/YZgghX2e62uHREuSX2pVA4) (Claude artifact, 2026-12-05; needs claude.ai sign-in)
 
 ## Text models: one per job
