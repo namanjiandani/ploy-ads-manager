@@ -112,7 +112,7 @@ export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
     <BrandLiveProvider value={live}>
       <div className="flex h-dvh flex-col">
         <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b bg-card px-4 py-2 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" aria-label="All brands">
+          <Link href="/#brands" className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground" aria-label="All brands">
             <ArrowLeftIcon className="size-4" aria-hidden />
             <span className="hidden sm:inline">Brands</span>
           </Link>
