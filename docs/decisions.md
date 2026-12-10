@@ -1722,3 +1722,8 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Alternatives rejected:** keeping Haiku and adding an `ocr@2` prompt line about rn/m confusions (no prompt change was triggered: Sonnet caught every defect type, and a prompt patch for one glyph pair wouldn't cover the next one); reading with both and failing on any disagreement (doubles calls to buy back a 12x saving on a sub-cent call).
 - **Left open:** Luna, the fallback, auto-corrected a different headline typo. It reads only when Sonnet fails.
 
+
+## 2026-12-09: Brief card CTA is an inline field with a pill preview, not a pill input (#256)
+- **Decision (owner's call):** the CTA on a brief card is a plain text field edited in place like the headline: transparent border that shows on hover and focus, a pencil on hover. Beside it (under it when the card is narrower than 20rem, by container query) sits a small dark pill that previews the ad's button and updates as you type. The pill is `aria-hidden`, has no hover state, and is a `<label>` for the field, so a click on it lands in the field. Autosave, counter and error are unchanged.
+- **Why:** the CTA was an input styled as the ad's dark filled pill, so it read as a button. The owner reported "the CTA should be editable in-line when reviewing briefs" without noticing it already was ("CTA pill read as a button").
+- **Alternatives rejected:** keeping the pill input and only adding a pencil (still looks like a button you press); dropping the preview (the pill showed how long copy looks on the ad, which is worth keeping); an outlined pill input (still reads as a button).

@@ -340,7 +340,10 @@ not listed here; they're under In progress (§1.5, §1.9).
   debounced server action on `briefs`; approval reads the saved rows):
   - angle chip [D1.7]
   - headline with counter (max 40 characters)
-  - CTA with counter (max 20 characters, max 4 words)
+  - CTA with counter (max 20 characters, max 4 words): a plain field edited in
+    place like the headline (border and pencil on hover and focus), with a
+    small non-interactive pill beside it (under it on a narrow card) previewing
+    the ad's button as you type [#256]
   - **Show price** checkbox and the price, formatted in code from Shopify
   - scene (max 700 characters)
   - **Photo · Change** (writes `briefs.reference_image_url`) [R9 D2]
