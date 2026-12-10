@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ploy Ads Manager architecture</title>
+<meta name="claude:search" content="A study guide to how the Ploy AI Ads Manager is built: the tech stack, what each piece does, the system map, when to use server actions versus route handlers, the research, agent, brief and image pipelines, the data model, reliability patterns and evals. Laid out like a metro map, with coloured lines for each layer of the system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical study guide for an interview, dense but calm
+   IDEA a metro map: the product is one line with stations, each layer of the stack has its own line colour
+   PICTURE the core loop drawn as a metro line, then the system map with coloured layers, then the data model
+   COLOUR white ground, black ink; blue = our Next.js code, green = Supabase, amber = AI models, red = the store's site
+   TYPE Figtree 800 titles + Figtree text
+   LAYOUT title and the loop on the first screen; each section text beside or above its drawing; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0b0d10,#eef1f5);--mute:light-dark(#545b66,#a3abb8);--rule:light-dark(#e3e6ea,#262b33);--panel:light-dark(#f6f7f9,#161a21);
+--blue:light-dark(#0a5cff,#5b93ff);--green:light-dark(#00a05a,#2fd087);--amber:#ffb400;--red:light-dark(#e6261f,#ff5a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:22px 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--mute);max-width:66ch}
+code{font:500 .86em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+html{scroll-padding-top:64px}
+.scroll{overflow-x:auto}
+figure{margin:18px 0 8px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Figtree,system-ui,sans-serif;fill:currentColor}
+.minw{min-width:780px}
+.say{border-left:4px solid var(--ink);padding:10px 16px;background:var(--panel);margin:14px 0;max-width:78ch}
+.say b{display:block;font-size:14px;margin-bottom:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:10px 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.b{background:var(--blue)}.g{background:var(--green)}.a{background:var(--amber)}.r{background:var(--red)}.k{background:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+.line{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.line li{position:relative;padding:0 0 18px 34px}
+.line li::before{content:"";position:absolute;left:9px;top:6px;bottom:-6px;width:4px;background:var(--rule)}
+.line li:last-child::before{display:none}
+.line li>i{position:absolute;left:3px;top:4px;width:16px;height:16px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+.line li b{display:block}
+.line li span{color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:14px}
+.chips em{font-style:normal;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-weight:600}
+.chips s{text-decoration:none;color:var(--mute)}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+@media(max-width:820px){.qa{grid-template-columns:minmax(0,1fr)}}
+.qa div{border-top:2px solid var(--ink);padding-top:10px}
+.qa b{display:block;margin-bottom:4px}
+.qa p{font-size:15px}
+.alt{background:var(--panel)}
+.hero{border-bottom:6px solid var(--ink)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:500}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>How Ploy Ads Manager is built</h1>
+<p class="lede">A Next.js app on Vercel. The browser talks only to our server. The server calls AI models through one gateway, reads the store's site, and keeps everything in Supabase, which pushes changes back to the browser live. Below is the product as one line, then each piece of the stack, then the five pipelines that do the work.</p>
+<div class="key">
+<span><i class="dot k"></i>You, the marketer</span>
+<span><i class="dot b"></i>Our code (Next.js on Vercel)</span>
+<span><i class="dot a"></i>AI models (via AI Gateway)</span>
+<span><i class="dot g"></i>Supabase (database, files, live updates)</span>
+<span><i class="dot r"></i>The store's own site (Shopify, Firecrawl)</span>
+</div>
+<figure class="scroll">
+<svg class="minw" viewBox="0 0 1000 190" role="img" aria-label="The core loop as a metro line: paste URL, research, confirm kit (pause 1), pick product, write briefs, edit briefs and generate (pause 2), draw and check, review ads, approve and download. Feedback loops from review back to drawing.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<line x1="40" y1="100" x2="960" y2="100" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+<path d="M834,84 C834,36 722,36 722,84" fill="none" stroke="var(--amber)" stroke-width="4" marker-end="url(#ah)"/>
+<text x="778" y="34" text-anchor="middle" font-size="13" font-weight="700">feedback: edit or redraw</text>
+<g font-size="13" text-anchor="middle">
+<circle cx="50" cy="100" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="4"/>
+<text x="50" y="138" font-weight="700">Paste URL</text><text x="50" y="155" fill="var(--mute)">you</text>
+<circle cx="162" cy="100" r="11" fill="var(--amber)" stroke="currentColor" stroke-width="4"/>
+<text x="162" y="138" font-weight="700">Research</text><text x="162" y="155">agent</text>
+<circle cx="274" cy="100" r="15" fill="var(--bg)" stroke="var(--red)" stroke-width="5"/><circle cx="274" cy="100" r="6" fill="var(--red)"/>
+<text x="274" y="66" font-weight="800">Pause 1</text>
+<text x="274" y="138" font-weight="700">Confirm kit</text><text x="274" y="155">you</text>
+<circle cx="386" cy="100" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="4"/>
+<text x="386" y="138" font-weight="700">Pick product</text><text x="386" y="155">you</text>
+<circle cx="498" cy="100" r="11" fill="var(--amber)" stroke="currentColor" stroke-width="4"/>
+<text x="498" y="138" font-weight="700">Write briefs</text><text x="498" y="155">agent</text>
+<circle cx="610" cy="100" r="15" fill="var(--bg)" stroke="var(--red)" stroke-width="5"/><circle cx="610" cy="100" r="6" fill="var(--red)"/>
+<text x="610" y="66" font-weight="800">Pause 2</text>
+<text x="610" y="138" font-weight="700">Edit, Generate</text><text x="610" y="155">you</text>
+<circle cx="722" cy="100" r="11" fill="var(--amber)" stroke="currentColor" stroke-width="4"/>
+<text x="722" y="138" font-weight="700">Draw + check</text><text x="722" y="155">background job</text>
+<circle cx="834" cy="100" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="4"/>
+<text x="834" y="138" font-weight="700">Review ads</text><text x="834" y="155">you + ad agent</text>
+<circle cx="946" cy="100" r="11" fill="var(--green)" stroke="currentColor" stroke-width="4"/>
+<text x="946" y="138" font-weight="700">Approve, zip</text><text x="946" y="155">you</text>
+</g>
+</svg>
+<figcaption>The product is one line with two stops where the agent waits for you. Pause 1 is the brand kit screen; pause 2 is Generate on the briefs. After that, feedback on an ad either edits that image or redraws it from a new brief.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#system">System map</a><a href="#routes">Actions vs routes</a><a href="#stack">Stack</a><a href="#models">Models</a><a href="#research">Research</a><a href="#agent">Agent</a><a href="#briefs">Briefs</a><a href="#images">Image jobs</a><a href="#feedback">Feedback</a><a href="#data">Data model</a><a href="#reliability">Reliability</a><a href="#evals">Evals</a><a href="#code">Code map</a>
+</nav>
+
+<section class="band" id="system">
+<div class="wrap">
+<h2>The browser only ever talks to our server</h2>
+<p>Everything secret (API keys, the database's admin key) lives on the server. The browser calls our server, and gets live updates straight from Supabase, which enforces "you only see your own rows" itself.</p>
+<figure class="scroll">
+<svg class="minw" viewBox="0 0 1000 610" role="img" aria-label="System map: the browser calls the Next.js app on Vercel; the app calls AI models through AI Gateway, scrapes the store through Shopify JSON and Firecrawl, and reads and writes Supabase; Supabase pushes live row changes and serves images to the browser.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g font-size="12.5">
+<rect x="20" y="40" width="180" height="360" rx="10" fill="none" stroke="currentColor" stroke-width="3"/>
+<text x="32" y="66" font-size="15" font-weight="800">Marketer's browser</text>
+<g fill="var(--panel)" stroke="currentColor"><rect x="32" y="84" width="156" height="34" rx="6"/><rect x="32" y="126" width="156" height="34" rx="6"/><rect x="32" y="168" width="156" height="34" rx="6"/><rect x="32" y="210" width="156" height="34" rx="6"/></g>
+<text x="42" y="106">Workspace UI (React)</text><text x="42" y="148">useChat · AI Elements</text><text x="42" y="190">Realtime listener</text><text x="42" y="232">&lt;img&gt; from Storage</text>
+
+<rect x="300" y="40" width="320" height="360" rx="10" fill="none" stroke="var(--blue)" stroke-width="4"/>
+<text x="315" y="66" font-size="15" font-weight="800">Next.js app on Vercel</text>
+<g fill="color-mix(in srgb,var(--blue) 10%,var(--bg))" stroke="var(--blue)"><rect x="315" y="84" width="290" height="34" rx="6"/><rect x="315" y="126" width="290" height="34" rx="6"/><rect x="315" y="168" width="290" height="34" rx="6"/><rect x="315" y="210" width="290" height="34" rx="6"/><rect x="315" y="252" width="290" height="34" rx="6"/><rect x="315" y="294" width="290" height="34" rx="6"/><rect x="315" y="336" width="290" height="34" rx="6"/></g>
+<text x="325" y="106">Pages: server components load data</text>
+<text x="325" y="148">Server actions: every button that saves</text>
+<text x="325" y="190">POST /api/chat: one agent turn, streamed</text>
+<text x="325" y="232">POST /api/jobs/run: draw one ad</text>
+<text x="325" y="274">POST /api/brands/:id/research</text>
+<text x="325" y="316">GET /api/brands/:id/approved: zip</text>
+<text x="325" y="358">proxy.ts: keeps the session fresh</text>
+
+<rect x="710" y="40" width="270" height="196" rx="10" fill="none" stroke="var(--amber)" stroke-width="4"/>
+<text x="722" y="66" font-size="15" font-weight="800">Vercel AI Gateway</text>
+<g fill="color-mix(in srgb,var(--amber) 16%,var(--bg))" stroke="var(--amber)"><rect x="722" y="80" width="246" height="30" rx="6"/><rect x="722" y="116" width="246" height="30" rx="6"/><rect x="722" y="152" width="246" height="30" rx="6"/><rect x="722" y="188" width="246" height="30" rx="6"/></g>
+<text x="732" y="100">Fable 5.2: research</text><text x="732" y="136">Sonnet 5.5: briefs, text check</text><text x="732" y="172">Haiku 5.5: the chat agent</text><text x="732" y="208">Sunburst, Nano Banana: images</text>
+
+<rect x="710" y="276" width="270" height="124" rx="10" fill="none" stroke="var(--red)" stroke-width="4"/>
+<text x="722" y="302" font-size="15" font-weight="800">The store's site</text>
+<g fill="color-mix(in srgb,var(--red) 9%,var(--bg))" stroke="var(--red)"><rect x="722" y="316" width="246" height="30" rx="6"/><rect x="722" y="354" width="246" height="30" rx="6"/></g>
+<text x="732" y="336">Shopify JSON: catalog, prices</text><text x="732" y="374">Firecrawl: look, voice, copy</text>
+
+<rect x="20" y="470" width="960" height="122" rx="10" fill="none" stroke="var(--green)" stroke-width="4"/>
+<text x="40" y="498" font-size="15" font-weight="800">Supabase</text>
+<g fill="color-mix(in srgb,var(--green) 10%,var(--bg))" stroke="var(--green)"><rect x="40" y="512" width="215" height="62" rx="6"/><rect x="275" y="512" width="215" height="62" rx="6"/><rect x="510" y="512" width="215" height="62" rx="6"/><rect x="745" y="512" width="215" height="62" rx="6"/></g>
+<text x="52" y="538" font-weight="700">Postgres + RLS</text><text x="52" y="558">brands → runs → ads</text>
+<text x="287" y="538" font-weight="700">Auth</text><text x="287" y="558">anonymous, per visitor</text>
+<text x="522" y="538" font-weight="700">Storage</text><text x="522" y="558">ad-images bucket (PNGs)</text>
+<text x="757" y="538" font-weight="700">Realtime</text><text x="757" y="558">ads, runs, brands changes</text>
+
+<g stroke="currentColor" stroke-width="2.5" fill="none" marker-end="url(#ar)">
+<line x1="200" y1="140" x2="296" y2="140"/><line x1="300" y1="182" x2="204" y2="182"/>
+<line x1="620" y1="124" x2="706" y2="124"/><line x1="620" y1="340" x2="706" y2="340"/>
+<line x1="460" y1="400" x2="460" y2="466"/><line x1="70" y1="470" x2="70" y2="404"/><line x1="170" y1="470" x2="170" y2="404"/>
+</g>
+<text x="250" y="132" text-anchor="middle">calls</text><text x="250" y="200" text-anchor="middle">stream</text>
+<text x="663" y="116" text-anchor="middle">models</text><text x="663" y="332" text-anchor="middle">scrape</text>
+<text x="470" y="440">read / write (your session, or the secret key in jobs)</text>
+<text x="78" y="440">live rows</text><text x="178" y="440">images</text>
+</g>
+</svg>
+<figcaption>Three kinds of traffic leave the browser: server actions (form-like calls for anything that saves), the chat stream, and a Realtime subscription. Images load directly from a public Storage URL.</figcaption>
+</figure>
+
+
+<h2 id="routes" style="margin-top:44px">Server actions for clicks, route handlers for everything else</h2>
+<p>A <b>server action</b> is an async function marked <code>'use server'</code> that a button calls like a normal function, <code>approveAd(id)</code>. Next.js turns that into a hidden POST, runs it as the signed-in visitor (so row-level security applies), and sends back one serialized value. No API to design, typed end to end. That's why most buttons are actions: start a brand, start a run, approve, reject, save the kit, edit a brief.</p>
+<p>It has three limits that matter here. Only our React page can call it (no stable URL). It returns one value, not a stream or a file. And Next.js dispatches actions <b>one at a time per tab</b>: fire three and the second waits for the first. Each of the four routes needs something an action can't give.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Route</th><th>Called by</th><th>Why not a server action</th></tr></thead>
+<tbody>
+<tr><td data-l="Route"><code>POST /api/chat</code></td><td data-l="Called by">The browser, via <code>useChat</code></td><td data-l="Why not">It streams. <code>useChat</code> posts to a URL and reads the AI SDK's stream format, so words and tool calls appear live. A turn can take a minute; as an action it would freeze Approve, Reject and every other button meanwhile. As a route it also keeps running and saves after the tab closes.</td></tr>
+<tr><td data-l="Route"><code>POST /api/jobs/run</code></td><td data-l="Called by">Our own server, once per ad</td><td data-l="Why not">The point is a fresh serverless invocation per ad, each with its own 300 s budget, so nine ads draw in parallel. An action called from server code is just a function call in the same process. No user session here either: a shared secret in a header guards it.</td></tr>
+<tr><td data-l="Route"><code>GET /api/brands/:id/approved</code></td><td data-l="Called by">A plain link</td><td data-l="Why not">It's a file download. The browser follows the link and saves the <code>.zip</code>. An action can't return a file; you'd push megabytes through a serialized value. GET is also the right verb for reading.</td></tr>
+<tr><td data-l="Route"><code>POST /api/brands/:id/research</code></td><td data-l="Called by">The workspace, on load and on Retry</td><td data-l="Why not">The weakest case: an action could do it (<code>startBrand</code>, an action, calls the same <code>claimAndRunResearch</code> directly). It's a safe-to-repeat "kick": 202 if it claimed research, 200 if already running. It fires on its own, not on a click, so it shouldn't queue behind the user's clicks, and it got its own route when research moved out of the chat route.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="scroll" style="margin-top:18px">
+<table>
+<thead><tr><th></th><th>Server action</th><th>Route handler</th></tr></thead>
+<tbody>
+<tr><td>Who calls it</td><td>Only our React page</td><td>Anyone with the URL: page, our server, a link</td></tr>
+<tr><td>How</td><td>Like a function</td><td>An HTTP request</td></tr>
+<tr><td>Returns</td><td>One serialized value</td><td>Any response: stream, file, status code</td></tr>
+<tr><td>In parallel</td><td>No, one at a time per tab</td><td>Yes</td></tr>
+<tr><td>Runs as</td><td>The visitor (RLS)</td><td>Whatever it checks: cookie or secret</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+</section>
+
+<section class="band alt" id="stack">
+<div class="wrap">
+<h2>The stack, one job per piece</h2>
+<p>The brief fixed the stack, so the interesting part is what we use each piece for.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Piece</th><th>What it is</th><th>What we use it for</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td data-l="Piece"><i class="dot b"></i> Next.js 16 (App Router)</td><td data-l="What it is">React framework that runs code on both server and browser</td><td data-l="What we use it for">Pages, server actions for every save, API routes for chat, jobs, research and the zip. <code>after()</code> keeps work running once the response is sent. <code>proxy.ts</code> (Next 16's new name for middleware) renews each visitor's session cookie.</td><td data-l="Where"><code>src/app/</code></td></tr>
+<tr><td data-l="Piece"><i class="dot b"></i> React 19 + Tailwind 4</td><td data-l="What it is">UI library + utility CSS</td><td data-l="What we use it for">The workspace: Products, Ads and Brand kit tabs, the brief editor, the ad drawer. shadcn/Radix give accessible base parts (dialogs, menus); sonner gives the Undo toasts.</td><td data-l="Where"><code>src/components/</code></td></tr>
+<tr><td data-l="Piece"><i class="dot a"></i> Vercel AI SDK (v7)</td><td data-l="What it is">TypeScript toolkit for calling models</td><td data-l="What we use it for"><code>streamText</code> runs the agent with tools; <code>generateText</code> with a zod schema gives typed JSON (research, briefs, OCR); <code>generateImage</code> draws. <code>useChat</code> in the browser renders the stream. Tool approvals give us pause 2.</td><td data-l="Where"><code>src/lib/chat/</code>, <code>briefs/</code>, <code>jobs/</code></td></tr>
+<tr><td data-l="Piece"><i class="dot a"></i> Vercel AI Gateway</td><td data-l="What it is">One API key and endpoint in front of every model provider</td><td data-l="What we use it for">Anthropic, OpenAI and Google models behind one key; swapping a model is one line in <code>config.ts</code>. It reports cost per call, and can fall over to a second model on a streamed turn.</td><td data-l="Where"><code>src/lib/config.ts</code></td></tr>
+<tr><td data-l="Piece"><i class="dot a"></i> AI Elements</td><td data-l="What it is">Ready-made React chat components (shadcn style, copied into the repo)</td><td data-l="What we use it for">The chat panel next to the briefs and inside each ad: conversation, message, prompt input, tool cards.</td><td data-l="Where"><code>components/ai-elements/</code></td></tr>
+<tr><td data-l="Piece"><i class="dot g"></i> Supabase Postgres</td><td data-l="What it is">Hosted Postgres</td><td data-l="What we use it for">The whole data model. Row Level Security on every table: a row is visible only to its <code>owner_id</code>. Schema lives in SQL migrations; TypeScript types are generated from it.</td><td data-l="Where"><code>supabase/migrations/</code></td></tr>
+<tr><td data-l="Piece"><i class="dot g"></i> Supabase Auth</td><td data-l="What it is">Users and sessions</td><td data-l="What we use it for">No login screen. In production each browser gets its own anonymous user on first visit, so reviewers never see each other's brands. "Save your work" turns it into an email and password account with the same id. A shared demo-user mode exists behind two env vars, not set in production.</td><td data-l="Where"><code>anonymous-sign-in.tsx</code>, <code>src/proxy.ts</code></td></tr>
+<tr><td data-l="Piece"><i class="dot g"></i> Supabase Storage</td><td data-l="What it is">File buckets</td><td data-l="What we use it for">One public bucket, <code>ad-images</code>: every ad version's PNG and uploaded logos. Only the server writes; the browser just shows the URL.</td><td data-l="Where"><code>lib/supabase/admin.ts</code></td></tr>
+<tr><td data-l="Piece"><i class="dot g"></i> Supabase Realtime</td><td data-l="What it is">Database changes pushed over a websocket</td><td data-l="What we use it for">Cards move from "Drawing" to the finished ad, research steps tick, run states change, all without polling. One channel per brand.</td><td data-l="Where"><code>use-brand-live.ts</code></td></tr>
+<tr><td data-l="Piece"><i class="dot r"></i> Shopify public JSON</td><td data-l="What it is">Every Shopify store exposes <code>/products.json</code> and <code>/meta.json</code></td><td data-l="What we use it for">Facts an ad states: products, exact prices and sale prices, variants, stock, every photo. Free and about a second.</td><td data-l="Where"><code>src/lib/store/</code></td></tr>
+<tr><td data-l="Piece"><i class="dot r"></i> Firecrawl</td><td data-l="What it is">Scraping API that renders a page like a browser</td><td data-l="What we use it for">The brand's look and words: colours, fonts, logo, homepage text, product page copy. Never prices (it gave different prices on two runs).</td><td data-l="Where"><code>src/lib/firecrawl.ts</code></td></tr>
+<tr><td data-l="Piece"><i class="dot b"></i> Supporting libraries</td><td data-l="What it is">Small helpers</td><td data-l="What we use it for">zod (schemas for model output and forms), sharp (resize, measure and re-encode images), fflate (the approved-ads zip).</td><td data-l="Where">various</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="models">
+<div class="wrap">
+<h2>Five model jobs, each with its own model and a fallback from another provider</h2>
+<p>Research, writing, chatting, drawing and checking are different jobs, so each has its own model, chosen with an eval rather than by guess. If one provider is down or rate-limited, the call falls back to a different company's model.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Job</th><th>Model</th><th>Fallback</th><th>Why this one</th></tr></thead>
+<tbody>
+<tr><td data-l="Job">Research the brand</td><td data-l="Model">Claude Fable 5.2</td><td data-l="Fallback">GPT-6.2 Astra</td><td data-l="Why">Best at separating the brand from today's promotion; top score (0.91) on the research eval. Slow (~45 s) and ~23¢, fine for once per brand.</td></tr>
+<tr><td data-l="Job">Write briefs</td><td data-l="Model">Claude Sonnet 5.5</td><td data-l="Fallback">GPT-6.2 Astra</td><td data-l="Why">You preferred its headlines 3-0 in blind pairs; twice as fast as Astra.</td></tr>
+<tr><td data-l="Job">Chat agent</td><td data-l="Model">Claude Haiku 5.5</td><td data-l="Fallback">GPT-6 Luna</td><td data-l="Why">Passed all 342 eval turns. Sonnet cost ~17× more and can't be forced to call one specific tool, which the app relies on.</td></tr>
+<tr><td data-l="Job">Draw the ad</td><td data-l="Model">GPT Image 2.6 Sunburst</td><td data-l="Fallback">Nano Banana 2.1</td><td data-l="Why">Got text and product right every time; ~5¢ an image. Edits stay on whichever model drew the ad, so the look never changes.</td></tr>
+<tr><td data-l="Job">Read the text back (OCR)</td><td data-l="Model">Claude Sonnet 5.5</td><td data-l="Fallback">GPT-6 Luna</td><td data-l="Why">Caught all 26 deliberately broken ads; Haiku read "momings" as "mornings". ~0.7¢ a check.</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:14px">Every call also writes a row to <code>ai_calls</code> (model asked for, model that answered, tokens, cost, time), so cost per run or per ad is one query.</p>
+</div>
+</section>
+
+<section class="band alt" id="research">
+<div class="wrap grid2">
+<div>
+<h2>Research: Shopify for facts, Firecrawl for the brand, a model for the voice</h2>
+<p>Pasting a URL runs the <code>startBrand</code> server action, which checks the site is Shopify, creates the brand, and starts research in the background. Research is a step-by-step generator; each step writes <code>brands.research_step</code>, and the checklist on screen follows it over Realtime.</p>
+<p>The key idea is <b>scrape, infer, ask</b>. Every kit field remembers its provenance: <i>scraped</i>, <i>inferred</i>, <i>missing</i>, or <i>you</i>. A refresh never overwrites a field you edited.</p>
+
+</div>
+<ul class="line">
+<li><i class="k"></i><b>Detect the store</b><span>Ask <code>/meta.json</code> and <code>/products.json</code> at once, 5 s limit. Not Shopify: a clear message, nothing saved.</span></li>
+<li><i class="b"></i><b>Claim the job</b><span>A conditional update sets <code>research_claimed_at</code> only if no one else has; a reload or second tab can't start it twice. Work runs in <code>after()</code>, so closing the tab doesn't stop it.</span></li>
+<li><i class="r"></i><b>Catalog</b><span>Every product from Shopify, 250 at a time, into <code>products</code>.</span></li>
+<li><i class="r"></i><b>Brand look</b><span>Firecrawl: colours, fonts, logo, homepage text. Drops Shopify's default link blue and blank logos. If Firecrawl fails, the step says "Skipped" and research carries on.</span></li>
+<li><i class="a"></i><b>Brand voice</b><span>Fable reads the site text (fenced off as untrusted, against prompt injection) and returns one-liner, audience, voice, proof points with quotes, a default CTA, three product picks, and promotions it set aside.</span></li>
+<li><i class="b"></i><b>Verify in code</b><span>Any proof point whose quote isn't really on the site is dropped.</span></li>
+<li><i class="g"></i><b>Save, then pause 1</b><span>Kit saved as a draft. The workspace shows the kit screen until you click Confirm brand kit; nothing else can start before that.</span></li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="agent">
+<div class="wrap">
+<h2>The agent: one chat per run and one per ad, with tools bound to it</h2>
+<div class="grid2">
+<div>
+<p>There is no single global chatbot. A <b>run</b> is one "Create ad" on one product, and it has its own chat. Each <b>ad</b> also has its own chat in its drawer. A session's tools are built for that run or ad and take no ids, so a chat can never touch another run's briefs or another ad.</p>
+<h3>What one turn does (<code>POST /api/chat</code>)</h3>
+<p>The browser sends only its newest message. The server loads the saved chat, builds instructions (a fixed, cached block of rules plus the run or ad's current state), and calls <code>streamText</code> with Haiku, the tools, and up to 12 steps. The reply streams back as it's written and is saved to <code>chat_messages</code>.</p>
+<p>If you close the tab mid-reply, <code>consumeStream()</code> keeps the model going and a copy of the stream is drained in <code>after()</code>, so the reply is still saved.</p>
+</div>
+<div>
+<h3>Order is held in code, not only the prompt</h3>
+<p>Before every step, <code>prepareStep</code> reads the run's status and decides which tools the model may call, and sometimes forces one (<code>gating.ts</code>). A new run's first step can only call <code>writeBriefs</code>; right after briefs are written, the next step must call <code>generateAds</code>. Tools also re-check status themselves as a last line of defence.</p>
+<h3>Pause 2 is a tool approval</h3>
+<p><code>generateAds</code> needs your approval. The turn stops; the run view shows the brief editor with a Generate button. Clicking it answers the approval and the agent resumes. Approvals are signed with a server secret, so a browser can't fake one.</p>
+<div class="chips"><span>Run status:</span><em>briefing</em><s>→</s><em>review</em><s>→</s><em>generated</em><s>or</s><em>cancelled</em></div>
+</div>
+</div>
+<div class="scroll" style="margin-top:12px">
+<table class="stack">
+<thead><tr><th>Session</th><th>Tools</th></tr></thead>
+<tbody>
+<tr><td data-l="Session">Run session</td><td data-l="Tools"><code>writeBriefs</code>, <code>reviseBriefs</code>, <code>generateAds</code> (needs approval), <code>saveArtifact</code>, <code>proposeStandingNote</code>, <code>askUser</code></td></tr>
+<tr><td data-l="Session">Ad session</td><td data-l="Tools"><code>editAd</code>, <code>regenerateAd</code>, <code>proposeStandingNote</code>, <code>askUser</code> (buttons; no server code runs, your click is the answer)</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="briefs">
+<div class="wrap grid2">
+<div>
+<h2>Briefs: the model writes, code checks, one repair</h2>
+<p>A brief is the plan for one ad: an <b>angle</b> (offer, problem, social proof, lifestyle, gift, feature), a headline, a CTA, and a scene. A run makes 1 to 6, default 3, each with a different angle.</p>
+<p>The briefs model also <b>sees the product photo</b> the image model will draw from, so a scene never describes a man when the photo shows a woman.</p>
+
+</div>
+<ul class="line">
+<li><i class="r"></i><b>Product facts</b><span>Firecrawl reads the product page once; Shopify adds photo alt text. Cached on the product.</span></li>
+<li><i class="a"></i><b>Sonnet writes the set</b><span>Gets the kit, proof points, goal and offer, product facts, the price line formatted by code, avoid words and rules as hard rules, your words as "direction", and the photo.</span></li>
+<li><i class="b"></i><b>Code checks</b><span>Distinct and allowed angles; headline ≤ 40 chars; CTA ≤ 20 chars and 4 words; no avoid word; no prices, codes or hype in the copy; no two scenes nearly the same.</span></li>
+<li><i class="a"></i><b>One repair</b><span>On a miss, the model gets one rewrite with the problems listed. Still too long: kept, shown red, Generate waits.</span></li>
+<li><i class="g"></i><b>Saved as proposed</b><span>The editor autosaves your edits. Generate uses the briefs exactly as you left them.</span></li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="images">
+<div class="wrap">
+<h2>Image jobs: one serverless call per ad, drawn, read back and retried</h2>
+<div class="grid2">
+<div>
+<p>Generate creates one <code>ads</code> row and one <code>jobs</code> row per brief, then our server calls its own <code>POST /api/jobs/run</code> once per ad, all at once, with a shared secret. Each call is a separate serverless invocation with its own 300-second budget, so nine ads draw in parallel and one slow ad doesn't hold up the others.</p>
+<p>The job route <b>claims</b> the job (flips <code>queued</code> to <code>running</code> only if still queued), answers 202, and does the work in <code>after()</code>. Each phase writes a heartbeat and the card's status, which Realtime pushes to the screen.</p>
+<div class="chips"><span>Card:</span><em>queued</em><s>→</s><em>generating</em><s>→</s><em>checking_text</em><s>→</s><em>ready</em><s>or</s><em>failed</em></div>
+
+</div>
+<ul class="line">
+<li><i class="b"></i><b>Prepare</b><span>Load product, kit, brand notes, run rules; fetch the product photo from Shopify's CDN at 2048 px.</span></li>
+<li><i class="a"></i><b>Draw</b><span>Prompt: scene, art direction, "reproduce the product exactly", the exact headline and button in quotes, price line, brand colours, rules, and pixel bands for where text may go (Website or Instagram layout). Sunburst, 1088×1920; on any failure, Nano Banana if 125 s remain.</span></li>
+<li><i class="g"></i><b>Upload</b><span>PNG to Storage at <code>{owner}/{ad}/{version}.png</code>.</span></li>
+<li><i class="a"></i><b>Check the text</b><span>Sonnet lists every text block with a box. Code checks: headline, button and price exact; no extra text; every box inside the safe band.</span></li>
+<li><i class="a"></i><b>Retry once</b><span>Redraw with the miss named; keep the better of two. If both miss, show it with a plain warning.</span></li>
+<li><i class="g"></i><b>Finalize</b><span>New <code>ad_versions</code> row with prompt, brief snapshot, OCR result, cost, time. Ad becomes <code>ready</code>.</span></li>
+</ul>
+</div>
+<p style="margin-top:8px">Guards: 60 images per visitor per day; above 12 ads, Generate asks first with the cost. If an instance dies, a sweep marks any job with no heartbeat for 330 s as failed with Retry.</p>
+</div>
+</section>
+
+<section class="band alt" id="feedback">
+<div class="wrap">
+<h2>Feedback: the agent decides whether to edit, redraw, ask, or remember</h2>
+<p>This is the brief's "user feedback changes the next generation". Feedback is typed into the ad's own chat, so it's never ambiguous which ad it's about. The routing rules live in the ad agent's instructions, with examples.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>You say</th><th>Route</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td data-l="You say">"Warmer light", new headline text</td><td data-l="Route"><code>editAd</code></td><td data-l="What happens">The current image goes back to the model that made it with "change only this". New version, same look.</td></tr>
+<tr><td data-l="You say">"Show it in someone's hand"</td><td data-l="Route"><code>regenerateAd</code></td><td data-l="What happens">Sonnet rewrites the brief (new scene), then a full redraw with the text check.</td></tr>
+<tr><td data-l="You say">"Never say grip", "no dark backgrounds"</td><td data-l="Route"><code>proposeStandingNote</code></td><td data-l="What happens">A Save / Don't save card. Saved notes are brand-wide and go into every later brief and image prompt; avoid words are also enforced in code.</td></tr>
+<tr><td data-l="You say">"Make it pop"</td><td data-l="Route"><code>askUser</code></td><td data-l="What happens">2-3 concrete options as buttons.</td></tr>
+<tr><td data-l="You say">"Make them all warmer"</td><td data-l="Route">none</td><td data-l="What happens">Says this chat changes only this ad; offers a brand note if it's a rule.</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:14px">Every image ever shown is kept as a version, labelled with the words that made it. Restore brings an old one back without drawing. Approve locks the ad; approved ads download as a zip with one folder per product and an <code>ads.csv</code>.</p>
+</div>
+</section>
+
+<section class="band" id="data">
+<div class="wrap">
+<h2>The data model: Brand, then Product, then Ad</h2>
+<p>A run hangs off a brand and one product; it writes briefs; each approved brief becomes an ad; each ad keeps every image as a version. Every row has <code>owner_id</code>, and deleting a brand cascades to everything under it.</p>
+<figure class="scroll">
+<svg class="minw" viewBox="0 0 1000 430" role="img" aria-label="Data model: brands has brand_kits, products, ad_artifacts, standing_notes and ad_runs. A run is for one product, writes briefs, which become ads, which keep ad_versions, jobs and feedback. Chats belong to one run or one ad and hold chat_messages. ai_calls logs every model call.">
+<defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g font-size="12">
+<g fill="color-mix(in srgb,var(--green) 10%,var(--bg))" stroke="var(--green)" stroke-width="2.5">
+<rect x="20" y="190" width="150" height="46" rx="6"/><rect x="235" y="190" width="150" height="46" rx="6"/><rect x="450" y="190" width="130" height="46" rx="6"/><rect x="645" y="190" width="130" height="46" rx="6"/><rect x="840" y="190" width="140" height="46" rx="6"/>
+</g>
+<g font-weight="800" font-size="14"><text x="32" y="210">brands</text><text x="247" y="210">ad_runs</text><text x="462" y="210">briefs</text><text x="657" y="210">ads</text><text x="852" y="210">ad_versions</text></g>
+<g fill="var(--mute)"><text x="32" y="227">the store</text><text x="247" y="227">one Create ad</text><text x="462" y="227">angle, copy, scene</text><text x="657" y="227">status, review</text><text x="852" y="227">every image kept</text></g>
+<g stroke="currentColor" stroke-width="2.5" marker-end="url(#am)"><line x1="170" y1="213" x2="231" y2="213"/><line x1="385" y1="213" x2="446" y2="213"/><line x1="580" y1="213" x2="641" y2="213"/><line x1="775" y1="213" x2="836" y2="213"/></g>
+<text x="200" y="204" text-anchor="middle">runs</text><text x="415" y="204" text-anchor="middle">writes</text><text x="610" y="204" text-anchor="middle">becomes</text><text x="805" y="204" text-anchor="middle">images</text>
+<g stroke="currentColor" stroke-width="2" fill="none"><polyline points="40,236 40,402"/><line x1="40" y1="276" x2="60" y2="276"/><line x1="40" y1="318" x2="60" y2="318"/><line x1="40" y1="360" x2="60" y2="360"/><line x1="40" y1="402" x2="60" y2="402"/>
+<polyline points="665,236 665,318"/><line x1="665" y1="276" x2="685" y2="276"/><line x1="665" y1="318" x2="685" y2="318"/></g>
+<g fill="var(--panel)" stroke="currentColor"><rect x="60" y="260" width="170" height="32" rx="6"/><rect x="60" y="302" width="170" height="32" rx="6"/><rect x="60" y="344" width="170" height="32" rx="6"/><rect x="60" y="386" width="170" height="32" rx="6"/><rect x="685" y="260" width="190" height="32" rx="6"/><rect x="685" y="302" width="190" height="32" rx="6"/></g>
+<text x="70" y="281"><tspan font-weight="700">brand_kits</tspan> + provenance</text><text x="70" y="323"><tspan font-weight="700">products</tspan> from Shopify</text><text x="70" y="365"><tspan font-weight="700">ad_artifacts</tspan> saved setups</text><text x="70" y="407"><tspan font-weight="700">standing_notes</tspan> rules</text>
+<text x="695" y="281"><tspan font-weight="700">jobs</tspan> draw, edit, redraw</text><text x="695" y="323"><tspan font-weight="700">feedback</tspan> your words + route</text>
+<polyline points="230,318 310,318 310,240" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#am)"/>
+<text x="318" y="300">for one product</text>
+<g fill="var(--panel)" stroke="currentColor"><rect x="400" y="50" width="150" height="46" rx="6"/><rect x="610" y="50" width="150" height="46" rx="6"/><rect x="820" y="50" width="160" height="46" rx="6"/></g>
+<g font-weight="800" font-size="14"><text x="412" y="70">chats</text><text x="622" y="70">chat_messages</text><text x="832" y="70">ai_calls</text></g>
+<g fill="var(--mute)"><text x="412" y="87">one run or one ad</text><text x="622" y="87">saved turns</text><text x="832" y="87">every model call, cost</text></g>
+<line x1="550" y1="73" x2="606" y2="73" stroke="currentColor" stroke-width="2.5" marker-end="url(#am)"/>
+<g stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" fill="none"><line x1="440" y1="96" x2="320" y2="188"/><line x1="510" y1="96" x2="700" y2="188"/></g>
+<text x="475" y="140" text-anchor="middle">belongs to</text>
+</g>
+</svg>
+<figcaption>Solid arrows are "has many". Dashed lines are "belongs to exactly one". A database constraint makes every chat belong to exactly one run or one ad.</figcaption>
+</figure>
+<p>The schema changed once in a big way (campaigns to Brand → Product → Ad). It was done as <b>expand, then contract</b>: first a migration that only added columns and backfilled, so the live app kept working; then, after the new code was deployed, a second migration that dropped the old tables.</p>
+</div>
+</section>
+
+<section class="band alt" id="reliability">
+<div class="wrap">
+<h2>Six patterns that keep it from dead-ending</h2>
+<div class="qa">
+<div><b>Claim with a conditional update</b><p>Research and every job start with "update … where still queued". Only one caller wins, so double clicks, reloads and duplicate requests do nothing.</p></div>
+<div><b>Work after the response, plus a sweep</b><p><code>after()</code> lets a serverless function keep working once it has answered. It's best-effort, so heartbeats plus a stale sweep turn anything lost into "This took too long" with Retry.</p></div>
+<div><b>Fallbacks from another provider</b><p>Every text model has a fallback from a different company; images fall back Sunburst → Nano Banana; Firecrawl failing just marks a step "Skipped".</p></div>
+<div><b>Code verifies the model</b><p>Quotes checked against site text, prices formatted by code, brief rules linted, image text read back. The model proposes; code checks.</p></div>
+<div><b>Rules in code, not only in prompts</b><p>Tool gating per step, tools that refuse in their own words, signed approvals, Confirm kit enforced by the server.</p></div>
+<div><b>Security in two walls</b><p>Keys only on the server; Row Level Security on every table. Background jobs use the admin key but filter every query by the job's owner. Scraped text is fenced as untrusted.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="evals">
+<div class="wrap">
+<h2>Evals chose the models and the prompts</h2>
+<p>Four local eval suites run the app's real code on frozen fixtures, never the live database. This is how "we picked X" becomes "X won on these cases".</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Eval</th><th>What it checks</th><th>What it decided</th></tr></thead>
+<tbody>
+<tr><td data-l="Eval">Agent (114 cases × 3)</td><td data-l="What it checks">Right tools, right order, right arguments, reply ≤ 3 sentences; tools stubbed</td><td data-l="What it decided">Haiku as the chat model; the code gating (92% → 100% after #220)</td></tr>
+<tr><td data-l="Eval">Briefs (29 cases)</td><td data-l="What it checks">Code checks, then a Gemini judge; judge calibrated against your blind A/B labels</td><td data-l="What it decided">Your picks set the copy rules (briefs@3); Sonnet over Astra</td></tr>
+<tr><td data-l="Eval">Images (8 cases)</td><td data-l="What it checks">Exact text, safe band, cost and time; plus a 26-ad broken-text set for OCR</td><td data-l="What it decided">Sunburst draws, edits stay on the same model, Sonnet reads text</td></tr>
+<tr><td data-l="Eval">Research (6 stores × 3)</td><td data-l="What it checks">Quotes real, no site furniture, promos set aside, planted prompt injection ignored</td><td data-l="What it decided">Fable for research</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="code">
+<div class="wrap">
+<h2>Where things live in the repo</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Folder</th><th>What's in it</th></tr></thead>
+<tbody>
+<tr><td data-l="Folder"><code>src/app/</code></td><td data-l="What's in it">Routes. <code>page.tsx</code> is Home; <code>brands/[brandId]/page.tsx</code> the workspace; its <code>*-actions.ts</code> files are the server actions; <code>api/</code> holds chat, jobs, research and the zip.</td></tr>
+<tr><td data-l="Folder"><code>src/components/workspace/</code></td><td data-l="What's in it">The app UI: products, briefs editor, ads grid and drawer, session (chat) panel, kit setup.</td></tr>
+<tr><td data-l="Folder"><code>src/lib/research/</code></td><td data-l="What's in it">The research pipeline, logo picking, quote checking, Refresh from site.</td></tr>
+<tr><td data-l="Folder"><code>src/lib/chat/</code></td><td data-l="What's in it">Agent sessions: the turn, run and ad instructions, tool gating, signed approvals, stale-run sweep.</td></tr>
+<tr><td data-l="Folder"><code>src/lib/briefs/</code></td><td data-l="What's in it">Writing and rewriting briefs, the prompt, rule checks and copy lint, photo handling.</td></tr>
+<tr><td data-l="Folder"><code>src/lib/jobs/</code></td><td data-l="What's in it">Image jobs: start, run, prompt, edit, regenerate, OCR and its comparison, stale sweep.</td></tr>
+<tr><td data-l="Folder"><code>src/lib/store/</code>, <code>supabase/</code></td><td data-l="What's in it">The Shopify adapter (one place to add other stores); Supabase clients and generated types.</td></tr>
+<tr><td data-l="Folder"><code>src/lib/config.ts</code></td><td data-l="What's in it">Every model id, image setting, safe band and limit in one file.</td></tr>
+<tr><td data-l="Folder"><code>supabase/migrations/</code></td><td data-l="What's in it">The schema as SQL, applied in order.</td></tr>
+<tr><td data-l="Folder"><code>evals/</code>, <code>spikes/</code>, <code>docs/</code></td><td data-l="What's in it">Eval suites; throwaway experiments; the spec, decisions log and plain-English walkthrough.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="sources">
+<div class="wrap">
+<p style="margin:0;color:var(--mute);font-size:14px">Sources: <code>docs/how-it-works.md</code>, <code>docs/spec.md</code>, <code>docs/note.md</code> and <code>src/lib/config.ts</code> on main at <code>aeaf7d6</code>. Next: <a href="https://claude.ai/artifact/Jz3koL89PXHAen1FhVbv61" style="color:var(--blue)">Ploy technical decisions</a> · <a href="https://claude.ai/artifact/Mpq2RTLAi2Hi5kJeTasoZM" style="color:var(--blue)">Ploy product decisions</a>.</p>
+</div>
+</section>
+
+</body>
+</html>
