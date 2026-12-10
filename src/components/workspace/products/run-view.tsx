@@ -20,6 +20,7 @@ export function RunView({
   backLabel,
   onBack,
   onRunStarted,
+  onGenerated,
   onDone,
   onGone,
   onManage,
@@ -32,7 +33,9 @@ export function RunView({
   onBack: () => void;
   /** Write briefs made the run: the URL becomes `?run=` (replace). */
   onRunStarted: (runId: string) => void;
-  /** Generate or Discard run here closed the run: back to the back link's page. */
+  /** Generate here closed the run: to Ads → To review, where its ads draw in. */
+  onGenerated: () => void;
+  /** Discard run here closed the run: back to the back link's page. */
   onDone: () => void;
   /** The run closed elsewhere (its product page), or isn't the visitor's (null: Products). */
   onGone: (productId: string | null) => void;
@@ -64,18 +67,20 @@ export function RunView({
     };
   }, [productId, runId]);
 
-  // A run that isn't (or is no longer) waiting: back where this tab's
-  // Generate or Discard was asked from, else to its product page.
+  // A run that isn't (or is no longer) waiting: Generate here goes to Ads →
+  // To review, Discard here back to the back link's page; a run closed
+  // elsewhere goes to its product page.
   const status = run?.status;
   const runsLoaded = live.runs !== undefined;
   useEffect(() => {
     if (!runId || !runsLoaded) return;
     if (!status) return onGone(null);
     if (status === "generated" || status === "cancelled") {
-      if (acted.current) onDone();
-      else onGone(productId ?? null);
+      if (!acted.current) onGone(productId ?? null);
+      else if (status === "generated") onGenerated();
+      else onDone();
     }
-  }, [runId, runsLoaded, status, productId, onDone, onGone]);
+  }, [runId, runsLoaded, status, productId, onGenerated, onDone, onGone]);
 
   const started = async (id: string, message: string) => {
     queueFirstMessage(id, message);
