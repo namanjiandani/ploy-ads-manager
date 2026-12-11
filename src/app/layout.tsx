@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { AnonymousSignIn } from "@/components/auth/anonymous-sign-in";
 import { isSharedWorkspace } from "@/lib/demo-workspace";
@@ -42,6 +43,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* AI Elements components use shadcn tooltips, which need this provider. */}
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
+        {/* Vercel Web Analytics: anonymous page views on deployed builds only. */}
+        <Analytics />
       </body>
     </html>
   );
