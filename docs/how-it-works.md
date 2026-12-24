@@ -1,15 +1,10 @@
 # How it works: plain-English walkthrough of every pipeline, updated in the same PR as the code.
 
-## Storage (scaffold)
+## Storage
 Images live in one public Supabase Storage bucket, `ad-images`, created by the
 migration in `supabase/migrations/`. Only the server writes to it, using the
 secret key (`src/lib/supabase/admin.ts`). Anyone can read an object by its
 public URL, so the browser just renders `<img src={publicUrl}>`.
-
-`/storage-check` proves this end to end: pressing the button runs a Server
-Action that uploads a fixed 9:16 PNG to `healthcheck/sample.png`; the page then
-looks up that object on the server and shows it from its public URL, with the
-upload time appended as a cache-buster so a re-upload is visible.
 
 ## Home and adding a store
 **The home page** (`src/app/page.tsx`) asks for a store URL. It always
@@ -109,11 +104,6 @@ RLS, so each visitor hears only about their own rows.
 the live schema (`pnpm db:types`) and gives every query typed rows. Model ids,
 image settings, the safe band and limits are in `src/lib/config.ts`; the limits
 the UI also needs are in `src/lib/limits.ts`.
-
-`/auth-check` shows this working: it prints your `auth.uid()`, lets you add
-throwaway brands, and lists the brands you can see. A second browser gets a
-different id and sees none of the first one's brands, even when it asks for
-one by id.
 
 **Save your work** (R7 D10, revised: email and password;
 `components/home/save-your-work.tsx`): Home's account line: under the brand list,
@@ -1684,3 +1674,16 @@ Shopify default blue; the right logo first. A Gemini judge scores how close
 the one-liner, audience and voice are to the reference. Separately, it
 measures how many of the product benefits Firecrawl stored are actually in
 the product page's text (K2).
+
+## CI: the checks on every PR (#285)
+`.github/workflows/ci.yml` runs on every pull request and every push to main.
+It starts four jobs side by side, one per script: `test`, `lint`, `typecheck`
+and `build`. Each one checks out the code, installs the pnpm version named in
+`package.json` and Node 26, runs `pnpm install --frozen-lockfile` (which fails
+if the lockfile is out of date), then runs its script. One job failing doesn't
+stop the others, so a PR shows everything that is wrong at once.
+
+Pushing again to a PR cancels its older run. Runs on main are never cancelled.
+The workflow can only read the repo and has no secrets: the unit tests and the
+build need no env vars. ESLint warnings don't fail `lint`, only errors do. The
+evals are not part of CI, because they call paid models; run them by hand.
