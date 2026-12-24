@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { deleteBrand } from "@/app/brands/[brandId]/brand-actions";
-import { listOlderKitAds, loadKit, refreshKitFromSite, regenerateOlderKitAds, saveKit } from "@/app/brands/[brandId]/kit-actions";
+import { listOlderKitAds, loadKit, regenerateOlderKitAds, saveKit } from "@/app/brands/[brandId]/kit-actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -123,7 +123,9 @@ function KitForm({
 
   const startRefresh = () => {
     setRefresh("loading");
-    void refreshKitFromSite(brandId)
+    // A route, not an action, so the tab's other actions don't wait for it.
+    void fetch(`/api/brands/${brandId}/kit/refresh`, { method: "POST" })
+      .then((res): Promise<RefreshResult> => res.json())
       .catch((): RefreshResult => ({ ok: false, error: "We couldn't reach the server. Try again." }))
       .then(setRefresh);
   };

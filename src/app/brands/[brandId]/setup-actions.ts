@@ -10,102 +10,18 @@ import type {
   SetAsideItem,
 } from "@/lib/brand-kit";
 import { imageSize } from "@/lib/research/logo";
-import { loadAllProducts, toSetupProduct } from "@/lib/products/catalog";
-import { isGiftCard } from "@/lib/products/suitability";
 import {
   ConfirmKitInput,
   LOGO_MAX_BYTES,
   LOGO_TYPES,
-  type CatalogCheck,
   type KitScreenData,
 } from "@/lib/setup/types";
-import { CATALOG_STALE_MS, syncCatalog } from "@/lib/store/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { kitDraftFrom, kitUpdate } from "@/lib/setup/kit-draft";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 type Fail = { ok: false; error: string };
-
-
-/**
- * The Products tab's catalog check (spec §1.4a, R7 D6). If the last
- * read is over 24 h old, re-read Shopify's `products.json` (no Firecrawl, no
- * model) and return the fresh catalog, with the picked products whose price
- * or stock changed. The screen calls this after it opens, so a large catalog
- * never holds it up. A failed read keeps the old rows.
- */
-export async function syncCatalogIfStale(brandId: string, pickedIds: string[]): Promise<CatalogCheck> {
-  const supabase = await createClient();
-  const { data: brand } = await supabase.from("brands").select("domain, catalog_synced_at").eq("id", brandId).maybeSingle();
-  if (!brand) return { status: "failed", syncedAt: null };
-  const last = brand.catalog_synced_at;
-  if (last && Date.now() - Date.parse(last) < CATALOG_STALE_MS) return { status: "fresh", syncedAt: last };
-
-  const ids = pickedIds.slice(0, 10);
-  const { data: before } = ids.length
-    ? await supabase.from("products").select("id, price, available").in("id", ids)
-    : { data: [] };
-  let syncedAt: string;
-  try {
-    syncedAt = await syncCatalog(supabase, brandId, brand.domain);
-  } catch (error) {
-    console.error("[setup] catalog re-read failed", error);
-    return { status: "failed", syncedAt: last };
-  }
-  const products = await loadAllProducts(supabase, brandId);
-  if (!products) return { status: "failed", syncedAt };
-  const now = new Map(products.map((p) => [p.id, p]));
-  const changed = (before ?? []).flatMap((b) => {
-    const p = now.get(b.id);
-    if (!p || (p.price === b.price && p.available === b.available)) return [];
-    return [{ id: b.id, oldPrice: b.price, wasAvailable: b.available }];
-  });
-  return { status: "synced", syncedAt, products: products.filter((p) => !isGiftCard(p)).map((p) => toSetupProduct(p)), changed };
-}
-
-/**
- * Ask the store whether these products are still in stock (spec §1.4: "sold
- * out since research"), via Shopify's `/products/<handle>.js`. Saves any
- * change to `products.available`. A product the store no longer has counts
- * as sold out; a request that fails keeps what we had.
- */
-export async function refreshAvailability(
-  brandId: string,
-  productIds: string[],
-): Promise<{ id: string; available: boolean }[]> {
-  const supabase = await createClient();
-  const ids = productIds.slice(0, 10);
-  const [{ data: brand }, { data: rows }] = await Promise.all([
-    supabase.from("brands").select("store_url").eq("id", brandId).maybeSingle(),
-    supabase.from("products").select("id, handle, available").eq("brand_id", brandId).in("id", ids),
-  ]);
-  if (!brand || !rows) return [];
-
-  const checked = await Promise.all(
-    rows.map(async (p) => {
-      try {
-        const res = await fetch(`${brand.store_url}/products/${encodeURIComponent(p.handle)}.js`, {
-          signal: AbortSignal.timeout(5_000),
-          headers: { accept: "application/json" },
-          cache: "no-store",
-        });
-        if (res.status === 404) return { id: p.id, available: false, was: p.available };
-        if (!res.ok) return { id: p.id, available: p.available, was: p.available };
-        const json = (await res.json()) as { available?: unknown };
-        return { id: p.id, available: json.available === true, was: p.available };
-      } catch {
-        return { id: p.id, available: p.available, was: p.available };
-      }
-    }),
-  );
-  await Promise.all(
-    checked
-      .filter((c) => c.available !== c.was)
-      .map((c) => supabase.from("products").update({ available: c.available }).eq("id", c.id)),
-  );
-  return checked.map(({ id, available }) => ({ id, available }));
-}
 
 /**
  * Upload a logo (spec §1.4, §3.5) to `{owner_id}/brands/{brand_id}/logo.{ext}`

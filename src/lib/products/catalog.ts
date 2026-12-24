@@ -1,9 +1,6 @@
 // A brand's catalog as the Products tab shows it (spec §1.4a). Every read
 // pages by 1000 (R9 D9).
 import "server-only";
-import { isBestseller, isNewProduct } from "@/lib/products/labels";
-import { isSmallPhoto } from "@/lib/products/suitability";
-import type { SetupProduct } from "@/lib/setup/types";
 import type { Json, Tables } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -32,22 +29,6 @@ export async function loadAllProducts(supabase: Supabase, brandId: string): Prom
     out.push(...data);
     if (data.length < 1000) return out;
   }
-}
-
-export function toSetupProduct(p: ProductRow): SetupProduct {
-  return {
-    id: p.id,
-    title: p.title,
-    productType: p.product_type,
-    price: p.price,
-    compareAtPrice: p.compare_at_price,
-    available: p.available,
-    image: packshotUrl(p.images),
-    smallPhoto: isSmallPhoto(p),
-    tags: p.tags,
-    bestseller: isBestseller(p),
-    isNew: isNewProduct(p, Date.now()),
-  };
 }
 
 export function packshotUrl(images: Json): string | null {

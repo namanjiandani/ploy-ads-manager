@@ -752,7 +752,7 @@ brands ─1:1─ brand_kits
 | `research_error` | text null | Plain-language reason |
 | `research_warnings` | text[] | E.g. "firecrawl_skipped" |
 | `catalog_synced_at` | timestamptz null | Last full read of `products.json`: research, or the 24 h re-read on the Products tab (§1.4a) [R7 D6] |
-| `research_claimed_at` | timestamptz null | Set when the research route claims a run (§5.4) [R10 D3] |
+| `research_claimed_at` | timestamptz null | Set when a research run is claimed (§5.4) [R10 D3] |
 
 **`brand_kits`** (primary key `brand_id`): the kit, with provenance per field
 [D1.4, R3 §3].
@@ -1231,7 +1231,7 @@ R9 `generateFromEditor` path, scoped to the run).
 
 ### 4.3 Research and brief details
 
-**Research steps** (`runResearch`, started by the research route, §5.4)
+**Research steps** (`runResearch`, started by server actions, §5.4)
 1. `detectStore(url)`: `/meta.json`, then `/products.json?limit=1` [D1.3].
 2. `fetchCatalog`: `/products.json` paginated, 250 per page. Upsert into
    `products`.
@@ -1465,25 +1465,26 @@ We accept the loss and make it visible:
   to Workflow SDK later (each phase a `'use step'`) doesn't change its logic
   [D2.5].
 
-### 5.4 Research runs from its own route [R10 D3]
+### 5.4 Research runs from server actions [R10 D3, #292]
 
-- `startBrand` creates the brand (`research_status = 'researching'`), claims
-  and starts research itself (the same `claimAndRunResearch` the route uses,
-  so closing the tab right after submitting doesn't stop it), and opens the
-  workspace. The workspace, whenever it shows a `researching` brand, sends
-  `POST /api/brands/[brandId]/research` (the visitor's session; RLS
-  applies). Retry resets the brand with `retryResearch` and sends the same
-  request. The claim below makes repeats (a reload, two tabs) harmless.
-- The route (`maxDuration = 300`) claims the run with a conditional update:
-  set `brands.research_claimed_at = now()` where `research_status =
+- `claimAndRunResearch` claims the run with a conditional update: set
+  `brands.research_claimed_at = now()` where `research_status =
   'researching'` and `research_claimed_at` is null or older than 5 minutes. A
-  duplicate request claims nothing and returns 200. `retryResearch` clears
-  `research_claimed_at`. The route then drains `runResearch` inside `after()`
-  and returns `202`.
+  repeat (a reload, two tabs) claims nothing. It then drains `runResearch`
+  inside `after()`, so closing the tab doesn't stop it.
+- Three server actions call it:
+  - `startBrand`, right after it creates the brand (`research_status =
+    'researching'`), before it opens the workspace.
+  - `retryResearch`, right after it resets the brand and clears
+    `research_claimed_at`.
+  - `resumeResearch`, when the workspace opens on a `researching` brand, in
+    case the instance running it died. If it fails, the panel says so and
+    offers Try again.
+- Each runs within its page's `maxDuration = 300` (Home and the brand page).
 - `runResearch` already writes each step to `brands.research_step`, which
   drives the checklist through Realtime (§1.3). Its yielded progress is
   discarded.
-- It takes about 60-90 s, within the route's 300 s.
+- It takes about 60-90 s, within the 300 s.
 - If the instance dies, the brand stays `researching` with an old
   `updated_at`. The workspace treats that as failed after 5 minutes and
   offers Retry (unchanged).

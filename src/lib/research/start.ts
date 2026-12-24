@@ -1,7 +1,8 @@
 // Starting research (spec §5.4, R10 D3): claim the run, then drain
 // `runResearch` inside `after()`, so it finishes even when the tab closes.
-// Used by `startBrand` (right after it creates the brand) and by
-// POST /api/brands/[brandId]/research (the workspace, on load and on Retry).
+// Used by three server actions: `startBrand` (right after it creates the
+// brand), `retryResearch` and `resumeResearch` (the research panel on open).
+// Each one's page sets `maxDuration = 300`, which is the budget here.
 import "server-only";
 import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";

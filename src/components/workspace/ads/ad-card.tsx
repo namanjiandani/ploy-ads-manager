@@ -280,10 +280,13 @@ function StatusBadge({ ad }: { ad: LibraryAd }) {
   return <Badge variant="quiet">To review</Badge>;
 }
 
-/** A centred status over the card's image; never wraps on a narrow card. */
+/**
+ * A centred status over the card's image; never wraps on a narrow card. The
+ * page renders it on the server too, where its clock is a moment behind.
+ */
 function StatePill({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-semibold whitespace-nowrap tabular-nums shadow-card">
+    <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-semibold whitespace-nowrap tabular-nums shadow-card" suppressHydrationWarning>
       {children}
     </span>
   );

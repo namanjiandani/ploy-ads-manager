@@ -2,11 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { loadBrandAd, loadBrandLive } from "@/app/brands/[brandId]/workspace-actions";
-import type { BrandAd, BrandRun } from "@/lib/brand-live/types";
+import type { BrandAd, BrandLiveData, BrandRun } from "@/lib/brand-live/types";
 import { createClient } from "@/lib/supabase/client";
 
 export type BrandLive = {
-  /** Undefined until the first load. */
+  /** Undefined until the first load, when the page didn't bring them. */
   ads: BrandAd[] | undefined;
   runs: BrandRun[] | undefined;
   reload: () => Promise<void>;
@@ -18,16 +18,19 @@ const AD_KEYS = ["status", "status_changed_at", "current_version_id", "approved_
  * The brand's ads and runs, kept live over Realtime (spec §3.4, R10 D10):
  * `ads` and `ad_runs` INSERT and UPDATE filtered by `brand_id`. When an ad's
  * `current_version_id` changes (or an unknown ad arrives) that ad is fetched
- * again for its image and brief; `ad_versions` isn't subscribed. A full
- * reload runs on load and whenever the channel (re)subscribes, so events
- * missed while disconnected don't leave anything stale.
+ * again for its image and brief; `ad_versions` isn't subscribed. The page
+ * brings the first copy (`initial`). Without one (the kit was just confirmed,
+ * or the page's read failed) it loads here at once, so nothing depends on
+ * Realtime connecting. A full reload runs whenever the channel
+ * (re)subscribes, so events missed while disconnected don't leave anything
+ * stale. A reload that fails keeps what's shown.
  *
  * One copy per workspace (`BrandLiveProvider`), so switching tabs or opening
  * a product or an ad reads the same data without fetching again.
  */
-export function useBrandLiveState(brandId: string, enabled: boolean): BrandLive {
-  const [ads, setAds] = useState<BrandAd[] | undefined>(undefined);
-  const [runs, setRuns] = useState<BrandRun[] | undefined>(undefined);
+export function useBrandLiveState(brandId: string, enabled: boolean, initial: BrandLiveData | null): BrandLive {
+  const [ads, setAds] = useState<BrandAd[] | undefined>(initial?.ads);
+  const [runs, setRuns] = useState<BrandRun[] | undefined>(initial?.runs);
   const seq = useRef(0);
   const latest = useRef(ads);
   useEffect(() => {
@@ -38,12 +41,13 @@ export function useBrandLiveState(brandId: string, enabled: boolean): BrandLive 
     const n = ++seq.current;
     const next = await loadBrandLive(brandId);
     if (n !== seq.current) return;
-    setAds(next.ads);
-    setRuns(next.runs);
+    setAds((prev) => next?.ads ?? prev ?? []);
+    setRuns((prev) => next?.runs ?? prev ?? []);
   }, [brandId]);
 
   useEffect(() => {
     if (!enabled) return;
+    if (latest.current === undefined) void reload();
     const supabase = createClient();
     const fetchOne = async (id: string) => {
       const ad = await loadBrandAd(id);
