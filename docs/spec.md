@@ -1469,7 +1469,8 @@ We accept the loss and make it visible:
 
 - `claimAndRunResearch` claims the run with a conditional update: set
   `brands.research_claimed_at = now()` where `research_status =
-  'researching'` and `research_claimed_at` is null or older than 5 minutes. A
+  'researching'`, `research_step = 'detect'` and `research_claimed_at` is
+  null or older than 5 minutes. A
   repeat (a reload, two tabs) claims nothing. It then drains `runResearch`
   inside `after()`, so closing the tab doesn't stop it.
 - Three server actions call it:
@@ -1478,8 +1479,8 @@ We accept the loss and make it visible:
   - `retryResearch`, right after it resets the brand and clears
     `research_claimed_at`.
   - `resumeResearch`, when the workspace opens on a `researching` brand, in
-    case the instance running it died. If it fails, the panel says so and
-    offers Try again.
+    case the run never started. If it fails, the panel says so and offers Try
+    again.
 - Each runs within its page's `maxDuration = 300` (Home and the brand page).
 - `runResearch` already writes each step to `brands.research_step`, which
   drives the checklist through Realtime (§1.3). Its yielded progress is

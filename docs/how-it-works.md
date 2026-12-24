@@ -219,8 +219,10 @@ pending": status `researching`, step `detect`. Research doesn't run in a chat
 turn; it has its own starter, `claimAndRunResearch`
 (`src/lib/research/start.ts`):
 1. **Claim**: a conditional update sets `brands.research_claimed_at` only if
-   the brand is `researching` and has no claim, or a claim older than 5
-   minutes (the instance running it died). A repeat claims nothing.
+   the brand is `researching`, still on the `detect` step, and has no claim,
+   or a claim older than 5 minutes (the instance died). A repeat claims
+   nothing. A run that died on a later step isn't claimed either: the panel
+   offers Retry, which starts over.
 2. **Run**: it drains `runResearch` inside `after()`, so the work carries on
    after the response is sent, even if the tab closes.
 
@@ -230,9 +232,8 @@ Three server actions call it (#292):
 - `retryResearch`, right after it resets a failed or stuck brand, so Retry is
   one call.
 - `resumeResearch`, when the research panel opens on a `researching` brand.
-  Usually something is already running it and this does nothing; it matters
-  when the instance running it died. If the call fails, the panel says so
-  with Try again.
+  Usually the run has started and this does nothing; it matters when it
+  never did. If the call fails, the panel says so with Try again.
 
 The claim means a reload or a second tab doesn't start a second run. Home and
 the brand page set `maxDuration = 300`, the time budget of their actions.

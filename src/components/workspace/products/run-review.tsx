@@ -38,6 +38,10 @@ const POLL_MS = 3000;
 /** Quick prompts over "Agent". */
 const RUN_PROMPTS = ["Punchier headlines", "Lead with the offer", "More playful", "Shorter copy"];
 
+/**
+ * "Run · Custom · Dec 24", in the visitor's timezone. Call it only with data
+ * loaded in the browser: a server render would use the server's timezone.
+ */
 export function runLabel(run: Pick<ProductRun, "artifactName" | "createdAt"> | undefined, fallbackDate?: string): string {
   const date = new Date(run?.createdAt ?? fallbackDate ?? Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   return `Run · ${run?.artifactName ?? "Custom"} · ${date}`;
@@ -125,7 +129,7 @@ function RunHeader({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-sm font-semibold">{runLabel(info, run.created_at)}</h2>
+      <h2 className="text-sm font-semibold">{info ? runLabel(info) : "Run"}</h2>
       <div className="flex flex-wrap items-center gap-1">
         <div ref={slotRef} className="contents" />
         {naming === null ? (

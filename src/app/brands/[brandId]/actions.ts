@@ -37,8 +37,8 @@ export async function retryResearch(brandId: string): Promise<Result> {
 
 /**
  * The research panel opened on a `researching` brand (spec §5.4): start the
- * run if nothing is running it (never claimed, or its instance died). The
- * claim makes a repeat (a reload, two tabs) a no-op.
+ * run if it never started. The claim makes a repeat (a reload, two tabs) a
+ * no-op. A run that died later on is left for Retry.
  */
 export async function resumeResearch(brandId: string): Promise<Result> {
   if (!z.uuid().safeParse(brandId).success) return { ok: false, error: "Brand not found." };

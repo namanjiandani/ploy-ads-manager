@@ -27,8 +27,8 @@ const TYPICAL_RESEARCH_MS = 70_000;
 
 /** The research checklist (spec §1.3), driven by `brands.research_step`. */
 export function ResearchPanel({ brand }: { brand: LiveBrand }) {
-  // Spec §5.4: opened on a researching brand, make sure something is running
-  // it. The claim makes a repeat (a reload, two tabs, Strict Mode's second
+  // Spec §5.4: opened on a researching brand, make sure the run has
+  // started. The claim makes a repeat (a reload, two tabs, Strict Mode's second
   // mount) a no-op, and a run startBrand already began is left alone. Only
   // the status at open counts: Retry starts its own run.
   const [openedResearching] = useState(brand.research_status === "researching");
