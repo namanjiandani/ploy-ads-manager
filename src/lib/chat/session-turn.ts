@@ -15,8 +15,10 @@ import {
   type ToolSet,
   type UIMessage,
 } from "ai";
+import { withCurrent } from "braintrust";
 import { after } from "next/server";
 import { stepTelemetry } from "@/lib/ai/calls";
+import { startAiSpan } from "@/lib/ai/tracing";
 import { MODELS } from "@/lib/config";
 import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
@@ -142,10 +144,14 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   const generateDenied = !newUserTurn && isGenerateDenial(messages.at(-1));
 
   const telemetry = stepTelemetry(kind.trace, MODELS.chat);
-  const result = streamText({
+  const modelMessages = await convertToModelMessages(closeWaitingCalls(messages, kind.waitingNotes), { tools });
+  // One Braintrust trace per turn: the steps, tool calls and any model call a
+  // tool makes go under this span. Ended in `onEnd`, once the reply is saved.
+  const span = startAiSpan(kind.trace.skill, kind.trace, newUserTurn && lastUser ? userText(lastUser) : "[answered a card]");
+  const result = withCurrent(span, () => streamText({
     model: MODELS.chat,
     instructions: kind.instructions,
-    messages: await convertToModelMessages(closeWaitingCalls(messages, kind.waitingNotes), { tools }),
+    messages: modelMessages,
     tools,
     stopWhen: isStepCount(12),
     // Status-gated tools (#193, spec §4.1): which tools each step may call,
@@ -176,7 +182,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
       const model = answeredBy(response.modelId);
       if (model !== MODELS.chat) console.warn(`[session] ${MODELS.chat} failed, answered by ${model}`);
     },
-  });
+  }));
 
   // Finish the turn even with no browser attached (multi-select sends N
   // first messages and doesn't read the streams) [R4 §5].
@@ -189,6 +195,7 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     generateMessageId,
     onError: (error) => {
       console.error("[session] stream error", error);
+      span.log({ error });
       return "Something went wrong on our side. Try again in a moment.";
     },
     onEnd: async ({ responseMessage }) => {
@@ -199,6 +206,8 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
         console.error("[session] save failed", error);
       }
       await kind.onEnded?.().catch((error) => console.error("[session] onEnded failed", error));
+      span.log({ output: responseMessage.parts });
+      span.end();
     },
   });
   const [forClient, forServer] = uiStream.tee();

@@ -944,6 +944,12 @@ and isn't recorded.
 | `ms` | int | Model call time. Session steps: the step's response time, without tool execution |
 | `ok`, `error` | bool, text null | One row per failed attempt too |
 
+**Braintrust traces**: where `BRAINTRUST_API_KEY` is set, the same calls are
+also traced to the Braintrust project `ploy-ads-manager`, with what
+`ai_calls` leaves out: prompts, replies and tool calls. Text only: image
+bytes are removed before sending. `ai_calls` stays the record for cost and
+reports; a Braintrust failure never affects a call.
+
 ### 3.3 Enums
 
 | Enum | Values |
@@ -1605,6 +1611,8 @@ The existing ones (CLAUDE.md), plus:
 - `AI_APPROVAL_SECRET`: for `experimental_toolApprovalSecret`. Required in
   production: the chat route answers 500 without it [#88]. Set in all three
   Vercel environments.
+- `BRAINTRUST_API_KEY`: optional. Set, the server traces its model calls to
+  Braintrust (§3.2); unset, it sends nothing.
 - `VERCEL_AUTOMATION_BYPASS_SECRET`: preview deployments only, if Deployment
   Protection is on.
 

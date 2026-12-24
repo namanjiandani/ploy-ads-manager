@@ -6,6 +6,7 @@ import "server-only";
 import { generateText, NoObjectGeneratedError } from "ai";
 import { MODELS } from "@/lib/config";
 import { recordAiCalls, type AiCall, type AiTrace } from "./calls";
+import { inAiSpan, startAiSpan } from "./tracing";
 
 type TextRole = Exclude<keyof typeof MODELS, `image${string}` | "textFallback" | "researchFallback">;
 
@@ -45,6 +46,8 @@ export class TextCallError extends Error {
   }
 }
 
+type CallSettings = { timeoutMs: number; fallbackTimeoutMs?: number; trace?: AiTrace; model?: string; fallback?: boolean };
+
 /**
  * `generateText` for a model role, with one fallback attempt on
  * `fallbackFor(role)`.
@@ -57,7 +60,8 @@ export class TextCallError extends Error {
  * fails with an error a different model wouldn't fix (bad request, auth).
  *
  * With `trace`, every attempt is recorded in `ai_calls` (spec §3.2), after
- * the call and off the caller's path.
+ * the call and off the caller's path, and the attempts share one Braintrust
+ * span named after the skill.
  *
  * `model` replaces the role's model and `fallback: false` turns the
  * fallback off. Only evals pass them (#85): a bake-off must see a
@@ -66,13 +70,22 @@ export class TextCallError extends Error {
 export async function generateTextWithFallback<OUTPUT = string>(
   role: TextRole,
   options: CallOptions,
-  {
-    timeoutMs,
-    fallbackTimeoutMs = timeoutMs,
-    trace,
-    model: modelOverride,
-    fallback = true,
-  }: { timeoutMs: number; fallbackTimeoutMs?: number; trace?: AiTrace; model?: string; fallback?: boolean },
+  settings: CallSettings,
+): Promise<TextCallResult<OUTPUT>> {
+  const { trace } = settings;
+  if (!trace) return callWithFallback(role, options, settings);
+  const span = startAiSpan(trace.skill, trace, promptText(options));
+  return inAiSpan(span, async () => {
+    const result = await callWithFallback<OUTPUT>(role, options, settings);
+    span.log({ output: result.output, metadata: { answered_by: result.model }, metrics: costMetric(result.costUsd) });
+    return result;
+  });
+}
+
+async function callWithFallback<OUTPUT>(
+  role: TextRole,
+  options: CallOptions,
+  { timeoutMs, fallbackTimeoutMs = timeoutMs, trace, model: modelOverride, fallback = true }: CallSettings,
 ): Promise<TextCallResult<OUTPUT>> {
   const attempts: TextAttempt[] = [];
   const primary = modelOverride ?? MODELS[role];
@@ -131,6 +144,16 @@ export async function generateTextWithFallback<OUTPUT = string>(
   }
 }
 
+/** The prompt's text for the span's input; image parts are left out. */
+function promptText({ prompt, messages }: CallOptions): string {
+  const list = typeof prompt === "string" ? [{ content: prompt }] : (prompt ?? messages ?? []);
+  return list
+    .flatMap(({ content }) =>
+      typeof content === "string" ? [content] : content.map((part) => (part.type === "text" ? part.text : `[${part.type}]`)),
+    )
+    .join("\n\n");
+}
+
 /** 429, 5xx, a timeout, or output that didn't match the schema. */
 export function shouldFallBack(error: unknown): boolean {
   if (NoObjectGeneratedError.isInstance(error)) return true;
@@ -166,6 +189,11 @@ export function gatewayCost(meta: unknown): number | null {
   const v = gw?.cost ?? gw?.marketCost;
   const n = v === undefined || v === null || v === "" ? NaN : Number(v);
   return Number.isFinite(n) ? n : null;
+}
+
+/** The Gateway's cost as a Braintrust metric (same name as in the evals). */
+export function costMetric(costUsd: number | null): { cost_usd?: number } {
+  return costUsd === null ? {} : { cost_usd: costUsd };
 }
 
 export function* chain(error: unknown): Generator<unknown> {
