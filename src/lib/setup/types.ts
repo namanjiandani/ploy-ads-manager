@@ -31,35 +31,6 @@ export type KitDraft = {
   proof_points: ProofPoint[];
 };
 
-/** One catalog row, trimmed to what the cards and the picker show. */
-export type SetupProduct = {
-  id: string;
-  title: string;
-  productType: string | null;
-  price: number | null;
-  compareAtPrice: number | null;
-  available: boolean;
-  image: string | null;
-  /** Largest photo under `LIMITS.smallPhotoPx`: pickable, with a warning (R9 D3). */
-  smallPhoto: boolean;
-  /** For the picker's search, badges and chips (spec §1.4b). */
-  tags: string[];
-  bestseller: boolean;
-  isNew: boolean;
-};
-
-/** The Products tab's catalog re-read (spec §1.4a, R7 D6). */
-export type CatalogCheck =
-  | { status: "fresh"; syncedAt: string }
-  | {
-      status: "synced";
-      syncedAt: string;
-      products: SetupProduct[];
-      /** Picked products whose price or stock changed: flagged, never swapped. */
-      changed: { id: string; oldPrice: number | null; wasAvailable: boolean }[];
-    }
-  | { status: "failed"; syncedAt: string | null };
-
 // --- Confirm --------------------------------------------------------------
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);

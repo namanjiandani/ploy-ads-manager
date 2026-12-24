@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { loadCatalog } from "@/app/brands/[brandId]/catalog-actions";
-import { syncCatalogIfStale } from "@/app/brands/[brandId]/setup-actions";
 import type { CatalogData } from "@/lib/products/catalog-types";
+import type { CatalogCheck } from "@/lib/store/sync";
 
 // One load and one freshness check per brand for the page's life: the
 // Products tab and the pick-a-product sheet share them, so switching tabs
@@ -21,9 +21,10 @@ function check(brandId: string) {
   if (!checks.has(brandId)) {
     checks.set(
       brandId,
-      syncCatalogIfStale(brandId, [])
-        .then(async (r) => {
-          if (r.status !== "synced") return false;
+      // A route, not an action, so the tab's other actions don't wait for it.
+      fetch(`/api/brands/${brandId}/catalog/sync`, { method: "POST" })
+        .then(async (res) => {
+          if (!res.ok || ((await res.json()) as CatalogCheck).status !== "synced") return false;
           await load(brandId, true);
           return true;
         })

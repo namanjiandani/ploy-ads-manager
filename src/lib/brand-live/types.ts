@@ -19,6 +19,9 @@ export type BrandRun = {
   ideas_count: number;
 };
 
+/** The brand's ads and runs, oldest first. */
+export type BrandLiveData = { ads: BrandAd[]; runs: BrandRun[] };
+
 /** R8 D2: no decision yet (running and failed included). */
 export function isToReview(a: Pick<BrandAd, "approved_version_id" | "rejected_at">): boolean {
   return !a.approved_version_id && !a.rejected_at;

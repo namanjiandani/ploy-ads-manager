@@ -6,7 +6,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
 import type { KitSummary } from "@/lib/kit-summary";
 import type { BrandStatus, ResearchStep, StepState } from "@/lib/research/steps";
-import { isToReview } from "@/lib/brand-live/types";
+import { isToReview, type BrandLiveData } from "@/lib/brand-live/types";
 import { cn } from "@/lib/utils";
 import { AdDrawerHost } from "./ads/ad-drawer-host";
 import { isRunning } from "./ads/ad-card";
@@ -51,11 +51,11 @@ export type WorkspaceBrand = {
  * kit). Everything else is URL state (`useWorkspaceUrl`), so switching tabs
  * or opening a product or an ad never remounts this component.
  */
-export function Workspace({ brand: initial }: { brand: WorkspaceBrand }) {
+export function Workspace({ brand: initial, live: initialLive }: { brand: WorkspaceBrand; live: BrandLiveData | null }) {
   const brand = useLiveBrand(initial);
   const [kit, setKit] = useState(initial.kit);
   const approved = kit.status === "approved";
-  const live = useBrandLiveState(brand.id, approved);
+  const live = useBrandLiveState(brand.id, approved, initialLive);
   const url = useWorkspaceUrl();
   // The grid the drawer was opened from, for ← / → (spec §1.7).
   const [adList, setAdList] = useState<string[] | null>(null);

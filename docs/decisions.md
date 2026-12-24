@@ -1806,3 +1806,15 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Why:** `ai_calls` shows cost and failures but not content, so a bad turn could not be read back. `ai_calls` stays the record for cost and reports.
 - **Accepted:** visitors' chat messages and store research reach a third party. The free plan includes 1 GB of data a month and keeps it 14 days. The score quota that paused evals is separate: traces carry no scores, and evals stay local.
 - **Alternatives rejected:** metadata only (mostly repeats `ai_calls`); sending images as attachments (more data stored, and the ads are already in our Storage); `wrapAISDK` (every call site would import a wrapped SDK, where v7 has a telemetry hook); OpenTelemetry with `@vercel/otel` (two more packages for the same traces).
+
+## 2026-12-24: When to use a server action, a route handler or the server render (#292)
+- **Problem:** Next runs server actions one at a time per tab. Measured on 16.5.0 in a throwaway app: a second action waited 6.0 s behind a 6 s one, a `fetch` to a route took 0.12 s, and an action whose 6 s of work was in `after()` held nothing up. Two of our slow calls were actions, and research, which returns at once, was a route.
+- **Decision:**
+  - The rule: actions for the user's changes and short reads; routes for streaming, files, callers that aren't our UI, a separate time budget, and slow work; the server render for what a page shows first.
+  - **Research is started by actions only.** `retryResearch` resets and starts in one call, and `resumeResearch` covers a panel opened on a researching brand. `POST /api/brands/[brandId]/research` is deleted. This replaces the route in R10 D3; `after()` is unchanged. The claim now also needs `research_step = 'detect'`: claiming a run that died later couldn't restart it, but moved `updated_at` and hid Retry for 5 more minutes.
+  - **The catalog re-read and Refresh from site are routes** (`catalog/sync`, `kit/refresh`).
+  - **The brand page reads the first ads and runs on the server.** Before, they loaded only once Realtime connected, so a blocked websocket meant they never loaded. The stale sweeps stay in the `loadBrandLive` action, because they write.
+  - `refreshAvailability` is deleted: nothing has called it since R10 (#180), and the 24 h catalog re-read covers stock.
+- **Why research changed:** Retry was two calls, so a tab closed in between left the brand waiting, and a failed request looked like "Researching…" for 5 minutes. Now the error is shown.
+- **Accepted:** the other read actions stay actions. They are short, and moving about 17 of them would add a route each for little gain. Add angle, Rewrite and Change photo also stay: they hold up the tab's other actions while the model writes, but the user is waiting on them anyway. Next to move, if it matters: the run panel's 3 s chat poll.
+- **Alternatives rejected:** all reads as GET routes, or SWR/TanStack Query (a library and a second cache for data Realtime already keeps fresh); Refresh from site through `after()` and a saved result (needs a column for a proposal nobody has accepted yet).

@@ -4,9 +4,7 @@
 // R7 D3, D4). They run as the visitor (server.ts), so RLS limits them to
 // their own brand.
 import type { Provenance } from "@/lib/brand-kit";
-import { z } from "zod";
 import { startRegenerate } from "@/lib/jobs/regenerate";
-import { proposeKitRefresh, type RefreshResult } from "@/lib/research/refresh";
 import { KIT_SUMMARY_COLUMNS, kitSummaryFrom, type KitSummary } from "@/lib/kit-summary";
 import { kitDraftFrom, kitUpdate } from "@/lib/setup/kit-draft";
 import { SaveKitInput, type KitDraft } from "@/lib/setup/types";
@@ -80,22 +78,6 @@ export async function saveKit(
     return { ok: false, error: "We couldn't save the brand kit. Your edits are still here; try again." };
   }
   return { ok: true, summary: kitSummaryFrom(data), provenance: update.provenance as Provenance };
-}
-
-/**
- * Brand kit → Refresh from site (spec §1.8, R7 D6): what the site says now,
- * per changed field. Saves nothing; Apply goes through `saveKit`. Firecrawl
- * and the research model run here, so it takes up to a couple of minutes.
- */
-export async function refreshKitFromSite(brandId: string): Promise<RefreshResult> {
-  if (!z.uuid().safeParse(brandId).success) return { ok: false, error: "Brand not found." };
-  const supabase = await createClient();
-  try {
-    return await proposeKitRefresh(supabase, brandId);
-  } catch (error) {
-    console.error("[kit] refresh failed", error);
-    return { ok: false, error: "We couldn't read the site. Try again in a minute." };
-  }
 }
 
 /**

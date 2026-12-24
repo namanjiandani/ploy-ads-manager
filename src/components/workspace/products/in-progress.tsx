@@ -107,7 +107,7 @@ export function InProgress({
                 ))}
               <div className="min-w-0 flex-1">
                 {showProduct && <p className="truncate text-sm font-medium">{i?.productTitle ?? " "}</p>}
-                <p className="truncate text-xs text-muted-foreground">{runLabel(i, run.created_at)}</p>
+                <p className="truncate text-xs text-muted-foreground">{i ? runLabel(i) : "Run"}</p>
               </div>
               <RowState run={run} drawn={drawn} total={total} onOpen={() => onOpen(run.id)} />
             </li>

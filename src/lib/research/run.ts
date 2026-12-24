@@ -1,5 +1,5 @@
 // Research (spec §1.3, §4.3, §5.4). An async generator: each `yield` is a
-// progress snapshot (the research route discards them), and each step is
+// progress snapshot (`claimAndRunResearch` discards them), and each step is
 // written to `brands.research_step`, which the checklist follows over
 // Realtime.
 //

@@ -56,3 +56,24 @@ export async function syncCatalog(supabase: Supabase, brandId: string, domain: s
   if (stamp) throw new Error(`brands update: ${stamp.message}`);
   return now;
 }
+
+/** `failed` keeps the old rows. */
+export type CatalogCheck = { status: "fresh" | "synced" | "failed" };
+
+/**
+ * The Products tab's catalog check (spec §1.4a, R7 D6): re-read the catalog
+ * if the last read is over 24 h old. Null if the brand isn't the visitor's.
+ */
+export async function syncCatalogIfStale(supabase: Supabase, brandId: string): Promise<CatalogCheck | null> {
+  const { data: brand } = await supabase.from("brands").select("domain, catalog_synced_at").eq("id", brandId).maybeSingle();
+  if (!brand) return null;
+  const last = brand.catalog_synced_at;
+  if (last && Date.now() - Date.parse(last) < CATALOG_STALE_MS) return { status: "fresh" };
+  try {
+    await syncCatalog(supabase, brandId, brand.domain);
+    return { status: "synced" };
+  } catch (error) {
+    console.error("[catalog] re-read failed", error);
+    return { status: "failed" };
+  }
+}

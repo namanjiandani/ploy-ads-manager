@@ -1,7 +1,8 @@
 // Starting research (spec §5.4, R10 D3): claim the run, then drain
 // `runResearch` inside `after()`, so it finishes even when the tab closes.
-// Used by `startBrand` (right after it creates the brand) and by
-// POST /api/brands/[brandId]/research (the workspace, on load and on Retry).
+// Used by three server actions: `startBrand` (right after it creates the
+// brand), `retryResearch` and `resumeResearch` (the research panel on open).
+// Each one's page sets `maxDuration = 300`, which is the budget here.
 import "server-only";
 import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";
@@ -11,9 +12,11 @@ import { RESEARCH_STALE_MS } from "./steps";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /**
- * Claims research for a `researching` brand with no live run (no claim, or
- * one older than the stale window, whose instance died) and schedules it.
- * A repeat claims nothing and returns `claimed: false`.
+ * Claims research for a brand whose run hasn't started (still on `detect`,
+ * with no claim, or one older than the stale window, whose instance died) and
+ * schedules it. A repeat claims nothing and returns `claimed: false`. So does
+ * a run that died later on: `runResearch` can't pick it up, and claiming it
+ * would move `updated_at` and hide the panel's Retry for 5 more minutes.
  */
 export async function claimAndRunResearch(supabase: Supabase, brandId: string): Promise<{ claimed: boolean; error?: string }> {
   const staleBefore = new Date(Date.now() - RESEARCH_STALE_MS).toISOString();
@@ -22,6 +25,7 @@ export async function claimAndRunResearch(supabase: Supabase, brandId: string): 
     .update({ research_claimed_at: new Date().toISOString() })
     .eq("id", brandId)
     .eq("research_status", "researching")
+    .eq("research_step", "detect")
     .or(`research_claimed_at.is.null,research_claimed_at.lt.${staleBefore}`)
     .select("id");
   if (error) {

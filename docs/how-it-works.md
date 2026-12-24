@@ -219,18 +219,24 @@ pending": status `researching`, step `detect`. Research doesn't run in a chat
 turn; it has its own starter, `claimAndRunResearch`
 (`src/lib/research/start.ts`):
 1. **Claim**: a conditional update sets `brands.research_claimed_at` only if
-   the brand is `researching` and has no claim, or a claim older than 5
-   minutes (the instance running it died). A repeat claims nothing.
+   the brand is `researching`, still on the `detect` step, and has no claim,
+   or a claim older than 5 minutes (the instance died). A repeat claims
+   nothing. A run that died on a later step isn't claimed either: the panel
+   offers Retry, which starts over.
 2. **Run**: it drains `runResearch` inside `after()`, so the work carries on
    after the response is sent, even if the tab closes.
 
-Two places call it. `startBrand` calls it right after it creates the brand,
-before it redirects, so research starts even if the tab closes straight after
-submitting (Home's page sets `maxDuration = 300` for that server action). The
-workspace's research panel sends `POST /api/brands/<id>/research` whenever it
-shows a `researching` brand, and after Retry; that route calls the same
-function and answers 202 (claimed) or 200 (already running). So a reload or a
-second tab doesn't start a second run.
+Three server actions call it (#292):
+- `startBrand`, right after it creates the brand and before it redirects, so
+  research starts even if the tab closes straight after submitting.
+- `retryResearch`, right after it resets a failed or stuck brand, so Retry is
+  one call.
+- `resumeResearch`, when the research panel opens on a `researching` brand.
+  Usually the run has started and this does nothing; it matters when it
+  never did. If the call fails, the panel says so with Try again.
+
+The claim means a reload or a second tab doesn't start a second run. Home and
+the brand page set `maxDuration = 300`, the time budget of their actions.
 
 **The chat route** (`POST /api/chat`, `src/app/api/chat/route.ts`) is not
 part of research. It takes `{ chatId, message }` (a turn of a run's session)
@@ -440,11 +446,8 @@ Products, with the kit chip reloaded from the saved kit
 **Leaving and coming back.** Nothing but the logo upload and saved artifacts
 is saved before Confirm, so a reload reopens the screen from the saved kit.
 
-**Catalog freshness.** `syncCatalogIfStale` (`setup-actions.ts`; re-reads
-Shopify's `products.json` when the catalog is over 24 h old, R7 D6) no
-longer runs on this screen; the Products tab calls it. `refreshAvailability`
-(asks Shopify's `/products/<handle>.js` whether products are still in stock)
-is still in `setup-actions.ts`, but nothing calls it now.
+**Catalog freshness.** This screen doesn't re-read the catalog; the Products
+tab does (see "The Products tab").
 
 ## The Brand kit tab
 Once the kit is approved, the header has the Products, Ads and Brand kit
@@ -489,8 +492,8 @@ regenerates on its own.
 
 **Refresh from site** (R7 D6): reads the store again the way research does,
 without the catalog, and lets the user pick what to take.
-- `refreshKitFromSite` (`kit-actions.ts`) calls `proposeKitRefresh`
-  (`lib/research/refresh.ts`). It runs the same two steps as research, now
+- The tab sends `POST /api/brands/<id>/kit/refresh`, which calls
+  `proposeKitRefresh` (`lib/research/refresh.ts`). It runs the same two steps as research, now
   shared in `lib/research/brand-read.ts`:
   - `readBrandLook`: Firecrawl's homepage scrape and the logo candidates.
   - `inferBrandVoice`: the `research` model with the same timeouts and
@@ -512,8 +515,8 @@ without the catalog, and lets the user pick what to take.
   tab's badges and quotes match what was saved without a reload. `saveKit` refuses a `refreshed` field
   whose saved provenance is `user`, whatever the client sends. The save moves
   `kit_updated_at`, so the older-kit offer follows like any edit.
-- The brand page sets `maxDuration = 300`, since server actions run on that
-  route and the read can take a couple of minutes.
+- It's a route with its own `maxDuration = 300`, not a server action, because
+  it takes one to four minutes (see "Server action, route or server render").
 
 ### Saved artifacts (R10 D5)
 A saved artifact (`ad_artifacts`) is a reusable Create ad setup: a name, a
@@ -550,12 +553,27 @@ while ads draw, and an "N drafts" chip for runs waiting in `review`) and
   (`src/components/workspace/use-workspace-url.ts`). Next.js follows them
   without asking the server, so switching tabs or opening a product or an ad
   never reloads or remounts the workspace, and Back works.
-- **Live data.** The workspace loads the brand's ads and runs once
-  (`loadBrandLive`) and keeps them current over one Realtime channel: `ads`
-  and `ad_runs` filtered by `brand_id`. When an ad's current version changes
+- **Live data.** The page reads the brand's ads and runs on the server
+  (`readBrandLive`, `src/lib/brand-live/load.ts`) and the workspace keeps them
+  current over one Realtime channel: `ads` and `ad_runs` filtered by
+  `brand_id`. If the page didn't bring them (the kit was just confirmed, or
+  the read failed), the browser loads them at once with the `loadBrandLive`
+  action. When an ad's current version changes
   it fetches that one ad again for the new image. Every tab reads this one
-  copy (`useBrandLive`). The channel reloads everything each time it
-  (re)connects, so missed events can't leave a card stale.
+  copy (`useBrandLive`). The channel reloads everything (`loadBrandLive`)
+  each time it (re)connects, so missed events can't leave a card stale. A
+  reload that fails keeps what's on screen. If Realtime can't connect, the
+  first ads still show; they just don't update live.
+- **Server action, route or server render** (#292). Next runs server actions
+  one at a time per tab: the second waits for the first. So:
+  - *Server action*: a change the user makes, or a short read. Research is
+    one too, because it only claims the run and answers; the work happens in
+    `after()`, which doesn't hold up the next action.
+  - *Route handler*: streaming (`/api/chat`), a file (`approved`), a caller
+    that isn't our UI (`/auth/confirm`, `/api/jobs/run`), and slow work the
+    rest of the tab shouldn't wait for (`catalog/sync`, `kit/refresh`).
+  - *Server render*: what a page shows first. It only reads; the stale
+    sweeps write, so they stay in `loadBrandLive`.
 - **Home** shows each brand as "N approved ads · M products with ads".
 
 ## The Products tab (R10 D4, D9)
@@ -565,8 +583,9 @@ while ads draw, and an "N drafts" chip for runs waiting in `review`) and
   reads the whole catalog in pages of 1000 (light fields only, gift cards
   left out), research's picks from `brand_kits.sources.suggested_products`
   and `catalog_synced_at`. `useCatalog` keeps one copy per brand for the
-  page, shared with the pick-a-product sheet. The first time, it also calls
-  `syncCatalogIfStale`: a catalog over 24 h old is re-read from Shopify's
+  page, shared with the pick-a-product sheet. The first time, it also sends
+  `POST /api/brands/<id>/catalog/sync` (`syncCatalogIfStale`,
+  `src/lib/store/sync.ts`), a route so the ads don't wait for it: a catalog over 24 h old is re-read from Shopify's
   `products.json` (no Firecrawl, no model) and the list reloads. The header
   says "Checking the catalog…" meanwhile, then "Checked 3 hours ago".
 - **Status pills** come from the live ads and runs (`productActivity` in
@@ -1175,8 +1194,8 @@ A failure anywhere ends the job as `failed` with a plain reason on the card.
 kills the work silently. So `sweepStaleJobs` (`sweep.ts`) marks any job with
 no heartbeat for 330 s as failed and its card as "This took too long."
 (with Retry). It runs in `loadBrandLive` (`workspace-actions.ts`), so
-whenever the workspace loads the brand's ads (the product page and the Ads
-tab read that copy), and at the start of every job of that visitor.
+whenever the workspace connects and loads the brand's ads (the product page
+and the Ads tab read that copy), and at the start of every job of that visitor.
 
 **The daily cap.** A visitor can start 60 image jobs a day (counted from
 `jobs`). Generate and Retry check it before starting anything.

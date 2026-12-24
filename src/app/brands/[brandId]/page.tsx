@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Workspace, type WorkspaceBrand } from "@/components/workspace/workspace";
 import type { StepState } from "@/lib/research/steps";
+import { readBrandLive } from "@/lib/brand-live/load";
 import { KIT_SUMMARY_COLUMNS, kitSummaryFrom } from "@/lib/kit-summary";
 import { createClient } from "@/lib/supabase/server";
 
-// Server actions post to this route. Brand kit → Refresh from site runs
-// Firecrawl and the research model (up to ~4 min with the fallback, spec §4.3).
+// Server actions post to this route. Retry and `resumeResearch` run research
+// in after() within this budget (spec §5.4), and some brief edits call a model.
 export const maxDuration = 300;
 
 // The brand workspace (spec §1.1): one full-width work panel, no chat pane.
@@ -30,7 +31,12 @@ async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, 
     .maybeSingle();
   if (!brand) notFound();
 
-  const products = await supabase.from("products").select("id", { count: "exact", head: true }).eq("brand_id", brandId);
+  const kit = kitSummaryFrom(brand.brand_kits);
+  const [products, live] = await Promise.all([
+    supabase.from("products").select("id", { count: "exact", head: true }).eq("brand_id", brandId),
+    // The tabs show these; before Confirm there are none to show.
+    kit.status === "approved" ? readBrandLive(supabase, brandId) : null,
+  ]);
 
   const sources = (brand.brand_kits?.sources ?? {}) as { research_timings?: StepState[] };
   const initial: WorkspaceBrand = {
@@ -46,10 +52,10 @@ async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, 
     one_liner: brand.brand_kits?.one_liner ?? null,
     productsCount: products.count ?? 0,
     timings: Array.isArray(sources.research_timings) ? sources.research_timings : [],
-    kit: kitSummaryFrom(brand.brand_kits),
+    kit,
   };
 
-  return <Workspace brand={initial} />;
+  return <Workspace brand={initial} live={live} />;
 }
 
 function WorkspaceSkeleton() {
