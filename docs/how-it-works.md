@@ -153,6 +153,30 @@ it, and a failed write is only logged. It looks up the owner from the brand
 (cached), so call sites pass ids, not users. Visitors can read their own rows
 but not write them.
 
+**Model call traces** (Braintrust, `src/lib/ai/tracing.ts`). `ai_calls` says
+what a call cost; a trace shows what the model was told and what it said. It
+is on wherever `BRAINTRUST_API_KEY` is set, and goes to the Logs of the
+Braintrust project `ploy-ads-manager`.
+- `src/instrumentation.ts` runs once when a server instance starts and
+  registers Braintrust with the AI SDK. From then on the SDK reports every
+  `generateText` and `streamText` itself: messages, steps, tool calls,
+  tokens and errors.
+- Around those, the app opens one parent span named after the skill, with
+  the prompt version, environment and the brand, run, ad, job and chat ids,
+  so Logs can be filtered by any of them. `generateTextWithFallback` does it
+  for one-shot calls (a fallback shows as two calls under one parent),
+  `sessionTurn` for a chat turn (briefs a tool writes appear under that
+  tool), and the job route for an ad (image, text check and retry under one
+  `ad_job`).
+- The AI SDK doesn't report `generateImage`, so `callImageModel` logs that
+  call itself: prompt, size, tokens and cost.
+- No pictures are sent. Braintrust's attachment capture is off, and
+  `omitFiles` replaces any file bytes left in a span with "[file omitted]"
+  just before sending. The second step matters: without it, images returned
+  by Nano Banana went out as base64.
+
+Sending is in the background (Vercel's `waitUntil`), so nobody waits for it.
+
 ### R10 migration: expand, then contract
 The move from campaigns to Brand → Product → Ad (spec §3.6, R10 D11) is two
 migrations, so the deployed app never meets a schema it can't read.
@@ -1519,7 +1543,8 @@ same cases, harness and checks, and logs them as a Braintrust experiment, so
 two prompt versions or two chat models can be compared case by case.
 `EVAL_MODEL` picks the chat model and `EVAL_EXP` names the experiment. This
 is offline only: it sends the fixture data and the model's replies, never
-production traffic, and the app doesn't import Braintrust. Each run's
+production traffic. (The app's live traces are separate: see Model call
+traces.) Each run's
 report also gives the turn latency (p50 and p90) and the cache-hit rate:
 the share of input tokens the provider served from its prompt cache.
 

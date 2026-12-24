@@ -5,7 +5,8 @@ import "server-only";
 import { generateImage, generateText, NoImageGeneratedError } from "ai";
 import sharp from "sharp";
 import { recordAiCalls, type AiTrace } from "@/lib/ai/calls";
-import { describe, gatewayCost, isTimeout, statusCode } from "@/lib/ai/text";
+import { costMetric, describe, gatewayCost, isTimeout, statusCode } from "@/lib/ai/text";
+import { inAiSpan, startAiSpan } from "@/lib/ai/tracing";
 import { IMAGE_MODELS } from "@/lib/config";
 import { LIMITS } from "@/lib/limits";
 
@@ -39,7 +40,8 @@ export class ImageCallError extends Error {
  * Draws one image. `images` are the input pictures: the product packshot for
  * a generate, the current version for an edit. 120 s abort timeout and the
  * SDK's 2 retries (spec §4.4). With `trace`, the call is recorded in
- * `ai_calls` (spec §3.2).
+ * `ai_calls` (spec §3.2) and gets a Braintrust span: the prompt and the
+ * result's size and cost, never the pictures.
  */
 export async function callImageModel(
   model: ImageModelId,
@@ -47,9 +49,33 @@ export async function callImageModel(
   images: Buffer[],
   trace?: AiTrace,
 ): Promise<ImageResult> {
+  if (!trace) return drawImage(model, prompt, images);
+  // The AI SDK traces `generateText` itself but not `generateImage`, whose
+  // span is therefore the model call, with the model and tokens on it.
+  const untraced = IMAGE_MODELS[model].call === "generateImage";
+  const span = startAiSpan(trace.skill, trace, prompt, untraced ? "llm" : "task");
+  span.log({ metadata: { model, input_images: images.length } });
+  return inAiSpan(span, async () => {
+    const r = await drawImage(model, prompt, images, trace, (usage) => {
+      if (untraced) span.log({ metrics: { prompt_tokens: usage?.inputTokens, completion_tokens: usage?.outputTokens } });
+    });
+    span.log({ output: { width: r.width, height: r.height, warnings: r.warnings }, metrics: costMetric(r.costUsd) });
+    return r;
+  });
+}
+
+type ImageUsage = { inputTokens?: number; outputTokens?: number };
+
+async function drawImage(
+  model: ImageModelId,
+  prompt: string,
+  images: Buffer[],
+  trace?: AiTrace,
+  onUsage?: (usage: ImageUsage | undefined) => void,
+): Promise<ImageResult> {
   const settings = IMAGE_MODELS[model];
   const t0 = Date.now();
-  let usage: { inputTokens?: number; outputTokens?: number } | undefined;
+  let usage: ImageUsage | undefined;
   let providerMetadata: unknown;
   const record = (ok: boolean, error?: string) =>
     trace &&
@@ -104,6 +130,7 @@ export async function callImageModel(
     const meta = await image.metadata();
     const png = meta.format === "png" ? Buffer.from(bytes) : await image.png().toBuffer();
     record(true);
+    onUsage?.(usage);
     return {
       model,
       png,

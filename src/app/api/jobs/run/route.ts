@@ -4,6 +4,7 @@
 // so each ad has its own 300 s budget (D1.6, D2.5).
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
+import { inAiSpan, startAiSpan } from "@/lib/ai/tracing";
 import { runAdJob } from "@/lib/jobs/run";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -42,7 +43,8 @@ export async function POST(req: Request) {
     .eq("owner_id", claimed.owner_id);
 
   const claimedAt = Date.now();
-  after(() => runAdJob(jobId, claimedAt));
+  // One Braintrust trace per job: its image calls, text check and retry together.
+  after(() => inAiSpan(startAiSpan("ad_job", { jobId, adId: claimed.ad_id }), () => runAdJob(jobId, claimedAt)));
   return Response.json({ claimed: true }, { status: 202 });
 }
 

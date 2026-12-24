@@ -64,7 +64,8 @@ using an API you are unsure of (see AGENTS.md).
 
 Env vars (`.env.local`, names in `.env.example`): `AI_GATEWAY_API_KEY`,
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
-`SUPABASE_SECRET_KEY` (server only), `FIRECRAWL_API_KEY`.
+`SUPABASE_SECRET_KEY` (server only), `FIRECRAWL_API_KEY`,
+`BRAINTRUST_API_KEY` (optional: model call traces and `eval:bt`).
 
 Supabase clients: `src/lib/supabase/client.ts` (browser), `server.ts` (server,
 publishable key + cookies), `admin.ts` (server only, secret key, bypasses RLS).

@@ -42,7 +42,8 @@ wrapper over the same `CASES`, `runTurn` and `score`. Each attempt logs:
   `cache_hit_rate`
 - **metrics**: `cost_usd`, `latency_ms` and token counts
 
-Offline only: the app never imports Braintrust (`decisions.md`, 2026-12-08).
+The app's own model calls are traced to the same project's Logs
+(`decisions.md`, 2026-12-23), apart from these experiments.
 `evals/out/` stays the record in git. Add a row to `summary.md` with
 `pnpm eval` whenever a Braintrust run is worth keeping.
 
