@@ -137,11 +137,11 @@ td:first-child{font-weight:700;white-space:nowrap}
 <rect x="300" y="40" width="320" height="360" rx="10" fill="none" stroke="var(--blue)" stroke-width="4"/>
 <text x="315" y="66" font-size="15" font-weight="800">Next.js app on Vercel</text>
 <g fill="color-mix(in srgb,var(--blue) 10%,var(--bg))" stroke="var(--blue)"><rect x="315" y="84" width="290" height="34" rx="6"/><rect x="315" y="126" width="290" height="34" rx="6"/><rect x="315" y="168" width="290" height="34" rx="6"/><rect x="315" y="210" width="290" height="34" rx="6"/><rect x="315" y="252" width="290" height="34" rx="6"/><rect x="315" y="294" width="290" height="34" rx="6"/><rect x="315" y="336" width="290" height="34" rx="6"/></g>
-<text x="325" y="106">Pages: server components load data</text>
-<text x="325" y="148">Server actions: every button that saves</text>
+<text x="325" y="106">Pages: load the first data on the server</text>
+<text x="325" y="148">Server actions: saves, starts, short reads</text>
 <text x="325" y="190">POST /api/chat: one agent turn, streamed</text>
 <text x="325" y="232">POST /api/jobs/run: draw one ad</text>
-<text x="325" y="274">POST /api/brands/:id/research</text>
+<text x="325" y="274">POST …/catalog/sync, …/kit/refresh</text>
 <text x="325" y="316">GET /api/brands/:id/approved: zip</text>
 <text x="325" y="358">proxy.ts: keeps the session fresh</text>
 
@@ -174,13 +174,13 @@ td:first-child{font-weight:700;white-space:nowrap}
 <text x="78" y="440">live rows</text><text x="178" y="440">images</text>
 </g>
 </svg>
-<figcaption>Three kinds of traffic leave the browser: server actions (form-like calls for anything that saves), the chat stream, and a Realtime subscription. Images load directly from a public Storage URL.</figcaption>
+<figcaption>Three kinds of traffic leave the browser: server actions (form-like calls for anything that saves), plain requests to routes (the chat stream, two slow re-reads of the store, the zip), and a Realtime subscription. Images load directly from a public Storage URL.</figcaption>
 </figure>
 
 
-<h2 id="routes" style="margin-top:44px">Server actions for clicks, route handlers for everything else</h2>
-<p>A <b>server action</b> is an async function marked <code>'use server'</code> that a button calls like a normal function, <code>approveAd(id)</code>. Next.js turns that into a hidden POST, runs it as the signed-in visitor (so row-level security applies), and sends back one serialized value. No API to design, typed end to end. That's why most buttons are actions: start a brand, start a run, approve, reject, save the kit, edit a brief.</p>
-<p>It has three limits that matter here. Only our React page can call it (no stable URL). It returns one value, not a stream or a file. And Next.js dispatches actions <b>one at a time per tab</b>: fire three and the second waits for the first. Each of the four routes needs something an action can't give.</p>
+<h2 id="routes" style="margin-top:44px">Actions for quick changes, routes for streams and slow work, the server for first data</h2>
+<p>A <b>server action</b> is an async function marked <code>'use server'</code> that a button calls like a normal function, <code>approveAd(id)</code>. Next.js turns that into a hidden POST, runs it as the signed-in visitor (so row-level security applies), and sends back one serialized value. No API to design, typed end to end. That's why most buttons are actions: start a brand, start or retry research, start a run, approve, reject, save the kit, edit a brief.</p>
+<p>It has three limits that matter here. Only our React page can call it (no stable URL). It returns one value, not a stream or a file. And Next.js dispatches actions <b>one at a time per tab</b>: fire three and the second waits for the first. Measured on Next 16.5: behind a 6-second action, the next action waited 6.0 s, while a request to a route took 0.12 s. So each of the five routes either needs something an action can't give or is too slow to hold the queue.</p>
 <div class="scroll">
 <table class="stack">
 <thead><tr><th>Route</th><th>Called by</th><th>Why not a server action</th></tr></thead>
@@ -188,10 +188,13 @@ td:first-child{font-weight:700;white-space:nowrap}
 <tr><td data-l="Route"><code>POST /api/chat</code></td><td data-l="Called by">The browser, via <code>useChat</code></td><td data-l="Why not">It streams. <code>useChat</code> posts to a URL and reads the AI SDK's stream format, so words and tool calls appear live. A turn can take a minute; as an action it would freeze Approve, Reject and every other button meanwhile. As a route it also keeps running and saves after the tab closes.</td></tr>
 <tr><td data-l="Route"><code>POST /api/jobs/run</code></td><td data-l="Called by">Our own server, once per ad</td><td data-l="Why not">The point is a fresh serverless invocation per ad, each with its own 300 s budget, so nine ads draw in parallel. An action called from server code is just a function call in the same process. No user session here either: a shared secret in a header guards it.</td></tr>
 <tr><td data-l="Route"><code>GET /api/brands/:id/approved</code></td><td data-l="Called by">A plain link</td><td data-l="Why not">It's a file download. The browser follows the link and saves the <code>.zip</code>. An action can't return a file; you'd push megabytes through a serialized value. GET is also the right verb for reading.</td></tr>
-<tr><td data-l="Route"><code>POST /api/brands/:id/research</code></td><td data-l="Called by">The workspace, on load and on Retry</td><td data-l="Why not">The weakest case: an action could do it (<code>startBrand</code>, an action, calls the same <code>claimAndRunResearch</code> directly). It's a safe-to-repeat "kick": 202 if it claimed research, 200 if already running. It fires on its own, not on a click, so it shouldn't queue behind the user's clicks, and it got its own route when research moved out of the chat route.</td></tr>
+<tr><td data-l="Route"><code>POST /api/brands/:id/catalog/sync</code></td><td data-l="Called by">The Products tab, when the catalog is over 24 h old</td><td data-l="Why not">It's slow and nobody clicked it. It re-reads the whole Shopify catalog (3.4 s for 242 products), and as an action it would hold up your first clicks on the page.</td></tr>
+<tr><td data-l="Route"><code>POST /api/brands/:id/kit/refresh</code></td><td data-l="Called by">Refresh from site, in the Brand kit tab</td><td data-l="Why not">It scrapes the site and runs the research model: 46 s when tested. As a route, saving an artifact during that wait took 0.16 s; as an action it would have waited for the refresh to end.</td></tr>
 </tbody>
 </table>
 </div>
+<p style="margin-top:14px"><b>Research starts from an action, and that's fine.</b> The work itself runs in <code>after()</code>, so the action answers at once and holds nothing up. Three actions share one <code>claimAndRunResearch</code>: <code>startBrand</code>, <code>retryResearch</code>, and <code>resumeResearch</code> (you open a brand whose research never started). It used to have its own route; that made Retry two calls and hid a failed start behind "Researching…".</p>
+<p><b>What you see first comes with the page.</b> The brand page reads the ads and runs on the server, so they show even if the Realtime websocket is blocked. Realtime then keeps them current.</p>
 <div class="scroll" style="margin-top:18px">
 <table>
 <thead><tr><th></th><th>Server action</th><th>Route handler</th></tr></thead>
@@ -216,7 +219,7 @@ td:first-child{font-weight:700;white-space:nowrap}
 <table class="stack">
 <thead><tr><th>Piece</th><th>What it is</th><th>What we use it for</th><th>Where</th></tr></thead>
 <tbody>
-<tr><td data-l="Piece"><i class="dot b"></i> Next.js 16 (App Router)</td><td data-l="What it is">React framework that runs code on both server and browser</td><td data-l="What we use it for">Pages, server actions for every save, API routes for chat, jobs, research and the zip. <code>after()</code> keeps work running once the response is sent. <code>proxy.ts</code> (Next 16's new name for middleware) renews each visitor's session cookie.</td><td data-l="Where"><code>src/app/</code></td></tr>
+<tr><td data-l="Piece"><i class="dot b"></i> Next.js 16 (App Router)</td><td data-l="What it is">React framework that runs code on both server and browser</td><td data-l="What we use it for">Pages with their first data, server actions for every save, API routes for chat, jobs, the two slow store re-reads and the zip. <code>after()</code> keeps work running once the response is sent. <code>proxy.ts</code> (Next 16's new name for middleware) renews each visitor's session cookie.</td><td data-l="Where"><code>src/app/</code></td></tr>
 <tr><td data-l="Piece"><i class="dot b"></i> React 19 + Tailwind 4</td><td data-l="What it is">UI library + utility CSS</td><td data-l="What we use it for">The workspace: Products, Ads and Brand kit tabs, the brief editor, the ad drawer. shadcn/Radix give accessible base parts (dialogs, menus); sonner gives the Undo toasts.</td><td data-l="Where"><code>src/components/</code></td></tr>
 <tr><td data-l="Piece"><i class="dot a"></i> Vercel AI SDK (v7)</td><td data-l="What it is">TypeScript toolkit for calling models</td><td data-l="What we use it for"><code>streamText</code> runs the agent with tools; <code>generateText</code> with a zod schema gives typed JSON (research, briefs, OCR); <code>generateImage</code> draws. <code>useChat</code> in the browser renders the stream. Tool approvals give us pause 2.</td><td data-l="Where"><code>src/lib/chat/</code>, <code>briefs/</code>, <code>jobs/</code></td></tr>
 <tr><td data-l="Piece"><i class="dot a"></i> Vercel AI Gateway</td><td data-l="What it is">One API key and endpoint in front of every model provider</td><td data-l="What we use it for">Anthropic, OpenAI and Google models behind one key; swapping a model is one line in <code>config.ts</code>. It reports cost per call, and can fall over to a second model on a streamed turn.</td><td data-l="Where"><code>src/lib/config.ts</code></td></tr>
@@ -227,6 +230,8 @@ td:first-child{font-weight:700;white-space:nowrap}
 <tr><td data-l="Piece"><i class="dot g"></i> Supabase Realtime</td><td data-l="What it is">Database changes pushed over a websocket</td><td data-l="What we use it for">Cards move from "Drawing" to the finished ad, research steps tick, run states change, all without polling. One channel per brand.</td><td data-l="Where"><code>use-brand-live.ts</code></td></tr>
 <tr><td data-l="Piece"><i class="dot r"></i> Shopify public JSON</td><td data-l="What it is">Every Shopify store exposes <code>/products.json</code> and <code>/meta.json</code></td><td data-l="What we use it for">Facts an ad states: products, exact prices and sale prices, variants, stock, every photo. Free and about a second.</td><td data-l="Where"><code>src/lib/store/</code></td></tr>
 <tr><td data-l="Piece"><i class="dot r"></i> Firecrawl</td><td data-l="What it is">Scraping API that renders a page like a browser</td><td data-l="What we use it for">The brand's look and words: colours, fonts, logo, homepage text, product page copy. Never prices (it gave different prices on two runs).</td><td data-l="Where"><code>src/lib/firecrawl.ts</code></td></tr>
+<tr><td data-l="Piece"><i class="dot a"></i> Braintrust</td><td data-l="What it is">Tracing for model calls</td><td data-l="What we use it for">The full text of each model call (prompts, replies, tool calls), so a bad turn can be read back. Never the images. On only where its key is set.</td><td data-l="Where"><code>src/lib/ai/tracing.ts</code></td></tr>
+<tr><td data-l="Piece"><i class="dot b"></i> Vercel Web Analytics</td><td data-l="What it is">Cookieless visitor counts</td><td data-l="What we use it for">Who visits the deployed app: page views, referrers, countries.</td><td data-l="Where"><code>src/app/layout.tsx</code></td></tr>
 <tr><td data-l="Piece"><i class="dot b"></i> Supporting libraries</td><td data-l="What it is">Small helpers</td><td data-l="What we use it for">zod (schemas for model output and forms), sharp (resize, measure and re-encode images), fflate (the approved-ads zip).</td><td data-l="Where">various</td></tr>
 </tbody>
 </table>
@@ -250,7 +255,7 @@ td:first-child{font-weight:700;white-space:nowrap}
 </tbody>
 </table>
 </div>
-<p style="margin-top:14px">Every call also writes a row to <code>ai_calls</code> (model asked for, model that answered, tokens, cost, time), so cost per run or per ad is one query.</p>
+<p style="margin-top:14px">Every call also writes a row to <code>ai_calls</code> (model asked for, model that answered, tokens, cost, time), so cost per run or per ad is one query. What was said (prompts, replies, tool calls) goes to Braintrust as a trace.</p>
 </div>
 </section>
 
@@ -264,7 +269,7 @@ td:first-child{font-weight:700;white-space:nowrap}
 </div>
 <ul class="line">
 <li><i class="k"></i><b>Detect the store</b><span>Ask <code>/meta.json</code> and <code>/products.json</code> at once, 5 s limit. Not Shopify: a clear message, nothing saved.</span></li>
-<li><i class="b"></i><b>Claim the job</b><span>A conditional update sets <code>research_claimed_at</code> only if no one else has; a reload or second tab can't start it twice. Work runs in <code>after()</code>, so closing the tab doesn't stop it.</span></li>
+<li><i class="b"></i><b>Claim the job</b><span>A conditional update sets <code>research_claimed_at</code> only if the run hasn't started and no one else holds it; a reload or second tab can't start it twice. Work runs in <code>after()</code>, so closing the tab doesn't stop it. A run that dies midway gets a Retry button, which starts over.</span></li>
 <li><i class="r"></i><b>Catalog</b><span>Every product from Shopify, 250 at a time, into <code>products</code>.</span></li>
 <li><i class="r"></i><b>Brand look</b><span>Firecrawl: colours, fonts, logo, homepage text. Drops Shopify's default link blue and blank logos. If Firecrawl fails, the step says "Skipped" and research carries on.</span></li>
 <li><i class="a"></i><b>Brand voice</b><span>Fable reads the site text (fenced off as untrusted, against prompt injection) and returns one-liner, audience, voice, proof points with quotes, a default CTA, three product picks, and promotions it set aside.</span></li>
@@ -440,7 +445,7 @@ td:first-child{font-weight:700;white-space:nowrap}
 <table class="stack">
 <thead><tr><th>Folder</th><th>What's in it</th></tr></thead>
 <tbody>
-<tr><td data-l="Folder"><code>src/app/</code></td><td data-l="What's in it">Routes. <code>page.tsx</code> is Home; <code>brands/[brandId]/page.tsx</code> the workspace; its <code>*-actions.ts</code> files are the server actions; <code>api/</code> holds chat, jobs, research and the zip.</td></tr>
+<tr><td data-l="Folder"><code>src/app/</code></td><td data-l="What's in it">Routes. <code>page.tsx</code> is Home; <code>brands/[brandId]/page.tsx</code> the workspace; its <code>*-actions.ts</code> files are the server actions; <code>api/</code> holds chat, jobs, the catalog and kit re-reads, and the zip.</td></tr>
 <tr><td data-l="Folder"><code>src/components/workspace/</code></td><td data-l="What's in it">The app UI: products, briefs editor, ads grid and drawer, session (chat) panel, kit setup.</td></tr>
 <tr><td data-l="Folder"><code>src/lib/research/</code></td><td data-l="What's in it">The research pipeline, logo picking, quote checking, Refresh from site.</td></tr>
 <tr><td data-l="Folder"><code>src/lib/chat/</code></td><td data-l="What's in it">Agent sessions: the turn, run and ad instructions, tool gating, signed approvals, stale-run sweep.</td></tr>
@@ -458,7 +463,7 @@ td:first-child{font-weight:700;white-space:nowrap}
 
 <section class="band" id="sources">
 <div class="wrap">
-<p style="margin:0;color:var(--mute);font-size:14px">Sources: <code>docs/how-it-works.md</code>, <code>docs/spec.md</code>, <code>docs/note.md</code> and <code>src/lib/config.ts</code> on main at <code>aeaf7d6</code>. Next: <a href="https://claude.ai/artifact/Jz3koL89PXHAen1FhVbv61" style="color:var(--blue)">Ploy technical decisions</a> · <a href="https://claude.ai/artifact/Mpq2RTLAi2Hi5kJeTasoZM" style="color:var(--blue)">Ploy product decisions</a>.</p>
+<p style="margin:0;color:var(--mute);font-size:14px">Sources: <code>docs/how-it-works.md</code>, <code>docs/spec.md</code>, <code>docs/note.md</code> and <code>src/lib/config.ts</code> on main at <code>0e9a4ba</code> (24 Dec 2026). Next: <a href="https://claude.ai/artifact/Jz3koL89PXHAen1FhVbv61" style="color:var(--blue)">Ploy technical decisions</a> · <a href="https://claude.ai/artifact/Mpq2RTLAi2Hi5kJeTasoZM" style="color:var(--blue)">Ploy product decisions</a>.</p>
 </div>
 </section>
 
