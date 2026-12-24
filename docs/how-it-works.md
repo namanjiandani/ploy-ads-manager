@@ -147,6 +147,8 @@ per ad is a sum. One helper writes them, `recordAiCalls` in
   chat fallback is recorded with `model` = `MODELS.textFallback` and
   `model_requested` = `MODELS.chat`: `sessionTurn` reads the answering model
   from the step's `response.modelId`, since `step.model` is the one asked for.
+  The Gateway spells names its own way (`claude-haiku-5-5`), so `answeredBy`
+  matches them to our ids first (#288).
 
 The write runs in `after()` with the secret key: the user never waits for
 it, and a failed write is only logged. It looks up the owner from the brand
