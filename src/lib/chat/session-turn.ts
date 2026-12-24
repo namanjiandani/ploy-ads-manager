@@ -23,6 +23,7 @@ import { MODELS } from "@/lib/config";
 import { listStandingNotes, type NoteSource } from "@/lib/notes/notes";
 import type { createClient } from "@/lib/supabase/server";
 import { recordClarify } from "./ad-feedback";
+import { answeredBy } from "./answered-by";
 import { loadRunGate } from "./gate-state";
 import { adGate, isGenerateDenial, repairToolCall, runGate, turnCalls, withSteer, type Gate, type TurnCall } from "./gating";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, loadAdState } from "./ad-session";
@@ -32,6 +33,9 @@ import { loadMessages, loadSession, saveMessages } from "./store";
 import { approvalSecret, closeWaitingCalls, drain, userText } from "./stream";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** Who can answer a turn: the chat model, then its fallback. */
+const CHAT_MODELS = [MODELS.chat, MODELS.textFallback] as const;
 
 const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 
@@ -173,13 +177,13 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
     onStepEnd: (step) =>
       telemetry.onStepEnd({
         stepNumber: step.stepNumber,
-        model: { modelId: answeredBy(step.response.modelId) },
+        model: { modelId: answeredBy(step.response.modelId, CHAT_MODELS) },
         usage: step.usage,
         providerMetadata: step.providerMetadata,
         performance: step.performance,
       }),
     onFinish: ({ response }) => {
-      const model = answeredBy(response.modelId);
+      const model = answeredBy(response.modelId, CHAT_MODELS);
       if (model !== MODELS.chat) console.warn(`[session] ${MODELS.chat} failed, answered by ${model}`);
     },
   }));
@@ -213,16 +217,4 @@ export async function sessionTurn(supabase: Supabase, chatId: string, incoming: 
   const [forClient, forServer] = uiStream.tee();
   after(() => drain(forServer));
   return createUIMessageStreamResponse({ stream: forClient });
-}
-
-/**
- * The full model id that answered a chat turn. The Gateway reports it
- * without the provider ("gpt-6-luna"), so it is matched against the chat
- * model and its fallback; anything else is kept as reported.
- */
-function answeredBy(reported: string | undefined): string {
-  if (!reported) return MODELS.chat;
-  const tail = reported.replace(/^.*\//, "");
-  for (const id of [MODELS.chat, MODELS.textFallback]) if (id.replace(/^.*\//, "") === tail) return id;
-  return reported;
 }
