@@ -50,8 +50,11 @@ Package manager is pnpm. Next.js 16: read `node_modules/next/dist/docs/` before
 using an API you are unsure of (see AGENTS.md).
 - `pnpm dev`: dev server on http://localhost:3000.
 - `pnpm build`: production build (also type-checks).
+- `pnpm test`: unit tests (`node --test`).
 - `pnpm lint`: ESLint.
 - `pnpm typecheck`: generate route types, then `tsc --noEmit`.
+- CI (`.github/workflows/ci.yml`) runs test, lint, typecheck and build on every
+  PR and push to main, on Node 26 with no secrets. It does not run the evals.
 - `pnpm db:new <name>`: new SQL migration in `supabase/migrations/`.
 - `pnpm db:push`: apply pending migrations to the hosted project. Needs a
   one-time `npx supabase login` and `npx supabase link --project-ref <ref>`.
