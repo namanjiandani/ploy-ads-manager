@@ -11,9 +11,6 @@ import { ResearchHeadline } from "./research-headline";
 export type RowStatus = "pending" | "running" | "done" | "skipped" | "failed";
 export type ChecklistRow = { step: StepState["step"]; label: string; status: RowStatus; ms?: number; detail: ReactNode };
 
-/** What a run usually takes end to end (R6 §3.1); the header compares against it. */
-const TYPICAL_RESEARCH_MS = 70_000;
-
 export const RESEARCH_HINT = "You can leave this page; it keeps going.";
 
 const WAITING: Record<StepState["step"], string> = {
@@ -48,7 +45,7 @@ export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice
           <div className="flex items-baseline justify-between gap-2 text-sm">
             <span className="font-medium tabular-nums" suppressHydrationWarning>
               {clock(elapsed)}
-              <span className="font-normal text-muted-foreground"> · usually about {clock(TYPICAL_RESEARCH_MS)}</span>
+              <span className="font-normal text-muted-foreground"> · usually about a minute</span>
             </span>
             <span className="text-xs text-muted-foreground tabular-nums">
               {done} of {rows.length} steps

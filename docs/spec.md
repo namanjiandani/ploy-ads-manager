@@ -181,7 +181,7 @@ A second way in, for someone who wants to know what this is first.
 A checklist of the steps really running (`brands.research_step`, through
 Realtime), with nothing around it. It has the store's address, a changing
 headline, "You can leave this page; it keeps going.", a clock against
-"usually about 1:10", and a bar with "2 of 5 steps". Each row has its state,
+"usually about a minute", and a bar with "2 of 5 steps". Each row has its state,
 its time, and what it found:
 
 | Step | Row | Once done |
