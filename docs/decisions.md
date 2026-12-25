@@ -1909,3 +1909,8 @@ The owner tried R12 and preferred our original research page to the Pomelli-styl
 - **Restored**: the step checklist with its clock, bar, step times and results. Replaces R11 D6's single card.
 - **It also shows from the click**, while the server checks the store, so one page doesn't swap for another.
 - **The homepage screenshot is gone from research.** Only the card used it, and it cost a second Firecrawl call per brand. `brands.screenshot_url` stays until the contract migration (#298).
+
+## 2026-12-25: The research headline changes with the step
+Owner's request: replace "Researching your store" with text about what is happening, looping within a step.
+- **Lines loop, but only name work the step does.** This revises the rule that the status line never loops (§1.3). The brand voice step is one model call of 25-40 s, so a single line there looks stuck. Alternative rejected: reporting real sub-steps, because one call has none to report.
+- **Done with CSS animation and one timer.** No new library.

@@ -5,6 +5,7 @@ import { fillInMyself, resumeResearch, retryResearch } from "@/app/brands/[brand
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { KitColors, KitFonts } from "@/lib/brand-kit";
+import { isGiftCard } from "@/lib/products/suitability";
 import { FIRECRAWL_SKIPPED, RESEARCH_STALE_MS, RESEARCH_STEPS, stepIndex } from "@/lib/research/steps";
 import { createClient } from "@/lib/supabase/client";
 import { ResearchChecklist, RESEARCH_HINT, waitingDetail, type RowStatus } from "./research-checklist";
@@ -49,7 +50,7 @@ export function ResearchPanel({ brand, opening = false }: { brand: LiveBrand; /*
   return (
     <ResearchChecklist
       domain={brand.domain}
-      title={opening ? "Research done" : stopped ? "Research stopped" : "Researching your store"}
+      running={opening ? "done" : stopped ? null : brand.research_step}
       hint={opening ? "Next: check your brand." : stopped ? "Something went wrong part of the way through. What we got so far is saved." : RESEARCH_HINT}
       // Counted from what this tab saw; a reload mid-run counts from there.
       elapsed={stopped ? null : rows.reduce((n, r) => n + (r.ms ?? 0), 0)}
@@ -168,12 +169,13 @@ function useResearchResults(brandId: string, step: number): ResearchResults {
     let cancelled = false;
     void createClient()
       .from("products")
-      .select("images")
+      .select("images, product_type, tags")
       .eq("brand_id", brandId)
-      .limit(8)
+      .limit(16)
       .then(({ data }) => {
         if (cancelled || !data) return;
-        setPackshots(data.flatMap((p) => (Array.isArray(p.images) ? (p.images as { url?: string }[]) : [])[0]?.url ?? []));
+        const products = data.filter((p) => !isGiftCard(p));
+        setPackshots(products.flatMap((p) => (Array.isArray(p.images) ? (p.images as { url?: string }[]) : [])[0]?.url ?? []).slice(0, 8));
       });
     return () => {
       cancelled = true;
