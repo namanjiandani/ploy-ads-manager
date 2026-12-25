@@ -256,8 +256,8 @@ Cancel.
 - **No default button text.** Each ad has its own [R11 D5].
 - **Make a campaign** confirms the brand if it's still a draft, then opens
   Campaigns with the item in the prompt box, ready to edit. Nothing is sent.
-- **Bottom bar**, always in view: "7 of 12 ads ready" with a bar, and **Let's
-  go**. Before the first ad it says "Making your first ads".
+- **Let's go**, always in view at the bottom. No count of ads; text sits beside
+  it only when something went wrong (below).
 
 **Let's go** opens "Your brand kit is ready. What do you want to make?" at
 once, while `confirmKit` saves behind it (kit `approved`, `confirmed_at`,

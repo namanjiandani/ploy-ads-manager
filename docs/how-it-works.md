@@ -392,8 +392,8 @@ with that card's fields only (`setup/fields.tsx`).
 - There's no default button text (R11 D5): every ad has its own.
 
 **While the user reads, their ads are being made** (see "The first
-campaigns"). The bar at the bottom counts them, "7 of 12 ads ready", from the
-same live data the rest of the workspace uses.
+campaigns"). The screen doesn't count them. **Let's go** stands alone at the
+bottom, with text beside it only for an error or if the first ads failed.
 
 **Edits are held in the browser** until **Let's go** (`setup/kit-form.ts`),
 so a half-finished change never starts a rewrite. A logo upload is the

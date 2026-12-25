@@ -1976,6 +1976,11 @@ Found by reading the flow and running 13 prompts through the real brief and ad w
 - **No product is better than a wrong one.** An idea about something the store doesn't sell gets an empty product field and a note.
 - **The examples in the prompt box are the same for every store.** Alternative rejected: writing them per store, which needs another model call; the suggestions below the box already do that.
 
+## 2026-12-25: No ad count beside Let's go
+Owner's request: don't show "1 ads ready" on the brand screen.
+- **The count, its progress bar and "Making your first ads" are gone.** The line under the title already says the ads are being made, and Campaigns shows their progress.
+- **Errors and "We'll finish your ads on the next screen" stay**, since nothing else on the screen says them.
+
 ## 2026-12-25: The research page has no clock
 Owner's question: a timer, a spinner or an animation? Owner agreed the pick below ("Make the change").
 - **The running clock goes; the estimate and step bar stay.** This reverses "the one running clock stays, as a sign of life" from earlier today. The headline now changes every 2.6 s, which does that job, and "1:08 · usually about a minute" pointed out that we were late.
