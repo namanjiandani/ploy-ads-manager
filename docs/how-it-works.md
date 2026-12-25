@@ -444,7 +444,7 @@ without the catalog, and lets the user pick what to take.
   it takes one to four minutes (see "Server action, route or server render").
 
 ## The workspace shell
-`/brands/[brandId]` is one full-width panel (`workspace.tsx`). Once the kit is
+`/brands/[brandId]` is one full-width panel (`workspace.tsx`). Once the brand is
 researched, a slim rail (`rail.tsx`; along the bottom on a phone) opens **Brand
 kit**, **Campaigns** (the default) and **Ads**, with a count of ads to review.
 The last two wait until the kit is confirmed. The only chat is the one on each
