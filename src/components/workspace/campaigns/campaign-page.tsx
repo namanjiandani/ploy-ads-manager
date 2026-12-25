@@ -12,7 +12,8 @@ import { Spinner } from "@/components/ui/spinner";
 import type { BrandCampaign } from "@/lib/brand-live/types";
 import { offerLine, RETEXT_FAILED } from "@/lib/campaigns/types";
 import { LIMITS } from "@/lib/limits";
-import { AdCard, AdShimmer, isRunning } from "../ads/ad-card";
+import { AdCard, isRunning } from "../ads/ad-card";
+import { AdPlaceholder } from "../ads/ad-drift";
 import { useDecide } from "../ads/use-decide";
 import { useBrandLive } from "../use-brand-live";
 import { BrandNotes } from "./brand-notes";
@@ -34,7 +35,7 @@ export function CampaignPage({
   const live = useBrandLive();
   const decide = useDecide(live.reload);
   const [dialog, setDialog] = useState<"add" | "delete" | null>(null);
-  // How many ads there were when Add ads was pressed, for the right number of shimmers.
+  // How many ads there were when Add ads was pressed, for the right number of empty frames.
   const [base, setBase] = useState<number | null>(null);
   const [rejecting, startReject] = useTransition();
   const campaign = live.data?.campaigns.find((c) => c.id === campaignId);
@@ -130,14 +131,14 @@ export function CampaignPage({
             </div>
           )}
           <ul className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4">
-            {shown.map((ad) => (
+            {shown.map((ad, i) => (
               <li key={ad.id}>
-                <AdCard ad={ad} decide={decide} onOpen={() => onOpenAd(ad.id, list)} />
+                <AdCard ad={ad} slot={i} decide={decide} onOpen={() => onOpenAd(ad.id, list)} />
               </li>
             ))}
             {Array.from({ length: coming }, (_, i) => (
               <li key={`coming-${i}`}>
-                <AdShimmer label="Writing…" />
+                <AdPlaceholder label="Writing…" slot={shown.length + i} />
               </li>
             ))}
           </ul>

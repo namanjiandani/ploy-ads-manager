@@ -571,6 +571,14 @@ over it in HTML. Its card (`ads/ad-card.tsx`) shows the real ad, not a cover.
 Pictures go through `next/image`, so a card loads a small copy of a file that
 is several megabytes.
 
+**An ad still being drawn** (`ads/ad-drift.tsx`) shows the brand's colours
+drifting over its frame. `driftColors` (`src/lib/ads/drift-colors.ts`) takes the
+kit's first three colours, softens near-black, and gives neighbouring frames a
+different order. The movement is CSS (`drift` in `globals.css`). Every frame
+counts its motion from page load, so when "Writing…" is replaced by "Drawing…"
+the colours carry on instead of starting over. They stay until the picture has
+loaded, then fade.
+
 **The editor** (`ads/ad-editor.tsx`, `?ad=<id>`) opens over the page:
 - **Headline, button and price** change on the ad as you type. They save
   shortly after (`saveAdText` → `setAdText`, `src/lib/ads/text.ts`) with the

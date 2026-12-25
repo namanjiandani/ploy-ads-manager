@@ -10,7 +10,7 @@ import { offerLine, OfferInput, RETEXT_FAILED, type CampaignOffer } from "@/lib/
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 import { AdCanvas } from "../ads/ad-canvas";
-import { AdShimmer } from "../ads/ad-card";
+import { AdDrift, AdPlaceholder } from "../ads/ad-drift";
 import { useBrandLive } from "../use-brand-live";
 import { useNow } from "../use-now";
 import { BrandNotes } from "./brand-notes";
@@ -181,9 +181,9 @@ const FRAME = "relative mx-auto aspect-[9/16] w-44 overflow-hidden rounded-xl";
 function Cards({ campaigns, ads, onOpen }: { campaigns: BrandCampaign[]; ads: BrandAd[]; onOpen: (id: string) => void }) {
   return (
     <ul className={GRID}>
-      {campaigns.map((c) => (
+      {campaigns.map((c, i) => (
         <li key={c.id} className="flex">
-          <CampaignCard campaign={c} ads={ads.filter((a) => a.campaign_id === c.id)} onOpen={() => onOpen(c.id)} />
+          <CampaignCard campaign={c} slot={i} ads={ads.filter((a) => a.campaign_id === c.id)} onOpen={() => onOpen(c.id)} />
         </li>
       ))}
     </ul>
@@ -191,11 +191,14 @@ function Cards({ campaigns, ads, onOpen }: { campaigns: BrandCampaign[]; ads: Br
 }
 
 /** One of the campaign's own ads, its title and its whole idea (spec §1.5). */
-function CampaignCard({ campaign: c, ads, onOpen }: { campaign: BrandCampaign; ads: BrandAd[]; onOpen: () => void }) {
+function CampaignCard({ campaign: c, slot, ads, onOpen }: { campaign: BrandCampaign; slot: number; ads: BrandAd[]; onOpen: () => void }) {
   const { putCampaign } = useBrandLive();
   const [retrying, setRetrying] = useState(false);
   const top = ads.find((a) => a.image_url && !a.rejected_at) ?? ads.find((a) => a.image_url);
   const { ready, total } = progress(c, ads);
+  // The first picture stays covered until it has loaded, then the cover fades.
+  const [loaded, setLoaded] = useState(!!top);
+  const waiting = top ? !loaded : c.status === "writing" || ready < total;
   const toReview = ads.filter((a) => a.image_url && !a.approved_version_id && !a.rejected_at).length;
   const approved = ads.filter((a) => a.approved_version_id).length;
   const error = c.error && c.error !== RETEXT_FAILED ? c.error : null;
@@ -213,11 +216,9 @@ function CampaignCard({ campaign: c, ads, onOpen }: { campaign: BrandCampaign; a
   return (
     <div className="group relative flex w-full animate-in flex-col rounded-3xl bg-card p-6 shadow-card transition-shadow duration-200 fade-in-0 slide-in-from-bottom-2 hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] motion-reduce:animate-none">
       <div className={cn(FRAME, "mb-6 bg-muted transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none")}>
-        {top ? (
-          <AdCanvas ad={top} sizes="180px" eager />
-        ) : c.status === "writing" || ready < total ? (
-          <AdShimmer label={ads.length ? "Drawing…" : "Writing…"} className="rounded-none shadow-none" />
-        ) : (
+        {top && <AdCanvas ad={top} sizes="180px" eager onLoad={() => setLoaded(true)} />}
+        <AdDrift show={waiting} slot={slot} label={ads.length ? "Drawing…" : "Writing…"} />
+        {!top && !waiting && (
           <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">{error ?? "No ads yet"}</div>
         )}
       </div>
@@ -255,7 +256,7 @@ function NoIdeas({ brandId, claimedAt, askedAt, onAsked, reload }: { brandId: st
         <div className={GRID} aria-hidden>
           {Array.from({ length: LIMITS.starterCampaigns }, (_, i) => (
             <div key={i} className="rounded-3xl bg-card p-6 shadow-card">
-              <AdShimmer label="" className="mx-auto mb-6 w-44 rounded-xl shadow-none" />
+              <AdPlaceholder slot={i} className="mx-auto mb-6 w-44 rounded-xl shadow-none" />
               <div className="sweep h-5 w-2/3 rounded-full bg-muted" />
               <div className="sweep mt-3 h-12 rounded-xl bg-muted" />
             </div>

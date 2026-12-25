@@ -25,6 +25,7 @@ import { useNow } from "../use-now";
 import { AdAgent } from "./ad-agent";
 import { AdCanvas, type AdWords } from "./ad-canvas";
 import { isRunning, TAG } from "./ad-card";
+import { AdDrift } from "./ad-drift";
 import { useDecide } from "./use-decide";
 
 type Result = { ok: true; note?: string } | { ok: false; error: string };
@@ -277,15 +278,16 @@ function Editor({
               )}
               {/* Fetched ahead, so holding shows it at once. */}
               {before && !comparing && <div className="invisible absolute inset-0"><AdCanvas ad={ad} words={typed} version={before} sizes="520px" eager /></div>}
-              {running && !comparing && (
-                <div className={cn("sweep absolute inset-0 flex items-center justify-center", ad.image_url && "bg-background/40")} role="status">
-                  <div className="rounded-2xl bg-card px-4 py-2.5 text-center text-sm font-medium shadow-card">
+              {/* Out at once while comparing, so the older version isn't seen through it. */}
+              {!comparing && (
+                <AdDrift key={ad.id} show={running} veil={!!ad.image_url}>
+                  <div className="absolute top-1/2 left-1/2 -translate-1/2 rounded-2xl bg-card px-4 py-2.5 text-center text-sm font-medium shadow-card">
                     <p className="tabular-nums">
                       {ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · {clock(now - Date.parse(ad.status_changed_at))}
                     </p>
                     <p className="text-xs font-normal text-muted-foreground">Usually about 35 seconds</p>
                   </div>
-                </div>
+                </AdDrift>
               )}
               {!ad.image_url && !running && <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">{ad.error ?? "No picture yet."}</p>}
               <div className="absolute top-3 left-3 flex gap-1.5">
