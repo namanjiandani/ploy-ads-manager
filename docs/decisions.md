@@ -1918,3 +1918,8 @@ The owner found the shimmer jumpy and picked "Brand drift" from four live previe
 - **Every frame runs on one clock** (`startTime = 0`), so "Writing…" becoming "Drawing…" doesn't restart the motion.
 - **Grey placeholders keep the shimmer, fixed**: the light starts and ends outside the box.
 - **Alternatives rejected:** a fixed grey shimmer for ads too (plain); the blurred product photo (needs a photo, and wouldn't match the finished ad); a sketch of the layout (busy, and the ad may not match it).
+
+## 2026-12-25: The research headline changes with the step
+Owner's request: replace "Researching your store" with text about what is happening, looping within a step.
+- **Lines loop, but only name work the step does.** This revises the rule that the status line never loops (§1.3). The brand voice step is one model call of 25-40 s, so a single line there looks stuck. Alternative rejected: reporting real sub-steps, because one call has none to report.
+- **Done with CSS animation and one timer.** No new library.

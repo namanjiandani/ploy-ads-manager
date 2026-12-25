@@ -65,7 +65,9 @@ in the browser, then covers the page with the research
 page (`home/opening-store.tsx`) while `startBrand` checks the store. The brand page's
 loading state (`BrandLoading`) draws the same page with the same name, and so
 does the research panel (all use `research-checklist.tsx`), so the user sees one
-screen from the click to the brand screen. The name is passed along in a variable in the browser (`setOpening`);
+screen from the click to the brand screen. The
+headline (`research-headline.tsx`) loops through what the running step does; it
+is driven by the step alone, so it never claims a later step. The name is passed along in a variable in the browser (`setOpening`);
 the workspace clears it. If the store is refused, the cover lifts and the form
 shows why.
 

@@ -172,22 +172,41 @@ A second way in, for someone who wants to know what this is first.
 ### 1.3 Research [R12]
 
 A checklist of the steps really running (`brands.research_step`, through
-Realtime), with nothing around it. It has the store's address, "Researching
-your store", "You can leave this page; it keeps going.", a clock against
+Realtime), with nothing around it. It has the store's address, a changing
+headline, "You can leave this page; it keeps going.", a clock against
 "usually about 1:10", and a bar with "2 of 5 steps". Each row has its state,
 its time, and what it found:
 
 | Step | Row | Once done |
 |---|---|---|
 | `detect` | Store found | Shopify, and the number of products |
-| `catalog` | Catalog | Product photos |
+| `catalog` | Catalog | Product photos, without gift cards |
 | `branding` | Brand look | Colours and fonts |
 | `inferring` | Brand voice | The one-liner |
 | `suggesting` | Picking products | |
 
+**The headline** says what the running step is doing, one line every 2.6 s,
+looping until the step ends [2026-12-25]:
+
+| Step | Lines |
+|---|---|
+| `detect` | Opening your store |
+| `catalog` | Reading your products · Checking prices and sales |
+| `branding` | Reading your homepage · Picking out your colours · Matching your fonts · Looking for your logo |
+| `inferring` | Learning how you sound · Working out who you sell to · Finding lines worth quoting · Looking for facts your ads can use · Leaving out sales that will end |
+| `suggesting` | Choosing products for your first ads |
+| `done` | Your brand is ready |
+
+- Lines name only work the step really does. Their order within a step is for
+  show; the rows, times and bar are the real progress.
+- A new step takes over after the current line has had at least 1 s. The old
+  line slides up and out as the new one rises in; under reduced motion it only
+  fades. Screen readers hear one line per step.
+- If research stops, the headline is "Research stopped" and nothing loops.
+
 The same page shows from the click, with the first step running, while the
-server checks the store (§1.2). It never loops or invents steps. When research
-finishes it says "Research done" until the brand cards are loaded, then the
+server checks the store (§1.2). When research
+finishes it says "Your brand is ready" until the brand cards are loaded, then the
 brand screen opens by itself.
 
 | Failure | Behaviour |

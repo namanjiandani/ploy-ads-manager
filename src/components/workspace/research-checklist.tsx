@@ -4,8 +4,9 @@ import { CheckIcon, CircleDashedIcon, MinusIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
-import type { StepState } from "@/lib/research/steps";
+import type { ResearchStep, StepState } from "@/lib/research/steps";
 import { cn } from "@/lib/utils";
+import { ResearchHeadline } from "./research-headline";
 
 export type RowStatus = "pending" | "running" | "done" | "skipped" | "failed";
 export type ChecklistRow = { step: StepState["step"]; label: string; status: RowStatus; ms?: number; detail: ReactNode };
@@ -27,17 +28,18 @@ const WAITING: Record<StepState["step"], string> = {
 export const waitingDetail = (step: StepState["step"]) => <p className="text-sm text-muted-foreground">{WAITING[step]}</p>;
 
 /**
- * The research page's look (spec §1.3): a title, a clock and bar, and one row
- * per step. Drawn from the click on, before there is a brand to follow, and
- * by the research panel after that. `elapsed` null hides the clock.
+ * The research page's look (spec §1.3): a headline, a clock and bar, and one
+ * row per step. Drawn from the click on, before there is a brand to follow, and
+ * by the research panel after that. `running` null means research stopped.
+ * `elapsed` null hides the clock.
  */
-export function ResearchChecklist({ domain, title, hint, elapsed, rows, notice, children }: { domain: string; title: string; hint: string; elapsed: number | null; rows: ChecklistRow[]; notice?: ReactNode; children?: ReactNode }) {
+export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice, children }: { domain: string; running: ResearchStep | null; hint: string; elapsed: number | null; rows: ChecklistRow[]; notice?: ReactNode; children?: ReactNode }) {
   const done = rows.filter((r) => r.status === "done" || r.status === "skipped").length;
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4 pt-10 sm:p-8 sm:pt-16">
       <div className="space-y-1">
         <p className="text-sm font-medium text-muted-foreground">{domain}</p>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        {running ? <ResearchHeadline step={running} /> : <h1 className="text-xl font-semibold tracking-tight">Research stopped</h1>}
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
       {notice}

@@ -24,7 +24,7 @@ export function OpeningStore({ domain }: { domain: string }) {
   return (
     <ResearchChecklist
       domain={domain}
-      title="Researching your store"
+      running="detect"
       hint={RESEARCH_HINT}
       elapsed={0}
       rows={RESEARCH_STEPS.map(({ step, label }, i) => ({ step, label, status: i ? "pending" : "running", detail: waitingDetail(step) }))}
