@@ -52,7 +52,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
   const approved = kit.status === "approved";
   const researched = brand.research_status === "needs_confirmation" || brand.research_status === "ready";
   const state = useBrandLiveState(brand.id, approved || researched, initialLive);
-  const live = useMemo(() => ({ ...state, primary: kit.primary }), [state, kit.primary]);
+  const live = useMemo(() => ({ ...state, primary: kit.primary, colors: kit.colors }), [state, kit.primary, kit.colors]);
   const url = useWorkspaceUrl();
   const { go } = url;
   const router = useRouter();

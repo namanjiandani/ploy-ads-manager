@@ -1909,3 +1909,12 @@ The owner tried R12 and preferred our original research page to the Pomelli-styl
 - **Restored**: the step checklist with its clock, bar, step times and results. Replaces R11 D6's single card.
 - **It also shows from the click**, while the server checks the store, so one page doesn't swap for another.
 - **The homepage screenshot is gone from research.** Only the card used it, and it cost a second Firecrawl call per brand. `brands.screenshot_url` stays until the contract migration (#298).
+
+## 2026-12-25: Ads being drawn show the brand's colours drifting (#304)
+The owner found the shimmer jumpy and picked "Brand drift" from four live previews.
+- **The cause**: the shimmer moved 3 card widths a loop but its pattern repeated every 2.5, so each restart jumped half a card.
+- **Brand drift for ads**: soft blobs of the kit's colours, moving there and back. The kit exists before the first ad, so it works for new ads and redraws. It is plain CSS that moves only `transform`: no new library.
+- **The colours stay until the picture has loaded**, then fade. Before, a finished ad could flash an empty grey frame.
+- **Every frame runs on one clock** (`startTime = 0`), so "Writing…" becoming "Drawing…" doesn't restart the motion.
+- **Grey placeholders keep the shimmer, fixed**: the light starts and ends outside the box.
+- **Alternatives rejected:** a fixed grey shimmer for ads too (plain); the blurred product photo (needs a photo, and wouldn't match the finished ad); a sketch of the layout (busy, and the ad may not match it).

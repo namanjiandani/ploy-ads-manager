@@ -10,6 +10,8 @@ export type BrandLive = {
   data: BrandLiveData | undefined;
   /** The brand's button colour, for the ads' text layer (spec §4.4). */
   primary: string | null;
+  /** The kit's colours, primary first, for frames still being drawn (`AdDrift`). */
+  colors: string[];
   reload: () => Promise<void>;
   /** Show a change to an ad at once, before the server and Realtime confirm it. */
   patchAd: (id: string, patch: Partial<BrandAd>) => void;
@@ -42,7 +44,7 @@ function put<T extends { id: string }>(list: T[], item: T): T[] {
  * One copy per workspace (`BrandLiveProvider`), so switching tabs or opening
  * a campaign or an ad reads the same data without fetching again.
  */
-export function useBrandLiveState(brandId: string, enabled: boolean, initial: BrandLiveData | null): Omit<BrandLive, "primary"> {
+export function useBrandLiveState(brandId: string, enabled: boolean, initial: BrandLiveData | null): Omit<BrandLive, "primary" | "colors"> {
   const [data, setData] = useState<BrandLiveData | undefined>(initial ?? undefined);
   const seq = useRef(0);
   const latest = useRef(data);
@@ -105,7 +107,7 @@ export function useBrandLiveState(brandId: string, enabled: boolean, initial: Br
   }, [brandId, enabled, reload, patchAd, putCampaign]);
 
   // While something is being written or drawn, look again now and then. A reload also sweeps
-  // work whose server died, so a card can't shimmer forever in an open tab.
+  // work whose server died, so a card can't look busy forever in an open tab.
   const waiting =
     enabled &&
     !!data &&
