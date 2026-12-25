@@ -1940,3 +1940,10 @@ Owner's request: loading felt static and the spinner plain.
 - **One new spinner everywhere**, four dots that gather and spread, instead of the icon set's ring. No library.
 - **Shorter transitions with one easing** (`ease-snap`): screens 250 to 200 ms, brand cards 300 to 200, the editor 200 to 150, the welcome step 500 to 250, a finished ad's reveal 700 to 400.
 - **Alternative rejected:** a fake percentage on each ad. The model doesn't report progress, so it would be made up.
+
+## 2026-12-25: Time estimates are round, in words, and rounded up
+Owner's request: "usually about 1:10" reads as too exact.
+- **From the logs since 2026-12-24:** a picture takes 34 s (one in ten over 39 s, 93 ads), a brief 3 s (over 6 s), research about 55 s. So: drawing "less than a minute", a brief "just a few seconds", research and a set's first ads "about a minute".
+- **"30 seconds" for drawing rejected**: more than half of ads take longer.
+- **Running over is said out loud** ("taking a little longer than usual"), after 75 s for research and 60 s for a picture.
+- **Research steps lose their own times**; the one running clock stays, as a sign of life.

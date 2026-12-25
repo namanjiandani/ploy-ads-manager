@@ -66,7 +66,7 @@ export function BriefDialog({
           <>
             <DialogHeader>
               <DialogTitle className="text-2xl">Writing your brief</DialogTitle>
-              <DialogDescription>Usually about 5 seconds. You can change anything next.</DialogDescription>
+              <DialogDescription>Just a few seconds. You can change anything next.</DialogDescription>
             </DialogHeader>
             <div className="space-y-3" aria-busy>
               {["h-10", "h-24", "h-10"].map((h, i) => (

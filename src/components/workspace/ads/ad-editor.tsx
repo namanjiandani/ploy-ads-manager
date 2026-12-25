@@ -287,7 +287,7 @@ function Editor({
                       <Spinner aria-hidden role="presentation" />
                       {ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · {clock(now - Date.parse(ad.status_changed_at))}
                     </p>
-                    <p className="text-xs font-normal text-muted-foreground">Usually about 35 seconds</p>
+                    <p className="text-xs font-normal text-muted-foreground">{now - Date.parse(ad.status_changed_at) > 60_000 ? "Taking a little longer than usual" : "Usually less than a minute"}</p>
                   </div>
                 </AdDrift>
               )}
