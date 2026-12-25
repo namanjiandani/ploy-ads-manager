@@ -1980,3 +1980,12 @@ Found by reading the flow and running 13 prompts through the real brief and ad w
 Owner's request: don't show "1 ads ready" on the brand screen.
 - **The count, its progress bar and "Making your first ads" are gone.** The line under the title already says the ads are being made, and Campaigns shows their progress.
 - **Errors and "We'll finish your ads on the next screen" stay**, since nothing else on the screen says them.
+
+## 2026-12-25: The brand cards read in order
+Owner's request: logo and name top left, what you do to its right, and a page that parses in a meaningful order.
+- **Who you are, how you look, who you talk to and how, then the rules.** Before, the page opened with a sentence about the brand ahead of its name, and the logo was two rows away from the colours and fonts.
+- **The look comes before the words.** Colours, fonts and pictures can be checked at a glance, and Pomelli does the same: name, logo beside fonts, colours, with images in a tall column ([Google's screenshot](https://blog.google/innovation-and-ai/models-and-research/google-labs/pomelli/), [research/pomelli-teardown.md](research/pomelli-teardown.md)).
+- **Audience before voice**: who you talk to, then how.
+- **Picture style is wide, with large photos**, beside colours stacked over fonts. In three equal columns its long text left the other two mostly empty.
+- **Alternative rejected:** audience and voice straight after what you do. It keeps the words together, but puts the slowest cards to check first and splits the logo from the rest of the look.
+- **The main colour is labelled "Ad buttons"** (owner agreed). It says what the colour does; "Main" would not. The other colours stay unlabelled, because no other one is drawn on the ad by code.
