@@ -1989,3 +1989,10 @@ Owner's request: logo and name top left, what you do to its right, and a page th
 - **Picture style is wide, with large photos**, beside colours stacked over fonts. In three equal columns its long text left the other two mostly empty.
 - **Alternative rejected:** audience and voice straight after what you do. It keeps the words together, but puts the slowest cards to check first and splits the logo from the rest of the look.
 - **The main colour is labelled "Ad buttons"** (owner agreed). It says what the colour does; "Main" would not. The other colours stay unlabelled, because no other one is drawn on the ad by code.
+
+## 2026-12-25: The research page has no clock
+Owner's question: a timer, a spinner or an animation? Owner agreed the pick below ("Make the change").
+- **The running clock goes; the estimate and step bar stay.** This reverses "the one running clock stays, as a sign of life" from earlier today. The headline now changes every 2.6 s, which does that job, and "1:08 · usually about a minute" pointed out that we were late.
+- **A soft light passes over the filled part of the bar.** The brand voice step takes 25-40 s and the bar stood still for all of it. The light reuses the `sweep` style, claims no progress, and is off under reduced motion.
+- **The time is still measured**, to say "Taking a little longer than usual" after 75 s.
+- **Alternative rejected:** a spinner beside the estimate. The running row already has one.
