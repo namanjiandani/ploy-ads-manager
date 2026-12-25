@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertTriangle, Check, RotateCcw, X } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, Check, PencilIcon, RotateCcw, X } from "lucide-react";
+import { useRef, useState, type PointerEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { BrandAd } from "@/lib/brand-live/types";
@@ -20,6 +20,9 @@ export function isRunning(ad: Pick<LibraryAd, "status">): boolean {
 
 export const TAG = "rounded-full px-2.5 py-0.5 text-xs font-medium shadow-card";
 
+/** How far a card leans toward the pointer, at its edges. */
+const TILT_DEG = 5;
+
 /** One ad in a grid (spec §1.6 table). A click opens the editor; ✓ and ✕ decide in place. */
 export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in the grid. */ slot: number; decide: Decide; onOpen: () => void }) {
   const running = isRunning(ad);
@@ -31,9 +34,24 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
   const angle = templateById(ad.template)?.name ?? (ad.angle ? ANGLE_PLAIN[ad.angle] : null);
   const label = [angle, ad.headline].filter(Boolean).join(": ") || "ad";
 
+  // Where the pointer is goes straight to CSS (`tilt` in globals.css), so moving it never re-renders.
+  const frame = useRef<HTMLDivElement>(null);
+  const lean = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse" || !frame.current) return;
+    // Measured on the article, which stays put while the frame leans.
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = Math.min(1, (e.clientX - box.left) / box.width);
+    const y = Math.min(1, (e.clientY - box.top) / frame.current.offsetHeight);
+    const set = (name: string, value: string) => frame.current?.style.setProperty(name, value);
+    set("--tilt-x", `${((0.5 - y) * 2 * TILT_DEG).toFixed(2)}deg`);
+    set("--tilt-y", `${((x - 0.5) * 2 * TILT_DEG).toFixed(2)}deg`);
+    set("--light-x", `${(x * 100).toFixed(1)}%`);
+    set("--light-y", `${(y * 100).toFixed(1)}%`);
+  };
+
   return (
-    <article className="group relative" aria-label={label} aria-busy={running}>
-      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-muted shadow-card">
+    <article className="group relative" aria-label={label} aria-busy={running} onPointerMove={ad.image_url ? lean : undefined}>
+      <div ref={frame} className={cn("relative aspect-[9/16] overflow-hidden rounded-2xl bg-muted shadow-card", ad.image_url && "tilt")}>
         {ad.image_url && (
           <>
             <div className={cn("absolute inset-0 transition-[opacity,scale] duration-500 ease-snap motion-reduce:transition-none", !loaded && "scale-104", ad.rejected_at && "opacity-50")}>
@@ -86,7 +104,7 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
           </div>
         )}
 
-        <div className="absolute top-2.5 left-2.5 z-[2] flex items-center gap-1.5">
+        <div className="pointer-events-none absolute top-2.5 left-2.5 z-[2] flex items-center gap-1.5">
           {ad.approved_version_id ? (
             <span className={cn(TAG, "bg-status-ok text-status-ok-foreground")}>Approved</span>
           ) : ad.text_updating_at ? (
@@ -95,12 +113,21 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
           {ad.warning && ad.status === "ready" && !ad.rejected_at && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <button type="button" aria-label={`Check this: ${ad.warning}`} className="rounded-full bg-status-check p-1.5 text-status-check-foreground shadow-card">
+                <button type="button" aria-label={`Check this: ${ad.warning}`} className="pointer-events-auto rounded-full bg-status-check p-1.5 text-status-check-foreground shadow-card">
                   <AlertTriangle className="size-3.5" aria-hidden />
                 </button>
               </TooltipTrigger>
               <TooltipContent className="max-w-60">{ad.warning}</TooltipContent>
             </Tooltip>
+          )}
+          {/* What a click does. The button under it already says so to screen readers. */}
+          {ad.image_url && !failed && !ad.rejected_at && (
+            <span
+              aria-hidden
+              className="hidden h-10 -translate-x-2 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-foreground opacity-0 shadow-card transition-[opacity,translate] duration-200 ease-snap group-hover:translate-x-0 group-hover:opacity-100 group-has-focus-visible:translate-x-0 group-has-focus-visible:opacity-100 motion-reduce:translate-x-0 pointer-fine:flex"
+            >
+              <PencilIcon className="size-3.5" /> {ad.approved_version_id || running ? "Open" : "Edit"}
+            </span>
           )}
         </div>
       </div>
