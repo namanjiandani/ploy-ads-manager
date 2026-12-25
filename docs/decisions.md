@@ -1933,3 +1933,10 @@ Owner's request: "we suggest templates and the user can select up to 6. each tem
 - **Angles may repeat within a set**; headlines and numbers may not.
 - **All 12 templates kept** after 23 test pictures on four real stores (docs/research/product-templates.md).
 - **Left out for now:** custom styles, model preferences, uploading a photo.
+
+## 2026-12-25: Motion pass: loading that moves, transitions that answer faster
+Owner's request: loading felt static and the spinner plain.
+- **Ad frames: circling colours, a passing light and a changing line.** The first "Brand drift" had blobs larger than the card, moving about 8% of its width a second and stopping at each end. Now they move 41-71% a second at an even speed. Still CSS, still only `transform`.
+- **One new spinner everywhere**, four dots that gather and spread, instead of the icon set's ring. No library.
+- **Shorter transitions with one easing** (`ease-snap`): screens 250 to 200 ms, brand cards 300 to 200, the editor 200 to 150, the welcome step 500 to 250, a finished ad's reveal 700 to 400.
+- **Alternative rejected:** a fake percentage on each ad. The model doesn't report progress, so it would be made up.

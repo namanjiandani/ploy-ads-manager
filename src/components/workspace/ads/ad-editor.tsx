@@ -227,7 +227,7 @@ function Editor({
       role="region"
       aria-label={`Edit ad: ${ad.headline ?? ""}`}
       tabIndex={-1}
-      className="fixed inset-0 z-40 flex animate-in flex-col sm:left-20 overflow-y-auto bg-background outline-none duration-200 fade-in-0 lg:overflow-hidden"
+      className="fixed inset-0 z-40 flex animate-in flex-col sm:left-20 overflow-y-auto bg-background outline-none duration-150 ease-snap fade-in-0 lg:overflow-hidden"
     >
       <header className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
         <Button variant="outline" size="pill" className="bg-card" onClick={onClose}>
@@ -283,7 +283,8 @@ function Editor({
               {!comparing && (
                 <AdDrift key={ad.id} show={running} veil={!!ad.image_url}>
                   <div className="absolute top-1/2 left-1/2 -translate-1/2 rounded-2xl bg-card px-4 py-2.5 text-center text-sm font-medium shadow-card">
-                    <p className="tabular-nums">
+                    <p className="flex items-center justify-center gap-2 tabular-nums">
+                      <Spinner aria-hidden role="presentation" />
                       {ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · {clock(now - Date.parse(ad.status_changed_at))}
                     </p>
                     <p className="text-xs font-normal text-muted-foreground">Usually about 35 seconds</p>

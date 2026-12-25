@@ -214,10 +214,10 @@ function CampaignCard({ campaign: c, slot, ads, onOpen }: { campaign: BrandCampa
     setRetrying(false);
   };
   return (
-    <div className="group relative flex w-full animate-in flex-col rounded-3xl bg-card p-6 shadow-card transition-shadow duration-200 fade-in-0 slide-in-from-bottom-2 hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] motion-reduce:animate-none">
+    <div className="group relative flex w-full animate-in flex-col rounded-3xl bg-card p-6 shadow-card transition-shadow duration-200 ease-snap fade-in-0 slide-in-from-bottom-2 hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] motion-reduce:animate-none">
       <div className={cn(FRAME, "mb-6 bg-muted transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none")}>
         {top && <AdCanvas ad={top} sizes="180px" eager onLoad={() => setLoaded(true)} />}
-        <AdDrift show={waiting} slot={slot} label={ads.length ? "Drawing…" : "Writing…"} />
+        <AdDrift show={waiting} slot={slot} phase={ads.length ? "drawing" : "writing"} />
         {!top && !waiting && (
           <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">{error ?? "No ads yet"}</div>
         )}

@@ -175,7 +175,7 @@ function Bar({ error, saving, disabled, onConfirm }: { error: string | null; sav
         </span>
         {!error && !gaveUp && (
           <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-muted sm:block" aria-hidden>
-            <span className="block h-full rounded-full bg-foreground transition-[width] duration-500" style={{ width: `${Math.max(4, (ready / Math.max(1, total)) * 100)}%` }} />
+            <span className="block h-full rounded-full bg-foreground transition-[width] duration-500 ease-snap" style={{ width: `${Math.max(4, (ready / Math.max(1, total)) * 100)}%` }} />
           </span>
         )}
         <Button size="pill" className="h-10 px-5" onClick={onConfirm} disabled={saving || disabled}>

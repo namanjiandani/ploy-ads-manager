@@ -10,6 +10,8 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+  /* Quick to start, soft to land: for things that answer a click. */
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
   --shadow-card: 0 2px 8px 0 rgb(33 33 33 / 0.08);
   --color-status-check: var(--status-check);
   --color-status-check-foreground: var(--status-check-foreground);
@@ -207,64 +209,121 @@
   }
 }
 
-/* The brand's colours drifting over an ad being drawn (ads/ad-drift.tsx sets
-   --drift-1 to 3). Only `transform` moves, so the browser needn't repaint, and
-   each blob goes there and back, so it never jumps. */
+/* The brand's colours circling over an ad being drawn, with a band of light
+   passing (ads/ad-drift.tsx sets --drift-1 to 3). Only `transform` moves, so
+   the browser needn't repaint. Each blob goes round at an even speed: it never
+   stops or jumps. A blob is round, so turning it doesn't show, only its path. */
 @utility drift {
   --drift-1: oklch(0.82 0 0);
-  --drift-2: oklch(0.74 0 0);
-  --drift-3: oklch(0.88 0 0);
+  --drift-2: oklch(0.7 0 0);
+  --drift-3: oklch(0.92 0 0);
   overflow: hidden;
   background-color: var(--muted);
   background-image: linear-gradient(color-mix(in oklab, var(--drift-1) 38%, transparent), color-mix(in oklab, var(--drift-1) 38%, transparent));
   & > i {
     position: absolute;
-    width: 170%;
+    left: -10%;
+    width: 120%;
     aspect-ratio: 1;
     border-radius: 50%;
-    animation: drift-1 9s ease-in-out var(--drift-delay, 0s) infinite alternate;
+    animation: drift-orbit 6s linear var(--drift-delay, 0s) infinite;
   }
   & > i:nth-child(1) {
-    top: -18%;
-    left: -70%;
+    --drift-reach: 46%;
+    top: -14%;
     background: radial-gradient(closest-side, var(--drift-1), transparent);
   }
   & > i:nth-child(2) {
-    top: 22%;
-    left: 10%;
+    --drift-reach: 42%;
+    top: 20%;
     background: radial-gradient(closest-side, var(--drift-2), transparent);
-    animation-name: drift-2;
-    animation-duration: 11s;
+    animation-duration: 7.5s;
+    animation-direction: reverse;
   }
   & > i:nth-child(3) {
-    top: 52%;
-    left: -50%;
+    --drift-reach: 50%;
+    top: 50%;
     background: radial-gradient(closest-side, var(--drift-3), transparent);
-    animation-name: drift-3;
-    animation-duration: 13s;
+    animation-duration: 5s;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 200%;
+    background-image: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.5) 50%, transparent 60%);
+    transform: translateX(-100%);
+    animation: sweep 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--drift-delay, 0s) infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    & > i {
+    & > i,
+    &::after {
       animation: none;
     }
   }
 }
 
-@keyframes drift-1 {
+@keyframes drift-orbit {
+  from {
+    transform: rotate(0deg) translateX(var(--drift-reach));
+  }
   to {
-    transform: translate(42%, 22%) scale(1.15);
+    transform: rotate(360deg) translateX(var(--drift-reach));
   }
 }
 
-@keyframes drift-2 {
-  to {
-    transform: translate(-46%, -20%) scale(0.9);
+/* The spinner (ui/spinner.tsx): four dots gather and spread while they turn a
+   quarter. They look the same after a quarter turn, so the loop has no seam.
+   Under reduced motion they only fade. */
+@utility petals {
+  & > g {
+    transform-origin: 12px 12px;
+    animation: petals-turn 0.9s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+  & circle {
+    transform: translate(var(--px), var(--py));
+    animation: petals-gather 0.9s ease-in-out infinite;
+  }
+  & circle:nth-child(1) {
+    --px: 0px;
+    --py: -7.4px;
+  }
+  & circle:nth-child(2) {
+    --px: 7.4px;
+    --py: 0px;
+  }
+  & circle:nth-child(3) {
+    --px: 0px;
+    --py: 7.4px;
+  }
+  & circle:nth-child(4) {
+    --px: -7.4px;
+    --py: 0px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: petals-fade 1.6s ease-in-out infinite;
+    & > g,
+    & circle {
+      animation: none;
+    }
   }
 }
 
-@keyframes drift-3 {
+@keyframes petals-turn {
   to {
-    transform: translate(40%, -26%) scale(1.2);
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes petals-gather {
+  50% {
+    transform: translate(calc(var(--px) * 0.5), calc(var(--py) * 0.5));
+  }
+}
+
+@keyframes petals-fade {
+  50% {
+    opacity: 0.4;
   }
 }
 
