@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import type { Angle } from "@/lib/briefs/rules";
 import type { AdVersionItem } from "@/lib/jobs/detail-types";
 import type { LibraryAd } from "@/lib/jobs/library-types";
+import { cn } from "@/lib/utils";
 import { SessionPanel, useSession } from "../session/session-panel";
 import { isRunning } from "./ad-card";
 
@@ -21,6 +22,7 @@ type Props = {
   focusKey: number;
 };
 
+const SIZE = "h-[420px] shrink-0 lg:h-auto lg:min-h-[320px] lg:flex-1";
 const PROMPTS = ["Warmer light", "Cooler light", "Softer background"];
 const ANGLE_PROMPTS: Partial<Record<Angle, string>> = {
   lifestyle: "Show it in use",
@@ -42,7 +44,8 @@ export function AdAgent(props: Props) {
       cancelled = true;
     };
   }, [adId]);
-  if (!initial) return <Skeleton className="h-64 shrink-0 rounded-2xl" />;
+  // As big as the panel it becomes. A closed ad's is one line, last on the page: nothing to hold.
+  if (!initial) return props.ad.rejected_at || props.ad.approved_version_id ? null : <Skeleton className={cn(SIZE, "rounded-xl border bg-card")} />;
   return <Panel {...props} initial={initial} />;
 }
 
@@ -75,7 +78,7 @@ function Panel({ ad, versions = [], onViewVersion, focusKey, initial }: Props & 
         )
       }
       focusKey={focusKey}
-      className="h-[420px] shrink-0 lg:h-auto lg:min-h-[320px] lg:flex-1"
+      className={SIZE}
     />
   );
 }

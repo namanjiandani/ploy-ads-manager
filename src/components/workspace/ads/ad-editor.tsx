@@ -32,6 +32,12 @@ import { useDecide } from "./use-decide";
 type Result = { ok: true; note?: string } | { ok: false; error: string };
 const UNREACHABLE = { ok: false as const, error: "We couldn't reach the server. Try again." };
 
+/** What each ad's editor last loaded, so moving to it shows its versions and photos at once. Always loaded again on opening. */
+const details = new Map<string, AdDetail>();
+const PREFETCH_AFTER_MS = 400;
+/** An ad that is slow to load stops waiting behind the one before it. */
+const HOLD_MAX_MS = 1200;
+
 export function AdEditor({
   adId,
   list,
@@ -52,17 +58,45 @@ export function AdEditor({
   const known = new Set(ads.map((a) => a.id));
   const order = list?.filter((id) => known.has(id)) ?? ads.filter((a) => a.campaign_id === ad?.campaign_id).map((a) => a.id);
   const i = order.indexOf(adId);
+  const beside = i < 0 ? [] : [order[i + 1], order[i - 1]].filter(Boolean);
+
+  // The ad this one was reached from: its picture stays up until the new one is ready.
+  const [trail, setTrail] = useState<{ id: string; from: string | null }>({ id: adId, from: null });
+  if (trail.id !== adId) setTrail({ id: adId, from: trail.id });
+
+  // Once the user has settled on an ad, get the ones beside it ready.
+  const besideKey = beside.join();
+  useEffect(() => {
+    const t = setTimeout(() => {
+      for (const id of besideKey.split(",")) {
+        if (id && !details.has(id)) void loadAdDetail(id).then((d) => d && details.set(id, d)).catch(() => {});
+      }
+    }, PREFETCH_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [besideKey]);
+
   if (!ad) return null;
   return (
-    <Editor
-      key={ad.id}
-      ad={ad}
-      backLabel={backLabel}
-      position={i >= 0 && order.length > 1 ? `${i + 1} of ${order.length}` : null}
-      prev={i > 0 ? () => onMove(order[i - 1]) : null}
-      next={i >= 0 && i < order.length - 1 ? () => onMove(order[i + 1]) : null}
-      onClose={onClose}
-    />
+    // Outside the key, so moving between ads never fades the page itself.
+    <div className="fixed inset-0 z-40 animate-in bg-background duration-150 ease-snap fade-in-0 sm:left-20">
+      <Editor
+        key={ad.id}
+        ad={ad}
+        from={ads.find((a) => a.id === trail.from) ?? null}
+        backLabel={backLabel}
+        position={i >= 0 && order.length > 1 ? `${i + 1} of ${order.length}` : null}
+        prev={i > 0 ? () => onMove(order[i - 1]) : null}
+        next={i >= 0 && i < order.length - 1 ? () => onMove(order[i + 1]) : null}
+        onClose={onClose}
+      />
+      {/* The same `sizes` as the editor's, so the browser already has the file. */}
+      <div aria-hidden className="pointer-events-none invisible absolute top-0 left-0 size-px overflow-hidden">
+        {beside.map((id) => {
+          const near = ads.find((a) => a.id === id);
+          return near && <AdCanvas key={id} ad={near} sizes="520px" eager />;
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -123,8 +157,29 @@ function useWords(ad: BrandAd, avoid: string[]) {
   return { headline, cta, problems, error, saving, type, settle, flush };
 }
 
+/** The ad just left, over the new one until that has loaded, then fading off it. */
+function Leaving({ ad, ready }: { ad: BrandAd; ready: boolean }) {
+  const [waited, setWaited] = useState(false);
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setWaited(true), HOLD_MAX_MS);
+    return () => clearTimeout(t);
+  }, []);
+  if (gone) return null;
+  return (
+    <div
+      aria-hidden
+      onAnimationEnd={() => setGone(true)}
+      className={cn("pointer-events-none absolute inset-0", (ready || waited) && "animate-out duration-200 ease-snap fill-mode-forwards fade-out-0 motion-reduce:hidden")}
+    >
+      <AdCanvas ad={ad} sizes="520px" eager />
+    </div>
+  );
+}
+
 function Editor({
   ad,
+  from,
   backLabel,
   position,
   prev,
@@ -132,6 +187,8 @@ function Editor({
   onClose,
 }: {
   ad: BrandAd;
+  /** The ad the user moved here from, if any. */
+  from: BrandAd | null;
   backLabel: string;
   position: string | null;
   prev: (() => void) | null;
@@ -141,7 +198,8 @@ function Editor({
   const ref = useRef<HTMLDivElement>(null);
   const live = useBrandLive();
   const decide = useDecide(live.reload);
-  const [detail, setDetail] = useState<AdDetail | null | undefined>(undefined);
+  const [detail, setDetail] = useState<AdDetail | null | undefined>(() => details.get(ad.id));
+  const [loaded, setLoaded] = useState(false);
   const [acting, setActing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -156,7 +214,11 @@ function Editor({
   useEffect(() => {
     const n = ++seq.current;
     void loadAdDetail(ad.id)
-      .then((d) => n === seq.current && setDetail(d))
+      .then((d) => {
+        if (n !== seq.current) return;
+        if (d) details.set(ad.id, d);
+        setDetail(d);
+      })
       .catch(() => n === seq.current && setDetail((d) => d ?? null));
   }, [ad.id, ad.current_version_id, ad.status, ad.approved_version_id]);
 
@@ -227,7 +289,7 @@ function Editor({
       role="region"
       aria-label={`Edit ad: ${ad.headline ?? ""}`}
       tabIndex={-1}
-      className="fixed inset-0 z-40 flex animate-in flex-col sm:left-20 overflow-y-auto bg-background outline-none duration-150 ease-snap fade-in-0 lg:overflow-hidden"
+      className="flex h-full flex-col overflow-y-auto outline-none lg:overflow-hidden"
     >
       <header className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
         <Button variant="outline" size="pill" className="bg-card" onClick={onClose}>
@@ -275,7 +337,7 @@ function Editor({
               {comparing && before ? (
                 <AdCanvas ad={ad} words={typed} version={before} sizes="520px" eager />
               ) : (
-                <AdCanvas ad={ad} words={typed} version={preview} sizes="520px" eager />
+                <AdCanvas ad={ad} words={typed} version={preview} sizes="520px" eager onLoad={() => setLoaded(true)} />
               )}
               {/* Fetched ahead, so holding shows it at once. */}
               {before && !comparing && <div className="invisible absolute inset-0"><AdCanvas ad={ad} words={typed} version={before} sizes="520px" eager /></div>}
@@ -292,6 +354,7 @@ function Editor({
                 </AdDrift>
               )}
               {!ad.image_url && !running && <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">{ad.error ?? "No picture yet."}</p>}
+              {from?.image_url && <Leaving ad={from} ready={loaded || !ad.image_url} />}
               <div className="absolute top-3 left-3 flex gap-1.5">
                 {comparing && before && <span className={cn(TAG, "bg-card")}>v{before.version_no}, before</span>}
                 {approved && !comparing && <span className={cn(TAG, "bg-status-ok text-status-ok-foreground")}>Approved</span>}
@@ -300,13 +363,16 @@ function Editor({
               </div>
             </div>
           </div>
-          <Versions
-            versions={versions}
-            current={ad.current_version_id}
-            shown={shown?.id ?? null}
-            onView={(v) => setPreviewId(v === ad.current_version_id ? null : v)}
-            compare={before ? { no: before.version_no, on: comparing, set: setComparing } : null}
-          />
+          {/* Keeps its height with nothing in it, so the ad is one size for every ad. */}
+          <div className="min-h-8 shrink-0">
+            <Versions
+              versions={versions}
+              current={ad.current_version_id}
+              shown={shown?.id ?? null}
+              onView={(v) => setPreviewId(v === ad.current_version_id ? null : v)}
+              compare={before ? { no: before.version_no, on: comparing, set: setComparing } : null}
+            />
+          </div>
           {preview && (
             <div className="flex items-center gap-2 text-sm">
               <span>Looking at v{preview.version_no}</span>
