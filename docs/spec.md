@@ -182,10 +182,11 @@ A second way in, for someone who wants to know what this is first.
 
 A checklist of the steps really running (`brands.research_step`, through
 Realtime), with nothing around it. It has the store's address, a changing
-headline, "You can leave this page; it keeps going.", a clock against
-"usually about a minute", and a bar with "2 of 5 steps". After 75 s the clock
-says "taking a little longer than usual". Each row has its state and what it
-found, without its own time:
+headline, "You can leave this page; it keeps going.", "Usually about a minute",
+and a bar with "2 of 5 steps". There is no clock [2026-12-25]. After 75 s the
+estimate becomes "Taking a little longer than usual". A soft light passes over
+the filled part of the bar while a step runs, and is off under reduced motion.
+Each row has its state and what it found, without its own time:
 
 | Step | Row | Once done |
 |---|---|---|
@@ -208,7 +209,7 @@ looping until the step ends [2026-12-25]:
 | `done` | Your brand is ready |
 
 - Lines name only work the step really does. Their order within a step is for
-  show; the rows, clock and bar are the real progress.
+  show; the rows and bar are the real progress.
 - A new step takes over after the current line has had at least 1 s. The old
   line slides up and out as the new one rises in; under reduced motion it only
   fades. Screen readers hear one line per step.

@@ -1975,3 +1975,10 @@ Found by reading the flow and running 13 prompts through the real brief and ad w
 - **The brief writer sees up to 150 products, not 30 with a `packshot`.** That label only means the photo has variant ids: it left 1 of 317 available Allbirds products. Research still uses it (#312). Alternatives rejected: sending the whole catalog (some stores have thousands); embeddings (a new service for something word matching does).
 - **No product is better than a wrong one.** An idea about something the store doesn't sell gets an empty product field and a note.
 - **The examples in the prompt box are the same for every store.** Alternative rejected: writing them per store, which needs another model call; the suggestions below the box already do that.
+
+## 2026-12-25: The research page has no clock
+Owner's question: a timer, a spinner or an animation? Owner agreed the pick below ("Make the change").
+- **The running clock goes; the estimate and step bar stay.** This reverses "the one running clock stays, as a sign of life" from earlier today. The headline now changes every 2.6 s, which does that job, and "1:08 · usually about a minute" pointed out that we were late.
+- **A soft light passes over the filled part of the bar.** The brand voice step takes 25-40 s and the bar stood still for all of it. The light reuses the `sweep` style, claims no progress, and is off under reduced motion.
+- **The time is still measured**, to say "Taking a little longer than usual" after 75 s.
+- **Alternative rejected:** a spinner beside the estimate. The running row already has one.

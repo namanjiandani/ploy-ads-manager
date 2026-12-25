@@ -28,13 +28,15 @@ const WAITING: Record<StepState["step"], string> = {
 export const waitingDetail = (step: StepState["step"]) => <p className="text-sm text-muted-foreground">{WAITING[step]}</p>;
 
 /**
- * The research page's look (spec §1.3): a headline, a clock and bar, and one
+ * The research page's look (spec §1.3): a headline, an estimate and bar, and one
  * row per step. Drawn from the click on, before there is a brand to follow, and
  * by the research panel after that. `running` null means research stopped.
- * `elapsed` null hides the clock.
+ * `elapsed` (ms) only decides when to say it is running late; null hides the
+ * estimate and bar.
  */
 export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice, children }: { domain: string; running: ResearchStep | null; hint: string; elapsed: number | null; rows: ChecklistRow[]; notice?: ReactNode; children?: ReactNode }) {
   const done = rows.filter((r) => r.status === "done" || r.status === "skipped").length;
+  const percent = (done / rows.length) * 100;
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4 pt-10 sm:p-8 sm:pt-16">
       <div className="space-y-1">
@@ -46,15 +48,22 @@ export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice
       {elapsed !== null && (
         <div className="space-y-2">
           <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="font-medium tabular-nums" suppressHydrationWarning>
-              {clock(elapsed)}
-              <span className="font-normal text-muted-foreground"> · {elapsed > SLOW_RESEARCH_MS ? "taking a little longer than usual" : "usually about a minute"}</span>
+            <span className="text-muted-foreground" suppressHydrationWarning>
+              {elapsed > SLOW_RESEARCH_MS ? "Taking a little longer than usual" : "Usually about a minute"}
             </span>
             <span className="text-xs text-muted-foreground tabular-nums">
               {done} of {rows.length} steps
             </span>
           </div>
-          <Progress value={(done / rows.length) * 100} aria-label="Research progress" />
+          <div className="relative">
+            <Progress value={percent} aria-label="Research progress" />
+            {/* A light over the filled part only: a long step still looks alive, and the bar claims no progress it hasn't made. */}
+            {running && running !== "done" && (
+              <div aria-hidden className="absolute inset-y-0 left-0 overflow-hidden rounded-full transition-[width] duration-500 ease-snap" style={{ width: `${percent}%` }}>
+                <div className="size-full sweep" />
+              </div>
+            )}
+          </div>
         </div>
       )}
       <ol className="divide-y rounded-xl border bg-card shadow-card">
@@ -111,10 +120,4 @@ function StatusIcon({ status }: { status: RowStatus }) {
         </span>
       );
   }
-}
-
-/** "1:10" */
-function clock(ms: number): string {
-  const s = Math.max(0, Math.round(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
