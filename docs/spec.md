@@ -93,6 +93,8 @@ about 20-25 s to write the first ad, then 26 s to draw it and 10 s to check.
   until the picture has loaded, then fade off it in 400 ms as it settles. Over an older picture that is being
   redrawn they are see-through. A brand with no colours gets greys. Other
   placeholders (the brand screen, the brief) are grey with a light passing.
+- **Time estimates** are round and in words ("about a minute", "just a few
+  seconds"), and round up from what the logs show, so most waits end early.
 - **The spinner** is four dots that gather and spread as they turn, the same
   everywhere. Under reduced motion it only fades.
 - **Phones**: one column, the ad grid goes two
@@ -181,8 +183,9 @@ A second way in, for someone who wants to know what this is first.
 A checklist of the steps really running (`brands.research_step`, through
 Realtime), with nothing around it. It has the store's address, a changing
 headline, "You can leave this page; it keeps going.", a clock against
-"usually about 1:10", and a bar with "2 of 5 steps". Each row has its state,
-its time, and what it found:
+"usually about a minute", and a bar with "2 of 5 steps". After 75 s the clock
+says "taking a little longer than usual". Each row has its state and what it
+found, without its own time:
 
 | Step | Row | Once done |
 |---|---|---|
@@ -205,7 +208,7 @@ looping until the step ends [2026-12-25]:
 | `done` | Your brand is ready |
 
 - Lines name only work the step really does. Their order within a step is for
-  show; the rows, times and bar are the real progress.
+  show; the rows, clock and bar are the real progress.
 - A new step takes over after the current line has had at least 1 s. The old
   line slides up and out as the new one rises in; under reduced motion it only
   fades. Screen readers hear one line per step.
@@ -429,7 +432,7 @@ left at full height; everything that changes it is on the right.
   back to an older one keeps the current headline and button. Text edits make
   no version.
 - **Hold to compare** shows the version before this one while pressed.
-- **While a picture is drawing**, the brand's colours drift over the ad, with "usually about 35 s" and
+- **While a picture is drawing**, the brand's colours drift over the ad, with "usually less than a minute" ("taking a little longer than usual" after 60 s) and
   the picture controls wait. Headline and Button keep working and apply to
   the new picture. Approve and Reject wait.
 - **Keys**: A approves, X rejects, U undoes, ← → move through the ads of the

@@ -42,10 +42,11 @@ export function ResearchPanel({ brand, opening = false }: { brand: LiveBrand; /*
   const skipped = brand.research_warnings.includes(FIRECRAWL_SKIPPED);
   const rows = RESEARCH_STEPS.map(({ step, label }, i) => {
     const status: RowStatus = i < current ? (step === "branding" && skipped ? "skipped" : "done") : i > current ? "pending" : stopped ? "failed" : "running";
-    // "detect" ran before this page opened, so it has no time of its own.
-    const ms = step === "detect" ? undefined : status === "running" ? now - brand.stepAt : brand.liveTimings[step];
-    return { step, label, status, ms, detail: <Detail step={step} status={status} brand={brand} results={results} /> };
+    return { step, label, status, detail: <Detail step={step} status={status} brand={brand} results={results} /> };
   });
+
+  // "detect" ran before this page opened, so it has no time of its own.
+  const elapsed = rows.reduce((n, { step, status }) => n + (step === "detect" ? 0 : status === "running" ? now - brand.stepAt : (brand.liveTimings[step] ?? 0)), 0);
 
   return (
     <ResearchChecklist
@@ -53,7 +54,7 @@ export function ResearchPanel({ brand, opening = false }: { brand: LiveBrand; /*
       running={opening ? "done" : stopped ? null : brand.research_step}
       hint={opening ? "Next: check your brand." : stopped ? "Something went wrong part of the way through. What we got so far is saved." : RESEARCH_HINT}
       // Counted from what this tab saw; a reload mid-run counts from there.
-      elapsed={stopped ? null : rows.reduce((n, r) => n + (r.ms ?? 0), 0)}
+      elapsed={stopped ? null : elapsed}
       rows={rows}
       notice={
         startError && !stopped ? (
