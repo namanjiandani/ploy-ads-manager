@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* `.light` keeps a part of the page light in either theme (the landing page). */
+@custom-variant dark (&:is(.dark *:not(.light *), .dark .app-theme *));
 
 @theme inline {
   --color-background: var(--background);
@@ -12,7 +13,9 @@
   --font-heading: var(--font-sans);
   /* Quick to start, soft to land: for things that answer a click. */
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --shadow-card: 0 2px 8px 0 rgb(33 33 33 / 0.08);
+  --shadow-card: var(--card-shadow);
+  /* Bars and buttons floating over the page in dark: an outline and a deep shadow. */
+  --shadow-float: 0 0 0 1px var(--border), 0 8px 32px rgb(0 0 0 / 0.6);
   --color-status-check: var(--status-check);
   --color-status-check-foreground: var(--status-check-foreground);
   --color-status-missing: var(--status-missing);
@@ -62,7 +65,9 @@
 /* Ploy-native look (R6, decisions.md 2026-12-06): grey canvas, white
    surfaces, #212121 ink, pastel status pills. The chrome stays monochrome so
    the ads carry the colour. */
-:root {
+:root,
+.light {
+  color-scheme: light;
   --background: oklch(0.968 0 0);
   --foreground: oklch(0.247 0 0);
   --card: oklch(1 0 0);
@@ -103,48 +108,67 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --card-shadow: 0 2px 8px 0 rgb(33 33 33 / 0.08);
+  --sweep-light: color-mix(in oklch, var(--card) 65%, transparent);
+  --drift-light: rgb(255 255 255 / 0.5);
+  --drift-grey-1: oklch(0.82 0 0);
+  --drift-grey-2: oklch(0.7 0 0);
+  --drift-grey-3: oklch(0.92 0 0);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --status-check: oklch(0.42 0.08 105);
-  --status-check-foreground: oklch(0.95 0.1 105);
-  --status-missing: oklch(0.4 0.1 340);
-  --status-missing-foreground: oklch(0.93 0.06 335);
-  --status-ok: oklch(0.42 0.08 130);
-  --status-ok-foreground: oklch(0.94 0.1 125);
-  --status-info: oklch(0.4 0.08 260);
-  --status-info-foreground: oklch(0.93 0.04 255);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Olive night (decisions.md 2026-12-25): warm near-black surfaces that get
+   lighter as they rise, thin borders for depth, and Ploy's lime for the one
+   thing to press. `.app-theme` turns it back on for the research page, which
+   opens over the landing page. */
+.dark,
+.dark .light .app-theme {
+  color-scheme: dark;
+  --background: #13140d;
+  --foreground: #e5e3d9;
+  --card: #1e1f18;
+  --card-foreground: #e5e3d9;
+  --popover: #24251e;
+  --popover-foreground: #e5e3d9;
+  --primary: #d1f48c;
+  --primary-foreground: #2c3400;
+  --secondary: #32332a;
+  --secondary-foreground: #e5e3d9;
+  --muted: #32332a;
+  --muted-foreground: #a9a89c;
+  --accent: #32332a;
+  --accent-foreground: #e5e3d9;
+  --destructive: #ffb4a4;
+  --border: #3a3b31;
+  --input: #6f7062;
+  --ring: #d1f48c;
+  --status-check: #45410f;
+  --status-check-foreground: #fff38a;
+  --status-missing: #4e2549;
+  --status-missing-foreground: #ffc9fb;
+  --status-ok: #37431a;
+  --status-ok-foreground: #ddf0a8;
+  --status-info: #23364f;
+  --status-info-foreground: #c3dbff;
+  --chart-1: #e5e3d9;
+  --chart-2: #a9a89c;
+  --chart-3: #6f7062;
+  --chart-4: #48463b;
+  --chart-5: #32332a;
+  --sidebar: #13140d;
+  --sidebar-foreground: #e5e3d9;
+  --sidebar-primary: #d1f48c;
+  --sidebar-primary-foreground: #2c3400;
+  --sidebar-accent: #32332a;
+  --sidebar-accent-foreground: #e5e3d9;
+  --sidebar-border: #3a3b31;
+  --sidebar-ring: #d1f48c;
+  /* A shadow doesn't show on black: cards get a thin outline instead. */
+  --card-shadow: 0 0 0 1px var(--border);
+  --sweep-light: rgb(255 255 255 / 0.07);
+  --drift-light: rgb(255 255 255 / 0.16);
+  --drift-grey-1: #55564a;
+  --drift-grey-2: #3f4036;
+  --drift-grey-3: #6f7062;
 }
 
 @layer base {
@@ -180,6 +204,25 @@
   letter-spacing: -0.005em;
 }
 
+/* A page's title. Dark sets it in a serif italic (decisions.md 2026-12-25). */
+@utility page-title {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  @variant dark {
+    font-family: var(--font-playfair), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* A soft olive light behind the Campaigns prompt, in dark only. */
+@utility glow {
+  @variant dark {
+    background: radial-gradient(closest-side, #2e301f, transparent) center / 100% 100% no-repeat;
+  }
+}
+
 /* A grey placeholder with a light passing over it. The light starts and ends
    outside the box and rests between passes, so the loop has no visible seam.
    Still under reduced motion. */
@@ -191,7 +234,7 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 200%;
-    background-image: linear-gradient(115deg, transparent 38%, color-mix(in oklch, var(--card) 65%, transparent) 50%, transparent 62%);
+    background-image: linear-gradient(115deg, transparent 38%, var(--sweep-light) 50%, transparent 62%);
     transform: translateX(-100%);
     animation: sweep 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
   }
@@ -214,9 +257,9 @@
    the browser needn't repaint. Each blob goes round at an even speed: it never
    stops or jumps. A blob is round, so turning it doesn't show, only its path. */
 @utility drift {
-  --drift-1: oklch(0.82 0 0);
-  --drift-2: oklch(0.7 0 0);
-  --drift-3: oklch(0.92 0 0);
+  --drift-1: var(--drift-grey-1);
+  --drift-2: var(--drift-grey-2);
+  --drift-3: var(--drift-grey-3);
   overflow: hidden;
   background-color: var(--muted);
   background-image: linear-gradient(color-mix(in oklab, var(--drift-1) 38%, transparent), color-mix(in oklab, var(--drift-1) 38%, transparent));
@@ -251,7 +294,7 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 200%;
-    background-image: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.5) 50%, transparent 60%);
+    background-image: linear-gradient(115deg, transparent 40%, var(--drift-light) 50%, transparent 60%);
     transform: translateX(-100%);
     animation: sweep 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--drift-delay, 0s) infinite;
   }
@@ -293,6 +336,9 @@
   @media (hover: hover) and (pointer: fine) {
     &:is(.group:hover *) {
       box-shadow: 0 18px 40px rgb(33 33 33 / 0.2);
+      @variant dark {
+        box-shadow: 0 18px 40px rgb(0 0 0 / 0.6);
+      }
     }
     @media (prefers-reduced-motion: no-preference) {
       &:is(.group:hover *) {

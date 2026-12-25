@@ -66,7 +66,7 @@ export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice
           </div>
         </div>
       )}
-      <ol className="divide-y rounded-xl border bg-card shadow-card">
+      <ol className="divide-y rounded-xl border bg-card shadow-card dark:shadow-none">
         {rows.map((row) => (
           <li key={row.step} className="flex gap-3 p-4">
             <span key={row.status} className="h-fit animate-in duration-250 ease-snap fade-in-0 zoom-in-50 motion-reduce:animate-none">

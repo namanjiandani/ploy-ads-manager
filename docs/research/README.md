@@ -30,6 +30,7 @@ explainer.
 | [../how-it-works.md](../how-it-works.md) (founder interview) | [Ploy Ads Manager architecture](https://claude.ai/artifact/WSk3e9RfLKHKawy3jb3XiU) ([HTML](../explainers/ploy-architecture.html)) |
 | [../decisions.md](../decisions.md) (founder interview) | [Ploy technical decisions](https://claude.ai/artifact/Jz3koL89PXHAen1FhVbv61) ([HTML](../explainers/ploy-technical-decisions.html)) |
 | [../note.md](../note.md) (founder interview) | [Ploy product decisions](https://claude.ai/artifact/Mpq2RTLAi2Hi5kJeTasoZM) ([HTML](../explainers/ploy-product-decisions.html)) |
+| [dark-theme.md](dark-theme.md) | Mocks: [Ploy dark theme mocks](https://claude.ai/artifact/XLBCVnuN9yKg3y85zaGr44) |
 | [features-to-keep.md](features-to-keep.md) (campaign flow) | Prototype: [Campaign flow prototype](https://claude.ai/artifact/4V7cuJPtNpRHScQLYR79ZZ) ([source](../../spikes/pomelli-flow/)) |
 
 [picture-test.md](picture-test.md) (R11 D14): which image model draws a picture the text layer can sit on. No explainer.

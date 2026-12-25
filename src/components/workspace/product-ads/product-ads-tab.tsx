@@ -74,7 +74,7 @@ function PickProduct({ brandId, onPick, onOpen }: { brandId: string; onPick: (id
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10 p-4 pb-16 sm:px-8 sm:pt-16">
       <div className="space-y-2 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Product ads</h1>
+        <h1 className="page-title text-4xl sm:text-5xl">Product ads</h1>
         <p className="text-muted-foreground">Pick a product, then up to {LIMITS.productTemplatesMax} templates. Each template makes one ad.</p>
       </div>
       {sets.length > 0 && (
@@ -103,7 +103,7 @@ function SetCard({ set, ads, slot, onOpen }: { set: BrandCampaign; ads: BrandAd[
   const { ready, total } = progress(set, ads);
   const line = set.status === "failed" ? "Didn't work" : ready < total ? `${ready} of ${total} ready` : `${total} ad${total === 1 ? "" : "s"}`;
   return (
-    <button type="button" onClick={onOpen} className="flex w-64 items-center gap-4 rounded-2xl bg-card p-3 text-left shadow-card transition-shadow outline-none hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] focus-visible:ring-3 focus-visible:ring-ring/50">
+    <button type="button" onClick={onOpen} className="flex w-64 items-center gap-4 rounded-2xl bg-card p-3 text-left shadow-card transition-shadow outline-none hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] dark:hover:shadow-float focus-visible:ring-3 focus-visible:ring-ring/50">
       <span className="relative block aspect-[9/16] w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
         {top && <AdCanvas ad={top} sizes="64px" eager onLoad={() => setLoaded(true)} />}
         <AdDrift show={top ? !loaded : ready < total || set.status === "writing"} slot={slot} />
@@ -142,14 +142,14 @@ function PickTemplates({
   return (
     <div className="mx-auto w-full max-w-6xl p-4 sm:px-8 sm:pt-12">
       <div className="space-y-2 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight">Choose templates</h1>
+        <h1 className="page-title text-4xl">Choose templates</h1>
         <p className="text-muted-foreground">Pick up to {max}. Each one makes one ad. We picked six that suit this product: remove one to swap it.</p>
       </div>
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="grid gap-4 lg:sticky lg:top-6">
           <section className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-card lg:block lg:space-y-3">
             <h2 className="sr-only text-sm font-semibold lg:not-sr-only">Product</h2>
-            <span className="block size-16 shrink-0 overflow-hidden rounded-2xl bg-muted lg:size-auto lg:aspect-square">
+            <span className="block size-16 shrink-0 overflow-hidden rounded-2xl bg-muted dark:bg-white lg:size-auto lg:aspect-square">
               {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail */}
               {product.image && <img src={product.image} alt="" className="size-full object-contain mix-blend-multiply" />}
             </span>
@@ -188,7 +188,7 @@ function PickTemplates({
             </section>
           ))}
           <div className="pointer-events-none sticky bottom-4 z-20 flex justify-center pt-2 sm:bottom-6">
-            <div className="pointer-events-auto flex items-center gap-4 rounded-full bg-card py-2 pr-2 pl-5 text-sm font-medium shadow-[0_8px_32px_rgb(33_33_33/0.2)]">
+            <div className="pointer-events-auto flex items-center gap-4 rounded-full bg-card py-2 pr-2 pl-5 text-sm font-medium shadow-[0_8px_32px_rgb(33_33_33/0.2)] dark:shadow-float">
               <span role="status" className="whitespace-nowrap tabular-nums">
                 {picked.length} of {max} picked
               </span>

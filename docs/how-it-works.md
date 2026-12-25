@@ -484,6 +484,28 @@ reach it; the rail stays usable.
   - *Server render*: what a page shows first. It only reads; the stale sweeps
     write, so they stay in `loadBrandLive`.
 
+### Light and dark
+Every colour is a CSS variable in `globals.css`. `:root` holds the light values
+and `.dark` the dark ones, so putting the class `dark` on `<html>` changes the
+whole app. Few components know about it: product photos and logos get a white
+tile, and floating bars get a darker shadow.
+
+- **Who decides.** `src/lib/theme.ts` has the rule: the saved choice, or the
+  device's setting. The choice is in `localStorage`, so it belongs to the browser.
+- **No white flash.** The server can't know the theme, so it sends the page
+  without one. A short script in `<head>` (`THEME_SCRIPT`) adds `dark` before
+  anything is painted. `theme.test.ts` runs that script and checks it agrees
+  with the rule.
+- **Changing it.** `theme-menu.tsx` calls `setTheme`, which saves the choice and
+  switches the class. It also follows the device when that changes, and a choice
+  made in another tab.
+- **Home stays light.** It is wrapped in `.light`, which sets the light values
+  again for everything inside. Its menu and dialog are drawn outside the page,
+  so they carry the class too. The research page that covers Home after a store
+  is entered follows the theme again (`.app-theme`).
+- **Ads don't change.** Their text and button colours come from the ad and the
+  brand, not from these variables.
+
 ## Campaigns
 A campaign is one idea with its ads: a title, one sentence, a goal, an
 optional offer and one to four products. It replaced runs, saved artifacts and

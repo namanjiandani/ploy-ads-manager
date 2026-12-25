@@ -106,7 +106,7 @@ export function CampaignPage({
             <ul className="space-y-2">
               {campaign.products.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 text-sm">
-                  <span className="size-12 shrink-0 overflow-hidden rounded-xl bg-muted">
+                  <span className="size-12 shrink-0 overflow-hidden rounded-xl bg-muted dark:bg-white">
                     {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail */}
                     {p.image && <img src={p.image} alt="" className="size-full object-contain mix-blend-multiply" />}
                   </span>
@@ -141,7 +141,7 @@ export function CampaignPage({
 
         <div className="space-y-6">
           <div className="space-y-1.5 text-center">
-            <h1 className="text-4xl font-semibold tracking-tight">{isSet ? "Product ads" : "Campaign"}</h1>
+            <h1 className="page-title text-4xl">{isSet ? "Product ads" : "Campaign"}</h1>
             <p className="text-muted-foreground">{!shown.some((a) => a.image_url) && (writing || shown.some((a) => a.status !== "failed"))
                 ? "Making your ads. The first take about a minute, and each one appears as soon as it's ready."
                 : `Here are your ads. Click one to change it, approve the ones you like, or ${isSet ? "try other templates" : "add more"}.`}</p>
@@ -173,11 +173,11 @@ export function CampaignPage({
           {campaign.status !== "failed" && (
             <div className="pointer-events-none sticky bottom-4 z-20 flex justify-center gap-2 pt-2 *:pointer-events-auto sm:bottom-6">
               {approved > 0 && rest.length > 0 && (
-                <Button size="pill" variant="outline" className="h-12 bg-card px-5 shadow-[0_8px_32px_rgb(33_33_33/0.2)]" disabled={rejecting} onClick={rejectRest}>
+                <Button size="pill" variant="outline" className="h-12 bg-card px-5 shadow-[0_8px_32px_rgb(33_33_33/0.2)] dark:shadow-float" disabled={rejecting} onClick={rejectRest}>
                   {rejecting && <Spinner />} Reject the rest
                 </Button>
               )}
-              <Button size="pill" className="h-12 px-6 text-base shadow-[0_8px_32px_rgb(33_33_33/0.25)] disabled:opacity-100 disabled:[&>*]:opacity-60" disabled={writing} onClick={() => (isSet && campaign.products[0] ? onMoreTemplates(campaign.products[0].id) : setDialog("add"))}>
+              <Button size="pill" className="h-12 px-6 text-base shadow-[0_8px_32px_rgb(33_33_33/0.25)] dark:shadow-float disabled:opacity-100 disabled:[&>*]:opacity-60" disabled={writing} onClick={() => (isSet && campaign.products[0] ? onMoreTemplates(campaign.products[0].id) : setDialog("add"))}>
                 <PlusIcon aria-hidden /> <span>{isSet ? "Other templates" : "Add ads"}</span>
               </Button>
             </div>

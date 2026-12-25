@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ThemeMenu } from "@/components/theme/theme-menu";
 import { Spinner } from "@/components/ui/spinner";
 import type { KitSummary } from "@/lib/kit-summary";
 import type { RefreshResult } from "@/lib/research/refresh";
@@ -49,12 +50,16 @@ export function BrandKitPanel({ brandId, brandName, onSaved, onMakeCampaign }: {
     <div inert={!fresh} className="@container mx-auto w-full max-w-6xl space-y-6 p-4 pb-16 sm:px-8 sm:pt-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-4xl font-semibold tracking-tight">Brand kit</h1>
+          <h1 className="page-title text-4xl">Brand kit</h1>
           <p className="text-muted-foreground">Every ad follows this. Ads you&apos;ve approved never change.</p>
         </div>
-        <Button size="pill" variant="outline" className="bg-card" onClick={startRefresh} disabled={refresh === "loading"}>
-          {refresh === "loading" ? <Spinner /> : <RefreshCwIcon aria-hidden />} {refresh === "loading" ? "Reading your site, about a minute" : "Refresh from site"}
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button size="pill" variant="outline" className="bg-card" onClick={startRefresh} disabled={refresh === "loading"}>
+            {refresh === "loading" ? <Spinner /> : <RefreshCwIcon aria-hidden />} {refresh === "loading" ? "Reading your site, about a minute" : "Refresh from site"}
+          </Button>
+          {/* The rail has no room for it on a phone. */}
+          <ThemeMenu className="sm:hidden" />
+        </div>
       </div>
       <BrandNotes brandId={brandId} />
       {refresh && refresh !== "loading" && !refresh.ok && (

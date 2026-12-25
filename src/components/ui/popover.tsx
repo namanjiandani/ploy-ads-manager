@@ -19,7 +19,7 @@ export function PopoverContent({ className, align = "start", sideOffset = 8, ...
         sideOffset={sideOffset}
         collisionPadding={12}
         className={cn(
-          "z-50 origin-(--radix-popover-content-transform-origin) rounded-2xl bg-popover text-popover-foreground shadow-[0_12px_40px_rgb(33_33_33/0.18)] ring-1 ring-foreground/5 outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-reduce:animate-none",
+          "z-50 origin-(--radix-popover-content-transform-origin) rounded-2xl bg-popover text-popover-foreground shadow-[0_12px_40px_rgb(33_33_33/0.18)] dark:shadow-float ring-1 ring-foreground/5 outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-reduce:animate-none",
           className,
         )}
         {...props}

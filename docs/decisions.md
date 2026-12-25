@@ -1996,3 +1996,12 @@ Owner's question: a timer, a spinner or an animation? Owner agreed the pick belo
 - **A soft light passes over the filled part of the bar.** The brand voice step takes 25-40 s and the bar stood still for all of it. The light reuses the `sweep` style, claims no progress, and is off under reduced motion.
 - **The time is still measured**, to say "Taking a little longer than usual" after 75 s.
 - **Alternative rejected:** a spinner beside the estimate. The running row already has one.
+
+## 2026-12-25: A dark theme, olive with Ploy's lime
+Owner's request: a dark theme like Pomelli's. The owner chose from mocks: "A with the bright lime buttons", then "Serif italic" for titles. Research and colours: [research/dark-theme.md](research/dark-theme.md).
+- **Olive black and serif italic titles come from Pomelli; the lime is Ploy's.** This relaxes "Ploy's look" from 2026-12-24, in dark only. Alternatives rejected: Pomelli's muted lime (too close a copy); a neutral black with our own title font (keeps the old decision, but the owner preferred the warmth).
+- **Light doesn't change**, so titles are Geist in light and Playfair Display in dark. The font is only downloaded when dark needs it.
+- **It follows the device, with a Light / Dark / System menu.** Alternatives rejected: dark for everyone; light until someone finds the menu.
+- **Home stays light**, because it follows ploy.ai. A `.light` wrapper keeps that part of the page out of the theme.
+- **A small script in `<head>` sets the theme before the first paint**, as the Next.js guide does, so a dark page never flashes white. Alternatives rejected: a cookie read on the server (every page would wait for the request); `next-themes` (a library for about 60 lines).
+- **Photos and logos get a white tile in dark.** This replaces "normal blend in dark" for product photos: a tile also covers logos.

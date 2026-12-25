@@ -179,7 +179,7 @@ export function ProductGrid({ brandId, picked, onPick, page = false }: { brandId
                   onClick={() => onPick(p.id)}
                   className={cn("relative block w-full rounded-xl border p-2 text-left text-sm transition-shadow hover:border-foreground/30 disabled:opacity-45", page && "bg-card p-3 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none", on && "border-foreground ring-1 ring-foreground")}
                 >
-                  <span className="mb-2 block aspect-square overflow-hidden rounded-lg bg-muted">
+                  <span className="mb-2 block aspect-square overflow-hidden rounded-lg bg-muted dark:bg-white">
                     {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail */}
                     {p.image && <img src={p.image} alt="" loading="lazy" className="size-full object-contain mix-blend-multiply" />}
                   </span>

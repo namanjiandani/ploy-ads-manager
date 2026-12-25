@@ -115,7 +115,7 @@ export function BrandCards({
       {/* Who you are, how you look, who you talk to and how, then the rules (spec §1.4). */}
       <Card {...card("logo")} className="lg:col-span-2">
         {kit.logo && (
-          <span className={cn("flex h-20 w-full items-center justify-center rounded-xl bg-muted p-3")} style={kit.colors.background && HEX.test(kit.colors.background) ? { backgroundColor: kit.colors.background } : undefined}>
+          <span className={cn("flex h-20 w-full items-center justify-center rounded-xl bg-muted p-3 dark:bg-white")} style={kit.colors.background && HEX.test(kit.colors.background) ? { backgroundColor: kit.colors.background } : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element -- remote store image */}
             <img src={kit.logo.url} alt="" className="max-h-full max-w-full object-contain" />
           </span>
@@ -133,7 +133,7 @@ export function BrandCards({
             <ul className="flex flex-wrap gap-3">
               {swatches.map((c) => (
                 <li key={c} className="space-y-1 text-center">
-                  <span className="block size-14 rounded-full border border-foreground/10" style={{ backgroundColor: c }} />
+                  <span className="block size-14 rounded-full border border-foreground/10 dark:border-foreground/30" style={{ backgroundColor: c }} />
                   <span className="block font-mono text-[11px] text-muted-foreground">{c}</span>
                   {c === kit.colors.primary?.toUpperCase() && <span className="block text-[11px] font-medium">Ad buttons</span>}
                 </li>
@@ -179,7 +179,7 @@ export function BrandCards({
           <>
             <ul className="space-y-2">
               {kit.voice.sample_lines.slice(0, 3).map((line, i) => (
-                <li key={i} className="border-l-[3px] border-foreground/20 pl-3 italic" style={kit.colors.primary && HEX.test(kit.colors.primary) ? { borderColor: kit.colors.primary } : undefined}>
+                <li key={i} className="border-l-[3px] border-foreground/20 pl-3 italic dark:border-foreground/30!" style={kit.colors.primary && HEX.test(kit.colors.primary) ? { borderColor: kit.colors.primary } : undefined}>
                   &ldquo;{line}&rdquo;
                 </li>
               ))}

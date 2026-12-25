@@ -10,10 +10,10 @@ import { createClient } from "@/lib/supabase/server";
 // §5.4), within this budget.
 export const maxDuration = 300;
 
-// Home (spec §1.2): the landing page, with the visitor's brands once they have any.
+// Home (spec §1.2): the landing page, with the visitor's brands once they have any. Light in either theme, like ploy.ai.
 export default function Home() {
   return (
-    <main className="flex w-full flex-1 flex-col">
+    <main className="light flex w-full flex-1 flex-col bg-background text-foreground">
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent />
       </Suspense>

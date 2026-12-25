@@ -57,14 +57,14 @@ export function CampaignsTab({
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-14 p-4 pb-16 sm:px-8 sm:pt-16">
-      <div className="mx-auto max-w-3xl space-y-8">
+      <div className="glow mx-auto max-w-3xl space-y-8">
         <div className="space-y-2 text-center">
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Campaigns</h1>
+          <h1 className="page-title text-4xl sm:text-5xl">Campaigns</h1>
           <p className="text-muted-foreground">Start from our suggestions, or describe a new campaign.</p>
         </div>
         <BrandNotes brandId={brandId} />
         <form
-          className="rounded-4xl bg-card p-5 shadow-[0_8px_32px_rgb(33_33_33/0.1)] transition-shadow focus-within:ring-2 focus-within:ring-foreground/15"
+          className="rounded-4xl bg-card p-5 shadow-[0_8px_32px_rgb(33_33_33/0.1)] dark:shadow-card transition-shadow focus-within:ring-2 focus-within:ring-foreground/15"
           onSubmit={(e) => {
             e.preventDefault();
             if (canCreate) void brief.start(prompt);
@@ -238,7 +238,7 @@ function CampaignCard({ campaign: c, slot, ads, onOpen }: { campaign: BrandCampa
     setRetrying(false);
   };
   return (
-    <div className="group relative flex w-full animate-in flex-col rounded-3xl bg-card p-6 shadow-card transition-shadow duration-200 ease-snap fade-in-0 slide-in-from-bottom-2 hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] motion-reduce:animate-none">
+    <div className="group relative flex w-full animate-in flex-col rounded-3xl bg-card p-6 shadow-card transition-shadow duration-200 ease-snap fade-in-0 slide-in-from-bottom-2 hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] dark:hover:shadow-float motion-reduce:animate-none">
       <div className={cn(FRAME, "mb-6 bg-muted transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none")}>
         {top && <AdCanvas ad={top} sizes="180px" eager onLoad={() => setLoaded(true)} />}
         <AdDrift show={waiting} slot={slot} phase={ads.length ? "drawing" : "writing"} />
