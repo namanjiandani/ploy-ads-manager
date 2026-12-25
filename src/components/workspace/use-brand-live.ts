@@ -104,6 +104,18 @@ export function useBrandLiveState(brandId: string, enabled: boolean, initial: Br
     };
   }, [brandId, enabled, reload, patchAd, putCampaign]);
 
+  // While something is being written or drawn, look again now and then. A reload also sweeps
+  // work whose server died, so a card can't shimmer forever in an open tab.
+  const waiting =
+    enabled &&
+    !!data &&
+    (data.campaigns.some((c) => c.status === "writing") || data.ads.some((a) => a.text_updating_at || (a.status !== "ready" && a.status !== "failed")));
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => void reload(), 60_000);
+    return () => clearInterval(timer);
+  }, [waiting, reload]);
+
   return { data, reload, patchAd, putCampaign };
 }
 

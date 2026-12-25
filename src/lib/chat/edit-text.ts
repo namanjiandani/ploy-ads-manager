@@ -4,15 +4,13 @@
 // copy into the photo. It is refused, and the agent uses `setText`.
 
 const QUOTED = /\b(headline|title|cta|button(?:\s+text)?)\b[^"“”\n]{0,40}?["“]([^"”\n]+)["”]/gi;
-const WORDS = /\b(headline|tagline|caption|cta|call[- ]to[- ]action|button|price)\b/i;
+const WORDS = "(?:headline|tagline|caption|cta|call[- ]to[- ]action|button|price)";
+/** The words are what the edit changes ("Change only the headline…"), not a place it mentions ("the light behind the headline"). */
+const SUBJECT = new RegExp(`\\b(?:change|edit|update|replace|rewrite|reword|make|move|turn|set|add|write|put|remove|delete)\\s+(?:only\\s+)?(?:(?:the|a|an|its|this|new)\\s+){0,2}${WORDS}\\b(?!\\s+area)`, "i");
 
-/** For a layered ad: the instruction changes the words, or adds some. "Keep the headline readable" doesn't. */
+/** For a layered ad: the instruction changes the words, or adds some. */
 export function aboutWords(instruction: string): boolean {
-  const changed = instruction
-    .split(/[.;\n]|,\s*(?=keep|leave|don't|do not)/i)
-    .filter((part) => !/^\s*(keep|leave|don't|do not|without)\b/i.test(part))
-    .join(". ");
-  return WORDS.test(changed) || /\b(add|write|put)\b[^.]{0,30}["“][^"”]+["”]/i.test(changed);
+  return SUBJECT.test(instruction) || /\b(add|write|put)\b[^.]{0,30}["“][^"”]+["”]/i.test(instruction);
 }
 
 /** For an ad with its text drawn in: the instruction quotes a new headline or button. Its look may still be edited. */

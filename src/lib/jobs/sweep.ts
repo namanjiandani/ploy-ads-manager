@@ -4,6 +4,7 @@
 // with Retry instead of "Drawing…" forever.
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { RETEXT_FAILED } from "@/lib/campaigns/types";
 import { LIMITS } from "@/lib/limits";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -22,13 +23,21 @@ async function sweepStaleCampaigns(supabase: SupabaseClient<Database>, ownerId: 
   }
 }
 
+/** A rewrite after a brand edit that never finished (spec §2.5): the old words stay, and the campaign offers Retry. */
+async function sweepStaleRetexts(supabase: SupabaseClient<Database>, ownerId: string): Promise<void> {
+  const cutoff = new Date(Date.now() - LIMITS.campaign.writingStaleMs).toISOString();
+  const { data: ads } = await supabase.from("ads").update({ text_updating_at: null }).eq("owner_id", ownerId).lt("text_updating_at", cutoff).select("campaign_id");
+  const ids = [...new Set((ads ?? []).flatMap((a) => a.campaign_id ?? []))];
+  if (ids.length) await supabase.from("campaigns").update({ error: RETEXT_FAILED }).eq("owner_id", ownerId).in("id", ids).eq("status", "live");
+}
+
 /**
  * Runs with the visitor's client (workspace load, RLS applies) or the admin
  * client (job start). Always filtered by `ownerId`, so the admin client
  * never touches another visitor's rows.
  */
 export async function sweepStaleJobs(supabase: SupabaseClient<Database>, ownerId: string): Promise<number> {
-  await sweepStaleCampaigns(supabase, ownerId);
+  await Promise.all([sweepStaleCampaigns(supabase, ownerId), sweepStaleRetexts(supabase, ownerId)]);
   const cutoff = new Date(Date.now() - LIMITS.job.staleAfterMs).toISOString();
   const { data: stale, error } = await supabase
     .from("jobs")

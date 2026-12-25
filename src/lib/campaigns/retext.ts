@@ -15,11 +15,11 @@ import { loadCampaignContext, type CampaignContext, type Supabase } from "./cont
 
 const TIMEOUT_MS = 45_000;
 
-type Ad = { id: string; angle: string; product: string; scene: string; headline: string; cta: string };
+type Ad = { id: string; angle: string; product: string; scene: string; headline: string; cta: string; before?: Json };
 
 export async function retextBrand(supabase: Supabase, brandId: string): Promise<void> {
   // Ads still being written may have read the old brand, so wait for them.
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 110; i++) {
     const { count } = await supabase.from("campaigns").select("id", { count: "exact", head: true }).eq("brand_id", brandId).eq("status", "writing");
     if (!count) break;
     await new Promise((r) => setTimeout(r, 2_000));
@@ -53,7 +53,15 @@ export async function retextBrand(supabase: Supabase, brandId: string): Promise<
 
 async function retextCampaign(supabase: Supabase, campaignId: string, ads: Ad[]): Promise<void> {
   const ids = ads.map((a) => a.id);
-  await supabase.from("ads").update({ text_updating_at: new Date().toISOString() }).in("id", ids);
+  // This run's mark. A later brand edit puts its own, and from then on this run changes nothing.
+  const mark = new Date().toISOString();
+  const { data: marked } = await supabase.from("ads").update({ text_updating_at: mark }).in("id", ids).select("id, headline, cta, text_before");
+  // The words as they are now: an earlier rewrite may have landed since they were first read.
+  const now = new Map((marked ?? []).map((m) => [m.id, m]));
+  ads = ads.flatMap((a) => {
+    const m = now.get(a.id);
+    return m ? [{ ...a, headline: m.headline ?? "", cta: m.cta ?? "", before: m.text_before }] : [];
+  });
   let error: string | null = null;
   try {
     const ctx = await loadCampaignContext(supabase, campaignId);
@@ -65,8 +73,9 @@ async function retextCampaign(supabase: Supabase, campaignId: string, ads: Ad[])
         if (!t || (t.headline === a.headline && t.cta === a.cta)) return null;
         return supabase
           .from("ads")
-          .update({ ...t, text_before: { headline: a.headline, cta: a.cta } as Json })
+          .update({ ...t, text_before: a.before ?? ({ headline: a.headline, cta: a.cta } as Json) })
           .eq("id", a.id)
+          .eq("text_updating_at", mark)
           .eq("text_by_user", false)
           .is("approved_version_id", null);
       }),
@@ -75,8 +84,8 @@ async function retextCampaign(supabase: Supabase, campaignId: string, ads: Ad[])
     console.error(`[retext] ${campaignId} failed`, e);
     error = RETEXT_FAILED;
   }
-  await supabase.from("ads").update({ text_updating_at: null }).in("id", ids);
-  await supabase.from("campaigns").update({ error }).eq("id", campaignId).eq("status", "live");
+  const { data: mine } = await supabase.from("ads").update({ text_updating_at: null }).in("id", ids).eq("text_updating_at", mark).select("id");
+  if (mine?.length) await supabase.from("campaigns").update({ error }).eq("id", campaignId).eq("status", "live");
 }
 
 /** One entry per ad, in order; null where the model's text still broke a rule after its one rewrite. */

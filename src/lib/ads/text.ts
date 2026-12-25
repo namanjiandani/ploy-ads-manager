@@ -51,7 +51,9 @@ export async function setAdText(supabase: Supabase, adId: string, patch: TextPat
   const { data: saved } = await supabase
     .from("ads")
     .update({
-      ...next,
+      // Only what this call changes, so two saves at once don't undo each other.
+      ...(patch.headline === undefined ? {} : { headline: next.headline }),
+      ...(patch.cta === undefined ? {} : { cta: next.cta }),
       ...(reworded ? { text_by_user: true, text_before: null } : {}),
       ...(patch.showPrice === undefined ? {} : { show_price: patch.showPrice }),
       ...(ad.warning?.startsWith(AVOID_WARNING) && !findAvoidTerm(`${next.headline} ${next.cta}`, avoid) ? { warning: null } : {}),

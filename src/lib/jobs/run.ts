@@ -171,6 +171,8 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const { error: versionError } = await admin.from("ad_versions").insert({
       id: best.versionId,
       owner_id: owner,
+      // When it was started, which is when it read the brand: "drawn before the picture style changed" (spec §2.5) compares this.
+      created_at: new Date(started).toISOString(),
       ad_id: job.ad_id,
       version_no: (last?.version_no ?? 0) + 1,
       parent_version_id: ctx.currentVersionId,

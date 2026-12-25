@@ -18,6 +18,8 @@ import { LIMITS } from "@/lib/limits";
 import type { NoteRow } from "@/lib/notes/notes";
 import { needsSharperLogo, type KitDraft } from "@/lib/setup/types";
 import { cn } from "@/lib/utils";
+import { useAdFont } from "../ads/ad-canvas";
+import { useBrandLive } from "../use-brand-live";
 import { ChipsInput, Counter } from "./fields";
 import { cleanKit, HEX, validateKit } from "./kit-form";
 import { LogoField } from "./logo-field";
@@ -86,6 +88,9 @@ export function BrandCards({
       cancelled = true;
     };
   }, [brandId]);
+
+  const { data: live } = useBrandLive();
+  const adFont = useAdFont(live?.font ?? null);
 
   const cite = (field: CitedField) => {
     const p = provenance[field];
@@ -159,7 +164,7 @@ export function BrandCards({
       <Card label="Fonts" className="lg:col-span-2">
         {kit.fonts.heading || kit.fonts.body ? (
           <>
-            <p className="text-5xl leading-none font-bold" style={{ fontFamily: `"${kit.fonts.heading ?? kit.fonts.body}", var(--font-sans)` }}>
+            <p className="text-5xl leading-none font-bold" style={{ fontFamily: `"${adFont ?? kit.fonts.heading ?? kit.fonts.body}", var(--font-sans)` }}>
               Aa
             </p>
             <p className="font-medium">{[...new Set([kit.fonts.heading, kit.fonts.body].filter(Boolean))].join(", with ")}</p>
@@ -412,7 +417,7 @@ function Fields({ id, brandId, kit, set }: { id: CardId; brandId: string; kit: K
             const change = (v: string) => set({ colors: { ...kit.colors, [key]: v ? (v.startsWith("#") ? v : `#${v}`) : null } });
             return (
               <div key={key} className="space-y-1.5">
-                <span className="text-sm font-medium">{label}</span>
+                <span className="block text-sm font-medium">{label}</span>
                 <div className="flex items-center gap-2">
                   <label className="relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-full border bg-muted" style={valid ? { backgroundColor: value } : undefined}>
                     <input type="color" aria-label={`${label} colour`} className="absolute inset-0 size-full cursor-pointer opacity-0" value={valid ? value.toLowerCase() : "#000000"} onChange={(e) => change(e.currentTarget.value)} />

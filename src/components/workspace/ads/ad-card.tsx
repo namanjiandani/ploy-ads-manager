@@ -44,7 +44,7 @@ export function AdCard({ ad, decide, onOpen }: { ad: BrandAd; decide: Decide; on
   }
 
   return (
-    <article className="group" aria-label={label} aria-busy={running}>
+    <article className="group relative" aria-label={label} aria-busy={running}>
       <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-muted shadow-card">
         {ad.image_url && (
           <>
@@ -110,20 +110,22 @@ export function AdCard({ ad, decide, onOpen }: { ad: BrandAd; decide: Decide; on
             </Tooltip>
           )}
         </div>
-
-        <Actions ad={ad} decide={decide} label={label} />
       </div>
-      <p className="mt-2 text-[13px] text-muted-foreground">{angle}</p>
+      <Actions ad={ad} decide={decide} label={label} />
+      <p className="mt-2 text-[13px] text-muted-foreground pointer-coarse:flex pointer-coarse:min-h-10 pointer-coarse:items-center pointer-coarse:pr-23">{angle}</p>
     </article>
   );
 }
+
+// On a touch screen they're always there, so they sit under the ad, off its headline.
+const PLACE = "absolute top-2.5 right-2.5 z-[2] pointer-coarse:top-auto pointer-coarse:right-0 pointer-coarse:bottom-0";
 
 function Actions({ ad, decide, label }: { ad: BrandAd; decide: Decide; label: string }) {
   const pending = !!decide.pending[ad.id];
   const round = "size-10 rounded-full bg-card text-foreground shadow-card hover:bg-foreground hover:text-background";
   if (ad.rejected_at) {
     return (
-      <Button size="icon" className={cn(round, "absolute top-2.5 right-2.5 z-[2]")} disabled={pending} onClick={() => void decide.restore(ad)} aria-label={`Restore ${label}`} title="Restore">
+      <Button size="icon" className={cn(round, PLACE)} disabled={pending} onClick={() => void decide.restore(ad)} aria-label={`Restore ${label}`} title="Restore">
         <RotateCcw aria-hidden />
       </Button>
     );
@@ -132,7 +134,8 @@ function Actions({ ad, decide, label }: { ad: BrandAd; decide: Decide; label: st
   return (
     <div
       className={cn(
-        "absolute top-2.5 right-2.5 z-[2] flex gap-1.5 transition-opacity",
+        PLACE,
+        "flex gap-1.5 transition-opacity",
         ad.status === "ready" && "pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100",
       )}
     >

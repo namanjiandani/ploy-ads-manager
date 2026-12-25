@@ -214,26 +214,27 @@ export async function approveAd(adId: string): Promise<Result> {
     .is("rejected_at", null)
     .is("approved_version_id", null)
     .eq("current_version_id", ad.current_version_id)
-    .eq("headline", ad.headline ?? "")
-    .eq("cta", ad.cta ?? "")
+    // An ad the old app made has no words on its row until the backfill; "=" never matches null.
+    .filter("headline", ad.headline === null ? "is" : "eq", ad.headline)
+    .filter("cta", ad.cta === null ? "is" : "eq", ad.cta)
     .eq("show_price", ad.show_price)
     .select("id");
   if (data?.length) return { ok: true };
-  await removeFinished(file?.path ?? null);
+  await removeFinished(ad.owner_id, file?.path ?? null);
   return { ok: false, error: "The ad changed meanwhile. Try again." };
 }
 
 /** Edit again (D2.3): unlocks the ad. Its finished file goes: the next Approve makes a new one. */
 export async function unapproveAd(adId: string): Promise<Result> {
   const supabase = await createClient();
-  const { data: before } = await supabase.from("ads").select("final_path").eq("id", adId).maybeSingle();
+  const { data: before } = await supabase.from("ads").select("owner_id, final_path").eq("id", adId).maybeSingle();
   const { data } = await supabase
     .from("ads")
     .update({ approved_version_id: null, approved_at: null, final_path: null, final_url: null })
     .eq("id", adId)
     .select("id");
   if (!data?.length) return { ok: false, error: EDIT_REFUSALS.notFound };
-  await removeFinished(before?.final_path ?? null);
+  if (before) await removeFinished(before.owner_id, before.final_path);
   return { ok: true };
 }
 

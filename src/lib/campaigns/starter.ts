@@ -63,8 +63,10 @@ export async function makeStarterCampaigns(supabase: Supabase, brandId: string):
 
 /** Try again, or Get ideas on a brand from before R11 (spec §1.5): drops suggested campaigns with no ads and frees the claim. */
 export async function resetStarter(supabase: Supabase, brandId: string): Promise<void> {
-  await supabase.from("campaigns").delete().eq("brand_id", brandId).eq("origin", "suggested").eq("status", "failed");
-  await supabase.from("brands").update({ starter_claimed_at: null }).eq("id", brandId);
+  const { data: failed } = await supabase.from("campaigns").delete().eq("brand_id", brandId).eq("origin", "suggested").eq("status", "failed").select("id");
+  const free = supabase.from("brands").update({ starter_claimed_at: null }).eq("id", brandId);
+  // A recent claim with nothing failed is another tab still thinking up its ideas: leave it.
+  await (failed?.length ? free : free.lt("starter_claimed_at", new Date(Date.now() - LIMITS.campaign.writingStaleMs).toISOString()));
 }
 
 /** Research's picks with their titles; without them, the campaign brief model's own three. */

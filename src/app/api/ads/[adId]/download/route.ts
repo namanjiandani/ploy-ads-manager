@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { slug } from "@/lib/approved-zip";
 import { finishedPng, loadFinishable } from "@/lib/ads/finish";
+import { fetchStored } from "@/lib/ads/stored-file";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/ads/[adId]/download">) {
@@ -12,8 +13,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/ads/[adId]/down
   const ad = await loadFinishable(await createClient(), adId);
   if (!ad?.ad_versions) return new Response("Ad not found.", { status: 404 });
   try {
-    const stored = ad.approved_version_id && ad.final_url ? await fetch(ad.final_url, { cache: "no-store" }) : null;
-    const png = stored?.ok ? new Uint8Array(await stored.arrayBuffer()) : new Uint8Array(await finishedPng(ad));
+    const stored = ad.approved_version_id && ad.final_url ? await fetchStored(ad.final_url).catch(() => null) : null;
+    const png = stored ? new Uint8Array(stored) : new Uint8Array(await finishedPng(ad));
     const name = [slug(ad.products?.handle ?? ad.products?.title ?? "ad"), ad.briefs?.angle, `v${ad.ad_versions.version_no}`].filter(Boolean).join("-");
     return new Response(png, {
       headers: { "content-type": "image/png", "content-disposition": `attachment; filename="${name}.png"`, "cache-control": "no-store" },

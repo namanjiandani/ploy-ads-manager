@@ -5,6 +5,7 @@
 import "server-only";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
+import { fetchStored } from "./stored-file";
 import { AD_SIZE, buttonColors, FALLBACK_WIDTHS, layoutText, shadeCss, TONES, type AdFont, type TextTone } from "./text-layer";
 
 export type AdText = { headline: string; cta: string; price: string | null; tone: TextTone; primary: string | null };
@@ -19,7 +20,7 @@ export async function renderAd(picture: Buffer, text: AdText, font: AdFont | nul
 
 export async function renderTextLayer(text: AdText, font: AdFont | null): Promise<Buffer> {
   const { width: W, height: H } = AD_SIZE;
-  const file = font ? await fetch(font.url, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`font ${r.status}`)))) : null;
+  const file = font ? await fetchStored(font.url) : null;
   const t = layoutText({ headline: text.headline, cta: text.cta, price: text.price, widths: font?.widths ?? FALLBACK_WIDTHS });
   const button = buttonColors(text.primary);
   const colour = TONES[text.tone].text;

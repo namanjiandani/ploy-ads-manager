@@ -245,7 +245,7 @@ function CampaignCard({ campaign: c, ads, onOpen }: { campaign: BrandCampaign; a
       </div>
       <button type="button" onClick={onOpen} className="block w-full rounded-lg text-left outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
         <span className="block font-semibold">{c.title}</span>
-        <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{c.description}</span>
+        <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</span>
       </button>
       {line && <p className={cn("mt-1.5 text-sm", ready < total ? "text-muted-foreground" : "font-medium")}>{line}</p>}
       {c.status === "failed" && (

@@ -25,7 +25,7 @@ export async function writeCampaignAds(supabase: Supabase, campaignId: string, i
     const count = Math.min(input.count, left);
     if (count < input.count) error = limitMessage(left);
     if (count > 0) made = await write(supabase, campaignId, count, input.note);
-    if (count > 0 && made === 0) error = FAILED;
+    if (count > 0 && made === 0) error = (await imagesLeftToday(supabase)) ? FAILED : limitMessage(0);
   } catch (e) {
     console.error(`[campaigns] writing ${campaignId} failed`, e);
     error = FAILED;
@@ -48,6 +48,7 @@ async function write(supabase: Supabase, campaignId: string, count: number, note
   );
   const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   const plans = planAds({ products: ctx.products.length, count, allowed, used: existing.map((e) => e.angle) });
+  // `existing` is shared: each product's call adds what it made, so two of them don't end up with the same button.
   const results = await Promise.all(plans.map((p) => writeForProduct(supabase, ctx, ctx.products[p.product], p, existing, note)));
   return results.reduce((n, r) => n + r, 0);
 }
@@ -78,7 +79,7 @@ async function writeForProduct(supabase: Supabase, ctx: CampaignContext, product
           allowedAngles: angles,
           preferredAngles: plan.required.filter((a) => angles.includes(a)),
           direction: [ctx.campaign.prompt, note].filter(Boolean).join("\nFor these new ads: ") || undefined,
-          existing: [...existing, ...kept],
+          existing: [...existing],
           count: plan.count - kept.length,
           avoid: ctx.avoid,
           rules: ctx.rules,
@@ -87,13 +88,19 @@ async function writeForProduct(supabase: Supabase, ctx: CampaignContext, product
       );
       model = r.model;
       for (const d of r.drafts) {
-        if (kept.length < plan.count && !kept.some((k) => k.angle === d.angle) && !findProblems([d], angles, ctx.avoid).length) kept.push(d);
+        const sameCta = pass === 0 && existing.some((e) => e.cta.trim().toLowerCase() === d.cta.trim().toLowerCase());
+        if (kept.length < plan.count && !sameCta && !kept.some((k) => k.angle === d.angle) && !findProblems([d], angles, ctx.avoid).length) {
+          kept.push(d);
+          existing.push(d);
+        }
       }
     } catch (error) {
       console.error(`[campaigns] ${product.title} failed`, error instanceof TextCallError ? error.attempts : error);
       break;
     }
   }
+  // Another campaign may have used the last images while this one was being written.
+  if (kept.length) kept.splice(await imagesLeftToday(supabase));
   if (!kept.length) return 0;
 
   const text = kept.map((d) => ({ headline: d.headline.trim(), cta: d.cta.trim(), show_price: priceLine ? d.show_price : false }));

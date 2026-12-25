@@ -24,13 +24,12 @@ export function loadRun(path: string): BriefAttempt[] {
 export const fmt = (ds: BriefDraft[]) => ds.map((d) => `- angle: ${d.angle}\n  headline: ${d.headline}\n  cta: ${d.cta}\n  scene: ${d.scene}`).join("\n");
 
 export function taskLine(c: BriefCase): string {
-  if (c.kind === "write") return `TASK: write ${c.count ?? 3} ad briefs for this product, each with a different angle.`;
-  const ask = c.mode === "fresh" ? "a new execution of the same angle (the editor's Rewrite button)" : `"${c.instruction}"`;
+  if (c.kind === "write") return "TASK: write ad briefs for this product, each with a different angle.";
   return [
-    `TASK: rewrite one brief (${c.mode}). Instruction: ${ask}`,
+    `TASK: rewrite one ad's scene; its angle, headline and CTA stay. Instruction: "${c.instruction}"`,
     "CURRENT BRIEF",
     fmt([{ ...c.current }]),
-    "THE PRODUCT'S OTHER BRIEFS",
+    "THE CAMPAIGN'S OTHER ADS",
     fmt(c.siblings.map((s) => ({ ...s }))),
   ].join("\n");
 }

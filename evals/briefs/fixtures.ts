@@ -45,15 +45,16 @@ const data = JSON.parse(readFileSync(join(process.cwd(), "evals", "briefs", "fix
 export const BRANDS = data.brands;
 export const PRODUCTS = data.products;
 
-/** The run's settings a case can set (an artifact's or the chat's). */
-export type RunSettings = {
+/** The campaign's settings a case can set. */
+export type CampaignSettings = {
   name?: string | null;
+  about?: string | null;
   goal?: string | null;
   /** The offer line as `offerLine` formats it: "text, code X, ends Y". */
   offer?: string | null;
   /** Use the brand's standing notes (avoid + rule). */
   notes?: boolean;
-  /** Extra avoid terms and the run's own rules. */
+  /** Extra avoid terms and the campaign's own rules. */
   avoid?: string[];
   rules?: string[];
 };
@@ -64,16 +65,16 @@ export function product(id: string): ProductData {
   return p;
 }
 
-/** What `loadBriefContext` + `loadProductFacts` would give the brief writer for this product and run. */
-export function baseFor(productId: string, run: RunSettings = {}): { base: BriefBase; allowed: Angle[]; priceLine: string | null } {
+/** What `loadCampaignContext` + `loadProductFacts` would give the brief writer for this product and campaign. */
+export function baseFor(productId: string, campaign: CampaignSettings = {}): { base: BriefBase; allowed: Angle[]; priceLine: string | null } {
   const p = product(productId);
   const b = BRANDS[p.brand];
   const priceLine = priceText(p.price, p.compareAt, b.currency);
-  const avoid = [...new Set([...b.avoid, ...(run.notes ? b.notes.avoid : []), ...(run.avoid ?? [])].map((a) => a.trim()).filter(Boolean))];
-  const rules = [...(run.notes ? b.notes.rules : []), ...(run.rules ?? [])];
+  const avoid = [...new Set([...b.avoid, ...(campaign.notes ? b.notes.avoid : []), ...(campaign.avoid ?? [])].map((a) => a.trim()).filter(Boolean))];
+  const rules = [...(campaign.notes ? b.notes.rules : []), ...(campaign.rules ?? [])];
   const base: BriefBase = {
     brand: b.kit,
-    run: { name: run.name ?? null, goal: run.goal ?? null, offer: run.offer ?? null },
+    campaign: { name: campaign.name ?? null, about: campaign.about ?? null, goal: campaign.goal ?? null, offer: campaign.offer ?? null },
     product: {
       title: p.title,
       type: p.type,
@@ -87,7 +88,7 @@ export function baseFor(productId: string, run: RunSettings = {}): { base: Brief
     avoid,
     rules,
   };
-  return { base, allowed: allowedAngles({ hasOffer: !!run.offer, hasProofPoints: b.kit.proofPoints.length > 0 }), priceLine };
+  return { base, allowed: allowedAngles({ hasOffer: !!campaign.offer, hasProofPoints: b.kit.proofPoints.length > 0 }), priceLine };
 }
 
 /** A stored brief of the product by angle (the rewrite's current brief or a sibling). */

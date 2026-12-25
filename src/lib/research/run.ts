@@ -133,6 +133,9 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
   } else {
     finish("branding", "skipped", "Brand look: skipped. We couldn't read the site's styling. You'll pick colours on the next screen.");
   }
+  // The colours and fonts now, for the research screen; the save at the end
+  // writes them again with their sources.
+  if (page) await saveKit(supabase, brandId, kit, { ...look.scraped }, existingSources as Json, new Date().toISOString(), page.url);
   await setStep(supabase, brandId, { research_step: "inferring", research_warnings: warnings });
   yield snapshot({ productsCount, warnings: [...warnings] });
 

@@ -1,8 +1,7 @@
 // The agent harness (#192, audit Part 4.2): runs one turn of a session the
 // way `sessionTurn` does (src/lib/chat/session-turn.ts), with no database.
-// - System messages: the real `runInstructions` / `adInstructions` on a
-//   fixture state.
-// - Tools: the real `runTools` / `adTools` (so the real schemas and
+// - System messages: the real `adInstructions` on a fixture state.
+// - Tools: the real `adTools` (so the real schemas and
 //   descriptions), with each `execute` swapped for a stub that records the
 //   call and returns the case's canned output.
 // - History: UIMessages, closed and converted exactly like a real turn.
@@ -14,12 +13,11 @@
 // answer would be scored as the model under test).
 import { NoSuchToolError, convertToModelMessages, generateText, isStepCount, type ToolSet, type UIMessage } from "ai";
 import { AD_APPROVALS, AD_WAITING_NOTES, adInstructions, adTools, type AdState } from "@/lib/chat/ad-session";
-import { RUN_APPROVALS, RUN_WAITING_NOTES, runInstructions, runTools, type RunState } from "@/lib/chat/run-session";
-import { adGate, isGenerateDenial, repairToolCall, runGate, turnCalls, withSteer, type Gate, type TurnCall } from "@/lib/chat/gating";
-import { quotedTextProblem } from "@/lib/chat/edit-text";
+import { checkBriefFields } from "@/lib/briefs/rules";
+import { adGate, repairToolCall, turnCalls } from "@/lib/chat/gating";
+import { aboutWords, newWords } from "@/lib/chat/edit-text";
 import { closeWaitingCalls } from "@/lib/chat/stream";
-import type { NoteRow } from "@/lib/notes/notes";
-import { REVISED } from "./fixtures";
+import { NOTE_APPLIES_TO, type NoteRow } from "@/lib/notes/notes";
 
 /** One tool call the model made, in order. */
 export type Call = {
@@ -49,54 +47,41 @@ export type Trajectory = {
 /** A canned tool output, or one computed from the call's input. */
 export type Canned = unknown | ((input: Record<string, unknown>) => unknown);
 
-export type SessionInput =
-  | { session: "run"; state: RunState; notes: NoteRow[]; history: UIMessage[]; outputs: Record<string, Canned> }
-  | { session: "ad"; state: AdState; notes: NoteRow[]; history: UIMessage[]; outputs: Record<string, Canned> };
+export type TurnInput = { state: AdState; notes: NoteRow[]; history: UIMessage[]; outputs: Record<string, Canned> };
 
 /** The ROLE prompt, hashed into the report so a run says which prompt it measured. */
-export function rolePrompt(input: SessionInput): string {
-  const system = input.session === "run" ? runInstructions(input.state, input.notes) : adInstructions(input.state, input.notes);
-  return String(system[0]?.content ?? "");
+export function rolePrompt(input: TurnInput): string {
+  return String(adInstructions(input.state, input.notes)[0]?.content ?? "");
 }
 
-export async function runTurn(input: SessionInput, model: string): Promise<Trajectory> {
+export async function runTurn(input: TurnInput, model: string): Promise<Trajectory> {
   const executed = new Set<string>();
 
   // Real definitions, stubbed executes. Nothing reaches the database: the
   // factories only build closures, and every closure that would query is replaced.
-  const real: ToolSet =
-    input.session === "run"
-      ? runTools(null as never, input.state.id, input.state.brandId)
-      : adTools(null as never, input.state.id, input.state.brandId);
+  const real: ToolSet = adTools(null as never, input.state.id, input.state.brandId);
   const tools: ToolSet = Object.fromEntries(
     Object.entries(real).map(([name, t]) => {
       if (!t.execute) return [name, t]; // askUser: a client tool, the turn stops on it
       const stub = async (args: Record<string, unknown>, { toolCallId }: { toolCallId: string }) => {
         executed.add(toolCallId);
-        // The ad session's editAd refuses quoted new text without headline/cta like the real one (#89).
-        const guard = input.session === "ad" && name === "editAd" && !(name in input.outputs) ? quotedTextProblem(args as { instruction: string }, input.state.brief ?? { headline: "", cta: "" }) : null;
-        if (guard) return { ok: false, error: guard };
-        const canned = input.outputs[name] ?? DEFAULT_OUTPUTS[input.session][name];
+        const canned = name in input.outputs ? input.outputs[name] : defaultOutput(name, args, input);
         return typeof canned === "function" ? (canned as (a: Record<string, unknown>) => unknown)(args) : canned;
       };
       return [name, { ...t, execute: stub }];
     }),
   );
 
-  const instructions = input.session === "run" ? runInstructions(input.state, input.notes) : adInstructions(input.state, input.notes);
-  const waitingNotes = input.session === "run" ? RUN_WAITING_NOTES : AD_WAITING_NOTES;
-  const approvals = input.session === "run" ? RUN_APPROVALS : AD_APPROVALS;
-
   const started = Date.now();
   const result = await generateText({
     model,
-    instructions,
-    messages: await convertToModelMessages(closeWaitingCalls(input.history, waitingNotes), { tools }),
+    instructions: adInstructions(input.state, input.notes),
+    messages: await convertToModelMessages(closeWaitingCalls(input.history, AD_WAITING_NOTES), { tools }),
     tools,
     stopWhen: isStepCount(12),
-    toolApproval: approvals,
+    toolApproval: AD_APPROVALS,
     repairToolCall,
-    prepareStep: ({ steps }) => withSteer(gateFor(input, turnCalls(steps)), instructions),
+    prepareStep: ({ steps }) => adGate(turnCalls(steps)),
     maxRetries: 3,
   });
   const ms = Date.now() - started;
@@ -108,7 +93,7 @@ export async function runTurn(input: SessionInput, model: string): Promise<Traje
       input: (c.input ?? {}) as Record<string, unknown>,
       how: (("invalid" in c && c.invalid)
         ? NoSuchToolError.isInstance((c as { error?: unknown }).error) ? "gated" : "invalid"
-        : executed.has(c.toolCallId) ? "executed" : c.toolName in approvals ? "approval" : "client") as Call["how"],
+        : executed.has(c.toolCallId) ? "executed" : c.toolName in AD_APPROVALS ? "approval" : "client") as Call["how"],
     })),
   );
 
@@ -139,44 +124,27 @@ export async function runTurn(input: SessionInput, model: string): Promise<Traje
 }
 
 /**
- * The status gate as `sessionTurn` applies it (#193). The app re-reads the
- * status from the database before each step; here it is the fixture's,
- * moved the way the real tool moves it: a brief write leaves `briefing` for
- * `review`. The ad gate needs only this turn's calls.
+ * What each tool returns when a case doesn't say: the success shape of the
+ * real tool, or the refusal its own text checks give (`editAdForAgent`,
+ * `setAdText`). Refusals that depend on the ad's state are the case's `outputs`.
  */
-function gateFor(input: SessionInput, calls: TurnCall[]): Gate<string> {
-  if (input.session === "ad") return adGate(calls);
-  let status = input.state.status;
-  let proposedBriefs = input.state.briefs.filter((b) => b.status === "proposed").length;
-  for (const c of calls) {
-    const out = c.output as { briefIds?: unknown[]; error?: unknown } | undefined;
-    if (c.toolName !== "writeBriefs" || !out) continue;
-    if (status === "briefing") status = "review";
-    if (!out.error) proposedBriefs = out.briefIds?.length ?? proposedBriefs;
+function defaultOutput(name: string, args: Record<string, unknown>, { state, notes }: TurnInput): unknown {
+  const now = { headline: state.brief?.headline ?? "", cta: state.brief?.cta ?? "" };
+  if (name === "setText") {
+    const patch = args as { headline?: string; cta?: string };
+    const next = { headline: patch.headline?.trim() ?? now.headline, cta: patch.cta?.trim() ?? now.cta };
+    const avoid = notes.filter((n) => n.kind === "avoid" && n.status === "active").map((n) => n.text);
+    const errors = checkBriefFields({ ...next, scene: "-" }, avoid);
+    const error = (next.headline !== now.headline && errors.headline) || (next.cta !== now.cta && errors.cta);
+    return error ? { ok: false, error } : { ok: true, ...next };
   }
-  const last = input.history.at(-1);
-  return runGate({ status, proposedBriefs }, { calls, generateDenied: last?.role !== "user" && isGenerateDenial(last) });
+  if (name === "editAd") {
+    const instruction = String(args.instruction ?? "");
+    // The sentence `editAdForAgent` refuses with.
+    if (state.layered ? aboutWords(instruction) : newWords(instruction, now))
+      return { ok: false, error: "The headline and button aren't part of the picture. Call setText with the new words instead." };
+    return { ok: true, jobId: "job-1" };
+  }
+  if (name === "regenerateAd") return { ok: true, jobId: "job-2", scene: "The new scene." };
+  return { ok: true, noteId: "note-1", scopeLabel: "Brand-wide", appliesTo: NOTE_APPLIES_TO };
 }
-
-/** What each tool returns when a case doesn't say: the success shape of the real tool. */
-const DEFAULT_OUTPUTS: Record<"run" | "ad", Record<string, Canned>> = {
-  run: {
-    writeBriefs: { briefIds: ["b1000000-0000-4000-8000-000000000001", "b1000000-0000-4000-8000-000000000002", "b1000000-0000-4000-8000-000000000003"], angles: ["problem-solution", "lifestyle", "gift"] },
-    // The rewrite of each fixture brief; an unknown id is refused like the real tool.
-    reviseBriefs: (input: Record<string, unknown>) => {
-      const changes = (input.changes as { briefId: string }[]) ?? [];
-      return {
-        revised: changes.flatMap((c) => (REVISED[c.briefId] ? [{ briefId: c.briefId, ...REVISED[c.briefId] }] : [])),
-        refused: changes.filter((c) => !REVISED[c.briefId]).map((c) => ({ briefId: c.briefId, error: "That brief isn't one of this run's waiting briefs." })),
-      };
-    },
-    generateAds: { adIds: ["a1", "a2", "a3"], summary: "3 ads started." },
-    saveArtifact: (input: Record<string, unknown>) => ({ ok: true, artifactId: "art-1", name: input.name }),
-    proposeStandingNote: { ok: true, noteId: "note-1", scopeLabel: "Brand-wide", appliesTo: "Applies to new briefs and images. Existing ads stay as they are; regenerate one to apply it." },
-  },
-  ad: {
-    editAd: { ok: true, jobId: "job-1" },
-    regenerateAd: { ok: true, jobId: "job-2" },
-    proposeStandingNote: { ok: true, noteId: "note-1", scopeLabel: "Brand-wide", appliesTo: "Applies to new briefs and images. Existing ads stay as they are; regenerate one to apply it." },
-  },
-};

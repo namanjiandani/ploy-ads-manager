@@ -147,7 +147,7 @@ export async function undoRetext(brandId: string): Promise<Result> {
   await Promise.all(
     (ads ?? []).map((a) => {
       const before = a.text_before as { headline: string; cta: string };
-      return supabase.from("ads").update({ headline: before.headline, cta: before.cta, text_by_user: true, text_before: null }).eq("id", a.id);
+      return supabase.from("ads").update({ headline: before.headline, cta: before.cta, text_by_user: true, text_before: null }).eq("id", a.id).is("approved_version_id", null).not("text_before", "is", null);
     }),
   );
   return { ok: true };

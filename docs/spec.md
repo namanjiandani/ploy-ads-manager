@@ -18,9 +18,8 @@ Pomelli: the agent proposes them and their ads are already made. §0–§2,
 - Prototype: [Campaign flow prototype](https://claude.ai/artifact/4V7cuJPtNpRHScQLYR79ZZ)
   (Claude artifact, 2026-12-24; needs claude.ai sign-in; source in
   `spikes/pomelli-flow/`). Where it and this file disagree, this file wins.
-- **Not built yet.** Until the R11 work lands, the app follows R10. For the
-  R10 text, read this file at commit `40c4217`. Each R11 PR removes what it
-  replaces from the app, and this line goes when the last one merges.
+- Built on 2026-12-24 (#295). For the R10 text, read this file at commit
+  `40c4217`. Old tables and columns stay until the contract migration (§3.7).
 
 Where a number or choice comes from, the source is given in brackets:
 `[D1.3]` is decision 3 of #10 in `docs/decisions.md`, `[D2.x]` is a decision
@@ -212,14 +211,14 @@ Cancel.
 
 **Looks good** (`confirmKit`) sets the kit `approved`, `confirmed_at` and
 `kit_updated_at`, and opens Campaigns straight away, however many ads are
-ready [R11 D2]. Edits made on this screen are applied to the early ads then,
-once, by the rules in §2.5.
+ready [R11 D2]. Edits made on this screen are held in the browser until then,
+and applied to the early ads once, by the rules in §2.5.
 
 | Case | Behaviour |
 |---|---|
 | Name or "What you do" is empty | Looks good is disabled and the card is marked |
 | No logo, or narrower than 200 px | A line on the card: "We didn't find a sharp logo. Upload one if you have it." Never blocks |
-| Saving fails | The dialog stays open with the edit and Retry |
+| Saving fails | The bar shows the error with Retry; the edits are kept. In the Brand kit tab, where each dialog saves on its own, the dialog stays open |
 | The early ads couldn't be written or drawn | The bar says "We'll finish your ads on the next screen". Looks good still works (§5.5) |
 
 ### 1.4a Product picker [R11 D1]
@@ -258,7 +257,7 @@ picking one or more products (up to 4, one per ad).
 |---|---|
 | The ideas aren't written yet | Three shimmer cards, "Thinking up your first campaigns" |
 | Writing the ideas failed | "We couldn't come up with ideas." with **Try again**. The prompt box still works |
-| Daily limit reached | Ideas keep their title and text. The picture says "You've hit today's limit of 60 images". Create campaign is disabled with the same line |
+| Daily limit reached | Ideas keep their title and text. The picture says "You've hit today's limit of 60 images". Create campaign answers with the same line in its dialog |
 
 ### 1.5a Campaign page (`?campaign=<id>`) [R11 D1]
 
@@ -540,6 +539,8 @@ brands ─1:1─ brand_kits
 | `research_model` | text | The model id that actually wrote the kit (primary or fallback) |
 | `confirmed_at` | timestamptz null | Set by pause 1: the time of first approval |
 | `kit_status` | `kit_status` | `draft` until the first Confirm, then `approved` for good. Decides whether the workspace shows the brand screen (§1.4) or the tabs [R7 D8, R10 D7] |
+| `ad_font` | jsonb null | The text layer's font: `{ requested, family, weight, url, widths }` (§4.4). Looked up again when the heading font changes |
+| `picture_style_changed_at` | timestamptz null | Set by a picture style change, cleared by redrawing or **Keep them** (§2.5) |
 | `kit_updated_at` | timestamptz null | Set to `confirmed_at` on first approval and bumped by every save in the Brand kit tab (§1.8). Drives §2.5 |
 
 Rule for any later re-scrape: a field whose provenance is `user` is never
@@ -604,6 +605,8 @@ to.
 | `headline`, `cta` | text | The live text, saved as the user types [R11 D7] |
 | `show_price` | boolean | |
 | `text_tone` | text | `'dark'` \| `'light'`: chosen by code from the picture (§4.4) |
+| `text_updating_at` | timestamptz null | Set while a brand edit rewrites the words. Approve waits for it |
+| `text_before` | jsonb null | `{ headline, cta }` before that rewrite, for Undo. Cleared by the user's own edit |
 | `text_by_user` | boolean, default false | True once the user or their agent changes the text. Never rewritten automatically [R11 D8] |
 | `final_path`, `final_url` | text null | The finished 1080×1920 PNG, with the text in it. Rendered on Approve or Download, cleared by any change to an unapproved ad |
 | `status` | `ad_status` | The state of the latest job |
@@ -689,7 +692,7 @@ and isn't recorded.
 
 | Column | Type | Notes |
 |---|---|---|
-| `skill` | text | `research` \| `campaign_brief` \| `briefs` \| `brief_rewrite` \| `ocr` \| `image_generate` \| `image_edit` \| `ad_agent` (and `run_agent` on old rows) |
+| `skill` | text | `research` \| `campaign_brief` \| `retext` \| `briefs` \| `brief_rewrite` \| `ocr` \| `image_generate` \| `image_edit` \| `ad_agent` (and `run_agent` on old rows) |
 | `prompt_version` | text | `PROMPT_VERSIONS[skill]` (`src/lib/ai/prompt-versions.ts`), e.g. `briefs@1`. Bumped in the PR that changes what that model is told |
 | `model_requested` | text | The role's model (§6.1) |
 | `model` | text | The model that answered or failed. Differs from `model_requested` on a fallback attempt |
@@ -865,7 +868,7 @@ live still reads what it drops):
 ### 3.7 R11 migration: expand, then contract
 
 Same approach and the same reason: one hosted database serves production and
-every preview. R11 PRs target the integration branch `r11/campaigns`.
+every preview. R11 was built on one branch and merged as one PR (#295).
 
 **Expand** (additive only; the live R10 app keeps working):
 - `campaign_status`; `campaigns` and `campaign_products` with RLS, triggers,
@@ -881,9 +884,13 @@ every preview. R11 PRs target the integration branch `r11/campaigns`.
   direction (as `prompt`) and placement are copied. Runs that never made an
   ad are not carried over.
 
+**Backfill again** (`20261225010000_r11_backfill_again.sql`, right after the
+deploy; deletes nothing): runs `r11_backfill()` once more and refreshes the
+words of older ads, for what the R10 app wrote after expand.
+
 **Contract** (after R11 is live and checked, and **only when the owner says
 so, because it deletes data**):
-- Run `r11_backfill()` again, then make `campaign_id` `not null`.
+- Make `campaign_id` `not null`.
 - Drop `ad_runs`, `ad_artifacts`, run chats, `briefs.run_id`, `ads.run_id`,
   `briefs.status` and `brand_kits.default_cta`. Saved artifacts and unfinished
   drafts are lost here.
@@ -939,16 +946,17 @@ is made once with the role's fallback model (§6.1) [D1.8].
 | `askUser` | `{ question, options[] }` (2-3 options) | Client output: `{ answer }` | none | Pause (no `execute`) | n/a |
 
 **Campaign work, without a chat.** Writing takes seconds and the result is
-saved, so these are route handlers or actions by the rule in decisions.md
-(2026-12-24, #292):
+saved. By the rule in decisions.md (2026-12-24, #292) only the brief, which the
+user waits for, is a route; the rest are server actions that claim the work
+and do it in `after()`:
 
 | Call | What it does |
 |---|---|
 | `POST /api/campaigns/brief` | `{ brandId, prompt, productIds, offer? }`. Inserts the campaign (`writing`), writes the brief with the `campaignBrief` model, picks products if none were given, sets `review` and returns it |
-| `POST /api/campaigns/[id]/confirm` | The edited brief. Checks the kit is approved, the products are the brand's and the daily limit (§6.4), sets `writing`, answers at once, then writes and starts the ads in `after()` |
-| `POST /api/campaigns/[id]/ads` | Add ads: `{ note? }`. Same path, 2 ads |
-| `POST /api/campaigns/starter` | Try again for the suggested campaigns (§5.5) |
-| `POST /api/brands/[id]/retext` | Rewrites headlines after a brand edit (§2.5) |
+| `confirmCampaign` (action) | The edited brief. Checks the kit is approved, the products are the brand's and the daily limit (§6.4), sets `writing`, answers at once, then writes and starts the ads in `after()` |
+| `addAds` (action) | `{ note? }`. Same path, 2 ads |
+| `getIdeas`, `retryCampaign` (actions) | Try again for the suggested campaigns (§5.5), or for one campaign |
+| `retryRetext` (action) | Rewrites headlines again after a failed rewrite (§2.5). The first rewrite follows the brand save itself |
 
 A confirm or Add ads repeated within 10 s returns the first one's result, so a
 double click never makes two sets.
@@ -1030,8 +1038,8 @@ run in parallel)
 - Schema: an array of exactly `count` briefs (`min`/`max` in the schema, not
   only in the prompt [S3]). Each brief has `angle`, `headline`, `cta`,
   `show_price` and `scene`.
-- The call streams, and an ad is started as soon as its own brief passes the
-  checks, so the first ad never waits for the last one's words.
+- The call isn't streamed: the checks compare the ads of a set with each other,
+  so they need all of it. A product's ads start as soon as its call passes.
 - Every ad gets its own CTA. CTAs differ within a campaign.
 - Checks in code (any miss gets the one rewrite):
   - all angles distinct, until the allowed ones run out (§2.4)
@@ -1117,9 +1125,10 @@ composition and light the instruction doesn't mention. Add no text."
 
 - **Line breaks are worked out once, in code**, and given to both renderers, so
   the finished file breaks where the screen does.
-- **Font**: the brand's heading font when it's on Google Fonts, fetched once
+- **Font**: the brand's heading font when it's on Google Fonts (a name with its
+  spaces dropped, like "Exo2", is also tried as "Exo 2"), fetched once
   per brand as a TTF at weight 800 (or the nearest) and stored in `ad-images`.
-  Otherwise the app's own font. The brand's own web font files come with the
+  Otherwise Archivo. The brand's own web font files come with the
   polish.
 - **On screen** the text is HTML over the picture, sized to its container.
 - **The finished file** is made when the user approves or downloads: `next/og`
@@ -1244,19 +1253,19 @@ Made once per brand, while the user checks it.
   1. Insert three `writing` campaigns from the research picks, with their title
      and sentence, so the cards exist straight away. Hand-filled brands have
      no picks: the `campaignBrief` model writes the three first.
-  2. Write each campaign's four ads, three calls in parallel, streamed.
-  3. Start each ad's job (§5.1) when its brief is ready. **Covers first**: the
-     first ad of every campaign starts before any second one, unless a campaign
-     is more than 10 s behind the others.
+  2. Write each campaign's four ads, three calls in parallel.
+  3. Start a campaign's jobs (§5.1) when its call is back. All of them draw at
+     once, so there is no order between the first ad and the rest.
   4. Set each campaign `live` once its four ads exist.
 - **Time**: research (about 60 s) plus writing (about 25 s) fits the 300 s
   budget. Drawing runs in the ads' own requests.
 - **Daily limit**: the images left are counted before step 3. With fewer than
-  12, covers go first, then seconds, and so on. Ads that don't fit aren't
+  12, they are dealt out so every campaign gets a first ad before any gets a
+  second. Ads that don't fit aren't
   created, and the campaign page offers **+ Add ads** for later.
 - **Failure**: a campaign whose writing fails becomes `failed`; the others
   carry on. If all three fail, Campaigns offers Try again
-  (`POST /api/campaigns/starter`, which clears the claim).
+  (`getIdeas`, which clears the claim).
 - **Cost**: about $0.71 of pictures per brand with Sunburst or $0.89 with Nano
   Banana, paid even if the user leaves.
 

@@ -47,7 +47,7 @@ export const ResearchOutput = z.object({
         id: z.string().describe("The product's id from the PRODUCTS list, e.g. P4"),
         reason: z.string().describe("One short line on why this product makes a good first ad. No prices"),
         campaign_title: z.string().describe(`A name for a first ad campaign about it: 2 to 5 concrete words, sentence case, at most ${LIMITS.campaignTitleMaxChars} characters`),
-        campaign_description: z.string().describe("One sentence on what that campaign's ads show and why someone would care. No prices, discounts or dates"),
+        campaign_description: z.string().describe("The idea in one short sentence, at most 110 characters, said the way you'd pitch it to the store's owner: the moment or problem and why this product fits it. Never start with \"Ads show\". No prices, discounts or dates"),
       }),
     )
     .length(LIMITS.starterCampaigns)

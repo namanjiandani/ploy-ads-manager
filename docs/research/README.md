@@ -31,3 +31,5 @@ explainer.
 | [../decisions.md](../decisions.md) (founder interview) | [Ploy technical decisions](https://claude.ai/artifact/Jz3koL89PXHAen1FhVbv61) ([HTML](../explainers/ploy-technical-decisions.html)) |
 | [../note.md](../note.md) (founder interview) | [Ploy product decisions](https://claude.ai/artifact/Mpq2RTLAi2Hi5kJeTasoZM) ([HTML](../explainers/ploy-product-decisions.html)) |
 | [features-to-keep.md](features-to-keep.md) (campaign flow) | Prototype: [Campaign flow prototype](https://claude.ai/artifact/4V7cuJPtNpRHScQLYR79ZZ) ([source](../../spikes/pomelli-flow/)) |
+
+[picture-test.md](picture-test.md) (R11 D14): which image model draws a picture the text layer can sit on. No explainer.

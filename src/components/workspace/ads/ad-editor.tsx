@@ -5,7 +5,7 @@
 // Words show on every keystroke and are saved once typing pauses; the
 // picture is changed by the ad's agent or by picking another photo.
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Columns2, Download, PencilLine, RotateCcw, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { changeAdPhoto, fixTextPlacement, loadAdDetail, restoreVersion, saveAdText } from "@/app/brands/[brandId]/ad-detail-actions";
 import { Button } from "@/components/ui/button";
@@ -196,11 +196,14 @@ function Editor({
   };
   const undo = () => void (approved ? decide.unapprove(ad) : rejected ? decide.restore(ad) : null);
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    // A dialog opened from here is in a portal: its keys are its own.
-    if (!ref.current?.contains(e.target as Node)) return;
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    // On the page, not the editor: a button that was just clicked and went
+    // away (Approve) drops focus to the body. A dialog opened from here is in
+    // a portal, and its keys are its own.
+    const target = e.target as HTMLElement;
+    if (e.defaultPrevented || (target !== document.body && !ref.current?.contains(target))) return;
     if (e.key === "Escape") return onClose();
-    if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest("input, textarea, [contenteditable=true]")) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || target.closest("input, textarea, [contenteditable=true]")) return;
     const key = e.key.toLowerCase();
     if (key === "arrowleft") prev?.();
     else if (key === "arrowright") next?.();
@@ -209,7 +212,12 @@ function Editor({
     else if (key === "u" && closed && !busy) undo();
     else return;
     e.preventDefault();
-  };
+  });
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => onKey(e);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
 
   return (
     <div
@@ -218,7 +226,6 @@ function Editor({
       aria-modal="true"
       aria-label={`Edit ad: ${ad.headline ?? ""}`}
       tabIndex={-1}
-      onKeyDown={onKeyDown}
       className="fixed inset-0 z-40 flex animate-in flex-col overflow-y-auto bg-background outline-none duration-200 fade-in-0 lg:overflow-hidden"
     >
       <header className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
@@ -237,7 +244,7 @@ function Editor({
           </span>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <DownloadButton ad={ad} flush={words.flush} disabled={!ad.image_url || running} />
+          <DownloadButton ad={ad} flush={words.flush} disabled={!ad.image_url || running || !!words.problems.headline || !!words.problems.cta} />
           {rejected ? (
             <Button size="pill" disabled={busy} onClick={() => void decide.restore(ad)}>
               <RotateCcw aria-hidden /> Restore
@@ -272,9 +279,13 @@ function Editor({
               {/* Fetched ahead, so holding shows it at once. */}
               {before && !comparing && <div className="invisible absolute inset-0"><AdCanvas ad={ad} words={typed} version={before} sizes="520px" eager /></div>}
               {running && !comparing && (
-                <div className={cn("sweep absolute inset-0 flex flex-col items-center justify-end gap-1 pb-[22%] text-sm font-medium", ad.image_url && "bg-background/55")} role="status">
-                  <span>{ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · {clock(now - Date.parse(ad.status_changed_at))}</span>
-                  <span className="text-xs font-normal text-muted-foreground">usually about 35 s</span>
+                <div className={cn("sweep absolute inset-0 flex items-center justify-center", ad.image_url && "bg-background/40")} role="status">
+                  <div className="rounded-2xl bg-card px-4 py-2.5 text-center text-sm font-medium shadow-card">
+                    <p className="tabular-nums">
+                      {ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · {clock(now - Date.parse(ad.status_changed_at))}
+                    </p>
+                    <p className="text-xs font-normal text-muted-foreground">Usually about 35 seconds</p>
+                  </div>
                 </div>
               )}
               {!ad.image_url && !running && <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">{ad.error ?? "No picture yet."}</p>}
@@ -377,7 +388,7 @@ function Editor({
                     }}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground" role="status">
+                <p className={cn("text-xs text-muted-foreground", closed && "hidden")} role="status">
                   {words.error ? <span className="text-destructive">{words.error} <button type="button" className="underline" onClick={() => void words.flush()}>Save again</button></span> : words.saving ? "Saving…" : "Changes show on the ad as you type."}
                 </p>
               </>

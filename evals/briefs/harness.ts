@@ -1,16 +1,17 @@
 // The briefs harness (#226): one case through the real brief code with no
-// database. Write cases call `draftBriefs` with the angles `writeBriefs`
-// would pick; rewrite cases call `draftRewrite` with the arguments its
-// caller passes (run chat, ad chat or the editor's Rewrite). The baseline
-// (briefs@1, commit 65e5897) mapped modes to the old callers' arguments. The model under
-// test answers with no fallback, so a schema failure counts against it.
+// database. Write cases call `draftBriefs` with the angles `planAds` gives a
+// campaign with one product, as `writeCampaignAds` does; rewrite cases call
+// `draftRewrite` as the ad chat's `regenerateAd` does. The model under test
+// answers with no fallback, so a schema failure counts against it.
 import { createHash } from "node:crypto";
 import { PROMPT_VERSIONS } from "@/lib/ai/prompt-versions";
-import { draftBriefs, draftRewrite, rewriteTask, setAngles, type DraftCall, type RewriteInput } from "@/lib/briefs/draft";
+import { draftBriefs, draftRewrite, type DraftCall } from "@/lib/briefs/draft";
+import { rewriteTask } from "@/lib/briefs/lint";
 import { BRIEF_INSTRUCTIONS, type BriefDraft } from "@/lib/briefs/prompt";
 import type { Angle } from "@/lib/briefs/rules";
+import { planAds, type AdPlan } from "@/lib/campaigns/plan";
 import { LIMITS } from "@/lib/limits";
-import type { BriefCase, RewriteCase } from "./cases";
+import type { BriefCase } from "./cases";
 import { baseFor } from "./fixtures";
 
 export type CaseOutput = {
@@ -34,31 +35,27 @@ export type CaseOutput = {
   prompt: string;
 };
 
-/** What each caller passes `rewriteBrief` (#226): its mode, the user's words, the run's direction and the product's other briefs. */
-export function rewriteArgs(c: RewriteCase): Omit<RewriteInput, "base" | "allowed"> {
-  return {
-    mode: c.mode,
-    current: c.current,
-    feedback: c.mode === "fresh" ? "" : c.instruction,
-    direction: c.direction ?? null,
-    siblings: c.siblings.map(({ angle, scene }) => ({ angle, scene })),
-  };
+/** The one call `writeCampaignAds` makes for a campaign with one product. */
+export function onePlan(allowed: Angle[], count: number = LIMITS.adsPerCampaign, used: Angle[] = []): AdPlan {
+  const plans = planAds({ products: 1, count, allowed, used });
+  if (plans.length !== 1) throw new Error(`${count} ads need ${plans.length} calls; a case is one call`);
+  return plans[0];
 }
 
 export async function runCase(c: BriefCase, model: string): Promise<CaseOutput> {
-  const { base, allowed, priceLine } = baseFor(c.product, c.run);
+  const { base, allowed, priceLine } = baseFor(c.product, c.campaign);
   const opts = { model, noFallback: true, quiet: true };
   const t0 = Date.now();
   let run;
   let angles: Angle[];
   if (c.kind === "write") {
-    const plan = setAngles(allowed, c.excludeAngles ?? [], c.count ?? LIMITS.briefsPerProduct.default, c.preferredAngles ?? []);
+    const plan = onePlan(allowed, c.count, c.existing?.map((e) => e.angle));
     angles = plan.angles;
-    run = await draftBriefs({ ...base, allowedAngles: plan.angles, preferredAngles: plan.required, direction: c.direction, count: plan.count }, opts);
+    run = await draftBriefs({ ...base, allowedAngles: plan.angles, preferredAngles: plan.required, direction: c.direction, existing: c.existing, count: plan.count }, opts);
   } else {
-    const r = await draftRewrite({ base, allowed, ...rewriteArgs(c) }, opts);
-    angles = r.angles;
-    run = r;
+    angles = [c.current.angle];
+    const siblings = c.siblings.map(({ angle, scene }) => ({ angle, scene }));
+    run = await draftRewrite({ base, current: c.current, mode: "regenerate", feedback: c.instruction, direction: c.direction ?? null, siblings }, opts);
   }
   const ms = Date.now() - t0;
   const usage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 };
@@ -92,7 +89,7 @@ export async function runCase(c: BriefCase, model: string): Promise<CaseOutput> 
 /** Which prompt a run measured: the versions plus a hash of the instructions and the rewrite task. */
 export function promptId(): string {
   const cur = { angle: "feature" as const, headline: "h", cta: "c", show_price: false, scene: "s" };
-  const sample = (["revise", "regenerate", "fresh"] as const).map((m) => rewriteTask(cur, m, "f", [{ angle: "gift", scene: "o" }])).join("\n");
+  const sample = (["regenerate", "photo"] as const).map((m) => rewriteTask(cur, m, "f", [{ angle: "gift", scene: "o" }])).join("\n");
   const hash = createHash("sha256").update(BRIEF_INSTRUCTIONS + "\n---\n" + sample).digest("hex").slice(0, 10);
   return `${PROMPT_VERSIONS.briefs} · ${PROMPT_VERSIONS.brief_rewrite} · \`${hash}\``;
 }

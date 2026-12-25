@@ -7,6 +7,7 @@ import type { KitFonts } from "@/lib/brand-kit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 import { readFontWidths } from "./font-metrics";
+import { cleanFamily, spaced } from "./font-name";
 import type { AdFont } from "./text-layer";
 
 const DEFAULT_FAMILY = "Archivo";
@@ -25,7 +26,7 @@ export async function ensureAdFont(brandId: string): Promise<AdFont | null> {
   const stored = kit.ad_font as Stored | null;
   if (stored?.url && stored.requested === requested) return stored;
 
-  for (const family of requested === DEFAULT_FAMILY ? [DEFAULT_FAMILY] : [requested, DEFAULT_FAMILY]) {
+  for (const family of new Set([requested, spaced(requested), DEFAULT_FAMILY])) {
     const found = await fetchGoogleFont(family);
     if (!found) continue;
     const path = `${kit.owner_id}/brands/${brandId}/ad-font-${family.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${found.weight}.ttf`;
@@ -45,13 +46,6 @@ export async function ensureAdFont(brandId: string): Promise<AdFont | null> {
     return font;
   }
   return null;
-}
-
-/** "Exo_2" and "'Exo 2', sans-serif" both mean Exo 2; a generic or system family means none. */
-export function cleanFamily(raw: string | null | undefined): string | null {
-  const name = raw?.split(",")[0].replace(/["']/g, "").replace(/_/g, " ").trim();
-  if (!name || !/^[\p{L}\p{N} ]{2,50}$/u.test(name)) return null;
-  return /^(system ui|sans serif|serif|monospace|arial|helvetica( neue)?|inherit|initial)$/i.test(name) ? null : name;
 }
 
 /** Google Fonts answers a client that isn't a browser with a plain TTF, cut to one weight. */

@@ -9,6 +9,7 @@ import { priceText } from "@/lib/price";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ensureAdFont } from "./font";
 import { renderAd } from "./render";
+import { fetchStored } from "./stored-file";
 import type { TextTone } from "./text-layer";
 
 const BUCKET = "ad-images";
@@ -29,10 +30,7 @@ export async function finishedPng(ad: Finishable): Promise<Buffer> {
   const url = ad.ad_versions?.image_url;
   if (!url) throw new Error("no picture");
   const [picture, font] = await Promise.all([
-    fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20_000) }).then(async (r) => {
-      if (!r.ok) throw new Error(`picture ${r.status}`);
-      return Buffer.from(await r.arrayBuffer());
-    }),
+    fetchStored(url).then((file) => Buffer.from(file)),
     ensureAdFont(ad.brand_id!),
   ]);
   if (!ad.layered) return picture;
@@ -66,6 +64,7 @@ export async function storeFinished(ad: Finishable): Promise<{ path: string; url
   return null;
 }
 
-export async function removeFinished(path: string | null): Promise<void> {
-  if (path) await createAdminClient().storage.from(BUCKET).remove([path]);
+/** The path comes from a row the visitor can write, so only a file in their own folder is ever deleted. */
+export async function removeFinished(ownerId: string, path: string | null): Promise<void> {
+  if (path?.startsWith(`${ownerId}/`) && !path.includes("..")) await createAdminClient().storage.from(BUCKET).remove([path]);
 }

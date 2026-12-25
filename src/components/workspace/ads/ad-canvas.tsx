@@ -13,7 +13,7 @@ import { useBrandLive } from "../use-brand-live";
 const loading = new Map<string, Promise<unknown>>();
 
 /** The font family to draw with, once the browser has the file; null until then. */
-function useAdFont(font: AdFont | null): string | null {
+export function useAdFont(font: AdFont | null): string | null {
   const family = font ? `ad-${font.url.replace(/\W/g, "").slice(-48)}` : null;
   const [ready, setReady] = useState<string | null>(null);
   useEffect(() => {

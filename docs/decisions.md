@@ -1876,3 +1876,19 @@ Settled while writing the spec (to review with it):
 - **D13, Instagram waits.** The layer launches with the Website layout only. Instagram's button sits mid-frame, over the product, so it needs its own test first.
 - **D14, a picture test comes before the build.** Sunburst often painted a flat band where the headline goes (S2). It is compared with Nano Banana on three stores and the owner picks. Nano Banana would raise the 12 ads from about $0.71 to about $0.89.
 - **Alternatives rejected:** a version per text edit (D7); keeping `ad_runs` under campaigns (two containers for one idea); a new image library for the finished file.
+
+## 2026-12-24: R11 as built (#295)
+What differs from the spec as approved, or was settled while building. The spec is updated in the same PR.
+- **Sunburst stays the image model (D14).** The picture test drew 12 scenes on each model: both passed the picture check 12 of 12. Sunburst p50 27.6 s and $0.053 a picture, Nano Banana 24.9 s and $0.058. The flat band we feared didn't show up with the new prompt, so there was no reason to switch. Results: [research/picture-test.md](research/picture-test.md). The owner hasn't compared the pictures side by side yet.
+- **Ad writing isn't streamed.** The checks compare the ads of a set with each other (angles, buttons, scenes), so they need the whole set. Alternative rejected: starting ads one by one as they stream, which would let a later ad break a rule against one already drawing.
+- **Actions, not routes, for confirm, Add ads, retry and Get ideas** (rule of #292): they claim the work and answer at once. Only the campaign brief is a route, because the user waits for it.
+- **Brand screen edits are held until Looks good.** Saving each one would rewrite the early ads several times while the user is still reading.
+- **Research saves the look as soon as it has it**, so colours and fonts show on the research card while the voice is being written.
+- **`next/image` for ads.** The pictures are PNGs of several megabytes; cards show them a few hundred pixels wide. It ships with Next.js. Allowed only for our own `ad-images` path. Alternative rejected: storing our own thumbnails.
+- **Font files go in the `ad-images` bucket**, one TTF per brand, so the browser and the finished PNG use the same file. Alternative rejected: a second bucket.
+- **`editAd` refuses by subject, not by word.** "Change the light behind the headline" is a picture edit; "change the headline" isn't. The first version refused both.
+- **Older ads keep the old edit path** instead of being redrawn as layers: redrawing them would cost money and change ads the user may like.
+- **The contract migration waits for the owner**, because it deletes the old runs and saved artifacts.
+- **The server only fetches and deletes files it owns.** `final_url`, a version's `image_url`, the font's `url` and `final_path` sit in rows the visitor can write. The download, the zip and the renderer accept only our `ad-images` address (`src/lib/ads/stored-url.ts`), and a delete must be in the owner's folder. Found in review before release.
+- **The daily limit counts pictures of deleted ads.** It adds image calls whose job is gone (`ai_calls`), so deleting a campaign doesn't give its images back.
+- **One rewrite wins.** Two brand edits in a row start two headline rewrites. Each marks the ads with its own time, and a rewrite whose mark was replaced changes nothing.

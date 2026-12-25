@@ -58,7 +58,7 @@ function main() {
       res.end(body);
     };
     if (req.method === "GET" && req.url === "/") return send(200, html, "text/html; charset=utf-8");
-    if (req.method === "GET" && req.url === "/api/pairs") return send(200, JSON.stringify(state.pairs.map(blindView)));
+    if (req.method === "GET" && req.url === "/api/pairs") return send(200, JSON.stringify(state.pairs.flatMap(blindView)));
     if (req.method === "POST" && req.url === "/api/label") {
       let body = "";
       req.on("data", (d) => (body += d));

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
 import { isToReview, type BrandLiveData } from "@/lib/brand-live/types";
@@ -54,6 +55,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
   const live = useMemo(() => ({ ...state, primary: kit.primary }), [state, kit.primary]);
   const url = useWorkspaceUrl();
   const { go } = url;
+  const router = useRouter();
   const [prompt, setPrompt] = useState<PromptDraft>(EMPTY_PROMPT);
   const [ideasAskedAt, setIdeasAskedAt] = useState<number | null>(null);
   // The grid the editor was opened from, for ← and → (spec §1.7).
@@ -84,6 +86,8 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
     if (text) setPrompt({ ...EMPTY_PROMPT, text });
     go({ ...CLEAR, view: "campaigns" }, "replace");
     void state.reload();
+    // Coming back to this page restores the payload it was opened with: a draft brand.
+    router.refresh();
   };
 
   return (
@@ -91,10 +95,10 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
       <div className="flex h-dvh flex-col bg-background">
         {approved && (
           <header className="flex shrink-0 items-center gap-3 border-b bg-background px-4 py-2.5 sm:gap-6 sm:px-6">
-            <Link href="/#brands" aria-label={`${name}. All your brands`} title="All your brands" className="flex h-9 min-w-0 items-center rounded-lg font-semibold hover:opacity-70">
+            <Link href="/#brands" aria-label={`${name}. All your brands`} title="All your brands" className="flex h-9 min-w-0 items-center overflow-hidden rounded-lg font-semibold hover:opacity-70">
               {kit.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- remote store image
-                <img src={kit.logoUrl} alt="" className="max-h-8 max-w-24 object-contain sm:max-w-32" />
+                <img src={kit.logoUrl} alt="" className="max-h-8 w-full max-w-24 object-contain object-left sm:max-w-32" />
               ) : (
                 <span className="max-w-28 truncate">{name}</span>
               )}
@@ -149,7 +153,7 @@ const TABS: { value: WorkspaceView; label: string }[] = [
 
 function Tabs({ view, toReview, onChange }: { view: WorkspaceView; toReview: number; onChange: (v: WorkspaceView) => void }) {
   return (
-    <nav aria-label="Brand" className="flex gap-0.5 sm:gap-1">
+    <nav aria-label="Brand" className="ml-auto flex shrink-0 sm:ml-0 sm:gap-1">
       {TABS.map((t) => (
         <button
           key={t.value}

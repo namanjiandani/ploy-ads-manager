@@ -26,12 +26,11 @@ export type Attempt = {
     audience: string | null;
     voice: { adjectives: string[]; sample_lines: string[] } | null;
     imagery_style: string | null;
-    default_cta: string | null;
     set_aside: { text: string; reason: string }[];
     cites: Record<string, { quote: string }>;
   } | null;
   /** Picks as the model gave them, with whether the id names a candidate. */
-  picks: { id: string; reason: string; valid: boolean }[];
+  picks: { id: string; reason: string; campaign_title: string; campaign_description: string; valid: boolean }[];
   /** How many products the model could pick from (ranked candidates). */
   candidates: number;
   /** Proof points and sample lines the app removed: by the quote check, or past the 5 proof point cap. */
@@ -85,11 +84,10 @@ export async function runStore(store: string, model: string): Promise<Attempt> {
       audience: inferred.audience?.summary ?? null,
       voice: inferred.voice ? { adjectives: inferred.voice.adjectives, sample_lines: inferred.voice.sample_lines } : null,
       imagery_style: inferred.imagery_style ?? null,
-      default_cta: inferred.default_cta ?? null,
       set_aside: voice.setAside,
       cites: Object.fromEntries(Object.entries(voice.cites).map(([k, v]) => [k, { quote: v!.quote }])),
     },
-    picks: output.suggested_products.map((p) => ({ id: p.id, reason: p.reason, valid: voice.byShortId.has(p.id.trim().toUpperCase()) })),
+    picks: output.suggested_products.map((p) => ({ id: p.id, reason: p.reason, campaign_title: p.campaign_title, campaign_description: p.campaign_description, valid: voice.byShortId.has(p.id.trim().toUpperCase()) })),
     candidates: voice.candidates.length,
     dropped,
   };

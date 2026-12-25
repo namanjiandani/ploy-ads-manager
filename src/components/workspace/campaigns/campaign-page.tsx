@@ -175,7 +175,7 @@ export function CampaignPage({
 /** The title and description, edited in place: saved on leaving the field. */
 function Details({ campaign }: { campaign: BrandCampaign }) {
   const { putCampaign } = useBrandLive();
-  const title = useRef<HTMLInputElement>(null);
+  const title = useRef<HTMLTextAreaElement>(null);
   const about = useRef<HTMLTextAreaElement>(null);
   const save = async () => {
     const next = { title: title.current!.value.trim(), description: about.current!.value.trim() };
@@ -192,14 +192,19 @@ function Details({ campaign }: { campaign: BrandCampaign }) {
   return (
     <div className="min-w-0 flex-1 basis-80 space-y-1">
       <h1>
-        <input
+        <textarea
           ref={title}
+          rows={1}
           aria-label="Campaign title"
           defaultValue={campaign.title}
           maxLength={LIMITS.campaignTitleMaxChars}
           onBlur={() => void save()}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          className={`${field} text-3xl font-semibold tracking-tight`}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            e.currentTarget.blur();
+          }}
+          className={`${field} field-sizing-content resize-none text-2xl font-semibold tracking-tight sm:text-3xl`}
         />
       </h1>
       <textarea

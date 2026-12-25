@@ -4,14 +4,12 @@ import { MODELS } from "@/lib/config";
 import { AD_CASES } from "./ad-cases";
 import type { AgentCase } from "./cases";
 import { rolePrompt, runTurn, type Trajectory } from "./harness";
-import { RUN_CASES } from "./run-cases";
 import { score, type Check } from "./score";
 
-export const CASES: AgentCase[] = [...RUN_CASES, ...AD_CASES];
+export const CASES: AgentCase[] = AD_CASES;
 
 export type Attempt = {
   case: string;
-  session: "run" | "ad";
   group: string;
   attempt: number;
   model: string;
@@ -25,12 +23,13 @@ export type Attempt = {
 
 export type SuiteOptions = { model?: string; runs: number; only?: string; concurrency: number; verbose?: boolean; log: (line: string) => void };
 
-export async function runAgents(opts: SuiteOptions): Promise<{ attempts: Attempt[]; promptHashes: Record<"run" | "ad", string> }> {
+export async function runAgents(opts: SuiteOptions): Promise<{ attempts: Attempt[]; promptHash: string }> {
   const model = opts.model ?? MODELS.chat;
-  const cases = CASES.filter((c) => !opts.only || c.id.startsWith(opts.only) || c.group === opts.only || c.session === opts.only);
+  const cases = CASES.filter((c) => !opts.only || c.id.startsWith(opts.only) || c.group === opts.only);
   if (!cases.length) throw new Error(`No case matches "${opts.only}"`);
 
-  const promptHashes = { run: "", ad: "" };
+  // The ROLE prompt is the same for every case.
+  const promptHash = hash(rolePrompt(cases[0].input()));
   const jobs = cases.flatMap((c) => Array.from({ length: opts.runs }, (_, i) => ({ c, attempt: i + 1 })));
   const attempts: Attempt[] = [];
   let next = 0;
@@ -39,9 +38,7 @@ export async function runAgents(opts: SuiteOptions): Promise<{ attempts: Attempt
     while (next < jobs.length) {
       const { c, attempt } = jobs[next++];
       const input = c.input();
-      const promptHash = hash(rolePrompt(input));
-      promptHashes[c.session] = promptHash;
-      const base = { case: c.id, session: c.session, group: c.group, attempt, model, promptHash, inputHash: hash(JSON.stringify({ ...input, outputs: Object.keys(input.outputs) })) };
+      const base = { case: c.id, group: c.group, attempt, model, promptHash, inputHash: hash(JSON.stringify({ ...input, outputs: Object.keys(input.outputs) })) };
       try {
         const trajectory = await runTurn(input, model);
         const checks = score(trajectory, c.expect);
@@ -59,7 +56,7 @@ export async function runAgents(opts: SuiteOptions): Promise<{ attempts: Attempt
 
   const order = new Map(jobs.map((j, i) => [`${j.c.id}#${j.attempt}`, i]));
   attempts.sort((a, b) => order.get(`${a.case}#${a.attempt}`)! - order.get(`${b.case}#${b.attempt}`)!);
-  return { attempts, promptHashes };
+  return { attempts, promptHash };
 }
 
 export function hash(s: string) {
@@ -95,11 +92,8 @@ export function metrics(attempts: Attempt[]) {
     byCase,
     caseOf,
     all: rate(() => true, (a) => a.pass),
-    run: rate((a) => a.session === "run", (a) => a.pass),
-    ad: rate((a) => a.session === "ad", (a) => a.pass),
     table: rate((a) => !!caseOf.get(a.case)?.table, route),
     refusal: rate((a) => !!caseOf.get(a.case)?.refusal, (a) => a.pass),
-    firstMessage: rate((a) => a.group === "first-message", (a) => a.pass),
     args: check("args"),
     noMissingUi: check("noMissingUi"),
     length: check("length"),

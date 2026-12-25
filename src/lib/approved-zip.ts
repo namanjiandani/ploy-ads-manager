@@ -1,6 +1,7 @@
 // The approved-ads .zip (spec §1.6, R8 D7, R10 D1): each ad's approved
 // version at full resolution, one folder per campaign, with ads.csv. Used by
 // the brand route (the Ads tab).
+import { fetchStored } from "@/lib/ads/stored-file";
 import "server-only";
 import { zipSync } from "fflate";
 
@@ -67,11 +68,7 @@ export function zipAdFrom(row: ZipRow): ZipAd | null {
 export async function approvedZipResponse(ads: ZipAd[], filename: string): Promise<Response> {
   if (!ads.length) return new Response("Nothing approved yet.", { status: 404 });
   const images = await Promise.all(
-    ads.map(async (a) => {
-      const res = await fetch(a.imageUrl, { cache: "no-store" });
-      if (!res.ok) throw new Error(`image ${a.id}: ${res.status}`);
-      return new Uint8Array(await res.arrayBuffer());
-    }),
+    ads.map(async (a) => new Uint8Array(await fetchStored(a.imageUrl))),
   ).catch((error) => {
     console.error("[approved.zip] fetching images failed", error);
     return null;

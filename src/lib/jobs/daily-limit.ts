@@ -9,9 +9,15 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export async function imagesLeftToday(supabase: Supabase): Promise<number> {
   const midnight = new Date();
   midnight.setUTCHours(0, 0, 0, 0);
-  const { count, error } = await supabase.from("jobs").select("id", { count: "exact", head: true }).gte("created_at", midnight.toISOString());
+  const since = midnight.toISOString();
+  const [jobs, deleted] = await Promise.all([
+    supabase.from("jobs").select("id", { count: "exact", head: true }).gte("created_at", since),
+    // Jobs go with a deleted ad, but what they drew was still paid for: the call log keeps it, without its job.
+    supabase.from("ai_calls").select("id", { count: "exact", head: true }).in("skill", ["image_generate", "image_edit"]).is("job_id", null).eq("ok", true).gte("created_at", since),
+  ]);
+  const error = jobs.error ?? deleted.error;
   if (error) throw new Error(`imagesLeftToday: ${error.message}`);
-  return Math.max(0, LIMITS.imagesPerOwnerPerDay - (count ?? 0));
+  return Math.max(0, LIMITS.imagesPerOwnerPerDay - (jobs.count ?? 0) - (deleted.count ?? 0));
 }
 
 export function limitMessage(left: number): string {
