@@ -539,14 +539,26 @@ The prompt box (`campaigns/campaigns-tab.tsx`) takes a sentence, a
 1. **Generate brief** posts to `/api/campaigns/brief`. It makes the campaign
    and one short model call turns the prompt into a title, a sentence and a
    goal, and picks products if the user didn't. With a product and no words,
-   it is told so and finds the idea itself. It never invents an offer. At
-   the daily limit the answer is a 429, which the dialog shows.
+   it is told so and finds the idea itself. At the daily limit the answer is a
+   429, which the dialog shows. Two things around the call are plain code
+   (`src/lib/campaigns/idea.ts`):
+   - `findProducts` chooses the up to 150 products the model may pick from.
+     Products the idea names come first, so "the Gardenia case" is found in a
+     store with hundreds of cases.
+   - `typedOffer` checks an offer the model read in the prompt ("20% off, code
+     NY20"). A number or code the user didn't type is dropped.
+
+   What the model couldn't do comes back as a separate `note`, shown above the
+   brief and never saved, so it can't end up in an ad.
 2. **Pause 2** is that brief, in a dialog (`brief-dialog.tsx`), all editable.
    Closing it discards the campaign. The ideas skip this step: they already
    have their ads.
 3. **Confirm** (`confirmCampaign`) checks the kit is approved, the products
    are this brand's and there are images left, answers at once and writes the
    ads in `after()`.
+4. **The offer is set on every ad** by the text layer, under the headline, from
+   `campaigns.offer`. The model may say a sale is on but never its terms, so
+   the discount and code are always exactly what the user confirmed.
 
 **Add ads** on a campaign page writes two more the same way, with an
 optional note. **Products** come from `use-catalog.ts`: the picker shows

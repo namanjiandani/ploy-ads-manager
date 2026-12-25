@@ -7,6 +7,8 @@ export const LIMITS = {
   productTemplatesMax: 6,                                  // one ad per template [R13]
   campaignProductsMax: 4,                                  // one product per ad [R11 D9]
   campaignPromptMaxChars: 1000,
+  briefProductsMax: 150,                                   // products the campaign brief may pick from [#311]
+  offerMaxChars: 60, offerCodeMaxChars: 20,                // it is set on the ad, so it has to fit [#311]
   campaignTitleMaxChars: 60, campaignDescriptionMaxChars: 300, goalMaxChars: 120, // [R11]
   textSaveDelayMs: 600,                                    // typing → save (§1.7) [R11 D7]
   smallPhotoPx: 800,     // product photos narrower than this get a warning [R9 D3]

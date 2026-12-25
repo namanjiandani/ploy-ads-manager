@@ -296,7 +296,11 @@ the product and closes the panel. A picked product is a chip with a ✕, and
 "Campaigns. Start from our suggestions, or describe a new campaign."
 - **Prompt box**: a large text field, **Product**, **Offer** (text, code, end
   date) and **Generate brief**, which opens the campaign brief (§1.5b). It
-  needs words or a product: a product alone is enough.
+  needs words or a product: a product alone is enough. The placeholder asks
+  for what works best, a customer and their moment: "Who is it for, and what's
+  going on in their life?" Under it: "You'll get 4 image ads. You check the
+  brief first.", and three example ideas that fill the box on a click. They
+  hide once there is an idea [#311].
 - **Recent campaigns**, once there is one: campaigns the user started, and ideas
   with an approved ad, newest first.
 - **Suggestions based on your brand kit**: the three suggested campaigns.
@@ -338,8 +342,13 @@ For the user's own prompt only. A dialog over Campaigns:
    words, the agent finds the strongest honest idea for that product.
 2. **"Campaign brief. Does this sound right?"**: Title (max 60), What it's about (max 300),
    Goal (max 120) and Offer (optional), all filled in and editable. The offer
-   is filled in only from what the user gave; the agent never invents one.
+   is filled in only from what the user gave, in the Offer button or typed in
+   the prompt; the agent never invents one.
    Its products, picked by the user or else by the agent, can be changed here.
+   **A note** above the form says what the agent couldn't do (a product that
+   isn't in the store, a claim with no proof, a video). It isn't saved and
+   never reaches the ads. When the idea is about a product the store doesn't
+   have, no product is filled in and the user picks one [#311].
 3. **Make 4 ads** opens the campaign page with four drifting frames. Ads appear as
    they finish.
 
@@ -1123,10 +1132,19 @@ Removed [R11 D1]: the run session, `startRun`, `writeBriefs`, `reviseBriefs`,
 Firecrawl-only path can be added later (#24) [D1.3].
 
 **The campaign brief** (own prompt only): one short structured call. In: the
-prompt, the brand, the picked products, else 30 candidates ranked as in step 4,
-and the offer if given. Out: `title`, `description`, `goal`, and up to 4
-product ids when none were picked. It never writes an offer the user didn't
-give. The prompt is fenced as the user's direction.
+prompt, the brand, the picked products, else up to 150 of the store's, and the
+offer if given. Out: `title`, `description`, `goal`, up to 4 product ids when
+none were picked, an `offer` the user typed, and a `note` to the user. The
+prompt is fenced as the user's direction. [#311]
+- **Products to pick from** (`findProducts`, `src/lib/campaigns/idea.ts`): any
+  available product with a photo. Those whose title, type or tags match the
+  idea's words come first, a rare word counting for more; then bestsellers and
+  new ones, sale items and the newest. Replacement parts and the like are left
+  out unless the idea names them. Up to 5 matching products that are sold out
+  or have no photo are named with the reason, so the note can say so.
+- **A typed offer** (`typedOffer`) is kept only if every number in it is in the
+  prompt, and its code only if it is there letter for letter. A date in the
+  past is dropped.
 
 **Ad writing** (one call per campaign and product; calls for several products
 run in parallel)
@@ -1244,6 +1262,7 @@ composition and light the instruction doesn't mention. Add no text."
 |---|---|
 | Shade | The tone's opposite, 70% at the top fading to nothing at 50% of the height |
 | Headline | Centred, top at 9% of the height, 7% side margins, up to 4 lines, weight 800, 11.2% of the width. Shrinks in steps to 8% if it would need a fifth line |
+| Offer | On every ad of a campaign that has one, under the headline: the offer (max 60 characters, up to 2 lines), then the code and end date smaller, in a white box. The headline keeps to 3 lines to leave it room [#311] |
 | Price | One line, just above the button, only with Show price. "$27.99 (was $39.99)" |
 | Button | A pill in the brand's primary colour, centred, bottom edge at 93%. Black or white text, whichever contrasts more |
 

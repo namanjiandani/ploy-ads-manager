@@ -7,7 +7,8 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { buttonColors, FALLBACK_WIDTHS, layoutText, shadeCss, TONES, type AdFont, type TextTone } from "@/lib/ads/text-layer";
-import type { LibraryAd } from "@/lib/jobs/library-types";
+import type { BrandAd } from "@/lib/brand-live/types";
+import { offerText, type OfferText } from "@/lib/campaigns/types";
 import { useBrandLive } from "../use-brand-live";
 
 const loading = new Map<string, Promise<unknown>>();
@@ -37,11 +38,11 @@ export function useAdFont(font: AdFont | null): string | null {
 export type AdWords = { headline: string; cta: string; price: string | null };
 
 /** The words over the picture. Sizes are shares of the ad's width, so 1 share = 100cqw. */
-function TextLayer({ words, tone }: { words: AdWords; tone: TextTone }) {
+function TextLayer({ words, offer, tone }: { words: AdWords; offer: OfferText | null; tone: TextTone }) {
   const { data, primary } = useBrandLive();
   const font = data?.font ?? null;
   const family = useAdFont(font);
-  const t = useMemo(() => layoutText({ ...words, widths: font?.widths ?? FALLBACK_WIDTHS }), [words, font]);
+  const t = useMemo(() => layoutText({ ...words, offer, widths: font?.widths ?? FALLBACK_WIDTHS }), [words, offer, font]);
   const button = buttonColors(primary);
   const w = (share: number) => `${share * 100}cqw`;
   const row = "absolute inset-x-0 flex justify-center whitespace-nowrap";
@@ -59,6 +60,19 @@ function TextLayer({ words, tone }: { words: AdWords; tone: TextTone }) {
           <span key={i}>{line}</span>
         ))}
       </div>
+      {t.offer && (
+        <div className={row} style={{ top: `${t.offer.top * 100}%` }}>
+          <div
+            className="flex flex-col items-center bg-white/92 text-[#17171a]"
+            style={{ padding: `${w(t.offer.padY)} ${w(t.offer.padX)}`, borderRadius: w(0.03), fontSize: w(t.offer.size), lineHeight: t.offer.lineHeight }}
+          >
+            {t.offer.lines.map((line, i) => (
+              <span key={i}>{line}</span>
+            ))}
+            {t.offer.detail && <span style={{ fontSize: w(t.offer.detailSize) }}>{t.offer.detail}</span>}
+          </div>
+        </div>
+      )}
       {t.price && (
         <div className={row} style={{ bottom: `${t.price.bottom * 100}%` }}>
           <span className="rounded-full bg-white/92 text-[#17171a]" style={{ padding: `${w(0.008)} ${w(0.024)}`, fontSize: w(t.price.size), lineHeight: 1.2 }}>
@@ -92,7 +106,7 @@ export function AdCanvas({
   eager,
   onLoad,
 }: {
-  ad: LibraryAd;
+  ad: BrandAd;
   words?: AdWords;
   version?: { image_url: string; layered: boolean; tone: TextTone } | null;
   /** The width it's shown at, for the picture's `sizes`. */
@@ -101,6 +115,10 @@ export function AdCanvas({
   /** The picture is on screen, or won't load. */
   onLoad?: () => void;
 }) {
+  // The campaign's offer is on every one of its ads, so it isn't one of the ad's own words.
+  const { data } = useBrandLive();
+  const deal = data?.campaigns.find((c) => c.id === ad.campaign_id)?.offer;
+  const offer = useMemo(() => offerText(deal), [deal]);
   const own = useMemo<AdWords>(
     () => ({ headline: ad.headline ?? "", cta: ad.cta ?? "", price: ad.show_price ? ad.price : null }),
     [ad.headline, ad.cta, ad.show_price, ad.price],
@@ -111,9 +129,9 @@ export function AdCanvas({
   if (!url) return null;
   const img = { alt: "", fill: true, sizes, loading: eager ? ("eager" as const) : ("lazy" as const), className: "object-cover" };
   return (
-    <div role="img" aria-label={[text.headline, text.cta].filter(Boolean).join(". ") || "Ad"} className="absolute inset-0">
+    <div role="img" aria-label={[text.headline, layered && offer?.text, text.cta].filter(Boolean).join(". ") || "Ad"} className="absolute inset-0">
       <Image {...img} src={url} alt="" onLoad={onLoad} onError={onLoad} />
-      {layered && <TextLayer words={text} tone={version?.tone ?? ad.text_tone} />}
+      {layered && <TextLayer words={text} offer={offer} tone={version?.tone ?? ad.text_tone} />}
       {/* Approved: the finished file, over its own twin so nothing blinks while it loads. */}
       {!version && ad.final_url && <Image {...img} src={ad.final_url} alt="" />}
     </div>

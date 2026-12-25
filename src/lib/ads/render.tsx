@@ -6,9 +6,10 @@ import "server-only";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { fetchStored } from "./stored-file";
+import type { OfferText } from "@/lib/campaigns/types";
 import { AD_SIZE, buttonColors, FALLBACK_WIDTHS, layoutText, shadeCss, TONES, type AdFont, type TextTone } from "./text-layer";
 
-export type AdText = { headline: string; cta: string; price: string | null; tone: TextTone; primary: string | null };
+export type AdText = { headline: string; cta: string; price: string | null; offer: OfferText | null; tone: TextTone; primary: string | null };
 
 export async function renderAd(picture: Buffer, text: AdText, font: AdFont | null): Promise<Buffer> {
   const [layer, base] = await Promise.all([
@@ -21,13 +22,13 @@ export async function renderAd(picture: Buffer, text: AdText, font: AdFont | nul
 export async function renderTextLayer(text: AdText, font: AdFont | null): Promise<Buffer> {
   const { width: W, height: H } = AD_SIZE;
   const file = font ? await fetchStored(font.url) : null;
-  const t = layoutText({ headline: text.headline, cta: text.cta, price: text.price, widths: font?.widths ?? FALLBACK_WIDTHS });
+  const t = layoutText({ headline: text.headline, cta: text.cta, price: text.price, offer: text.offer, widths: font?.widths ?? FALLBACK_WIDTHS });
   const button = buttonColors(text.primary);
   const colour = TONES[text.tone].text;
   const row = { position: "absolute", left: 0, width: W, display: "flex", justifyContent: "center", whiteSpace: "nowrap" } as const;
   const response = new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: "flex", position: "relative", fontFamily: font ? "Ad" : undefined }}>
+      <div style={{ width: W, height: H, display: "flex", position: "relative", ...(font ? { fontFamily: "Ad" } : {}) }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, display: "flex", backgroundImage: shadeCss(text.tone) }} />
         <div style={{ position: "absolute", left: 0, top: t.headline.top * H, width: W, display: "flex", flexDirection: "column", alignItems: "center", color: colour, fontSize: t.headline.size * W, lineHeight: t.headline.lineHeight }}>
           {t.headline.lines.map((line, i) => (
@@ -36,6 +37,18 @@ export async function renderTextLayer(text: AdText, font: AdFont | null): Promis
             </div>
           ))}
         </div>
+        {t.offer && (
+          <div style={{ ...row, top: t.offer.top * H }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: `${t.offer.padY * W}px ${t.offer.padX * W}px`, borderRadius: 0.03 * W, backgroundColor: "rgba(255,255,255,0.92)", color: "#17171a", fontSize: t.offer.size * W, lineHeight: t.offer.lineHeight }}>
+              {t.offer.lines.map((line, i) => (
+                <div key={i} style={{ display: "flex" }}>
+                  {line}
+                </div>
+              ))}
+              {t.offer.detail && <div style={{ display: "flex", fontSize: t.offer.detailSize * W }}>{t.offer.detail}</div>}
+            </div>
+          </div>
+        )}
         {t.price && (
           <div style={{ ...row, bottom: t.price.bottom * H }}>
             <div style={{ display: "flex", padding: `${0.008 * W}px ${0.024 * W}px`, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.92)", color: "#17171a", fontSize: t.price.size * W, lineHeight: 1.2 }}>

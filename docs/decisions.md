@@ -1965,3 +1965,13 @@ Owner's report: the switch was jumpy. Each ad rebuilt the whole page: it faded i
 - **The page stays, the picture crossfades**, and the neighbours' pictures, versions and photos are loaded ahead. Each ad still gets a fresh editor inside, so typed words and saves can't cross from one ad to another.
 - **The chat isn't loaded ahead**: a copy could miss a reply that arrived since. It holds its space instead.
 - **Alternative rejected:** a sideways slide. More movement on something people do many times in a row.
+
+## 2026-12-25: Create campaign, round one (#311)
+Found by reading the flow and running 13 prompts through the real brief and ad writers. The owner approved the round ("Build round one").
+- **The offer is set on every ad by code, under the headline.** Before, the headline wasn't allowed to state a discount and nothing else drew it, so offers never reached an ad. Under the headline and not by the price, because the space above the button is already taken by the price. Alternatives rejected: letting the model write the terms in the headline (it can get a number or code wrong); showing it only on the offer-angle ad (the other three would hide the sale).
+- **It is read from the campaign, not copied to each ad.** No migration. Unapproved ads in older campaigns with an offer now show it; approved files don't change.
+- **Offers are capped at 60 characters and codes at 20** (were 120 and 40), so they fit on the ad.
+- **An offer typed in the prompt fills in the brief's Offer** (closes #290). The model reads it and code checks the numbers and the code against the prompt. The user still confirms it. Alternative rejected: patterns alone, which miss "buy one, get one" and dates.
+- **The brief writer sees up to 150 products, not 30 with a `packshot`.** That label only means the photo has variant ids: it left 1 of 317 available Allbirds products. Research still uses it (#312). Alternatives rejected: sending the whole catalog (some stores have thousands); embeddings (a new service for something word matching does).
+- **No product is better than a wrong one.** An idea about something the store doesn't sell gets an empty product field and a note.
+- **The examples in the prompt box are the same for every store.** Alternative rejected: writing them per store, which needs another model call; the suggestions below the box already do that.

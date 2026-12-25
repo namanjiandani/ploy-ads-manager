@@ -5,6 +5,7 @@
 import "server-only";
 import type { KitColors } from "@/lib/brand-kit";
 import type { Supabase } from "@/lib/campaigns/context";
+import { offerText } from "@/lib/campaigns/types";
 import { priceText } from "@/lib/price";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ensureAdFont } from "./font";
@@ -18,7 +19,7 @@ export async function loadFinishable(supabase: Supabase, adId: string) {
   const { data } = await supabase
     .from("ads")
     .select(
-      "id, owner_id, brand_id, layered, headline, cta, show_price, text_tone, final_url, current_version_id, approved_version_id, brands(currency, brand_kits(colors)), products(handle, title, price, compare_at_price), briefs(angle), ad_versions!ads_current_version_id_fkey(image_url, version_no)",
+      "id, owner_id, brand_id, layered, headline, cta, show_price, text_tone, final_url, current_version_id, approved_version_id, brands(currency, brand_kits(colors)), products(handle, title, price, compare_at_price), briefs(angle), campaigns(offer), ad_versions!ads_current_version_id_fkey(image_url, version_no)",
     )
     .eq("id", adId)
     .maybeSingle();
@@ -41,6 +42,7 @@ export async function finishedPng(ad: Finishable): Promise<Buffer> {
       headline: ad.headline ?? "",
       cta: ad.cta ?? "",
       price: ad.show_price && p ? priceText(p.price, p.compare_at_price, ad.brands?.currency ?? null) : null,
+      offer: offerText(ad.campaigns?.offer),
       tone: ad.text_tone as TextTone,
       primary: (ad.brands?.brand_kits?.colors as Partial<KitColors> | null)?.primary ?? null,
     },

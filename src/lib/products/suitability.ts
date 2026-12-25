@@ -1,6 +1,6 @@
 // Which products make a usable ad (spec §1.4b "Unsuitable products", R9 D3).
 // No server-only import: the picker uses these in the browser too.
-import { LIMITS } from "@/lib/limits";
+import { LIMITS } from "../limits.ts";
 
 type ProductLike = {
   title?: string | null;
