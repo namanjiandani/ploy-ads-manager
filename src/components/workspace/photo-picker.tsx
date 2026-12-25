@@ -1,16 +1,10 @@
 "use client";
 
-// The one product-photo picker (R9 D2, #267, #269), used by the Create ad
-// composer, the brief card and the ad drawer's Change photo.
-//
-// The trigger is the current photo, large and uncropped (or a compact row in
-// the drawer). With two or more photos a click opens a dialog: a large
-// preview of the hovered, focused or selected photo beside a grid of large
-// uncropped tiles, and "Use this photo" to confirm. On a phone the dialog is
-// a full-height sheet with the preview on top. With one photo the photo is
-// shown and nothing opens.
+// The product-photo picker (#267, #269) of the ad editor's Use another photo:
+// a dialog with a large preview of the hovered, focused or selected photo
+// beside a grid of uncropped tiles. On a phone it is a full-height sheet.
 import { ImageIcon } from "lucide-react";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -20,9 +14,7 @@ export function PhotoPicker({
   current,
   onPick,
   description,
-  variant = "large",
   disabled = false,
-  overlay,
   hint,
 }: {
   images: string[];
@@ -32,12 +24,8 @@ export function PhotoPicker({
   onPick: (url: string) => void;
   /** Under the dialog's title: what picking a photo does here. */
   description: string;
-  /** large: the photo about 160 px tall (composer, brief card); row: a thumbnail, a hint and a button (ad drawer). */
-  variant?: "large" | "row";
   disabled?: boolean;
-  /** Drawn over the large photo (the brief card's refit spinner). */
-  overlay?: ReactNode;
-  /** The row variant's text beside the thumbnail. */
+  /** Beside the thumbnail. */
   hint?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -49,42 +37,15 @@ export function PhotoPicker({
     <ImageIcon className="size-6 text-muted-foreground" aria-hidden />
   );
 
-  const trigger =
-    variant === "row" ? (
-      <div className="flex min-w-0 items-center gap-2">
-        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted">{img}</div>
-        {hint && <span className="w-0 min-w-0 flex-1 truncate text-xs text-muted-foreground">{hint}</span>}
-        <Button size="sm" variant="outline" className="ml-auto shrink-0" disabled={!canPick} onClick={() => setOpen(true)}>
-          <ImageIcon aria-hidden /> Change photo
-        </Button>
-      </div>
-    ) : (
-      <div className="relative">
-        {canPick ? (
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Change photo"
-            title="Change the photo the ad is drawn from"
-            className="group/photo flex h-40 w-full items-center justify-center overflow-hidden rounded-lg border bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            {img}
-            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium shadow-card transition-opacity md:opacity-0 md:group-hover/photo:opacity-100 md:group-focus-visible/photo:opacity-100">
-              <ImageIcon className="size-3.5" aria-hidden /> Change photo
-            </span>
-          </button>
-        ) : (
-          <div className="flex h-40 w-full items-center justify-center overflow-hidden rounded-lg border bg-muted" title="The ad is drawn from this photo">
-            {img}
-          </div>
-        )}
-        {overlay}
-      </div>
-    );
-
   return (
     <>
-      {trigger}
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted">{img}</div>
+        {hint && <span className="w-0 min-w-0 flex-1 truncate text-sm text-muted-foreground">{hint}</span>}
+        <Button size="pill" variant="outline" className="ml-auto shrink-0" disabled={!canPick} onClick={() => setOpen(true)}>
+          <ImageIcon aria-hidden /> Use another photo
+        </Button>
+      </div>
       {canPick && (
         <Dialog open={open} onOpenChange={setOpen}>
           {/* Phone: a full-height sheet. sm+: a wide dialog, preview left, tiles right. */}

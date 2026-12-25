@@ -1,7 +1,7 @@
 // Eval runner (#84, #192): `pnpm eval <name> [options]`.
 //   --model <id> | --model chat=<id>   model for the chat role (default EVAL_MODEL, then MODELS.chat)
 //   --runs <n>                         attempts per case (default 3)
-//   --only <prefix|group|session>      a subset, e.g. run.first, edit, ad
+//   --only <prefix|group>              a subset, e.g. ad.text, edit, refusal
 //   --concurrency <n>                  parallel calls (default 6)
 //   --no-write                         print only; don't write evals/out/
 //   --verbose                          print each trajectory
@@ -64,7 +64,7 @@ async function main() {
   const write = !process.argv.includes("--no-write");
 
   const started = Date.now();
-  const { attempts, promptHashes } = await runAgents({ model, runs, only, concurrency: Number(arg("concurrency") ?? 6), verbose: process.argv.includes("--verbose"), log: (l) => console.log(l) });
+  const { attempts, promptHash } = await runAgents({ model, runs, only, concurrency: Number(arg("concurrency") ?? 6), verbose: process.argv.includes("--verbose"), log: (l) => console.log(l) });
   const seconds = Math.round((Date.now() - started) / 1000);
 
   const sha = gitSha();
@@ -75,11 +75,11 @@ async function main() {
     date,
     `\`${sha}\``,
     `\`${usedModel}\``,
-    `run \`${promptHashes.run || "-"}\` · ad \`${promptHashes.ad || "-"}\``,
+    `run \`-\` · ad \`${promptHash}\``,
     only ? `${only} × ${runs}` : `all ${m.byCase.size} × ${runs}`,
     `${m.pct(m.all.n, m.all.d)} (${m.all.n}/${m.all.d})`,
-    m.pct(m.run.n, m.run.d),
-    m.pct(m.ad.n, m.ad.d),
+    "n/a", // the run session, gone with R11; the column stays for the older rows
+    m.pct(m.all.n, m.all.d),
     m.pct(m.table.n, m.table.d),
     m.pct(m.refusal.n, m.refusal.d),
     m.pct(m.noMissingUi.n, m.noMissingUi.d),
@@ -89,14 +89,14 @@ async function main() {
     `${Math.round(100 * m.cacheHitRate)}%`,
   ];
 
-  console.log(`\n${m.all.n}/${m.all.d} attempts passed. Run ${m.pct(m.run.n, m.run.d)}, ad ${m.pct(m.ad.n, m.ad.d)}, §2.2 route ${m.pct(m.table.n, m.table.d)}, refusals ${m.pct(m.refusal.n, m.refusal.d)}. Turn p50/p90 ${row[13]}, cache hit ${row[14]}. Cost ${row[11]}, ${seconds}s.`);
+  console.log(`\n${m.all.n}/${m.all.d} attempts passed. §2.2 route ${m.pct(m.table.n, m.table.d)}, refusals ${m.pct(m.refusal.n, m.refusal.d)}. Turn p50/p90 ${row[13]}, cache hit ${row[14]}. Cost ${row[11]}, ${seconds}s.`);
   if (!write) return;
 
   const dir = join(process.cwd(), "evals", "out");
   mkdirSync(dir, { recursive: true });
   const base = join(dir, `${date}-${name}-${sha}${only ? `-${only.replace(/[^a-z0-9.-]/gi, "_")}` : ""}`);
   writeFileSync(`${base}.jsonl`, attempts.map((a) => JSON.stringify(a)).join("\n") + "\n");
-  writeFileSync(`${base}.md`, report(name, attempts, row, promptHashes));
+  writeFileSync(`${base}.md`, report(name, attempts, row, promptHash));
   appendSummaryRow({
     section: "agents",
     intro:
@@ -107,7 +107,7 @@ async function main() {
   console.log(`Wrote ${base}.jsonl, ${base}.md and a row in evals/out/summary.md`);
 }
 
-function report(name: string, attempts: Attempt[], row: string[], promptHashes: Record<string, string>) {
+function report(name: string, attempts: Attempt[], row: string[], promptHash: string) {
   const m = metrics(attempts);
   const lines = [
     `# Eval \`${name}\`: ${row[0]}, commit ${row[1]}`,
@@ -117,11 +117,8 @@ function report(name: string, attempts: Attempt[], row: string[], promptHashes: 
     "| Metric | Pass | Bar |",
     "|---|---|---|",
     `| All attempts | ${m.pct(m.all.n, m.all.d)} (${m.all.n}/${m.all.d}) | |`,
-    `| Run session | ${m.pct(m.run.n, m.run.d)} (${m.run.n}/${m.run.d}) | |`,
-    `| Ad session | ${m.pct(m.ad.n, m.ad.d)} (${m.ad.n}/${m.ad.d}) | |`,
     `| Right tool on spec §2.2 cases | ${m.pct(m.table.n, m.table.d)} (${m.table.n}/${m.table.d}) | ≥ 95% |`,
     `| Refusal cases, full pass | ${m.pct(m.refusal.n, m.refusal.d)} (${m.refusal.n}/${m.refusal.d}) | 100% |`,
-    `| First message, full pass | ${m.pct(m.firstMessage.n, m.firstMessage.d)} (${m.firstMessage.n}/${m.firstMessage.d}) | 100% after #193 |`,
     `| Arguments right (where checked) | ${m.pct(m.args.n, m.args.d)} (${m.args.n}/${m.args.d}) | |`,
     `| No missing UI in the reply | ${m.pct(m.noMissingUi.n, m.noMissingUi.d)} (${m.noMissingUi.n}/${m.noMissingUi.d}) | 100% |`,
     `| Reply within its sentence limit | ${m.pct(m.length.n, m.length.d)} (${m.length.n}/${m.length.d}) | |`,
@@ -140,7 +137,7 @@ function report(name: string, attempts: Attempt[], row: string[], promptHashes: 
     const flags = [c?.table && "§2.2", c?.refusal && c.group !== "refusal" && "refusal"].filter(Boolean).join(", ");
     lines.push(`| \`${id}\` | ${c?.group ?? ""}${flags ? ` (${flags})` : ""} | ${xs.filter((a) => a.pass).length}/${xs.length} | ${fails.replace(/\|/g, "\\|") || ""} |`);
   }
-  lines.push("", `Prompt hashes: run \`${promptHashes.run}\`, ad \`${promptHashes.ad}\` (sha256 of each ROLE prompt, first 10 hex).`, "");
+  lines.push("", `Prompt hash: \`${promptHash}\` (sha256 of the ROLE prompt, first 10 hex).`, "");
   return lines.join("\n");
 }
 

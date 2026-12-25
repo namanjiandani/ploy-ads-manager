@@ -10,6 +10,7 @@ export { LIMITS } from "./limits";
 export const MODELS = {
   research:      'anthropic/claude-fable-5.2',
   briefs:        'anthropic/claude-sonnet-5.5',
+  campaignBrief: 'anthropic/claude-sonnet-5.5', // same as briefs until measured [R11]
   chat:          'anthropic/claude-haiku-5.5',
   // Sonnet again since #249: Haiku (used after #245) read a typo'd headline as the right word on the OCR negative set (decisions.md, 2026-12-09):
   ocr:           'anthropic/claude-sonnet-5.5',
@@ -18,7 +19,7 @@ export const MODELS = {
   researchFallback: 'openai/gpt-6.2-astra',
   // Briefs' own fallback: the other finalist of the brief bake-off, another provider (decisions.md, 2026-12-08, #226):
   briefsFallback: 'openai/gpt-6.2-astra',
-  imageGenerate: 'openai/gpt-image-2.6-sunburst',
+  imageGenerate: 'openai/gpt-image-2.6-sunburst', // kept by the picture test (docs/research/picture-test.md) [R11 D14]
   imageFallback: 'google/gemini-nano-banana-2.1',
   // Off in v1. Switches on only if #22's cross-model edit test passes [D1.5]:
   imageEditCrossModel: null as string | null, // candidate: 'google/gemini-nano-banana-2.1'

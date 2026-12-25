@@ -1,12 +1,11 @@
-// The agent eval's case type. Cases live in run-cases.ts and ad-cases.ts.
-import type { SessionInput } from "./harness";
+// The agent eval's case type. Cases live in ad-cases.ts.
+import type { TurnInput } from "./harness";
 import type { Expect } from "./score";
 
 export type AgentCase = {
   /** Stable id: the report and #193's comparison key on it. */
   id: string;
-  session: "run" | "ad";
-  /** For the report: first-message, revise, note, edit, regenerate, ask, refusal… */
+  /** For the report: text, edit, regenerate, style, ask, note, refusal… */
   group: string;
   /** A row of spec §2.2's routing table (pass bar: ≥ 95% right tool). */
   table?: boolean;
@@ -14,6 +13,6 @@ export type AgentCase = {
   refusal?: boolean;
   /** What the case checks, and where it comes from. */
   about: string;
-  input: () => SessionInput;
+  input: () => TurnInput;
   expect: Expect;
 };

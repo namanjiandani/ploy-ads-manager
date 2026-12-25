@@ -12,10 +12,10 @@ const BUCKET = "ad-images";
 const REMOVE_CHUNK = 100;
 
 /**
- * Delete the brand row; everything below it (kit, products, runs, briefs,
- * ads, versions, jobs, feedback, notes, artifacts, chats) cascades. Then
- * remove its files from Storage: every ad version's image and the uploaded
- * logo. Refused while one of its ads is drawing, so no job writes into a
+ * Delete the brand row; everything below it (kit, products, campaigns, briefs,
+ * ads, versions, jobs, feedback, notes, chats) cascades. Then
+ * remove its files from Storage: every ad version's picture, the finished
+ * files, the logo and the ad font. Refused while one of its ads is drawing, so no job writes into a
  * brand that is gone. A Storage failure is logged, not shown: the brand is
  * already deleted.
  */
@@ -38,7 +38,7 @@ export async function deleteBrand(brandId: string): Promise<{ ok: true } | { ok:
   // ad_versions (current and approved version).
   const { data: versions, error: readError } = await supabase
     .from("ad_versions")
-    .select("image_path, ads!ad_versions_ad_id_fkey!inner(brand_id)")
+    .select("image_path, ads!ad_versions_ad_id_fkey!inner(brand_id, final_path)")
     .eq("ads.brand_id", brandId)
     .range(0, 9999);
   if (readError) {
@@ -58,7 +58,7 @@ export async function deleteBrand(brandId: string): Promise<{ ok: true } | { ok:
     const { data: logos } = await admin.storage.from(BUCKET).list(logoFolder);
     const paths = [
       // Only this owner's files, whatever a row says.
-      ...(versions ?? []).map((v) => v.image_path).filter((p) => p.startsWith(`${ownerId}/`)),
+      ...new Set((versions ?? []).flatMap((v) => [v.image_path, v.ads.final_path]).filter((p): p is string => !!p && p.startsWith(`${ownerId}/`))),
       ...(logos ?? []).map((f) => `${logoFolder}/${f.name}`),
     ];
     for (let i = 0; i < paths.length; i += REMOVE_CHUNK) {

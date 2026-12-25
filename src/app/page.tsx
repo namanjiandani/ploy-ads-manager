@@ -59,7 +59,7 @@ async function loadBrands(): Promise<BrandCardData[]> {
   const { data, error } = await supabase
     .from("brands")
     .select(
-      "id, domain, research_status, updated_at, brand_kits(name, logo, kit_status), ads(product_id, approved_version_id, rejected_at, status_changed_at)",
+      "id, domain, research_status, updated_at, brand_kits(name, logo, kit_status), ads(approved_version_id, status_changed_at), campaigns(status)",
     );
   if (error) {
     console.error("Home: loading brands failed", error);
@@ -69,9 +69,7 @@ async function loadBrands(): Promise<BrandCardData[]> {
   const now = Date.now();
   return data
     .map((b) => {
-      // R10 D1: ads belong to the brand. Rejected ones don't count as made.
       const ads = b.ads;
-      const kept = ads.filter((a) => !a.rejected_at);
       const logo = b.brand_kits?.logo as { url?: string } | null;
       const lastActivity = new Date(
         Math.max(...[b.updated_at, ...ads.map((a) => a.status_changed_at)].map(Date.parse)),
@@ -83,7 +81,7 @@ async function loadBrands(): Promise<BrandCardData[]> {
         logoUrl: typeof logo?.url === "string" ? logo.url : null,
         researchStatus: b.research_status,
         approvedCount: ads.filter((a) => a.approved_version_id).length,
-        productsWithAds: new Set(kept.map((a) => a.product_id)).size,
+        campaignCount: b.campaigns.filter((c) => c.status !== "review").length,
         lastActivity,
         lastActivityLabel: relativeTime(lastActivity, now),
         kitStatus: b.brand_kits?.kit_status ?? null,

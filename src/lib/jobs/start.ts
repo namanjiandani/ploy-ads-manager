@@ -23,7 +23,7 @@ export type BriefSnapshot = Pick<
   Tables<"briefs">,
   "id" | "angle" | "headline" | "cta" | "show_price" | "scene" | "reference_image_url" | "product_id"
 > & {
-  /** The run's placement when the job started (spec §6.3, #231); edits copy it with the snapshot. Missing on older rows: the run's. */
+  /** The campaign's placement when the job started (spec §6.3, #231); edits copy it with the snapshot. Missing on older rows: the campaign's. */
   placement?: AdPlacement;
 };
 const SNAPSHOT_COLUMNS = "id, angle, headline, cta, show_price, scene, reference_image_url, product_id" as const;
@@ -44,7 +44,7 @@ export async function startAdJobs(
   if (!adIds.length) return { started: [], failed: [] };
   const { data: ads, error } = await supabase
     .from("ads")
-    .select(`id, current_version_id, briefs(${SNAPSHOT_COLUMNS}), ad_runs(placement)`)
+    .select(`id, current_version_id, briefs(${SNAPSHOT_COLUMNS}), campaigns(placement)`)
     .in("id", adIds);
   if (error || !ads) {
     console.error("[jobs] loading ads failed", error);
@@ -58,7 +58,7 @@ export async function startAdJobs(
       ad_id: a.id,
       kind,
       input: {
-        brief_snapshot: { ...a.briefs!, placement: toPlacement(a.ad_runs?.placement) },
+        brief_snapshot: { ...a.briefs!, placement: toPlacement(a.campaigns?.placement) },
         source_version_id: a.current_version_id,
       } satisfies JobInput,
     }));

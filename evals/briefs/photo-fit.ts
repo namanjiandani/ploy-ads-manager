@@ -7,7 +7,9 @@
 //   before: text only, as before #255 (no `photoUrl`)
 //   after:  the photo attached (`photoUrl`)
 // Two of them again with the alt text removed (the reported bug: nothing in
-// the text says who is in the photo). One rewrite case (`draftRewrite`, mode fresh) checks the rewrite path too.
+// the text says who is in the photo). One rewrite case (`draftRewrite`, mode photo, as Change photo
+// calls it) checks that path too; the app refuses its "before" arm, which is
+// here only as the baseline.
 // A vision judge (JUDGE_MODEL, a different family from the briefs model)
 // sees the photo and each scene and says whether the scene contradicts it.
 // Writes evals/out/<date>-briefs-photo-<sha>.{md,jsonl}.
@@ -18,11 +20,11 @@ import { z } from "zod";
 import { gatewayCost } from "@/lib/ai/text";
 import { PROMPT_VERSIONS } from "@/lib/ai/prompt-versions";
 import { MODELS } from "@/lib/config";
-import { draftBriefs, draftRewrite, setAngles, type DraftRun } from "@/lib/briefs/draft";
+import { draftBriefs, draftRewrite, type DraftRun } from "@/lib/briefs/draft";
 import { loadBriefPhoto } from "@/lib/briefs/photo";
-import { LIMITS } from "@/lib/limits";
 import { gitSha } from "../lib/git";
 import { baseFor, stored } from "./fixtures";
+import { onePlan } from "./harness";
 import { JUDGE_MODEL } from "./score";
 
 type PhotoCase = {
@@ -148,10 +150,10 @@ async function runOne(c: PhotoCase, photoUrl: string | undefined): Promise<Draft
   const base = c.noAlts ? { ...b, product: { ...b.product, imageAlts: [] } } : b;
   const opts = { model: MODELS.briefs, noFallback: true, quiet: true, photoUrl };
   if (c.kind === "write") {
-    const plan = setAngles(allowed, [], LIMITS.briefsPerProduct.default, []);
+    const plan = onePlan(allowed);
     return draftBriefs({ ...base, allowedAngles: plan.angles, preferredAngles: plan.required, count: plan.count }, opts);
   }
-  return draftRewrite({ base, allowed, current: stored(c.product, "lifestyle"), mode: "fresh", feedback: "", siblings: [] }, opts);
+  return draftRewrite({ base, current: stored(c.product, "lifestyle"), mode: "photo", feedback: "", siblings: [] }, opts);
 }
 
 export async function photoFitMain() {

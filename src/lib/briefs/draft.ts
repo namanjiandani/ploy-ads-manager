@@ -1,6 +1,6 @@
 // The model side of brief writing and rewriting, with no database (#226):
 // the exact prompt, schema, code checks and one-rewrite repair that
-// `writeBriefs` (write.ts) and `rewriteBrief` (rewrite.ts) run. Those two
+// `writeCampaignAds` (campaigns/write.ts) and `rewriteScene` (rewrite.ts) run. Those two
 // load the context and save the result; the offline eval (evals/briefs)
 // calls these helpers directly on frozen fixtures, so it measures what ships.
 import "server-only";
@@ -9,10 +9,9 @@ import type { AiTrace } from "@/lib/ai/calls";
 import { generateTextWithFallback, statusCode, TextCallError, type TextAttempt, type TextCallResult } from "@/lib/ai/text";
 import { loadBriefPhoto } from "./photo";
 import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, PHOTO_NOTE, rewritePrompt, type BriefDraft, type BriefPromptInput, type BriefsOutput } from "./prompt";
-import { copyLint, rewriteAngles, rewriteTask, scenesTooSimilar, siblingProblems, type CurrentBrief, type LintContext, type RewriteMode, type Sibling } from "./lint";
+import { copyLint, rewriteTask, scenesTooSimilar, siblingProblems, type CurrentBrief, type LintContext, type RewriteMode, type Sibling } from "./lint";
 import { checkBriefFields, type Angle } from "./rules";
 
-export { rewriteAngles, rewriteTask } from "./lint";
 export type { CurrentBrief, RewriteMode, Sibling } from "./lint";
 
 // Astra writes a product's briefs in about 5-12 s (S3).
@@ -124,14 +123,6 @@ async function draftWithRepair(
   return { drafts, model, firstDrafts: first.output.briefs, firstProblems: problems, repairFailed, calls, prompt, sawPhoto: !!photo };
 }
 
-/** A new set's angles (spec §4.3): allowed minus excluded, the count, and the preferred ones to use first. */
-export function setAngles(allowed: Angle[], exclude: Angle[], perProduct: number, preferred: Angle[]) {
-  const angles = allowed.filter((a) => !exclude.includes(a));
-  const count = Math.min(perProduct, angles.length);
-  const required = preferred.filter((a) => angles.includes(a)).slice(0, count);
-  return { angles, count, required };
-}
-
 /** Brief writing for one product: `input.allowedAngles`, `input.count`, `input.preferredAngles` first. */
 export async function draftBriefs(input: BriefPromptInput, opts: DraftOptions = {}): Promise<DraftRun> {
   const angles = input.allowedAngles;
@@ -141,34 +132,36 @@ export async function draftBriefs(input: BriefPromptInput, opts: DraftOptions = 
     angles,
     input.count,
     "ad_briefs",
-    (d) => findProblems(d, angles, input.avoid, required, lintContext(input)),
+    (d) => [...findProblems(d, angles, input.avoid, required, lintContext(input)), ...setProblems(d, input.existing ?? [])],
     "briefs",
     opts,
   );
 }
 
-/** What brief writing and a rewrite share: the brand, the run, the product and the brand's notes. */
-export type BriefBase = Pick<BriefPromptInput, "brand" | "run" | "product" | "avoid" | "rules">;
+/** What brief writing and a rewrite share: the brand, the campaign, the product and the brand's rules. */
+export type BriefBase = Pick<BriefPromptInput, "brand" | "campaign" | "product" | "avoid" | "rules">;
 
 export type RewriteInput = {
   base: BriefBase;
-  /** `allowedAngles` for this run (offer and proof points). */
-  allowed: Angle[];
   current: CurrentBrief;
-  /** Which caller (lint.ts `RewriteMode`): it decides the task text and the angle rule. */
   mode: RewriteMode;
-  /** The user's words: the instruction (revise) or feedback (regenerate). Empty for fresh. */
+  /** The user's words (regenerate). Empty for photo. */
   feedback: string;
-  /** The run's saved direction (`ad_runs.direction`), if any. */
+  /** The user's prompt for the campaign, if any. */
   direction?: string | null;
-  /** The product's other briefs in the run, so the new one differs from them (R9 D5, #226). */
+  /** The campaign's other ads, so the new scene differs from theirs (R9 D5, #226). */
   siblings?: Sibling[];
 };
 
-/** One brief rewritten for its caller's mode. `finalProblems` empty means it can be used. */
-export async function draftRewrite(i: RewriteInput, opts: DraftOptions = {}): Promise<DraftRun & { angles: Angle[]; finalProblems: string[] }> {
-  const angles = rewriteAngles(i);
+/**
+ * One scene rewritten. Angle, headline, CTA and show price are copied from
+ * the current brief whatever the model returns, so only the scene is
+ * checked. In `photo` mode a model that didn't see the photo can't fit the
+ * scene to it, so that counts as a miss. `finalProblems` empty: usable.
+ */
+export async function draftRewrite(i: RewriteInput, opts: DraftOptions = {}): Promise<DraftRun & { finalProblems: string[] }> {
   const siblings = i.siblings ?? [];
+  const angles = [i.current.angle];
   const prompt = briefPrompt({
     ...i.base,
     allowedAngles: angles,
@@ -176,42 +169,33 @@ export async function draftRewrite(i: RewriteInput, opts: DraftOptions = {}): Pr
     direction: i.direction ?? undefined,
     task: rewriteTask(i.current, i.mode, i.feedback, siblings),
   });
-  if (i.mode === "photo") return photoRefit(i, prompt, angles, siblings, opts);
-  // The repair fixes everything below; only the hard checks (limits, avoid,
-  // angle) block the rewrite after it, as before (spec §4.3).
-  const hard: Check = (d) => findProblems(d, angles, i.base.avoid);
-  const check: Check = (d) => [
-    ...findProblems(d, angles, i.base.avoid, [], lintContext(i.base)),
-    ...d.flatMap((x) => siblingProblems(x, i.current, siblings, i.mode)),
-  ];
-  const run = await draftWithRepair(prompt, angles, 1, "ad_brief", check, "rewrite", opts);
-  return { ...run, angles, finalProblems: hard(run.drafts) };
-}
-
-/**
- * The `photo` mode (#267): only the scene is the model's. Angle, headline,
- * CTA and show price are copied from the current brief whatever the model
- * returns, so only the scene is checked (the user's own headline may be
- * over a limit; that is the editor's to flag, not a reason to refuse the
- * refit). Without the photo the model can't fit the scene to it, so a run
- * that didn't see it counts as a miss.
- */
-async function photoRefit(i: RewriteInput, prompt: string, angles: Angle[], siblings: Sibling[], opts: DraftOptions) {
-  const pin = (d: BriefDraft[]): BriefDraft[] =>
-    d.map((x) => ({ ...x, angle: i.current.angle, headline: i.current.headline, cta: i.current.cta, show_price: i.current.show_price }));
+  const { angle, headline, cta, show_price } = i.current;
+  const pin = (d: BriefDraft[]): BriefDraft[] => d.map((x) => ({ ...x, angle, headline, cta, show_price }));
   const sceneProblems: Check = (d) =>
-    pin(d).flatMap((x) => {
+    d.flatMap((x) => {
       const e = checkBriefFields(x, i.base.avoid).scene;
       return e ? [`Scene: ${e}`] : [];
     });
-  const check: Check = (d) => [...sceneProblems(d), ...pin(d).flatMap((x) => siblingProblems(x, i.current, siblings, "photo"))];
+  const check: Check = (d) => [...sceneProblems(d), ...d.flatMap((x) => siblingProblems(x, siblings))];
   const run = await draftWithRepair(prompt, angles, 1, "ad_brief", check, "rewrite", opts);
-  const finalProblems = [...sceneProblems(run.drafts), ...(run.sawPhoto ? [] : ["The model didn't see the photo."])];
-  return { ...run, drafts: pin(run.drafts), angles, finalProblems };
+  const finalProblems = [...sceneProblems(run.drafts), ...(i.mode === "photo" && !run.sawPhoto ? ["The model didn't see the photo."] : [])];
+  return { ...run, drafts: pin(run.drafts), finalProblems };
 }
 
-function lintContext(i: Pick<BriefPromptInput, "brand" | "run">): LintContext {
-  return { sampleLines: i.brand.sampleLines, offer: i.run.offer };
+function lintContext(i: Pick<BriefPromptInput, "brand" | "campaign">): LintContext {
+  return { sampleLines: i.brand.sampleLines, offer: i.campaign.offer };
+}
+
+/** Every CTA in a campaign differs, and a new scene isn't one the campaign already has. */
+function setProblems(drafts: BriefDraft[], existing: { angle: Angle; cta: string; scene: string }[]): string[] {
+  const problems = drafts.flatMap((d) => siblingProblems(d, existing));
+  const seen = new Set(existing.map((e) => e.cta.trim().toLowerCase()));
+  for (const d of drafts) {
+    const cta = d.cta.trim().toLowerCase();
+    if (seen.has(cta)) problems.push(`The CTA "${d.cta}" is used twice in this campaign; every ad needs its own.`);
+    seen.add(cta);
+  }
+  return problems;
 }
 
 /**

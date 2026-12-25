@@ -1,0 +1,92 @@
+{
+ "loopy": [
+  {
+   "angle": "problem-solution",
+   "headline": "Butterfingers? Loop it. Drop less.",
+   "cta": "Stop the drop",
+   "show_price": false,
+   "scene": "A woman's hand with a finger through the red loop of the Gingerbread Lane case, holding the phone steady while she carries a coffee cup in her other hand on a bright city sidewalk. The case, its gingerbread pattern and red loop are clearly visible and in focus. Soft morning daylight, casual and unposed. The product sits in the lower middle of the frame, shot from a step back, with a softly blurred street and building fronts filling the space above it."
+  },
+  {
+   "angle": "social-proof",
+   "headline": "70,000+ five-star reviews. Yes, really.",
+   "cta": "See why",
+   "show_price": true,
+   "scene": "The Gingerbread Lane case with its red loop resting on a cozy café table beside a latte and a pair of sunglasses, shot at a slight angle in warm window light. The pattern of gingerbread men, trees and mittens is sharp and clearly visible. The case sits in the lower middle of the frame, seen from a step back, with a softly blurred café interior and window glow filling the space above it."
+  },
+  {
+   "angle": "gift",
+   "headline": "For the friend who drops everything",
+   "cta": "Gift this case",
+   "show_price": true,
+   "scene": "The Gingerbread Lane case with its red loop lying on a kraft-paper wrapped present tied with red ribbon, a small sprig of pine and a gold ornament beside it, as in the reference photo. Soft warm holiday light, shot from a low three-quarter angle. The case sits in the lower middle of the frame, seen from a step back, with more kraft paper and a softly blurred wooden table and twinkling lights filling the space above it."
+  },
+  {
+   "angle": "feature",
+   "headline": "Dropped from 8 feet. Still smiling.",
+   "cta": "Meet the case",
+   "show_price": false,
+   "scene": "The Gingerbread Lane case with its Candy Red loop standing upright against a light stone ledge, showing its matte finish and festive pattern in crisp detail. Bright, clean daylight from the side with a soft shadow. Shot as a close but stepped-back product moment. The case sits in the lower middle of the frame, with a calm, softly blurred sunlit living room wall filling the space above it."
+  }
+ ],
+ "fishwife": [
+  {
+   "angle": "problem-solution",
+   "headline": "Dinner in 5? Tin over rice. Done.",
+   "cta": "Stock the pantry",
+   "show_price": false,
+   "scene": "The black and gold box from the photo stands in the lower middle of a bright, modern kitchen counter, in focus, seen from a step back. Beside it sits a white rice bowl topped with flaked smoked salmon and a spoonful of red chili crisp, chopsticks resting on the rim. Soft morning window light, casual and colorful. A softly blurred kitchen wall with a shelf of jars fills the space above."
+  },
+  {
+   "angle": "social-proof",
+   "headline": "Tins so pretty, the press calls them art",
+   "cta": "See the box",
+   "show_price": true,
+   "scene": "The black and gold box from the photo sits in the lower middle of a pale plaster gallery-style wall shelf, clearly visible and in focus, shot straight on from a step back. Soft, even daylight from the side gives the gold foil a gentle glow. A small ceramic dish and a sprig of greenery sit nearby. More of the calm plaster wall fills the space above."
+  },
+  {
+   "angle": "gift",
+   "headline": "For the friend who hosts. Three tins.",
+   "cta": "Gift the set",
+   "show_price": true,
+   "scene": "The black and gold box from the photo sits in the lower middle of a warm wooden dining table, in focus, seen from a step back at a slight angle. A plain linen napkin, a small board with toasted baguette slices and a glass of sparkling water sit beside it. Warm early evening lamplight. A softly blurred cozy dining room with plants fills the space above."
+  },
+  {
+   "angle": "feature",
+   "headline": "Smoked over beech, maple and birch",
+   "cta": "Taste the smoke",
+   "show_price": false,
+   "scene": "The black and gold box from the photo stands in the lower middle of a rustic wooden outdoor table by the coast, in focus, seen from a step back. Beside it, a small plate of toasted baguette is topped with smoked salmon and a glossy red chili crisp. Crisp, cool coastal light with a hint of golden sun. Open pale sky and a softly blurred shoreline fill the space above."
+  }
+ ],
+ "fellow": [
+  {
+   "angle": "problem-solution",
+   "headline": "Bad home coffee? Blame the guesswork.",
+   "cta": "Meet Aiden",
+   "show_price": false,
+   "scene": "The black Aiden coffee maker from the photo sits on a pale stone kitchen counter in soft morning window light, its carafe in place and the round display glowing. Steam rises from a fresh pour into a ceramic mug beside it. Shot straight-on from a step back, the machine in the lower middle of the frame. A calm, softly blurred white kitchen wall fills the space above it."
+  },
+  {
+   "angle": "social-proof",
+   "headline": "Made by the award-winning EKG makers",
+   "cta": "Shop brewers",
+   "show_price": true,
+   "scene": "The black Aiden coffee maker from the photo stands on a clean wooden shelf in a bright, minimal design studio, lit by cool daylight with a slightly low camera angle. Nearby sits a single matte kettle, a quiet nod to the brand's craft. The Aiden is in the lower middle of the frame, seen from a step back. A softly blurred plain studio wall fills the space above."
+  },
+  {
+   "angle": "lifestyle",
+   "headline": "Slow Sunday. Fast, easy coffee.",
+   "cta": "Brew your way",
+   "show_price": false,
+   "scene": "The black Aiden coffee maker from the photo on a warm kitchen counter in golden late-morning sun, with its carafe under the brewer. A cozy blurred home kitchen with a plant and a linen cloth sits behind it. Eye-level shot from a step back, the machine in the lower middle of the frame. Soft sunlit wall and out-of-focus shelves fill the space above."
+  },
+  {
+   "angle": "feature",
+   "headline": "Pour-over quality. One cup or a pot.",
+   "cta": "See how it brews",
+   "show_price": true,
+   "scene": "The black Aiden coffee maker from the photo, its round display glowing, centered on a dark slate counter in moody, crisp evening light. A single ceramic cup waits next to the machine, hinting at the flexible batch size. Slightly angled three-quarter view from a step back, the machine in the lower middle of the frame. A calm, softly blurred dark grey wall fills the space above it."
+  }
+ ]
+}

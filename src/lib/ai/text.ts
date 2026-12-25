@@ -8,12 +8,12 @@ import { MODELS } from "@/lib/config";
 import { recordAiCalls, type AiCall, type AiTrace } from "./calls";
 import { inAiSpan, startAiSpan } from "./tracing";
 
-type TextRole = Exclude<keyof typeof MODELS, `image${string}` | "textFallback" | "researchFallback">;
+type TextRole = Exclude<keyof typeof MODELS, `image${string}` | "textFallback" | "researchFallback" | "briefsFallback">;
 
 /** The model a role falls back to: research has its own, the rest share `textFallback`. */
 export function fallbackFor(role: TextRole): string {
   if (role === "research") return MODELS.researchFallback;
-  if (role === "briefs") return MODELS.briefsFallback;
+  if (role === "briefs" || role === "campaignBrief") return MODELS.briefsFallback;
   return MODELS.textFallback;
 }
 

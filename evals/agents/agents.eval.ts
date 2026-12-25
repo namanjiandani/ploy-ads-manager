@@ -8,7 +8,7 @@
 //   EVAL_MODEL   chat model id, as `--model chat=<id>` (default MODELS.chat)
 //   EVAL_EXP     experiment name (default agents-<model>-<sha>)
 //   EVAL_RUNS    attempts per case (default 3, like `pnpm eval agents`)
-//   EVAL_ONLY    a subset, as `--only` (case id prefix, group or session)
+//   EVAL_ONLY    a subset, as `--only` (case id prefix or group)
 //   EVAL_LOCAL   set to 1 to run and summarise locally without sending anything (no key needed)
 //
 // Logged per attempt: the trajectory as output; scores pass_all, route,
@@ -30,7 +30,7 @@ const only = process.env.EVAL_ONLY;
 const sha = gitSha();
 const experimentName = process.env.EVAL_EXP ?? `agents-${model.split("/").pop()}-${sha}`;
 
-const cases = CASES.filter((c) => !only || c.id.startsWith(only) || c.group === only || c.session === only);
+const cases = CASES.filter((c) => !only || c.id.startsWith(only) || c.group === only);
 if (!cases.length) throw new Error(`No case matches "${only}"`);
 const byId = new Map<string, AgentCase>(cases.map((c) => [c.id, c]));
 const promptHash = (c: AgentCase) => hash(rolePrompt(c.input()));
@@ -46,7 +46,7 @@ export const done = Eval("ploy-ads-manager", {
   maxConcurrency: 6,
   data: cases.map((c) => ({
     input: { caseId: c.id, about: c.about, history: c.input().history },
-    metadata: { caseId: c.id, session: c.session, group: c.group, table: !!c.table, refusal: !!c.refusal, run: 0, promptHash: promptHash(c), model },
+    metadata: { caseId: c.id, group: c.group, table: !!c.table, refusal: !!c.refusal, run: 0, promptHash: promptHash(c), model },
   })),
   task: async (input, hooks): Promise<Output> => {
     hooks.metadata.run = hooks.trialIndex + 1;

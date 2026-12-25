@@ -1,0 +1,287 @@
+"use client";
+
+import { ArrowLeftIcon, MoreHorizontalIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { addAds, deleteCampaign, retryCampaign, updateCampaign } from "@/app/brands/[brandId]/campaign-actions";
+import { rejectAds, restoreAds } from "@/app/brands/[brandId]/review-actions";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import type { BrandCampaign } from "@/lib/brand-live/types";
+import { offerLine, RETEXT_FAILED } from "@/lib/campaigns/types";
+import { LIMITS } from "@/lib/limits";
+import { AdCard, AdShimmer, isRunning } from "../ads/ad-card";
+import { useDecide } from "../ads/use-decide";
+import { useBrandLive } from "../use-brand-live";
+import { BrandNotes } from "./brand-notes";
+import { ProductPill } from "./brief-dialog";
+
+const UNREACHABLE = { ok: false as const, error: "We couldn't reach the server. Try again." };
+
+/** One campaign and its ads (spec §1.5a). */
+export function CampaignPage({
+  brandId,
+  campaignId,
+  onBack,
+  onOpenAd,
+}: {
+  brandId: string;
+  campaignId: string;
+  onBack: () => void;
+  onOpenAd: (adId: string, list: string[]) => void;
+}) {
+  const live = useBrandLive();
+  const decide = useDecide(live.reload);
+  const [dialog, setDialog] = useState<"add" | "delete" | null>(null);
+  // How many ads there were when Add ads was pressed, for the right number of shimmers.
+  const [base, setBase] = useState<number | null>(null);
+  const [rejecting, startReject] = useTransition();
+  const campaign = live.data?.campaigns.find((c) => c.id === campaignId);
+
+  const back = (
+    <Button variant="ghost" size="pill" className="-ml-3 text-muted-foreground" onClick={onBack}>
+      <ArrowLeftIcon aria-hidden /> Campaigns
+    </Button>
+  );
+  if (!live.data) return null;
+  if (!campaign) {
+    return (
+      <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:px-6 sm:py-8">
+        {back}
+        <p className="text-muted-foreground">This campaign isn&apos;t here any more.</p>
+      </div>
+    );
+  }
+
+  const ads = live.data.ads.filter((a) => a.campaign_id === campaignId);
+  const shown = ads.filter((a) => !a.rejected_at);
+  const rejected = ads.length - shown.length;
+  const list = shown.map((a) => a.id);
+  const writing = campaign.status === "writing";
+  const expected = base !== null ? base + LIMITS.addAds : ads.length < LIMITS.adsPerCampaign ? LIMITS.adsPerCampaign : ads.length + 1;
+  const coming = writing ? Math.max(0, expected - ads.length) : 0;
+  const rest = shown.filter((a) => a.status === "ready" && !a.approved_version_id);
+  const approved = shown.filter((a) => a.approved_version_id).length;
+  const offer = offerLine(campaign.offer);
+  const error = campaign.error && campaign.error !== RETEXT_FAILED ? campaign.error : null;
+
+  const start = async (fn: () => Promise<{ ok: true } | { ok: false; error: string }>) => {
+    setBase(campaign.status === "live" ? ads.length : null);
+    live.putCampaign({ ...campaign, status: "writing", error: null });
+    const res = await fn().catch(() => UNREACHABLE);
+    if (res.ok) return;
+    toast.error(res.error);
+    live.putCampaign(campaign);
+  };
+  const rejectRest = () =>
+    startReject(async () => {
+      const res = await rejectAds(rest.map((a) => a.id)).catch(() => UNREACHABLE);
+      if (!res.ok) return void toast.error(res.error);
+      await live.reload();
+      toast(`Rejected ${res.ids.length}`, { action: { label: "Undo", onClick: () => void restoreAds(res.ids).then(live.reload) } });
+    });
+
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-7 p-4 pb-16 sm:px-6 sm:py-6">
+      <div className="space-y-2">
+        {back}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <Details key={campaign.id} campaign={campaign} />
+          <div className="flex items-center gap-2">
+            {approved > 0 && rest.length > 0 && (
+              <Button size="pill" variant="outline" className="bg-card" disabled={rejecting} onClick={rejectRest}>
+                {rejecting && <Spinner />} Reject the rest
+              </Button>
+            )}
+            {campaign.status !== "failed" && (
+              <Button size="pill" disabled={writing} onClick={() => setDialog("add")}>
+                <PlusIcon aria-hidden /> Add ads
+              </Button>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="icon-lg" variant="ghost" className="rounded-full" aria-label="More">
+                  <MoreHorizontalIcon aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem variant="destructive" disabled={writing || ads.some(isRunning)} onSelect={() => setDialog("delete")}>
+                  <Trash2Icon aria-hidden /> Delete campaign
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {campaign.products.map((p) => (
+            <ProductPill key={p.id} title={p.title} image={p.image} />
+          ))}
+          {offer && <span className="rounded-full bg-status-info px-3 py-1.5 text-[13px] text-status-info-foreground">{offer}</span>}
+        </div>
+      </div>
+      <BrandNotes brandId={brandId} />
+      {error && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-card p-4 text-sm shadow-card">
+          <p className="flex-1">{error}</p>
+          {campaign.status === "failed" && (
+            <Button size="pill" onClick={() => void start(() => retryCampaign(campaign.id))}>
+              Retry
+            </Button>
+          )}
+        </div>
+      )}
+      <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+        {shown.map((ad) => (
+          <li key={ad.id}>
+            <AdCard ad={ad} decide={decide} onOpen={() => onOpenAd(ad.id, list)} />
+          </li>
+        ))}
+        {Array.from({ length: coming }, (_, i) => (
+          <li key={`coming-${i}`}>
+            <AdShimmer label="Writing…" />
+          </li>
+        ))}
+      </ul>
+      {rejected > 0 && <p className="text-sm text-muted-foreground">{rejected} rejected. Find {rejected === 1 ? "it" : "them"} under Ads.</p>}
+
+      {dialog === "add" && (
+        <AddDialog
+          onClose={() => setDialog(null)}
+          onAdd={(note) => {
+            setDialog(null);
+            void start(() => addAds(campaign.id, note));
+          }}
+        />
+      )}
+      {dialog === "delete" && (
+        <DeleteDialog
+          campaign={campaign}
+          total={ads.length}
+          approved={approved}
+          onClose={() => setDialog(null)}
+          onDeleted={() => {
+            onBack();
+            void live.reload();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The title and description, edited in place: saved on leaving the field. */
+function Details({ campaign }: { campaign: BrandCampaign }) {
+  const { putCampaign } = useBrandLive();
+  const title = useRef<HTMLTextAreaElement>(null);
+  const about = useRef<HTMLTextAreaElement>(null);
+  const save = async () => {
+    const next = { title: title.current!.value.trim(), description: about.current!.value.trim() };
+    if (!next.title) title.current!.value = next.title = campaign.title;
+    if (next.title === campaign.title && next.description === campaign.description) return;
+    putCampaign({ ...campaign, ...next });
+    const res = await updateCampaign(campaign.id, next).catch(() => UNREACHABLE);
+    if (!res.ok) {
+      toast.error(res.error);
+      putCampaign(campaign);
+    }
+  };
+  const field = "-mx-2 block w-full rounded-lg bg-transparent px-2 outline-none hover:bg-foreground/5 focus:bg-card focus:ring-2 focus:ring-ring";
+  return (
+    <div className="min-w-0 flex-1 basis-80 space-y-1">
+      <h1>
+        <textarea
+          ref={title}
+          rows={1}
+          aria-label="Campaign title"
+          defaultValue={campaign.title}
+          maxLength={LIMITS.campaignTitleMaxChars}
+          onBlur={() => void save()}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            e.currentTarget.blur();
+          }}
+          className={`${field} field-sizing-content resize-none text-2xl font-semibold tracking-tight sm:text-3xl`}
+        />
+      </h1>
+      <textarea
+        ref={about}
+        aria-label="What the campaign is about"
+        defaultValue={campaign.description}
+        maxLength={LIMITS.campaignDescriptionMaxChars}
+        rows={1}
+        placeholder="What it's about"
+        onBlur={() => void save()}
+        className={`${field} field-sizing-content max-w-2xl resize-none text-muted-foreground`}
+      />
+    </div>
+  );
+}
+
+function AddDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (note: string) => void }) {
+  const [note, setNote] = useState("");
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="gap-5 rounded-2xl p-6 sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-xl">Anything specific?</DialogTitle>
+          <DialogDescription>We&apos;ll make {LIMITS.addAds} more ads, with new angles where we can.</DialogDescription>
+        </DialogHeader>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onAdd(note);
+          }}
+        >
+          <Input aria-label="Anything specific" className="h-11 rounded-xl" placeholder="Optional, like “outdoors, at sunset”" maxLength={500} value={note} onChange={(e) => setNote(e.currentTarget.value)} />
+          <div className="flex justify-end">
+            <Button type="submit" size="pill">
+              Make {LIMITS.addAds} ads
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DeleteDialog({ campaign, total, approved, onClose, onDeleted }: { campaign: BrandCampaign; total: number; approved: number; onClose: () => void; onDeleted: () => void }) {
+  const [busy, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
+      <DialogContent className="gap-5 rounded-2xl p-6 sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-xl">Delete {campaign.title}?</DialogTitle>
+          <DialogDescription>
+            {total ? `This deletes its ${total} ad${total === 1 ? "" : "s"}${approved ? ` (${approved} approved)` : ""}. ` : ""}This can&apos;t be undone.
+          </DialogDescription>
+        </DialogHeader>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <Button size="pill" variant="ghost" disabled={busy} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            size="pill"
+            variant="destructive"
+            disabled={busy}
+            onClick={() =>
+              start(async () => {
+                const res = await deleteCampaign(campaign.id).catch(() => UNREACHABLE);
+                if (res.ok) onDeleted();
+                else setError(res.error);
+              })
+            }
+          >
+            {busy && <Spinner />} Delete
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

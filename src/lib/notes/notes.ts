@@ -1,9 +1,9 @@
 // Standing notes (spec §2.3, R10 D6): brand-wide rules the user approved
-// for every later brief and image. Saving, archiving and listing them. Runs
+// for every later ad. Saving, archiving and listing them. Runs
 // as the visitor, so RLS applies.
 //
-// How notes reach later generations is not here: `loadBriefContext`
-// (src/lib/briefs/write.ts) and `loadJobContext` (src/lib/jobs/run.ts) read
+// How notes reach later generations is not here: `loadBrandContext`
+// (src/lib/campaigns/context.ts) and `loadJobContext` (src/lib/jobs/run.ts) read
 // the brand's active notes.
 import "server-only";
 import { z } from "zod";
@@ -42,7 +42,7 @@ export type SaveNoteResult =
 
 /** The confirmation every saved note carries (spec §2.3). */
 export const NOTE_APPLIES_TO =
-  "Applies to new briefs and images. Existing ads stay as they are; regenerate one to apply it.";
+  "Applies to new ads. The ones you have stay as they are.";
 
 /**
  * Save an approved note as `active` (spec §2.3). An `avoid` note is also

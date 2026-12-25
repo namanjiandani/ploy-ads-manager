@@ -32,48 +32,48 @@ const STEPS = [
     body: "Point it at your Shopify store. It reads every product and price straight from the catalog, then your homepage for the voice, colours, fonts and logo that make the brand yours.",
     points: [
       "Prices and photos come from Shopify, so they're exact",
-      "Voice, audience and proof points, each with the quote it came from",
+      "Your voice, your buyers and the facts you can claim, with the quotes they came from",
       "Never a blank page: you start from what's already yours",
     ],
   },
   {
     label: "Check",
     title: "You check the brand. Once.",
-    body: "Before any ad is drawn, you see the brand kit it built. Everything it guessed shows where it came from, so checking takes a minute, not an afternoon.",
+    body: "You see your brand as a page of cards: what you sell, how you sound, your colours. Click anything that looks wrong. Meanwhile, your first ads are already being made.",
     points: [
-      "Fix a colour, a line of voice or the audience in place",
-      "Standing notes like “never show a discount” apply to every ad after",
+      "Fix a colour, the voice or the audience in one click",
+      "Rules like “never show a discount” apply to every new ad",
       "Refresh from your site whenever the brand moves",
     ],
   },
   {
     label: "Make",
-    title: "Briefs first. Then 9:16 ads.",
-    body: "Pick a product, a goal and an offer. It writes the briefs (the angle, the scene, the headline) and you edit them before a single image is drawn.",
+    title: "Three campaigns, ready to open.",
+    body: "Each idea is built on one of your products and comes with four finished ads. Or describe your own campaign, check one short brief, and get four more.",
     points: [
-      "Up to six angles per product, each a different reason to buy",
+      "Every ad in a campaign gives a different reason to buy",
       "Drawn at 9:16 for Stories, Reels and TikTok",
-      "Every ad's text is read back and checked before you see it",
+      "Every picture is checked before you see it",
     ],
   },
   {
     label: "Review",
     title: "Approve it, or say what's off.",
-    body: "Ads land in one place. Approve the ones you'd run, reject the rest, or tell it what's wrong in plain words and get a new version beside the old one.",
+    body: "Change the headline and watch the ad change as you type. Tell it what's wrong with the picture in plain words and get a new version beside the old one.",
     points: [
-      "One-click fixes: warmer light, cleaner background, bigger product",
+      "One-click fixes: warmer light, softer background, another photo",
       "Every version kept, so you can always go back",
-      "Download the approved PNGs, ready to upload",
+      "Approve what you'd run and download the PNGs",
     ],
   },
   {
     label: "Iterate",
-    title: "Your notes make the next ad better.",
-    body: "Feedback doesn't vanish with the ad. Notes that apply to the whole brand become standing notes, so the next batch starts where the last one ended.",
+    title: "Your feedback makes the next ad better.",
+    body: "Feedback doesn't vanish with the ad. Say “never” or “always” and it offers to save a rule for the whole brand, so the next campaign starts where the last one ended.",
     points: [
-      "More angles on a winner, or another run on the same brief",
-      "Standing notes carry into every future brief",
-      "The library grows; the brand stays consistent",
+      "Add more ads to a campaign that works",
+      "Rules carry into every new ad",
+      "Change your brand and unapproved ads follow",
     ],
   },
 ];
@@ -101,7 +101,7 @@ const AUDIENCES = [
 const FAQ = [
   {
     q: "What does it read from my store?",
-    a: "Your public Shopify catalog (products, prices, photos) and your homepage: colours, fonts, logo, and the words you already use. From those it writes a brand kit with a one-liner, an audience, a voice and proof points, each with the quote it was based on.",
+    a: "Your public Shopify catalog (products, prices, photos) and your homepage: colours, fonts, logo, and the words you already use. From those it writes a brand kit: what you do, who you sell to, how you sound and the facts your ads can use, with the quotes it was based on.",
   },
   {
     q: "Which stores does it work with?",
@@ -109,15 +109,15 @@ const FAQ = [
   },
   {
     q: "Will the ads get my prices and product right?",
-    a: "Prices and offers come from the catalog and your run settings, never from the image model. The product is drawn from your own photos, and every ad's text is read back and checked against the brief before you see it.",
+    a: "Prices come from the catalog and offers from you, never from the image model. The words are set on top of the picture, so they're always spelled right. The product is drawn from your own photos.",
   },
   {
     q: "Can I change what it learned about my brand?",
-    a: "Yes. The brand kit is yours to edit before any ad is made, and any time after. Standing notes (“always show the strap”, “no beach scenes”) apply to every brief from then on.",
+    a: "Yes, any time. Colours and headlines on the ads you haven't approved update to match. Rules (“always show the strap”, “no beach scenes”) apply to every new ad from then on.",
   },
   {
     q: "What do I get at the end?",
-    a: "Approved 9:16 PNGs, one per ad, ready for Stories, Reels and TikTok. Every version stays in your library with the brief it came from.",
+    a: "Approved 9:16 PNGs, one per ad, ready for Stories, Reels and TikTok. Every version stays with its campaign.",
   },
   {
     q: "Do I need an account?",

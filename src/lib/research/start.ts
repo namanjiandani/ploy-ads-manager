@@ -6,6 +6,7 @@
 import "server-only";
 import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";
+import { makeStarterCampaigns } from "@/lib/campaigns/starter";
 import { runResearch } from "./run";
 import { RESEARCH_STALE_MS } from "./steps";
 
@@ -40,6 +41,8 @@ export async function claimAndRunResearch(supabase: Supabase, brandId: string): 
     try {
       for await (const progress of runResearch(supabase, brandId)) {
         if (progress.status === "failed") console.warn(`[research] ${brandId}: ${progress.reason}`);
+        // The first campaigns are made while the user checks the brand (spec §5.5).
+        if (progress.status === "done") await makeStarterCampaigns(supabase, brandId);
       }
     } catch (error) {
       console.error("[research] run failed", error);

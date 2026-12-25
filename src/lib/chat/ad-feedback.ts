@@ -2,49 +2,29 @@
 // when the agent asks. Runs as the visitor, so RLS applies; every ad is also
 // checked to be in this brand.
 import "server-only";
-import { loadBriefContext } from "@/lib/briefs/write";
-import { checkBriefFields } from "@/lib/briefs/rules";
 import { EDIT_REFUSALS, startEdit, type EditResult } from "@/lib/jobs/edit";
-import { quotedTextProblem } from "./edit-text";
+import { aboutWords, newWords } from "./edit-text";
 import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /**
- * `editAd` (spec §4.2): E7's edit job on the model that made the current
- * version. A new headline or CTA is checked like a field edit (length, CTA
- * words, avoid list) and goes into the edit's brief, so the text check
- * expects the new words. An instruction that quotes new text without the
- * matching arg is refused (#89, `quotedTextProblem`), or the edit would undo itself.
+ * `editAd` (spec §4.2): an edit job on the model that made the current
+ * version. The words aren't in a layered ad's picture, so an instruction
+ * about them is refused with where to go instead.
  */
 export async function editAdForAgent(
   supabase: Supabase,
   brandId: string,
-  input: { adId: string; instruction: string; feedbackText: string; headline?: string; cta?: string },
+  input: { adId: string; instruction: string; feedbackText: string },
 ): Promise<EditResult> {
-  const { data: ad } = await supabase
-    .from("ads")
-    .select("id, run_id, brand_id, briefs(headline, cta, scene)")
-    .eq("id", input.adId)
-    .maybeSingle();
-  if (!ad?.run_id || ad.brand_id !== brandId || !ad.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
-  const mismatch = quotedTextProblem(input, ad.briefs);
-  if (mismatch) return { ok: false, error: mismatch };
-
-  const patch: { headline?: string; cta?: string } = {};
-  if (input.headline?.trim()) patch.headline = input.headline.trim();
-  if (input.cta?.trim()) patch.cta = input.cta.trim();
-  if (patch.headline || patch.cta) {
-    const ctx = await loadBriefContext(supabase, { runId: ad.run_id });
-    const errors = checkBriefFields({ ...ad.briefs, ...patch }, ctx?.avoid ?? []);
-    const problem = (patch.headline && errors.headline && `Headline: ${errors.headline}`) || (patch.cta && errors.cta && `Button text: ${errors.cta}`);
-    if (problem) return { ok: false, error: problem };
-  }
-
+  const { data: ad } = await supabase.from("ads").select("id, brand_id, layered, headline, cta").eq("id", input.adId).maybeSingle();
+  if (!ad || ad.brand_id !== brandId) return { ok: false, error: EDIT_REFUSALS.notFound };
+  if (ad.layered ? aboutWords(input.instruction) : newWords(input.instruction, ad))
+    return { ok: false, error: "The headline and button aren't part of the picture. Call setText with the new words instead." };
   return startEdit(supabase, {
     adId: ad.id,
     instruction: input.instruction.trim(),
-    briefPatch: patch,
     feedback: { text: input.feedbackText?.trim() || input.instruction.trim(), source: "chat", route: "edit" },
   });
 }

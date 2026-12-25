@@ -155,3 +155,22 @@ Design: [brand-product-ad.md](research/brand-product-ad.md). This replaces the c
 - **A brand can be deleted.** Brand kit tab → Delete brand. The confirm says how many ads (and approved ads) go with it; the images go too, so nothing is left behind in storage. It waits while an ad is still being drawn.
 - **We can see what the agent was told and what it said.** Every model call is traced to Braintrust (text only, never the pictures), so a bad brief or a wrong tool call can be read back step by step instead of guessed at.
 - **Each visitor gets their own workspace in production.** The shared demo workspace (one login everyone sees) is built and works locally, but production runs without its credentials for now, so a reviewer starts from a clean Home and adds a store.
+
+## Campaigns, the way Pomelli does them (R11)
+Design: [pomelli-teardown.md](research/pomelli-teardown.md), [features-to-keep.md](research/features-to-keep.md). This replaces the products screen and runs described in R10 above.
+
+Google's Pomelli does the same job as this product, so we ran the same store through both apps. We draw ads faster (5 in 44 s against 6 in 86 s), but Pomelli feels faster: its first ads are waiting when the user leaves the brand screen, while ours are about 75 s of waiting away.
+
+So campaigns come back, in Pomelli's form. We had removed them because they were something to set up and manage before making an ad. In this form the campaign is the idea: the agent proposes it, and its ads come with it.
+
+One thing we don't copy: the agent chat beside the brand profile. The brand kit is edited directly.
+
+What that means for the flow:
+- **Ads are ready before the user asks.** Each brand gets 3 campaign ideas with 4 finished ads each, made while the user checks the brand. That costs about $0.70 a brand even if they leave. We accept it, because the wait after the brand screen was the biggest gap.
+- **Fewer stops.** Confirming the brand is still a pause. A suggested idea opens straight to its ads, and only the user's own prompt gets a brief, one per campaign.
+- **Text becomes its own layer, in a minimal version first.** Changing a headline shouldn't mean redrawing the picture (31 s today). We polish it once the new flow works.
+- **What we keep.** The agent on each ad, approve and reject, and Ploy's own look.
+- **No default button text on the brand.** A button belongs to an ad, not to a brand, so each ad gets its own and you can edit it.
+- **Sources stay.** Voice lines and facts still show the sentence they came from. "Left out of your brand" now turns a promotion into a campaign.
+- **Changing the brand is safe.** Headlines of ads you haven't approved are rewritten for free, with Undo. New pictures cost money, so we show the price and ask. Approved ads and words you typed never change.
+- **The approved ad is one image.** The words are a layer while you edit and are drawn into the picture when you approve or download, which is what the assignment asks for.

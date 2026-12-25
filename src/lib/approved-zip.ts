@@ -1,6 +1,7 @@
 // The approved-ads .zip (spec §1.6, R8 D7, R10 D1): each ad's approved
-// version at full resolution, one folder per product, with ads.csv. Used by
-// the brand route (the product page and the Ads tab).
+// version at full resolution, one folder per campaign, with ads.csv. Used by
+// the brand route (the Ads tab).
+import { fetchStored } from "@/lib/ads/stored-file";
 import "server-only";
 import { zipSync } from "fflate";
 
@@ -8,49 +9,51 @@ export type ZipAd = {
   id: string;
   product: { handle: string | null; title: string; url: string | null };
   angle: string | null;
-  versionNo: number;
   imageUrl: string;
   headline: string;
   cta: string;
-  /** The saved artifact the ad's run used, else empty. */
-  artifactName: string;
+  campaign: string;
   offerText: string;
   offerCode: string;
   approvedAt: string | null;
 };
 
-/** The columns the route selects for an approved ad: offer and artifact from the run's snapshot. */
+/** The columns the route selects for an approved ad: a layered ad's own words and finished file. */
 export const ZIP_AD_SELECT =
-  "id, approved_at, brands(store_url), ad_runs(offer, ad_artifacts(name)), briefs(angle, headline, cta), products(handle, title), ad_versions!ads_approved_version_id_fkey(image_url, version_no, brief_snapshot)" as const;
+  "id, approved_at, layered, headline, cta, final_url, brands(store_url), campaigns(title, offer), briefs(angle), products(handle, title), ad_versions!ads_approved_version_id_fkey(image_url, brief_snapshot)" as const;
 
 type ZipRow = {
   id: string;
   approved_at: string | null;
+  layered: boolean;
+  headline: string | null;
+  cta: string | null;
+  final_url: string | null;
   brands: { store_url: string } | null;
-  ad_runs: { offer: unknown; ad_artifacts: { name: string } | null } | null;
-  briefs: { angle: string | null; headline: string; cta: string } | null;
+  campaigns: { title: string; offer: unknown } | null;
+  briefs: { angle: string | null } | null;
   products: { handle: string | null; title: string } | null;
-  ad_versions: { image_url: string; version_no: number; brief_snapshot: unknown } | null;
+  ad_versions: { image_url: string; brief_snapshot: unknown } | null;
 };
 
 /** A selected row as a ZipAd; null when it has no approved image. */
 export function zipAdFrom(row: ZipRow): ZipAd | null {
   const v = row.ad_versions;
-  if (!v) return null;
+  // A layered ad is only whole as its finished file: never hand over the bare picture.
+  if (!v || (row.layered && !row.final_url)) return null;
   // The approved version's own text: the brief may say something else later.
   const snap = (v.brief_snapshot ?? {}) as { headline?: string; cta?: string; angle?: string };
-  const offer = (row.ad_runs?.offer ?? {}) as { text?: string; code?: string };
+  const offer = (row.campaigns?.offer ?? {}) as { text?: string; code?: string };
   const store = row.brands?.store_url?.replace(/\/+$/, "") ?? null;
   const handle = row.products?.handle ?? null;
   return {
     id: row.id,
     product: { handle, title: row.products?.title ?? "", url: store && handle ? `${store}/products/${handle}` : null },
     angle: snap.angle ?? row.briefs?.angle ?? null,
-    versionNo: v.version_no,
-    imageUrl: v.image_url,
-    headline: snap.headline ?? row.briefs?.headline ?? "",
-    cta: snap.cta ?? row.briefs?.cta ?? "",
-    artifactName: row.ad_runs?.ad_artifacts?.name ?? "",
+    imageUrl: row.final_url ?? v.image_url,
+    headline: (row.layered ? row.headline : snap.headline) ?? "",
+    cta: (row.layered ? row.cta : snap.cta) ?? "",
+    campaign: row.campaigns?.title ?? "",
     offerText: offer.text ?? "",
     offerCode: offer.code ?? "",
     approvedAt: row.approved_at,
@@ -58,18 +61,14 @@ export function zipAdFrom(row: ZipRow): ZipAd | null {
 }
 
 /**
- * The handoff package (R8 D7, spec §1.6): `<product-handle>/<angle>-v<n>.png`,
+ * The handoff package (R8 D7, spec §1.6): `<campaign>/<product-handle>-<angle>-<n>.png`,
  * plus `ads.csv` at the top with one row per image, for whoever uploads them
  * to Meta.
  */
 export async function approvedZipResponse(ads: ZipAd[], filename: string): Promise<Response> {
   if (!ads.length) return new Response("Nothing approved yet.", { status: 404 });
   const images = await Promise.all(
-    ads.map(async (a) => {
-      const res = await fetch(a.imageUrl, { cache: "no-store" });
-      if (!res.ok) throw new Error(`image ${a.id}: ${res.status}`);
-      return new Uint8Array(await res.arrayBuffer());
-    }),
+    ads.map(async (a) => new Uint8Array(await fetchStored(a.imageUrl))),
   ).catch((error) => {
     console.error("[approved.zip] fetching images failed", error);
     return null;
@@ -78,22 +77,23 @@ export async function approvedZipResponse(ads: ZipAd[], filename: string): Promi
 
   const files: Record<string, Uint8Array> = {};
   const rows: string[][] = [
-    ["file", "product", "product_url", "angle", "headline", "cta", "artifact_name", "offer", "offer_code", "approved_at"],
+    ["file", "campaign", "product", "product_url", "angle", "headline", "button", "offer", "offer_code", "approved_at"],
   ];
   ads.forEach((a, i) => {
-    const dir = `${slug(a.product.handle ?? a.product.title) || "product"}/`;
-    const base = `${slug(a.angle ?? "") || "ad"}-v${a.versionNo}`;
-    let name = `${dir}${base}.png`;
-    for (let n = 2; files[name]; n++) name = `${dir}${base}-${n}.png`;
+    const dir = `${slug(a.campaign) || "campaign"}/`;
+    const base = [slug(a.product.handle ?? a.product.title), slug(a.angle ?? "")].filter(Boolean).join("-") || "ad";
+    let n = 1;
+    while (files[`${dir}${base}-${n}.png`]) n++;
+    const name = `${dir}${base}-${n}.png`;
     files[name] = images[i];
     rows.push([
       name,
+      a.campaign,
       a.product.title,
       a.product.url ?? "",
       a.angle ?? "",
       a.headline,
       a.cta,
-      a.artifactName,
       a.offerText,
       a.offerCode,
       a.approvedAt ?? "",

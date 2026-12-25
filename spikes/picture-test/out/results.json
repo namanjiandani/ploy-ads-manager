@@ -1,0 +1,458 @@
+[
+ {
+  "name": "loopy-4-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 19040,
+  "cost": 0.053502,
+  "headline": "Dropped from 8 feet. Still smiling.",
+  "cta": "Meet the case",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 40.5,
+   "pasted_band": false,
+   "tone": "light",
+   "contrast": 7.4,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00404
+  }
+ },
+ {
+  "name": "loopy-3-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 21157,
+  "cost": 0.057741,
+  "headline": "For the friend who drops everything",
+  "cta": "Gift this case",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 47,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 6.9,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00402
+  }
+ },
+ {
+  "name": "loopy-1-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 21597,
+  "cost": 0.0562695,
+  "headline": "Butterfingers? Loop it. Drop less.",
+  "cta": "Stop the drop",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 38,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 7.2,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00402
+  }
+ },
+ {
+  "name": "loopy-4-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 24992,
+  "cost": 0.048539,
+  "headline": "Dropped from 8 feet. Still smiling.",
+  "cta": "Meet the case",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 42.8,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 12.8,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003988
+  }
+ },
+ {
+  "name": "fishwife-4-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 22299,
+  "cost": 0.057519,
+  "headline": "Smoked over beech, maple and birch",
+  "cta": "Taste the smoke",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 50.5,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 16.8,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00404
+  }
+ },
+ {
+  "name": "loopy-3-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 27110,
+  "cost": 0.048594,
+  "headline": "For the friend who drops everything",
+  "cta": "Gift this case",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 47.5,
+   "pasted_band": false,
+   "tone": "light",
+   "contrast": 8.8,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003988
+  }
+ },
+ {
+  "name": "fishwife-1-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 22861,
+  "cost": 0.0567735,
+  "headline": "Dinner in 5? Tin over rice. Done.",
+  "cta": "Stock the pantry",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 52.7,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 7.9,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00404
+  }
+ },
+ {
+  "name": "loopy-1-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 27576,
+  "cost": 0.048609,
+  "headline": "Butterfingers? Loop it. Drop less.",
+  "cta": "Stop the drop",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 59.5,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 10,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003988
+  }
+ },
+ {
+  "name": "loopy-2-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 29248,
+  "cost": 0.048554,
+  "headline": "70,000+ five-star reviews. Yes, really.",
+  "cta": "See why",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 44,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 7.7,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003968
+  }
+ },
+ {
+  "name": "loopy-2-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 29067,
+  "cost": 0.0607185,
+  "headline": "70,000+ five-star reviews. Yes, really.",
+  "cta": "See why",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 58,
+   "pasted_band": false,
+   "tone": "light",
+   "contrast": 8.1,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00402
+  }
+ },
+ {
+  "name": "fishwife-2-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 27842,
+  "cost": 0.060516,
+  "headline": "Tins so pretty, the press calls them art",
+  "cta": "See the box",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 55.5,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 13.3,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00404
+  }
+ },
+ {
+  "name": "fishwife-3-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 27925,
+  "cost": 0.059757,
+  "headline": "For the friend who hosts. Three tins.",
+  "cta": "Gift the set",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 45.5,
+   "pasted_band": false,
+   "tone": "light",
+   "contrast": 8.9,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00404
+  }
+ },
+ {
+  "name": "fellow-1-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 22962,
+  "cost": 0.05432,
+  "headline": "Bad home coffee? Blame the guesswork.",
+  "cta": "Meet Aiden",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 47.5,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 13.6,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003988
+  }
+ },
+ {
+  "name": "fishwife-2-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 28731,
+  "cost": 0.054648,
+  "headline": "Tins so pretty, the press calls them art",
+  "cta": "See the box",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 47,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 14.1,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003968
+  }
+ },
+ {
+  "name": "fellow-2-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 23760,
+  "cost": 0.054325,
+  "headline": "Made by the award-winning EKG makers",
+  "cta": "Shop brewers",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 50,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 12.8,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003968
+  }
+ },
+ {
+  "name": "fellow-1-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 24630,
+  "cost": 0.054783,
+  "headline": "Bad home coffee? Blame the guesswork.",
+  "cta": "Meet Aiden",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 47,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 13.2,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00402
+  }
+ },
+ {
+  "name": "fellow-4-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 24567,
+  "cost": 0.05434,
+  "headline": "Pour-over quality. One cup or a pot.",
+  "cta": "See how it brews",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 44.5,
+   "pasted_band": false,
+   "tone": "light",
+   "contrast": 14,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003988
+  }
+ },
+ {
+  "name": "fellow-3-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 24658,
+  "cost": 0.054315,
+  "headline": "Slow Sunday. Fast, easy coffee.",
+  "cta": "Brew your way",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 43,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 7.8,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003968
+  }
+ },
+ {
+  "name": "fellow-3-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 24914,
+  "cost": 0.055692,
+  "headline": "Slow Sunday. Fast, easy coffee.",
+  "cta": "Brew your way",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 49.3,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 7,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00404
+  }
+ },
+ {
+  "name": "fishwife-1-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 30699,
+  "cost": 0.054693,
+  "headline": "Dinner in 5? Tin over rice. Done.",
+  "cta": "Stock the pantry",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 39,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 9.2,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003968
+  }
+ },
+ {
+  "name": "fellow-2-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 25787,
+  "cost": 0.0597705,
+  "headline": "Made by the award-winning EKG makers",
+  "cta": "Shop brewers",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 57.3,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 11.3,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00404
+  }
+ },
+ {
+  "name": "fishwife-4-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 31372,
+  "cost": 0.054673,
+  "headline": "Smoked over beech, maple and birch",
+  "cta": "Taste the smoke",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 39,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 12.3,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003968
+  }
+ },
+ {
+  "name": "fellow-4-nano",
+  "model": "google/gemini-nano-banana-2.1",
+  "ms": 27306,
+  "cost": 0.060897,
+  "headline": "Pour-over quality. One cup or a pot.",
+  "cta": "See how it brews",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 44,
+   "pasted_band": false,
+   "tone": "light",
+   "contrast": 11,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.00402
+  }
+ },
+ {
+  "name": "fishwife-3-sunburst",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "ms": 33981,
+  "cost": 0.054658,
+  "headline": "For the friend who hosts. Three tins.",
+  "cta": "Gift the set",
+  "check": {
+   "layered": true,
+   "extra_text": [],
+   "product_top": 41,
+   "pasted_band": false,
+   "tone": "dark",
+   "contrast": 6.5,
+   "problems": [],
+   "model": "anthropic/claude-sonnet-5.5",
+   "cost_usd": 0.003968
+  }
+ }
+]

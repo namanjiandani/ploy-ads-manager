@@ -1818,3 +1818,77 @@ Design input: [research/brand-product-ad.md](research/brand-product-ad.md), mock
 - **Why research changed:** Retry was two calls, so a tab closed in between left the brand waiting, and a failed request looked like "Researching…" for 5 minutes. Now the error is shown.
 - **Accepted:** the other read actions stay actions. They are short, and moving about 17 of them would add a route each for little gain. Add angle, Rewrite and Change photo also stay: they hold up the tab's other actions while the model writes, but the user is waiting on them anyway. Next to move, if it matters: the run panel's 3 s chat poll.
 - **Alternatives rejected:** all reads as GET routes, or SWR/TanStack Query (a library and a second cache for data Realtime already keeps fresh); Refresh from site through `after()` and a saved result (needs a column for a proposal nobody has accepted yet).
+
+## 2026-12-24: Campaigns come back, the way Pomelli does them
+Design input: [research/pomelli-teardown.md](research/pomelli-teardown.md), [research/ploy-flow-audit.md](research/ploy-flow-audit.md).
+- **Decision (owner):** we use the notion of campaigns exactly as Pomelli does. This reverses R10 D1 ("campaigns leave the product", 2026-12-07). Not built yet; the spec changes once the remaining decisions are settled.
+- **What a campaign is in Pomelli, as observed:** a title and a short description, with a goal and an optional offer when it starts from the user's prompt; the source photos, and a product when one was picked; and the set of ads made for it. It has its own page, where ads are edited, duplicated, deleted or added. It starts from a suggested idea or from a prompt.
+- **Why this isn't the campaign we removed:** the old one was a container the user had to set up and manage before making ads (switcher, archive, add and remove products). Here it is the idea itself: the agent proposes it, and the ads come with it.
+- **Alternatives rejected:** keeping runs under a product with campaigns only as a label (today's model).
+
+## 2026-12-24: No agent chat on the brand kit page
+- **Decision (owner):** the brand kit page has no agent chat. Pomelli shows one beside its Business Profile; we don't copy that. The kit is edited directly, as today. The ad's own agent is a separate question and is unchanged by this.
+- **Alternatives rejected:** Pomelli's agent panel beside the brand cards.
+
+## 2026-12-24: Campaign flow: what following Pomelli settles
+Follows from "Campaigns come back" above. Proposed to the owner as consequences of that decision; no objection raised.
+- **Main screen:** after brand setup the user lands on Campaigns: a prompt box with suggested ideas under it. Products move into a picker on the prompt box.
+- **Briefs:** a suggested idea opens straight to its ads. The user's own prompt gets one short campaign brief to confirm (title, description, goal, optional offer). The brief card per ad goes away. Confirming the brand stays as the pause for input.
+- **Products:** a campaign can feature more than one. This reverses R10 D4 (one product per run).
+
+## 2026-12-24: Three ideas with four finished ads each, made while the user checks the brand
+- **Decision (owner):** match Pomelli. Each new brand gets 3 suggested campaigns with 4 finished ads each, so opening an idea is instant. This reverses "nothing is generated until you confirm".
+- **Why:** after the brand screen, a user waits about 75 s for a first ad today, against about 1 s in Pomelli ([research/ploy-flow-audit.md](research/ploy-flow-audit.md)).
+- **Cost accepted:** about $0.70 of images per brand, paid even if the user leaves, and 12 of a visitor's 60 images a day.
+- **To settle in the prototype:** what happens to ads already made when the user edits the brand, and what shows if the user confirms before all 12 are ready.
+- **Alternatives rejected:** 3 ideas with 1 ad each (about $0.18, but opening an idea means waiting about 40 s for the rest); ideas with no images.
+
+## 2026-12-24: Text as its own layer: a minimal version now, polish later (#265)
+- **Decision (owner):** rework this minimally for now, and polish it once the overall flow is updated.
+- **Read as (to confirm at the prototype):** new campaign ads get a picture with no text, and code sets the headline and CTA over it in one simple layout. No product cutouts. The picture is a generated scene made from the product photo. Existing ads and today's model-drawn path stay as they are. Fonts, more layouts and framed store photos come with the polish.
+- **Why:** a headline edit takes 31 s because the image is redrawn. As a layer it needs no redraw.
+- **Replaces** the 2026-12-10 deferral of #265, which was never merged (branch `claude/keep-model-drawn-ads`). Skipping cutouts removes its main objections. Still true: this version is untested, and it touches a working pipeline.
+- **Alternatives rejected:** a blind test before building; keeping model-drawn text only.
+
+## 2026-12-24: Kept from our app: the ad's agent, approve and reject, Ploy's look
+- **Decision (owner):** each ad keeps its own agent, ads keep Approve and Reject, and the app takes Pomelli's layout and pacing with Ploy's colours and type.
+- **Why:** the agent changes a scene from a sentence, which we didn't find in Pomelli's editor. The brief asks for approval. This is a Ploy feature.
+- **Alternatives rejected:** copying Pomelli's visual style.
+
+## 2026-12-24: R11, the campaign flow is approved and specced
+Prototype: [Campaign flow prototype](https://claude.ai/artifact/4V7cuJPtNpRHScQLYR79ZZ) (`spikes/pomelli-flow/`). Feature list: [research/features-to-keep.md](research/features-to-keep.md). The spec now describes this flow; the app still runs R10 until it is built. "R11 D1" and so on in the spec point here.
+
+Approved by the owner:
+- **D1, campaigns replace products as the main screen.** Runs, the Products tab, the run chat, the brief card per ad and saved artifacts go. A campaign holds the offer and direction.
+- **D2, 12 ads are made while the user checks the brand** (3 campaigns, 4 ads each). If they confirm early, Campaigns opens at once and the ads fill in.
+- **D3, brand edits.** Changes to what you do, audience, voice, facts or words to avoid rewrite the headlines of unapproved ads automatically. A picture style change shows the price and asks before redrawing. Colours apply at once. Approved ads never change.
+- **D4, the text layer.** The model draws a picture with no text. Code sets the headline, button and optional price in one fixed layout. Only new ads use it. The saved and downloaded file is one finished image, which meets the assignment's "rendered inside the image".
+- **D5, no default CTA on the brand.** Every ad still gets its own button, written with its headline. Pomelli has none at brand level either, and our brief prompt already told the model to use ours at most once per set.
+- **D6, citations stay.** Voice lines and source quotes stay on the brand cards; the "check this" badges go. "Left out of your brand" items start a campaign instead of saving an artifact.
+
+Settled while writing the spec (to review with it):
+- **D7, a version is a picture.** Text edits save on the ad and make no new version, so restoring an older picture keeps the current words. Why: text changes on every keystroke, and a version per change would bury the pictures.
+- **D8, a headline or button the user typed is never rewritten automatically** (extends D3).
+- **D9, one product per ad.** A campaign can feature several; its ads are shared out between them. Why: the image call works from one product photo.
+- **D10, covers first.** Each idea's first ad is drawn before the rest, and research picks the three ideas itself so there is no extra planning call.
+- **D11, near the daily limit, the early ads use what is left**, covers first. Ideas without a picture still show their text.
+- **D12, the finished image is rendered with `next/og`**, which ships with Next.js, so there is no new library.
+- **D13, Instagram waits.** The layer launches with the Website layout only. Instagram's button sits mid-frame, over the product, so it needs its own test first.
+- **D14, a picture test comes before the build.** Sunburst often painted a flat band where the headline goes (S2). It is compared with Nano Banana on three stores and the owner picks. Nano Banana would raise the 12 ads from about $0.71 to about $0.89.
+- **Alternatives rejected:** a version per text edit (D7); keeping `ad_runs` under campaigns (two containers for one idea); a new image library for the finished file.
+
+## 2026-12-24: R11 as built (#295)
+What differs from the spec as approved, or was settled while building. The spec is updated in the same PR.
+- **Sunburst stays the image model (D14).** The picture test drew 12 scenes on each model: both passed the picture check 12 of 12. Sunburst p50 27.6 s and $0.053 a picture, Nano Banana 24.9 s and $0.058. The flat band we feared didn't show up with the new prompt, so there was no reason to switch. Results: [research/picture-test.md](research/picture-test.md). The owner hasn't compared the pictures side by side yet.
+- **Ad writing isn't streamed.** The checks compare the ads of a set with each other (angles, buttons, scenes), so they need the whole set. Alternative rejected: starting ads one by one as they stream, which would let a later ad break a rule against one already drawing.
+- **Actions, not routes, for confirm, Add ads, retry and Get ideas** (rule of #292): they claim the work and answer at once. Only the campaign brief is a route, because the user waits for it.
+- **Brand screen edits are held until Looks good.** Saving each one would rewrite the early ads several times while the user is still reading.
+- **Research saves the look as soon as it has it**, so colours and fonts show on the research card while the voice is being written.
+- **`next/image` for ads.** The pictures are PNGs of several megabytes; cards show them a few hundred pixels wide. It ships with Next.js. Allowed only for our own `ad-images` path. Alternative rejected: storing our own thumbnails.
+- **Font files go in the `ad-images` bucket**, one TTF per brand, so the browser and the finished PNG use the same file. Alternative rejected: a second bucket.
+- **`editAd` refuses by subject, not by word.** "Change the light behind the headline" is a picture edit; "change the headline" isn't. The first version refused both.
+- **Older ads keep the old edit path** instead of being redrawn as layers: redrawing them would cost money and change ads the user may like.
+- **The contract migration waits for the owner**, because it deletes the old runs and saved artifacts.
+- **The server only fetches and deletes files it owns.** `final_url`, a version's `image_url`, the font's `url` and `final_path` sit in rows the visitor can write. The download, the zip and the renderer accept only our `ad-images` address (`src/lib/ads/stored-url.ts`), and a delete must be in the owner's folder. Found in review before release.
+- **The daily limit counts pictures of deleted ads.** It adds image calls whose job is gone (`ai_calls`), so deleting a campaign doesn't give its images back.
+- **One rewrite wins.** Two brand edits in a row start two headline rewrites. Each marks the ads with its own time, and a rewrite whose mark was replaced changes nothing.

@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "4mb" },
   },
+  // Ad pictures are 1080x1920 PNGs of 2-3 MB: the grids ask for a small WebP (decisions.md, R11).
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/ad-images/**" }],
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -10,8 +10,7 @@ export type KitField =
   | "proof_points"
   | "audience"
   | "voice"
-  | "imagery_style"
-  | "default_cta";
+  | "imagery_style";
 
 export type ProvenanceSource = "scraped" | "inferred" | "user" | "missing";
 /**
@@ -34,8 +33,8 @@ export type KitAudience = { summary: string; segments: string[] };
 export type KitVoice = { adjectives: string[]; sample_lines: string[]; avoid: string[] };
 export type SetAsideItem = { text: string; reason: string };
 
-/** Research's product picks, kept in `brand_kits.sources` for the Products tab's Suggested to start (decisions.md, E3). */
-export type SuggestedProduct = { product_id: string; reason: string };
+/** Research's picks, kept in `brand_kits.sources`: each becomes a first campaign (spec §5.5) and leads the product picker. No title on picks from before R11. */
+export type SuggestedProduct = { product_id: string; reason: string; title?: string; description?: string };
 
 /** A quote as the page shows it: markdown links and emphasis removed, edges trimmed. */
 export function plainQuote(quote: string): string {

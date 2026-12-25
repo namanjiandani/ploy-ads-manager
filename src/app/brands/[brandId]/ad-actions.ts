@@ -2,9 +2,8 @@
 
 // Server actions for a failed ad card (spec §1.6): Retry and Dismiss. They
 // run as the visitor, so RLS applies.
-import { imagesUsedToday } from "@/lib/briefs/generate";
+import { imagesLeftToday, limitMessage } from "@/lib/jobs/daily-limit";
 import { startAdJobs, startJobs, type JobInput } from "@/lib/jobs/start";
-import { LIMITS } from "@/lib/limits";
 import { createClient } from "@/lib/supabase/server";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -21,10 +20,7 @@ export async function retryAd(adId: string): Promise<Result> {
   if (ad.rejected_at) return { ok: false, error: "This ad is rejected. Restore it first." };
   if (ad.status !== "failed") return { ok: false, error: "This ad isn't failed." };
 
-  const used = await imagesUsedToday(supabase);
-  if (used >= LIMITS.imagesPerOwnerPerDay) {
-    return { ok: false, error: `You've hit today's demo limit of ${LIMITS.imagesPerOwnerPerDay} images.` };
-  }
+  if ((await imagesLeftToday(supabase)) < 1) return { ok: false, error: limitMessage(0) };
 
   // Back to "Waiting…" for a first draw; an ad with an image keeps showing it.
   const { data: moved } = await supabase

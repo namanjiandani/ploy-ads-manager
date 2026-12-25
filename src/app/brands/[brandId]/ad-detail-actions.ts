@@ -1,29 +1,32 @@
 "use server";
 
-// Server actions of the ad drawer (spec §1.7): direct field edits, Fix text
-// placement, Change photo, Restore, Approve and Unapprove. They run as the visitor, so RLS
-// applies. None of them asks the agent [D1.5, D2.3].
+// Server actions of the ad editor (spec §1.7): the words, another photo, a
+// different picture, going back to a version, Approve and Edit again. They
+// run as the visitor, so RLS applies. None of them asks the agent [D1.5, D2.3].
 import { SAFE_BANDS } from "@/lib/config";
-import { checkBriefFields } from "@/lib/briefs/rules";
+import { loadFinishable, removeFinished, storeFinished } from "@/lib/ads/finish";
+import { setAdText, type TextPatch } from "@/lib/ads/text";
 import { productPhotoUrls } from "@/lib/briefs/photo";
-import { loadBriefContext } from "@/lib/briefs/write";
+import { loadBrandContext } from "@/lib/campaigns/context";
 import type { AdDetail, AdVersionItem } from "@/lib/jobs/detail-types";
 import { EDIT_REFUSALS, startEdit, type StoredOcr } from "@/lib/jobs/edit";
 import { passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "@/lib/jobs/ocr";
-import { fieldInstruction, placementInstruction } from "@/lib/jobs/prompt";
-import { startPhotoSwap } from "@/lib/jobs/regenerate";
+import { pictureWarning, type PictureCheck } from "@/lib/jobs/picture-rules";
+import { placementInstruction } from "@/lib/jobs/prompt";
+import { startPhotoSwap, startRegenerate } from "@/lib/jobs/regenerate";
+import { isLayered, PICTURE_NOT_CHECKED } from "@/lib/jobs/run";
 import type { BriefSnapshot } from "@/lib/jobs/start";
 import { toPlacement } from "@/lib/placement";
 import { createClient } from "@/lib/supabase/server";
 
 type Result = { ok: true } | { ok: false; error: string };
 
-/** The ad's brief text, versions (newest first) and what the drawer needs to validate edits. */
+/** The ad's versions (newest first), photos and what the editor needs to validate edits. */
 export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
   const supabase = await createClient();
   const { data: ad } = await supabase
     .from("ads")
-    .select("id, run_id, brand_id, current_version_id, briefs(angle, headline, cta, reference_image_url), products(title, handle, images), ad_runs(placement)")
+    .select("id, brand_id, current_version_id, campaign_id, briefs(angle, reference_image_url), products(title, handle, images), campaigns(placement)")
     .eq("id", adId)
     .maybeSingle();
   if (!ad || !ad.briefs || !ad.products) return null;
@@ -36,9 +39,9 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
       .order("version_no", { ascending: false }),
     // Which job made which version: the chat's edit lines link to them.
     supabase.from("jobs").select("id, result_version_id").eq("ad_id", adId).not("result_version_id", "is", null),
-    ad.run_id ? loadBriefContext(supabase, { runId: ad.run_id }) : null,
+    ad.brand_id ? loadBrandContext(supabase, ad.brand_id) : null,
     // For the Story preview's top bar: the brand's name and logo.
-    supabase.from("brands").select("domain, brand_kits(name, logo, default_cta)").eq("id", ad.brand_id ?? "").maybeSingle(),
+    supabase.from("brands").select("domain, brand_kits(name, logo)").eq("id", ad.brand_id ?? "").maybeSingle(),
   ]);
   const kit = brand?.brand_kits;
   const logo = kit?.logo as { url?: string } | null | undefined;
@@ -46,16 +49,14 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
   const jobOf = new Map((jobs ?? []).map((j) => [j.result_version_id, j.id]));
   const current = (versions ?? []).find((v) => v.id === ad.current_version_id);
   const snapshot = current?.brief_snapshot as unknown as BriefSnapshot | undefined;
-  // The placement the current image was drawn for, else the run's (spec §6.3).
-  const placement = toPlacement(snapshot?.placement ?? ad.ad_runs?.placement);
+  // The placement the current image was drawn for, else the campaign's (spec §6.3).
+  const placement = toPlacement(snapshot?.placement ?? ad.campaigns?.placement);
   const band = SAFE_BANDS[placement];
   return {
     id: ad.id,
     productTitle: ad.products.title,
     productHandle: ad.products.handle,
     angle: ad.briefs.angle,
-    headline: ad.briefs.headline,
-    cta: ad.briefs.cta,
     photos: productPhotoUrls(ad.products.images),
     photoUrl: ad.briefs.reference_image_url,
     avoid: ctx?.avoid ?? [],
@@ -69,6 +70,8 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
         created_at: v.created_at,
         job_id: jobOf.get(v.id) ?? null,
         latency_ms: v.latency_ms,
+        layered: isLayered(v.ocr),
+        tone: ((v.ocr as { tone?: "dark" | "light" } | null)?.tone ?? "dark"),
       }),
     ),
     placement,
@@ -76,34 +79,25 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
     brand: {
       name: kit?.name || brand?.domain || "Your brand",
       logoUrl: logo?.url ?? null,
-      defaultCta: kit?.default_cta ?? null,
     },
     canFixText: !!current && !!snapshot && !!fixInstruction(current.ocr as unknown as StoredOcr, snapshot),
   };
 }
 
 /**
- * Headline or CTA Apply (spec §1.7, D1.5): no agent. Same limits as the
- * brief editor (§1.5), then an edit job on the model that made the current
- * version.
+ * The Headline and Button fields and the price switch (spec §1.7, R11 D7): no
+ * agent. Saved as typed on a layered ad; an edit job on one from before R11.
  */
-export async function applyFieldEdit(adId: string, field: "headline" | "cta", value: string): Promise<Result> {
-  const supabase = await createClient();
-  const text = value.trim();
-  const { data: ad } = await supabase.from("ads").select("run_id, briefs(headline, cta, scene)").eq("id", adId).maybeSingle();
-  if (!ad?.briefs) return { ok: false, error: EDIT_REFUSALS.notFound };
-  if (text === ad.briefs[field]) return { ok: false, error: "That's already the text." };
-  const ctx = ad.run_id ? await loadBriefContext(supabase, { runId: ad.run_id }) : null;
-  const errors = checkBriefFields({ ...ad.briefs, [field]: text }, ctx?.avoid ?? []);
-  if (errors[field]) return { ok: false, error: errors[field] };
+export async function saveAdText(adId: string, patch: TextPatch): Promise<Result> {
+  return setAdText(await createClient(), adId, patch);
+}
 
-  const instruction = fieldInstruction(field, text);
-  return startEdit(supabase, {
-    adId,
-    instruction,
-    briefPatch: { [field]: text },
-    feedback: { text: instruction, source: "field" },
-  });
+/** Try a different picture (spec §1.6): the same idea and words, a new scene. */
+export async function tryDifferentPicture(adId: string): Promise<Result> {
+  const supabase = await createClient();
+  const { data: ad } = await supabase.from("ads").select("brand_id").eq("id", adId).maybeSingle();
+  if (!ad?.brand_id) return { ok: false, error: EDIT_REFUSALS.notFound };
+  return startRegenerate(supabase, ad.brand_id, { adId, feedbackText: "Try a different picture", source: "field" });
 }
 
 /**
@@ -141,9 +135,8 @@ export async function fixTextPlacement(adId: string): Promise<Result> {
 }
 
 /**
- * Restore (spec §1.7): that version becomes current, nothing is generated.
- * The brief's text and photo follow the version (so the card and later
- * edits read what the image shows), and the warning is recomputed from its check.
+ * Go back to a version (spec §1.7): that picture becomes current, nothing is
+ * generated, and the warning is recomputed from its check.
  */
 export async function restoreVersion(adId: string, versionId: string): Promise<Result> {
   const supabase = await createClient();
@@ -161,20 +154,26 @@ export async function restoreVersion(adId: string, versionId: string): Promise<R
   if (!v) return { ok: false, error: "That version isn't part of this ad." };
 
   const snap = v.brief_snapshot as unknown as BriefSnapshot;
+  const check = v.ocr as unknown as StoredCheck;
+  const layered = check?.layered === true;
+  // The scene and photo it was drawn from follow, so a later new picture starts from them (#267).
   await supabase
     .from("briefs")
-    .update({
-      headline: snap.headline,
-      cta: snap.cta,
-      scene: snap.scene,
-      show_price: snap.show_price,
-      // The photo it was drawn from follows too (#267), so a later regenerate draws from it.
-      ...(snap.reference_image_url ? { reference_image_url: snap.reference_image_url } : {}),
-    })
+    .update({ scene: snap.scene, ...(snap.reference_image_url ? { reference_image_url: snap.reference_image_url } : {}) })
     .eq("id", ad.brief_id);
   const { data: moved } = await supabase
     .from("ads")
-    .update({ current_version_id: v.id, status: "ready", error: null, warning: warningOf(v.ocr as unknown as StoredOcr) })
+    .update({
+      current_version_id: v.id,
+      status: "ready",
+      error: null,
+      warning: warningOf(check),
+      layered,
+      final_path: null,
+      final_url: null,
+      // A version is a picture: the ad's words stay (R11 D7), unless they are drawn into this one.
+      ...(layered ? { text_tone: check.tone ?? "dark" } : { headline: snap.headline, cta: snap.cta }),
+    })
     .eq("id", adId)
     .in("status", ["ready", "failed"])
     .is("approved_version_id", null)
@@ -183,39 +182,73 @@ export async function restoreVersion(adId: string, versionId: string): Promise<R
   return moved?.length ? { ok: true } : { ok: false, error: EDIT_REFUSALS.running };
 }
 
-/** Approve (spec §1.7, D2.3): locks the current version. Not while a job runs. */
+/**
+ * Approve (spec §1.7, D2.3, R11 D12): renders and stores the finished file,
+ * then locks the ad. Not while a job runs. If the words or picture changed
+ * while it rendered, nothing is approved, so the file always matches.
+ */
 export async function approveAd(adId: string): Promise<Result> {
   const supabase = await createClient();
-  const { data: ad } = await supabase.from("ads").select("id, status, current_version_id, rejected_at").eq("id", adId).maybeSingle();
-  if (!ad) return { ok: false, error: EDIT_REFUSALS.notFound };
-  if (ad.rejected_at) return { ok: false, error: "This ad is rejected. Restore it first." };
+  const [ad, { data: row }] = await Promise.all([
+    loadFinishable(supabase, adId),
+    supabase.from("ads").select("status, rejected_at, text_updating_at").eq("id", adId).maybeSingle(),
+  ]);
+  if (!ad || !row) return { ok: false, error: EDIT_REFUSALS.notFound };
+  if (ad.approved_version_id) return { ok: true };
+  if (row.rejected_at) return { ok: false, error: "This ad is rejected. Restore it first." };
   if (!ad.current_version_id) return { ok: false, error: EDIT_REFUSALS.noImage };
-  if (ad.status !== "ready") return { ok: false, error: "Wait for the ad to finish updating, or dismiss the error first." };
+  if (row.status !== "ready") return { ok: false, error: "Wait for the ad to finish updating, or dismiss the error first." };
+  if (row.text_updating_at) return { ok: false, error: "The headline is being updated. Try again in a moment." };
+  const file = ad.layered ? await storeFinished(ad) : null;
+  if (ad.layered && !file) return { ok: false, error: "Couldn't save the image. Try again." };
   const { data } = await supabase
     .from("ads")
-    .update({ approved_version_id: ad.current_version_id, approved_at: new Date().toISOString() })
+    .update({
+      approved_version_id: ad.current_version_id,
+      approved_at: new Date().toISOString(),
+      text_before: null,
+      ...(file ? { final_path: file.path, final_url: file.url } : {}),
+    })
     .eq("id", adId)
     .eq("status", "ready")
     .is("rejected_at", null)
+    .is("approved_version_id", null)
     .eq("current_version_id", ad.current_version_id)
+    // An ad the old app made has no words on its row until the backfill; "=" never matches null.
+    .filter("headline", ad.headline === null ? "is" : "eq", ad.headline)
+    .filter("cta", ad.cta === null ? "is" : "eq", ad.cta)
+    .eq("show_price", ad.show_price)
     .select("id");
-  return data?.length ? { ok: true } : { ok: false, error: "The ad changed meanwhile. Try again." };
+  if (data?.length) return { ok: true };
+  await removeFinished(ad.owner_id, file?.path ?? null);
+  return { ok: false, error: "The ad changed meanwhile. Try again." };
 }
 
-/** Unapprove (D2.3): unlocks the edit controls. */
+/** Edit again (D2.3): unlocks the ad. Its finished file goes: the next Approve makes a new one. */
 export async function unapproveAd(adId: string): Promise<Result> {
   const supabase = await createClient();
-  const { data } = await supabase.from("ads").update({ approved_version_id: null, approved_at: null }).eq("id", adId).select("id");
-  return data?.length ? { ok: true } : { ok: false, error: EDIT_REFUSALS.notFound };
+  const { data: before } = await supabase.from("ads").select("owner_id, final_path").eq("id", adId).maybeSingle();
+  const { data } = await supabase
+    .from("ads")
+    .update({ approved_version_id: null, approved_at: null, final_path: null, final_url: null })
+    .eq("id", adId)
+    .select("id");
+  if (!data?.length) return { ok: false, error: EDIT_REFUSALS.notFound };
+  if (before) await removeFinished(before.owner_id, before.final_path);
+  return { ok: true };
 }
 
+/** `ad_versions.ocr`: the picture check on a layered ad, the text check on one from before R11. */
+type StoredCheck = (Partial<PictureCheck> & { checked?: boolean }) | null;
+
 function fixInstruction(ocr: StoredOcr | null, snap: BriefSnapshot): string | null {
-  if (!ocr || ocr.checked === false) return null;
+  if (!ocr || ocr.checked === false || isLayered(ocr as never)) return null;
   return placementInstruction(ocr, { headline: snap.headline, cta: snap.cta });
 }
 
-function warningOf(ocr: StoredOcr | null): string | null {
-  if (!ocr || ocr.checked === false) return TEXT_NOT_CHECKED;
-  const r = ocr as unknown as OcrResult;
+function warningOf(check: StoredCheck): string | null {
+  if (check?.layered) return check.checked === false ? PICTURE_NOT_CHECKED : pictureWarning(check as PictureCheck);
+  if (!check || check.checked === false) return TEXT_NOT_CHECKED;
+  const r = check as unknown as OcrResult;
   return passed(r) ? null : warningFor(r);
 }

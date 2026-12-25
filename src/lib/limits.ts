@@ -3,21 +3,18 @@
 // is server-only. Import from "@/lib/config" on the server, from here in
 // Client Components.
 export const LIMITS = {
-  briefsPerProduct: { default: 3, min: 1, max: 6 },        // [D1.7]
-  suggestedProducts: 3,  // research's picks [D2.1]
-  confirmAdsAbove: 12,   // Generate asks first above this many ads [R9 D4]
+  starterCampaigns: 3, adsPerCampaign: 4, addAds: 2,       // [R11 D2]
+  campaignProductsMax: 4,                                  // one product per ad [R11 D9]
+  campaignPromptMaxChars: 1000,
+  campaignTitleMaxChars: 60, campaignDescriptionMaxChars: 300, goalMaxChars: 120, // [R11]
+  textSaveDelayMs: 600,                                    // typing → save (§1.7) [R11 D7]
   smallPhotoPx: 800,     // product photos narrower than this get a warning [R9 D3]
   headlineMaxChars: 40, ctaMaxChars: 20, ctaMaxWords: 4, sceneMaxChars: 700, // [S3]
   oneLinerMaxChars: 120, proofPointsMax: 5,                // [R3]
   ocrAttempts: 2,                                          // [D1.1]
   job: { maxDurationS: 300, deadlineMs: 280_000, minMsForImageCall: 125_000,
          imageCallTimeoutMs: 120_000, staleAfterMs: 330_000 },  // [D2.5]
-  // A run still `briefing` with no chat message this long is stuck: a chat
-  // turn can't outlive /api/chat's 300 s maxDuration [#191].
-  // A run still `briefing` whose chat has no message at all this long is a
-  // phantom: its first message never went out (a double submit, a closed
-  // tab). It's cancelled silently [#273]. A run being made waits ~10 s.
-  run: { briefingStaleMs: 330_000, phantomMs: 60_000, duplicateWindowMs: 10_000 },
+  campaign: { writingStaleMs: 330_000 },                   // stuck `writing` → failed (§2.4) [#191]
   firecrawlTimeoutMs: 30_000, storeDetectTimeoutMs: 5_000,
   imagesPerOwnerPerDay: 60, // spend guard for anonymous visitors [D2.4]
 } as const;

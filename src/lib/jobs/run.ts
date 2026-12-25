@@ -10,7 +10,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { AiTrace } from "@/lib/ai/calls";
 import type { TextAttempt } from "@/lib/ai/text";
-import type { KitColors, KitFonts, KitVoice } from "@/lib/brand-kit";
+import type { KitColors, KitVoice } from "@/lib/brand-kit";
 import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
 import { toPlacement, type AdPlacement } from "@/lib/placement";
 import { priceText } from "@/lib/price";
@@ -19,8 +19,12 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 
 type JsonValue = NonNullable<Json>;
 import { callImageModel, fetchReference, ImageCallError, type ImageModelId, type ImageResult } from "./image";
-import { checkText, ocrScore, passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "./ocr";
-import { editPrompt, imagePrompt, retryNote, type ImagePromptInput } from "./prompt";
+import { checkText, ocrScore, passed, TEXT_NOT_CHECKED, warningFor } from "./ocr";
+import type { TextTone } from "@/lib/ads/text-layer";
+import { checkPicture } from "./picture-check";
+import { pictureEditPrompt, picturePrompt, type PicturePromptInput } from "./picture-prompt";
+import { picturePassed, pictureScore, pictureWarning, type PictureCheck } from "./picture-rules";
+import { editPrompt, retryNote } from "./prompt";
 import type { JobInput } from "./start";
 import { sweepStaleJobs } from "./sweep";
 
@@ -56,7 +60,12 @@ export const MESSAGES = {
   internal: "Something went wrong on our side. Try again.",
 } as const;
 
-type Drawn = { image: ImageResult; prompt: string; path: string; versionId: string; ocr: OcrResult | null };
+/** What either check concluded, in one shape: the layered ads' picture check, or the text check of ads from before R11. */
+type Verdict = { ok: boolean; score: number; problems: string[]; warning: string | null; tone: TextTone | null; stored: object };
+
+type Drawn = { image: ImageResult; prompt: string; path: string; versionId: string; verdict: Verdict | null; tone: TextTone | null };
+
+export const PICTURE_NOT_CHECKED = "We couldn't check this picture. Look it over before you approve.";
 
 /**
  * Runs a claimed job to the end. Never throws: any failure ends as a failed
@@ -97,15 +106,13 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const input = job.input as unknown as JobInput;
     const ctx = await loadJobContext(admin, owner, job.ad_id, input);
     // ai_calls trace ids for this job's image and OCR calls (spec §3.2).
-    const trace = { ownerId: owner, brandId: ctx.brandId, runId: ctx.runId, adId: job.ad_id, jobId };
+    const trace = { ownerId: owner, brandId: ctx.brandId, campaignId: ctx.campaignId, adId: job.ad_id, jobId };
     const imageTrace: AiTrace = { ...trace, skill: job.kind === "edit" ? "image_edit" : "image_generate" };
     const plan = job.kind === "edit" ? await editPlan(admin, owner, job.ad_id, input, ctx) : await generatePlan(ctx);
     attempts.push({ phase: "prepare", ms: Date.now() - t0, ok: true });
     if (!(await beat("generating"))) return;
 
     // --- image, upload, ocr (first try) -----------------------------------
-    // Generate, regenerate and edit all check the price line when the brief shows it (#83).
-    const expected = { headline: ctx.promptInput.brief.headline, cta: ctx.promptInput.brief.cta, price: ctx.promptInput.priceText };
     const draw = async (note: string | null, models?: ImageModelId[]): Promise<Drawn> => {
       const image = await drawWithFallback(plan, note, remaining, attempts, imageTrace, models);
       if (!(await beat())) throw new SweptError();
@@ -113,16 +120,17 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
       const path = `${owner}/${job.ad_id}/${versionId}.png`;
       await upload(admin, path, image.png, attempts);
       uploaded.push(path);
-      return { image, prompt: plan.prompt(image.model, note), path, versionId, ocr: null };
+      return { image, prompt: plan.prompt(image.model, note), path, versionId, verdict: null, tone: null };
     };
     const check = async (d: Drawn) => {
       if (!(await beat("checking_text"))) throw new SweptError();
       const t = Date.now();
-      const r = await checkText(d.image.png, expected, trace, ctx.placement);
-      logText(attempts, r.attempts, Date.now() - t, r.ok ? r.result.cost_usd : null, r.ok ? undefined : r.error);
-      if (r.ok) attempts.at(-1)!.problems = r.result.problems;
-      d.ocr = r.ok ? r.result : null;
-      return r.ok;
+      const r = await (plan.layered ? pictureVerdict(d.image.png, trace) : textVerdict(d.image.png, ctx, trace));
+      logText(attempts, r.attempts, Date.now() - t, r.cost, r.error);
+      if (r.verdict) attempts.at(-1)!.problems = r.verdict.problems;
+      d.verdict = r.verdict;
+      d.tone = r.tone;
+      return !!r.verdict;
     };
 
     const first = await draw(null);
@@ -130,15 +138,15 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const checked = await check(first);
 
     // --- one retry on a miss (spec §4.4) ------------------------------------
-    if (checked && first.ocr && !passed(first.ocr)) {
+    if (checked && first.verdict && !first.verdict.ok) {
       if (remaining() >= LIMITS.job.minMsForImageCall) {
         if (!(await beat("generating"))) return;
         try {
           // The retry stays on the model that drew the first image: if that was
           // the fallback, the generate model just failed.
-          const second = await draw(retryNote(first.ocr.problems), [first.image.model]);
+          const second = await draw(retryNote(first.verdict.problems), [first.image.model]);
           const ok = await check(second);
-          if (ok && second.ocr && ocrScore(second.ocr) > ocrScore(first.ocr)) best = second;
+          if (ok && second.verdict && second.verdict.score > first.verdict.score) best = second;
         } catch (error) {
           if (error instanceof SweptError) throw error;
           // The first image is still good to show, with its warning.
@@ -149,8 +157,8 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
 
     // --- finalize ------------------------------------------------------------
     const tf = Date.now();
-    const ocr = best.ocr;
-    const warning = !ocr ? TEXT_NOT_CHECKED : passed(ocr) ? null : warningFor(ocr, ctx.placement);
+    const { verdict } = best;
+    const warning = verdict ? verdict.warning : plan.layered ? PICTURE_NOT_CHECKED : TEXT_NOT_CHECKED;
     const tries = uploaded.length;
     const cost = attempts.reduce((sum, a) => sum + (a.ok && a.cost_usd ? a.cost_usd : 0), 0);
     const { data: last } = await admin
@@ -163,6 +171,8 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const { error: versionError } = await admin.from("ad_versions").insert({
       id: best.versionId,
       owner_id: owner,
+      // When it was started, which is when it read the brand: "drawn before the picture style changed" (spec §2.5) compares this.
+      created_at: new Date(started).toISOString(),
       ad_id: job.ad_id,
       version_no: (last?.version_no ?? 0) + 1,
       parent_version_id: ctx.currentVersionId,
@@ -176,35 +186,26 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
       image_url: admin.storage.from(BUCKET).getPublicUrl(best.path).data.publicUrl,
       width: best.image.width,
       height: best.image.height,
-      ocr: ocr ? ({ ...ocr, attempts: tries } as unknown as JsonValue) : ({ checked: false, attempts: tries } as JsonValue),
+      ocr: { ...(verdict?.stored ?? { checked: false, ...(plan.layered ? { layered: true, tone: best.tone } : {}) }), attempts: tries } as JsonValue,
       cost_usd: cost > 0 ? Number(cost.toFixed(4)) : null,
       latency_ms: Date.now() - started,
     });
     if (versionError) throw new Error(`ad_versions insert: ${versionError.message}`);
 
-    // An edit can change the headline or CTA: the brief follows the version
-    // the ad now shows, so the card, a later edit and the agent read the new text.
-    if (job.kind === "edit") {
+    if (!plan.layered) {
+      // The edited image has its text drawn in: the brief follows it, so a later edit reads the new text.
       await admin
         .from("briefs")
         .update({ headline: ctx.snapshot.headline, cta: ctx.snapshot.cta })
         .eq("id", ctx.snapshot.id)
         .eq("owner_id", owner);
     } else if (job.kind === "regenerate") {
-      // A regenerate's rewritten brief becomes the brief once its image is
-      // shown, so a failed regenerate leaves the brief matching the old image (E8).
-      // A photo change (#267) is a regenerate with a new reference photo.
+      // The rewritten scene and photo become the brief's once their picture is
+      // shown, so a failed regenerate leaves the brief matching the old one (E8).
       const b = ctx.snapshot;
       await admin
         .from("briefs")
-        .update({
-          angle: b.angle,
-          headline: b.headline,
-          cta: b.cta,
-          scene: b.scene,
-          show_price: b.show_price,
-          ...(b.reference_image_url ? { reference_image_url: b.reference_image_url } : {}),
-        })
+        .update({ scene: b.scene, ...(b.reference_image_url ? { reference_image_url: b.reference_image_url } : {}) })
         .eq("id", b.id)
         .eq("owner_id", owner);
     }
@@ -216,7 +217,18 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     attempts.push({ phase: "finalize", ms: Date.now() - tf, ok: true });
     await admin
       .from("ads")
-      .update({ status: "ready", current_version_id: best.versionId, warning, error: null })
+      .update({
+        status: "ready",
+        current_version_id: best.versionId,
+        warning,
+        error: null,
+        layered: plan.layered,
+        // The finished file was made from the old picture.
+        final_path: null,
+        final_url: null,
+        // A layered ad's words are the user's, and may have changed while this drew.
+        ...(plan.layered ? { text_tone: best.tone ?? "dark" } : { headline: ctx.snapshot.headline, cta: ctx.snapshot.cta }),
+      })
       .eq("id", job.ad_id)
       .eq("owner_id", owner);
     await admin
@@ -259,6 +271,8 @@ class SweptError extends Error {}
  * it, and never falls back (spec §4.4, D1.5).
  */
 type DrawPlan = {
+  /** A picture with no text, to set the words over (R11 D4). False: an edit of an ad whose image has its text drawn in. */
+  layered: boolean;
   images: Buffer[];
   models: ImageModelId[];
   prompt: (model: ImageModelId, note: string | null) => string;
@@ -269,9 +283,10 @@ async function generatePlan(ctx: JobContext): Promise<DrawPlan> {
   const reference = ctx.referenceUrl ? await fetchReference(ctx.referenceUrl).catch(() => null) : null;
   if (!reference) throw new JobFailure(MESSAGES.noReference);
   return {
+    layered: true,
     images: [reference],
     models: [MODELS.imageGenerate, MODELS.imageFallback] as ImageModelId[],
-    prompt: (model, note) => withNote(imagePrompt({ ...ctx.promptInput, size: IMAGE_MODELS[model].output }), note),
+    prompt: (_model, note) => withNote(picturePrompt(ctx.promptInput), note),
     refused: MESSAGES.refused,
   };
 }
@@ -280,7 +295,7 @@ async function editPlan(admin: Admin, owner: string, adId: string, input: JobInp
   if (!input.instruction || !input.source_version_id) throw new Error("edit job without an instruction or source version");
   const { data: source } = await admin
     .from("ad_versions")
-    .select("model, image_path")
+    .select("model, image_path, ocr")
     .eq("id", input.source_version_id)
     .eq("ad_id", adId)
     .eq("owner_id", owner)
@@ -293,16 +308,52 @@ async function editPlan(admin: Admin, owner: string, adId: string, input: JobInp
   const model = (MODELS.imageEditCrossModel ?? source.model) as ImageModelId;
   if (!(model in IMAGE_MODELS)) throw new Error(`edit: unknown image model ${model}`);
   const instruction = input.instruction;
+  const layered = isLayered(source.ocr);
   return {
+    layered,
     images: [Buffer.from(await file.arrayBuffer())],
     models: [model],
     prompt: (m, note) =>
       withNote(
-        editPrompt({ instruction, brief: ctx.promptInput.brief, priceText: ctx.promptInput.priceText, placement: ctx.placement, size: IMAGE_MODELS[m].output }),
+        layered
+          ? pictureEditPrompt(instruction)
+          : editPrompt({ instruction, brief: ctx.snapshot, priceText: ctx.priceText, placement: ctx.placement, size: IMAGE_MODELS[m].output }),
         note,
       ),
     refused: MESSAGES.refusedEdit,
   };
+}
+
+type Checked = { verdict: Verdict | null; tone: TextTone | null; attempts: TextAttempt[]; cost: number | null; error?: string };
+
+async function pictureVerdict(png: Buffer, trace: Omit<AiTrace, "skill">): Promise<Checked> {
+  const r = await checkPicture(png, trace);
+  if (!r.ok) return { verdict: null, tone: r.tone, attempts: r.attempts, cost: null, error: r.error };
+  const c: PictureCheck = r.check;
+  return {
+    verdict: { ok: picturePassed(c), score: pictureScore(c), problems: c.problems, warning: pictureWarning(c), tone: c.tone, stored: c },
+    tone: c.tone,
+    attempts: r.attempts,
+    cost: c.cost_usd,
+  };
+}
+
+/** The price line is checked too when the ad shows it (#83). */
+async function textVerdict(png: Buffer, ctx: JobContext, trace: Omit<AiTrace, "skill">): Promise<Checked> {
+  const r = await checkText(png, { headline: ctx.snapshot.headline, cta: ctx.snapshot.cta, price: ctx.priceText }, trace, ctx.placement);
+  if (!r.ok) return { verdict: null, tone: null, attempts: r.attempts, cost: null, error: r.error };
+  const o = r.result;
+  return {
+    verdict: { ok: passed(o), score: ocrScore(o), problems: o.problems, warning: passed(o) ? null : warningFor(o, ctx.placement), tone: null, stored: o },
+    tone: null,
+    attempts: r.attempts,
+    cost: o.cost_usd,
+  };
+}
+
+/** Whether a version is a text-free picture, from its stored check (`ad_versions.ocr`). */
+export function isLayered(ocr: Json | null | undefined): boolean {
+  return (ocr as { layered?: boolean } | null | undefined)?.layered === true;
 }
 
 /** Tries the plan's models in order, each only if at least 125 s are left. */
@@ -361,18 +412,17 @@ function logText(attempts: Attempt[], text: TextAttempt[], ms: number, cost: num
   );
 }
 
-type PromptBase = Omit<ImagePromptInput, "size">;
-
 type JobContext = {
   brandId: string;
-  runId: string | null;
+  campaignId: string | null;
   /** Stored as the version's `brief_snapshot`, with the placement it was drawn for. */
   snapshot: JobInput["brief_snapshot"];
   /** Where the ad runs (spec §6.3): the prompt's layout, the OCR band and the warning wording. */
   placement: AdPlacement;
   referenceUrl: string | null;
   currentVersionId: string | null;
-  promptInput: PromptBase;
+  priceText: string | null;
+  promptInput: PicturePromptInput;
 };
 
 /** Everything the prompt needs, read for this owner only. */
@@ -380,7 +430,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const { data: ad } = await admin
     .from("ads")
     .select(
-      "id, current_version_id, brand_id, run_id, products(title, product_type, price, compare_at_price, images), ad_runs(rules, placement)",
+      "id, current_version_id, brand_id, campaign_id, products(title, product_type, price, compare_at_price, images), campaigns(rules, placement)",
     )
     .eq("id", adId)
     .eq("owner_id", owner)
@@ -391,7 +441,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const [{ data: brand }, { data: notes }] = await Promise.all([
     admin
       .from("brands")
-      .select("currency, brand_kits(name, colors, fonts, imagery_style, voice)")
+      .select("currency, brand_kits(name, colors, imagery_style, voice)")
       .eq("id", brandId)
       .eq("owner_id", owner)
       .maybeSingle(),
@@ -404,38 +454,36 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
       .eq("status", "active"),
   ]);
   if (!brand) throw new Error(`brand of ad ${adId} not found for its owner`);
-  // The brand's notes, then the run's own rules (spec §2.3).
+  // The brand's notes, then the campaign's own rules (spec §2.3).
   const rules = [
     ...(notes ?? []).map((n) => n.text),
-    ...(ad.ad_runs?.rules ?? []),
+    ...(ad.campaigns?.rules ?? []),
   ];
 
   const brief = input.brief_snapshot;
-  // The snapshot's placement (an edit copies it from the version it edits), else the run's.
-  const placement = toPlacement(brief.placement ?? ad.ad_runs?.placement);
+  // The snapshot's placement (an edit copies it from the version it edits), else the campaign's.
+  const placement = toPlacement(brief.placement ?? ad.campaigns?.placement);
   const kit = brand.brand_kits;
   const voice = (kit?.voice ?? null) as KitVoice | null;
   const p = ad.products;
   return {
     brandId,
-    runId: ad.run_id,
+    campaignId: ad.campaign_id,
     snapshot: { ...brief, placement },
     placement,
     referenceUrl: brief.reference_image_url ?? packshotUrl(p.images),
     currentVersionId: ad.current_version_id,
+    priceText: brief.show_price ? priceText(p.price, p.compare_at_price, brand.currency) : null,
     promptInput: {
       product: { title: p.title, productType: p.product_type },
-      brief: { headline: brief.headline, cta: brief.cta, scene: brief.scene },
-      priceText: brief.show_price ? priceText(p.price, p.compare_at_price, brand.currency) : null,
+      scene: brief.scene,
       kit: {
         name: kit?.name ?? "",
         colors: (kit?.colors ?? null) as Partial<KitColors> | null,
-        fonts: (kit?.fonts ?? null) as Partial<KitFonts> | null,
         imageryStyle: kit?.imagery_style ?? null,
         voiceAdjectives: voice?.adjectives ?? [],
       },
       rules,
-      placement,
     },
   };
 }

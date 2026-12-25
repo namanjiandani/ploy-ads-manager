@@ -8,6 +8,7 @@
 import "server-only";
 import type { CitedField, KitField, Provenance, SetAsideItem, SuggestedProduct } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/config";
+import { scrapeScreenshot } from "@/lib/firecrawl";
 import { fetchCatalog } from "@/lib/store";
 import { upsertCatalog } from "@/lib/store/sync";
 import type { Json } from "@/lib/supabase/database.types";
@@ -87,6 +88,12 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
   finish("detect", "done", "Store found: Shopify");
   yield snapshot();
 
+  // The homepage picture for the research card (spec §1.3): on its own, so the
+  // slow full read doesn't hold it up, and a miss costs nothing.
+  const screenshot = scrapeScreenshot(brand.store_url).then(async (url) => {
+    if (url) await supabase.from("brands").update({ screenshot_url: url }).eq("id", brandId);
+  });
+
   // --- catalog -------------------------------------------------------------
   let productsCount = 0;
   let onSale = 0;
@@ -126,6 +133,9 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
   } else {
     finish("branding", "skipped", "Brand look: skipped. We couldn't read the site's styling. You'll pick colours on the next screen.");
   }
+  // The colours and fonts now, for the research screen; the save at the end
+  // writes them again with their sources.
+  if (page) await saveKit(supabase, brandId, kit, { ...look.scraped }, existingSources as Json, new Date().toISOString(), page.url);
   await setStep(supabase, brandId, { research_step: "inferring", research_warnings: warnings });
   yield snapshot({ productsCount, warnings: [...warnings] });
 
@@ -154,7 +164,6 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
       audience: null,
       voice: null,
       imagery_style: null,
-      default_cta: null,
       set_aside: [],
     };
     await saveKit(supabase, brandId, kit, { ...scraped, ...emptied }, {
@@ -179,13 +188,19 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
   for (const pick of output.suggested_products) {
     const p = byShortId.get(pick.id.trim().toUpperCase());
     if (p && !suggested.some((s) => s.product_id === p.id)) {
-      suggested.push({ product_id: p.id, reason: pick.reason.trim() || fallbackReason(p, brand.currency) });
+      suggested.push({
+        product_id: p.id,
+        reason: pick.reason.trim() || fallbackReason(p, brand.currency),
+        title: pick.campaign_title.trim().slice(0, LIMITS.campaignTitleMaxChars) || p.title.slice(0, LIMITS.campaignTitleMaxChars),
+        description: pick.campaign_description.trim().slice(0, LIMITS.campaignDescriptionMaxChars) || pick.reason.trim(),
+      });
     }
   }
   for (const p of candidates) {
-    if (suggested.length >= LIMITS.suggestedProducts) break;
+    if (suggested.length >= LIMITS.starterCampaigns) break;
     if (!suggested.some((s) => s.product_id === p.id)) {
-      suggested.push({ product_id: p.id, reason: fallbackReason(p, brand.currency) });
+      const reason = fallbackReason(p, brand.currency);
+      suggested.push({ product_id: p.id, reason, title: p.title.slice(0, LIMITS.campaignTitleMaxChars), description: reason });
     }
   }
   const titles = suggested.map((s) => candidates.find((c) => c.id === s.product_id)?.title).filter(Boolean);
@@ -226,6 +241,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     research_warnings: warnings,
   });
 
+  await screenshot;
   yield snapshot({
     status: "done",
     ok: true,
@@ -239,7 +255,7 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
 // --- saving ----------------------------------------------------------------
 
 const SCRAPED: KitField[] = ["name", "logo", "colors", "fonts", "proof_points"];
-const INFERRED: KitField[] = ["one_liner", "audience", "voice", "imagery_style", "default_cta"];
+const INFERRED: KitField[] = ["one_liner", "audience", "voice", "imagery_style"];
 
 /**
  * Write the kit with provenance per field. A field the user already edited

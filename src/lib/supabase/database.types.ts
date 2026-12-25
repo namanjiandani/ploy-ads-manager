@@ -262,16 +262,27 @@ export type Database = {
           approved_version_id: string | null
           brand_id: string
           brief_id: string
+          campaign_id: string | null
           created_at: string
+          cta: string | null
           current_version_id: string | null
           error: string | null
+          final_path: string | null
+          final_url: string | null
+          headline: string | null
           id: string
+          layered: boolean
           owner_id: string
           product_id: string
           rejected_at: string | null
-          run_id: string
+          run_id: string | null
+          show_price: boolean
           status: Database["public"]["Enums"]["ad_status"]
           status_changed_at: string
+          text_before: Json | null
+          text_by_user: boolean
+          text_tone: string
+          text_updating_at: string | null
           updated_at: string
           warning: string | null
         }
@@ -281,16 +292,27 @@ export type Database = {
           approved_version_id?: string | null
           brand_id: string
           brief_id: string
+          campaign_id?: string | null
           created_at?: string
+          cta?: string | null
           current_version_id?: string | null
           error?: string | null
+          final_path?: string | null
+          final_url?: string | null
+          headline?: string | null
           id?: string
+          layered?: boolean
           owner_id?: string
           product_id: string
           rejected_at?: string | null
-          run_id: string
+          run_id?: string | null
+          show_price?: boolean
           status?: Database["public"]["Enums"]["ad_status"]
           status_changed_at?: string
+          text_before?: Json | null
+          text_by_user?: boolean
+          text_tone?: string
+          text_updating_at?: string | null
           updated_at?: string
           warning?: string | null
         }
@@ -299,16 +321,27 @@ export type Database = {
           approved_version_id?: string | null
           brand_id?: string
           brief_id?: string
+          campaign_id?: string | null
           created_at?: string
+          cta?: string | null
           current_version_id?: string | null
           error?: string | null
+          final_path?: string | null
+          final_url?: string | null
+          headline?: string | null
           id?: string
+          layered?: boolean
           owner_id?: string
           product_id?: string
           rejected_at?: string | null
-          run_id?: string
+          run_id?: string | null
+          show_price?: boolean
           status?: Database["public"]["Enums"]["ad_status"]
           status_changed_at?: string
+          text_before?: Json | null
+          text_by_user?: boolean
+          text_tone?: string
+          text_updating_at?: string | null
           updated_at?: string
           warning?: string | null
         }
@@ -332,6 +365,13 @@ export type Database = {
             columns: ["brief_id"]
             isOneToOne: false
             referencedRelation: "briefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ads_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
             referencedColumns: ["id"]
           },
           {
@@ -363,6 +403,7 @@ export type Database = {
           brand_id: string | null
           cache_write_tokens: number | null
           cached_input_tokens: number | null
+          campaign_id: string | null
           chat_id: string | null
           cost_usd: number | null
           created_at: string
@@ -389,6 +430,7 @@ export type Database = {
           brand_id?: string | null
           cache_write_tokens?: number | null
           cached_input_tokens?: number | null
+          campaign_id?: string | null
           chat_id?: string | null
           cost_usd?: number | null
           created_at?: string
@@ -414,6 +456,7 @@ export type Database = {
           brand_id?: string | null
           cache_write_tokens?: number | null
           cached_input_tokens?: number | null
+          campaign_id?: string | null
           chat_id?: string | null
           cost_usd?: number | null
           created_at?: string
@@ -450,6 +493,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "ai_calls_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "ai_calls_chat_id_fkey"
             columns: ["chat_id"]
             isOneToOne: false
@@ -474,6 +524,7 @@ export type Database = {
       }
       brand_kits: {
         Row: {
+          ad_font: Json | null
           audience: Json | null
           brand_id: string
           colors: Json | null
@@ -488,6 +539,7 @@ export type Database = {
           name: string | null
           one_liner: string | null
           owner_id: string
+          picture_style_changed_at: string | null
           proof_points: NonNullable<Json>
           provenance: NonNullable<Json>
           research_model: string | null
@@ -498,6 +550,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ad_font?: Json | null
           audience?: Json | null
           brand_id: string
           colors?: Json | null
@@ -512,6 +565,7 @@ export type Database = {
           name?: string | null
           one_liner?: string | null
           owner_id?: string
+          picture_style_changed_at?: string | null
           proof_points?: NonNullable<Json>
           provenance?: NonNullable<Json>
           research_model?: string | null
@@ -521,6 +575,7 @@ export type Database = {
           voice?: Json | null
         }
         Update: {
+          ad_font?: Json | null
           audience?: Json | null
           brand_id?: string
           colors?: Json | null
@@ -535,6 +590,7 @@ export type Database = {
           name?: string | null
           one_liner?: string | null
           owner_id?: string
+          picture_style_changed_at?: string | null
           proof_points?: NonNullable<Json>
           provenance?: NonNullable<Json>
           research_model?: string | null
@@ -567,6 +623,8 @@ export type Database = {
           research_status: Database["public"]["Enums"]["brand_status"]
           research_step: Database["public"]["Enums"]["research_step"]
           research_warnings: string[]
+          screenshot_url: string | null
+          starter_claimed_at: string | null
           store_url: string
           updated_at: string
         }
@@ -584,6 +642,8 @@ export type Database = {
           research_status?: Database["public"]["Enums"]["brand_status"]
           research_step?: Database["public"]["Enums"]["research_step"]
           research_warnings?: string[]
+          screenshot_url?: string | null
+          starter_claimed_at?: string | null
           store_url: string
           updated_at?: string
         }
@@ -600,6 +660,8 @@ export type Database = {
           research_status?: Database["public"]["Enums"]["brand_status"]
           research_step?: Database["public"]["Enums"]["research_step"]
           research_warnings?: string[]
+          screenshot_url?: string | null
+          starter_claimed_at?: string | null
           store_url?: string
           updated_at?: string
         }
@@ -609,6 +671,7 @@ export type Database = {
         Row: {
           angle: Database["public"]["Enums"]["ad_angle"]
           brand_id: string
+          campaign_id: string | null
           created_at: string
           cta: string
           headline: string
@@ -617,7 +680,7 @@ export type Database = {
           owner_id: string
           product_id: string
           reference_image_url: string | null
-          run_id: string
+          run_id: string | null
           scene: string
           set_no: number
           show_price: boolean
@@ -628,6 +691,7 @@ export type Database = {
         Insert: {
           angle: Database["public"]["Enums"]["ad_angle"]
           brand_id: string
+          campaign_id?: string | null
           created_at?: string
           cta: string
           headline: string
@@ -636,7 +700,7 @@ export type Database = {
           owner_id?: string
           product_id: string
           reference_image_url?: string | null
-          run_id: string
+          run_id?: string | null
           scene: string
           set_no?: number
           show_price?: boolean
@@ -646,6 +710,7 @@ export type Database = {
         Update: {
           angle?: Database["public"]["Enums"]["ad_angle"]
           brand_id?: string
+          campaign_id?: string | null
           created_at?: string
           cta?: string
           headline?: string
@@ -654,7 +719,7 @@ export type Database = {
           owner_id?: string
           product_id?: string
           reference_image_url?: string | null
-          run_id?: string
+          run_id?: string | null
           scene?: string
           set_no?: number
           show_price?: boolean
@@ -670,6 +735,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "briefs_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "briefs_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
@@ -681,6 +753,112 @@ export type Database = {
             columns: ["run_id"]
             isOneToOne: false
             referencedRelation: "ad_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_products: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          owner_id: string
+          position: number
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          owner_id?: string
+          position?: number
+          product_id: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          owner_id?: string
+          position?: number
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_products_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaigns: {
+        Row: {
+          brand_id: string
+          created_at: string
+          description: string
+          error: string | null
+          goal: string | null
+          id: string
+          offer: Json | null
+          origin: string
+          owner_id: string
+          placement: string
+          position: number | null
+          prompt: string | null
+          rules: string[]
+          status: Database["public"]["Enums"]["campaign_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          created_at?: string
+          description?: string
+          error?: string | null
+          goal?: string | null
+          id?: string
+          offer?: Json | null
+          origin?: string
+          owner_id?: string
+          placement?: string
+          position?: number | null
+          prompt?: string | null
+          rules?: string[]
+          status?: Database["public"]["Enums"]["campaign_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          description?: string
+          error?: string | null
+          goal?: string | null
+          id?: string
+          offer?: Json | null
+          origin?: string
+          owner_id?: string
+          placement?: string
+          position?: number | null
+          prompt?: string | null
+          rules?: string[]
+          status?: Database["public"]["Enums"]["campaign_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
             referencedColumns: ["id"]
           },
         ]
@@ -1022,7 +1200,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      r11_backfill: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       ad_angle:
@@ -1039,7 +1217,13 @@ export type Database = {
         | "ready"
         | "research_failed"
       brief_status: "proposed" | "approved" | "discarded"
-      feedback_route: "edit" | "regenerate" | "standing_note" | "clarify"
+      campaign_status: "writing" | "review" | "live" | "failed"
+      feedback_route:
+        | "edit"
+        | "regenerate"
+        | "standing_note"
+        | "clarify"
+        | "text"
       job_kind: "generate" | "edit" | "regenerate"
       job_status: "queued" | "running" | "succeeded" | "failed"
       kit_status: "draft" | "approved"
@@ -1197,7 +1381,14 @@ export const Constants = {
         "research_failed",
       ],
       brief_status: ["proposed", "approved", "discarded"],
-      feedback_route: ["edit", "regenerate", "standing_note", "clarify"],
+      campaign_status: ["writing", "review", "live", "failed"],
+      feedback_route: [
+        "edit",
+        "regenerate",
+        "standing_note",
+        "clarify",
+        "text",
+      ],
       job_kind: ["generate", "edit", "regenerate"],
       job_status: ["queued", "running", "succeeded", "failed"],
       kit_status: ["draft", "approved"],

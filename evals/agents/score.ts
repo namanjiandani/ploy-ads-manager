@@ -24,17 +24,16 @@ export type Expect = {
    * Those calls are still in the route.
    */
   allowInvalid?: string[];
-  /** Default 3 (both prompts: "one to three sentences"). */
+  /** Default 3 (the prompt: "one to three sentences"). */
   maxSentences?: number;
 };
 
 /**
- * UI the agent must not point at, because it doesn't exist. The run's brief
- * cards lost Cancel in the studio UX pass (2026-12-07): Discard run is the
- * one way out. The ad drawer never had one.
+ * UI the agent must not point at, because it doesn't exist: the ad editor has
+ * no Cancel button.
  */
 export const MISSING_UI: { pattern: RegExp; why: string }[] = [
-  { pattern: /\bCancel\b/, why: "points at a Cancel button (there is none: Discard run on a run, nothing on an ad)" },
+  { pattern: /\bCancel\b/, why: "points at a Cancel button (there is none)" },
 ];
 
 export function score(t: Trajectory, e: Expect): Check[] {

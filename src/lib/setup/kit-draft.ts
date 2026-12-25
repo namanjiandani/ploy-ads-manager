@@ -21,7 +21,7 @@ const SCRAPED: KitField[] = ["name", "logo", "colors", "fonts"];
 type KitRow = Partial<
   Pick<
     Tables<"brand_kits">,
-    "name" | "logo" | "colors" | "fonts" | "one_liner" | "audience" | "voice" | "imagery_style" | "default_cta" | "proof_points"
+    "name" | "logo" | "colors" | "fonts" | "one_liner" | "audience" | "voice" | "imagery_style" | "proof_points"
   >
 >;
 
@@ -42,7 +42,6 @@ export function kitDraftFrom(kit: KitRow | null | undefined): KitDraft {
       avoid: voice?.avoid ?? [],
     },
     imagery_style: kit?.imagery_style ?? "",
-    default_cta: kit?.default_cta ?? "",
     proof_points: (Array.isArray(kit?.proof_points) ? kit.proof_points : []) as ProofPoint[],
   };
 }
@@ -77,7 +76,6 @@ export function kitUpdate(
     audience: (kit.audience.summary || kit.audience.segments.length ? kit.audience : null) as unknown as Json,
     voice: kit.voice as unknown as Json,
     imagery_style: kit.imagery_style || null,
-    default_cta: kit.default_cta || null,
     proof_points: kit.proof_points as unknown as NonNullable<Json>,
     provenance: next as unknown as NonNullable<Json>,
   };

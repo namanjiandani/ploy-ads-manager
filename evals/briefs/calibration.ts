@@ -106,16 +106,16 @@ export function saveCalibration(cal: Calibration, path = CALIBRATION_PATH) {
   writeFileSync(path, JSON.stringify(cal, null, 2) + "\n");
 }
 
-/** What the label page shows for one pair: no sources, no attempt numbers. */
+/** What the label page shows for one pair: no sources, no attempt numbers. Nothing for a pair whose case is gone. */
 export function blindView(p: CalPair) {
-  const c = caseOf.get(p.case) as BriefCase;
-  return { id: p.id, context: caseContext(c), task: blindTask(c), a: p.a, b: p.b, human: p.human ?? null };
+  const c = caseOf.get(p.case);
+  if (!c) return [];
+  return [{ id: p.id, context: caseContext(c), task: blindTask(c), a: p.a, b: p.b, human: p.human ?? null }];
 }
 
 function blindTask(c: BriefCase) {
-  if (c.kind === "write") return { kind: "write" as const, text: `Write ${c.count ?? 3} ad briefs for this product, each with a different angle.`, current: null, siblings: [] };
-  const ask = c.mode === "fresh" ? "(none: the editor's Rewrite button asks for a new execution of the same angle)" : `"${c.instruction}"`;
-  return { kind: "rewrite" as const, text: `Rewrite one brief (${c.mode}). Marketer's instruction: ${ask}`, current: c.current, siblings: c.siblings };
+  if (c.kind === "write") return { kind: "write" as const, text: "Write ad briefs for this product, each with a different angle.", current: null, siblings: [] };
+  return { kind: "rewrite" as const, text: `Rewrite one ad's scene. Marketer's instruction: "${c.instruction}"`, current: c.current, siblings: c.siblings };
 }
 
 export type CalResult = { id: string; case: string; human: Verdict; judge: Verdict; votes: [Verdict, Verdict]; humanReason: string; judgeReasons: [string, string] };

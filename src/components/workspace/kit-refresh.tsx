@@ -9,19 +9,18 @@ import type { Provenance } from "@/lib/brand-kit";
 import type { KitSummary } from "@/lib/kit-summary";
 import type { RefreshChange, RefreshField } from "@/lib/research/refresh";
 import type { KitDraft } from "@/lib/setup/types";
-import { cleanKit } from "./setup/use-kit-form";
+import { cleanKit } from "./setup/kit-form";
 
 const LABELS: Record<RefreshField, string> = {
   name: "Name",
   logo: "Logo",
   colors: "Colours",
   fonts: "Fonts",
-  one_liner: "One-liner",
-  audience: "Audience",
-  voice: "Voice",
-  imagery_style: "Imagery style",
-  default_cta: "Default CTA",
-  proof_points: "Proof points",
+  one_liner: "What you do",
+  audience: "Who you sell to",
+  voice: "How you sound",
+  imagery_style: "Picture style",
+  proof_points: "Facts your ads can use",
 };
 
 /**
@@ -72,7 +71,7 @@ export function KitRefreshDiff({
     });
 
   return (
-    <section aria-labelledby="refresh-heading" className="space-y-4 rounded-lg border bg-card p-4">
+    <section aria-labelledby="refresh-heading" className="space-y-4 rounded-2xl bg-card p-5 shadow-card">
       <div className="space-y-1">
         <h2 id="refresh-heading" className="font-semibold">
           What your site says now

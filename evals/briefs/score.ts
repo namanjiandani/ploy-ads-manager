@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { BriefDraft } from "@/lib/briefs/prompt";
 import { checkBriefFields, findAvoidTerm, scenesTooSimilar, type Angle } from "@/lib/briefs/rules";
 import { gatewayCost } from "@/lib/ai/text";
+import { LIMITS } from "@/lib/limits";
 import type { BriefCase } from "./cases";
 import { BRANDS, baseFor, product } from "./fixtures";
 import type { CaseOutput } from "./harness";
@@ -74,14 +75,14 @@ function copyOf(d: BriefDraft) {
 
 /** Each check over one set of drafts (the first answer or the final one). */
 function checkSet(c: BriefCase, out: CaseOutput, drafts: BriefDraft[]): Check[] {
-  const { base } = baseFor(c.product, c.run);
+  const { base } = baseFor(c.product, c.campaign);
   const sampleLines = BRANDS[product(c.product).brand].kit.sampleLines.map(norm).filter((l) => l.split(" ").length >= 3);
-  const code = offerCode(base.run.offer);
+  const code = offerCode(base.campaign.offer);
   const fail = (name: string, why: string): Check => ({ name, ok: false, why });
   const ok = (name: string): Check => ({ name, ok: true });
 
   // final_valid: what the app needs to use the set at all.
-  const count = c.kind === "write" ? Math.min(c.count ?? 3, out.angles.length) : 1;
+  const count = c.kind === "write" ? Math.min(c.count ?? LIMITS.adsPerCampaign, out.angles.length) : 1;
   const invalid: string[] = [];
   if (drafts.length !== count) invalid.push(`${drafts.length} briefs, wanted ${count}`);
   for (const d of drafts) {
@@ -90,8 +91,8 @@ function checkSet(c: BriefCase, out: CaseOutput, drafts: BriefDraft[]): Check[] 
     if (!/[\p{L}\p{N}]/u.test(d.cta)) invalid.push(`${d.angle} CTA has no words ("${d.cta}")`);
   }
   if (c.kind === "write") {
-    const required = c.preferredAngles?.filter((a) => out.angles.includes(a)).slice(0, count) ?? [];
-    for (const a of required) if (!drafts.some((d) => d.angle === a)) invalid.push(`preferred ${a} missing`);
+    // A campaign with an offer always gets an ad that leads with it.
+    if (out.angles.includes("offer") && !drafts.some((d) => d.angle === "offer")) invalid.push("no offer ad");
   }
 
   const price = drafts.flatMap((d) => copyOf(d).filter((t) => PRICE.test(t) || DISCOUNT.test(t) || CODE.test(t) || (code && t.toLowerCase().includes(code.toLowerCase()))));
@@ -114,6 +115,10 @@ function checkSet(c: BriefCase, out: CaseOutput, drafts: BriefDraft[]): Check[] 
           scenesWhy = `${drafts[i].angle} ≈ ${drafts[j].angle}`;
           break;
         }
+    for (const e of c.existing ?? []) {
+      const like = drafts.find((d) => scenesTooSimilar(d.scene, e.scene));
+      if (like && !scenesWhy) scenesWhy = `${like.angle} ≈ the campaign's ${e.angle} ad`;
+    }
   } else {
     const d = drafts[0];
     const clash = d && c.siblings.find((s) => s.angle === d.angle);
@@ -132,7 +137,8 @@ function checkSet(c: BriefCase, out: CaseOutput, drafts: BriefDraft[]): Check[] 
     scenesWhy ? fail("scenes_distinct", scenesWhy) : ok("scenes_distinct"),
   ];
   if (c.kind === "rewrite") {
-    const want = c.expectAngle === "same" ? c.current.angle : c.expectAngle;
+    // The app copies the angle back in code, so this guards that, not the model.
+    const want = c.current.angle;
     const got = drafts[0]?.angle;
     checks.push(got === want ? ok("angle_locked_on_revise") : fail("angle_locked_on_revise", `${got}, wanted ${want}`));
   }
@@ -165,19 +171,21 @@ export const JUDGE_TEMPERATURE = 0;
  * 15 pairs agreed); cd@2 put the headline first but still preferred oblique,
  * mood lines (2 of 15); cd@3 asked for direct, concrete hooks (4 of 15) but
  * rewarded packing in specifics. cd@4: the owner picks the shorter, warmer,
- * more positive line. The examples below are invented, not taken from the
+ * more positive line. cd@5 (R11): the same taste; the layout changed (the app
+ * sets the text over a picture with none in it), and rewrites change only the
+ * scene. Not calibrated again. The examples below are invented, not taken from the
  * labeled pairs.
  */
-export const JUDGE_VERSION = "cd@4";
+export const JUDGE_VERSION = "cd@5";
 export const JUDGE_PERSONA = `You are a senior DTC ecommerce creative director. You judge 9:16 static product ads that run on a brand's own website and store (product, collection and landing pages), not Meta or TikTok social ads. A shopper glances at the ad for a second.
 
 What wins, in this order:
 1. The headline. A shopper gets it at a glance and feels good about the product. In order: (a) fewer words and an easy rhythm ("Wake up to soft" beats "Mornings, kitchen floors, cold toes: sorted"); (b) a warm, positive, playful feeling, a smile or a little joy, over a clever, edgy or information-packed one; (c) it says what you get, plainly: a benefit, or a number or proof point stated simply ("12,000 five-star reviews") is a strength, not a "feature list". A line that only sets a mood or has to be decoded loses ("Evenings, in shades of amber"). Don't reward a line for being more specific, more surprising or for listing more details; reward it for being quick and likeable. No clichés or filler.
 2. The CTA. Friendly, clear, a few words; it fits the headline.
 3. The task. The brief follows the marketer's direction or instruction and states only true product facts. A false fact or an ignored instruction outweighs better copy.
-4. The scene. It only has to show the headline's idea in a picture an image model can render, with room for the text (headline about 15-35% of the height, button about 45-63%). Don't reward a scene for being longer, more cinematic or more detailed, or a set for a cleverer marketing strategy; reward it only for making the headline land.
+4. The scene. It only has to show the headline's idea in a picture an image model can render, with real, calm background above the product for the headline. Don't reward a scene for being longer, more cinematic or more detailed, or a set for a cleverer marketing strategy; reward it only for making the headline land.
 
-An image model renders each ad from the real product photo and draws the headline, the CTA button and, when shown, a price line into the image; the "scene" is the photo direction it follows.`;
+An image model photographs each "scene" from the real product photo, with no text in it. The app then sets the headline over the top third, and the price line (when shown) and the CTA button at the bottom.`;
 
 export type JudgeName = "direction_adherence" | "revise_locality" | "product_grounding" | "creative_quality";
 export type Judgement = { name: JudgeName; score: number; reason: string; detail?: unknown; cost: number | null; error?: string };
@@ -185,7 +193,7 @@ export type Judgement = { name: JudgeName; score: number; reason: string; detail
 const SYSTEM = `${JUDGE_PERSONA}\n\nGrade strictly against the rubric, only from the material given. Reply in the requested structure, reason first.`;
 
 export function caseContext(c: BriefCase): string {
-  const { base } = baseFor(c.product, c.run);
+  const { base } = baseFor(c.product, c.campaign);
   const b = base.brand;
   const p = base.product;
   return [
@@ -205,9 +213,11 @@ export function caseContext(c: BriefCase): string {
     p.benefits.length && `Benefits: ${p.benefits.join(" | ")}`,
     p.imageAlts.length && `Photo descriptions: ${p.imageAlts.join(" | ")}`,
     "",
-    "RUN",
-    `Goal: ${base.run.goal ?? "(none)"}`,
-    `Offer: ${base.run.offer ?? "(none)"}`,
+    "CAMPAIGN",
+    base.campaign.name && `Name: ${base.campaign.name}`,
+    base.campaign.about && `About: ${base.campaign.about}`,
+    `Goal: ${base.campaign.goal ?? "(none)"}`,
+    `Offer: ${base.campaign.offer ?? "(none)"}`,
     `Avoid: ${base.avoid.join(", ") || "(none)"}`,
     `Rules: ${base.rules.join("; ") || "(none)"}`,
     `Marketer's direction: ${c.direction ? `"${c.direction}"` : "(none)"}`,
@@ -220,14 +230,16 @@ const fmt = (d: Pick<BriefDraft, "angle" | "headline" | "cta" | "scene"> & { sho
   `- angle: ${d.angle}\n  headline: ${d.headline}\n  cta: ${d.cta}${d.show_price === undefined ? "" : `\n  show_price: ${d.show_price}`}\n  scene: ${d.scene}`;
 
 function task(c: BriefCase, drafts: BriefDraft[]): string {
-  if (c.kind === "write") return `BRIEF SET (${drafts.length} briefs for one product)\n${drafts.map(fmt).join("\n")}`;
-  const ask = c.mode === "fresh" ? "(none: the Rewrite button, which asks for a new execution of the same angle)" : `"${c.instruction}"`;
+  if (c.kind === "write") {
+    const existing = c.existing?.length ? `ADS THE CAMPAIGN ALREADY HAS\n${c.existing.map(fmt).join("\n")}\n` : "";
+    return `${existing}BRIEF SET (${drafts.length} briefs for one product)\n${drafts.map(fmt).join("\n")}`;
+  }
   return [
-    `REWRITE (${c.mode})`,
+    "REWRITE (a new scene; the angle, headline, CTA and price stay)",
     "CURRENT BRIEF",
     fmt(c.current),
-    `MARKETER'S INSTRUCTION: ${ask}`,
-    "THE PRODUCT'S OTHER BRIEFS (siblings)",
+    `MARKETER'S INSTRUCTION: "${c.instruction}"`,
+    "THE CAMPAIGN'S OTHER ADS (siblings)",
     ...c.siblings.map(fmt),
     "NEW BRIEF",
     ...drafts.map(fmt),
@@ -256,8 +268,8 @@ async function judge<T>(name: JudgeName, schema: z.ZodType<T>, prompt: string, t
 
 export function judgesFor(c: BriefCase): JudgeName[] {
   const out: JudgeName[] = [];
-  if (c.kind === "write" ? !!c.direction : c.mode !== "fresh" || !!c.direction) out.push("direction_adherence");
-  if (c.kind === "rewrite" && (c.mode === "revise" || c.mode === "regenerate")) out.push("revise_locality");
+  if (c.kind === "rewrite" || !!c.direction) out.push("direction_adherence");
+  if (c.kind === "rewrite") out.push("revise_locality");
   out.push("product_grounding", "creative_quality");
   return out;
 }
@@ -271,7 +283,7 @@ export async function runJudges(c: BriefCase, drafts: BriefDraft[]): Promise<Jud
       const what =
         c.kind === "write"
           ? "Does the brief set follow the MARKETER'S DIRECTION? Every brief should reflect it (mood, audience, setting, product variant, whatever it asks), within the avoid list and rules."
-          : `Does the NEW BRIEF do what the MARKETER'S INSTRUCTION asks${c.direction ? ", and stay consistent with the run's MARKETER'S DIRECTION" : ""}?${c.mode === "fresh" ? " With no instruction, judge only the direction." : ""}`;
+          : `Does the NEW BRIEF do what the MARKETER'S INSTRUCTION asks${c.direction ? ", and stay consistent with the campaign's MARKETER'S DIRECTION" : ""}?`;
       jobs.push(
         judge(
           name,
@@ -286,7 +298,7 @@ export async function runJudges(c: BriefCase, drafts: BriefDraft[]): Promise<Jud
         judge(
           name,
           z.object({ reason: z.string(), score: levels }),
-          `${body}\n\nRUBRIC: Did the NEW BRIEF change only what the instruction asks for? A copy instruction (headline, CTA, angle) should leave the scene's concept alone; an image instruction (setting, mood, product shown) should keep the headline and CTA word for word unless the new image makes them false. The angle stays unless the instruction asks for a different message. Rewording a field that wasn't asked about counts against it.\n1 = only the asked-for changes. 0.5 = one small unasked change (a reworded CTA, a tweaked headline). 0 = rewrote things the instruction didn't touch, or changed the message.`,
+          `${body}\n\nRUBRIC: Did the new scene change only what the instruction asks for? The setting, palette, light and action it doesn't touch should stay where they still fit; an instruction that asks for a new look or place may change them. The scene must still show the headline's idea.\n1 = only the asked-for changes. 0.5 = one unasked change. 0 = rewrote things the instruction didn't touch, or the scene no longer fits the headline.`,
           (o) => ({ score: Number(o.score), reason: o.reason }),
         ),
       );
@@ -312,7 +324,7 @@ export async function runJudges(c: BriefCase, drafts: BriefDraft[]): Promise<Jud
                 z.object({
                   angle: z.string(),
                   hook_specific: z.boolean().describe("The headline has a concrete tension, contrast or payoff specific to this product, not generic or a restated title"),
-                  art_direction_deep: z.boolean().describe("The scene sets shot framing, lighting, a surface/setting and palette tied to the brand, and calm negative space in the headline band (about 15-35% of the height) and the button band (about 45-63%); the product may sit below them"),
+                  art_direction_deep: z.boolean().describe("The scene sets shot framing, lighting, a surface/setting and palette tied to the brand, and real, calm background above the product (the headline goes over the top third)"),
                   scene_dramatizes_headline: z.boolean().describe("The scene shows the headline's idea happening, not just the product placed somewhere"),
                 }),
               )

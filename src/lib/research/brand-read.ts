@@ -41,7 +41,6 @@ export type KitPatch = {
   audience?: KitAudience | null;
   voice?: KitVoice | null;
   imagery_style?: string | null;
-  default_cta?: string | null;
   set_aside?: SetAsideItem[];
   /** The site quote behind each cited field, kept in its provenance. */
   cites?: Partial<Record<CitedField, KitCite>>;
@@ -98,7 +97,7 @@ export type BrandVoice =
       output: ResearchOutput;
       model: string;
       /** The model's fields after code checks (quotes found in the merchant's own text, lengths). */
-      inferred: Pick<KitPatch, "one_liner" | "proof_points" | "audience" | "voice" | "imagery_style" | "default_cta">;
+      inferred: Pick<KitPatch, "one_liner" | "proof_points" | "audience" | "voice" | "imagery_style">;
       setAside: SetAsideItem[];
       /** The one-liner's and audience's quotes, when found in the merchant's text. */
       cites: Partial<Record<CitedField, KitCite>>;
@@ -221,7 +220,6 @@ export async function readBrandVoice(input: VoiceInput): Promise<BrandVoice> {
   cite("audience", output.audience.source_quote);
   const audience = { summary: output.audience.summary, segments: output.audience.segments };
 
-  const cta = output.default_cta.trim();
   return {
     ok: true,
     output,
@@ -232,8 +230,6 @@ export async function readBrandVoice(input: VoiceInput): Promise<BrandVoice> {
       audience: audience.summary ? (audience satisfies KitAudience) : null,
       voice: { adjectives: output.voice.adjectives, sample_lines: sampleLines, avoid: input.avoid } satisfies KitVoice,
       imagery_style: output.imagery_style.trim() || null,
-      default_cta:
-        cta && cta.length <= LIMITS.ctaMaxChars && cta.split(/\s+/).length <= LIMITS.ctaMaxWords ? cta : null,
     },
     setAside: output.set_aside.filter((s) => s.text.trim()),
     cites,

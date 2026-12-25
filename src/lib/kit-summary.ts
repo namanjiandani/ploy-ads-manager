@@ -10,6 +10,8 @@ export type KitSummary = {
   status: KitStatus;
   name: string | null;
   logoUrl: string | null;
+  /** The button colour on layered ads (spec §4.4). */
+  primary: string | null;
   /** Up to 4 hex values, primary first; duplicates removed. */
   colors: string[];
   voice: string[];
@@ -32,6 +34,7 @@ export function kitSummaryFrom(row: KitRow | null): KitSummary {
     status: row?.kit_status ?? "draft",
     name: row?.name ?? null,
     logoUrl: typeof logo?.url === "string" ? logo.url : null,
+    primary: colors.primary ?? null,
     colors: [...new Set([colors.primary, colors.accent, colors.background, colors.text].filter((c): c is string => !!c))],
     voice: (voice?.adjectives ?? []).filter(Boolean),
     confirmedAt: row?.confirmed_at ?? null,
