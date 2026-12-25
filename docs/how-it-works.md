@@ -405,6 +405,11 @@ click and runs `confirmKit` behind it. **Campaigns** waits for that save only if
 it is still running. Closing the dialog goes to the Brand kit page. If the save
 fails, the dialog closes and the bar says so.
 
+The workspace remembers the approved kit for as long as the tab is open
+(`approvedKits` in `workspace.tsx`), so going away and back doesn't show the
+draft again. It doesn't call `router.refresh()`: opening a product or a set
+while a refresh loads left the screen stuck on the previous page.
+
 `confirmKit` runs as the visitor (RLS). It saves the kit, sets
 `kit_status = 'approved'` and the brand to `ready`, then opens Campaigns
 however many ads are ready. The update only matches a draft, so a double click

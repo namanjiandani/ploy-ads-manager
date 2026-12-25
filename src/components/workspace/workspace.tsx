@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { makeProductAds } from "@/app/brands/[brandId]/product-ads-actions";
@@ -28,6 +27,13 @@ import { useWorkspaceUrl, type WorkspacePatch } from "./use-workspace-url";
 /** Clears everything a screen opened. */
 const CLEAR = { campaign: null, product: null, filter: null, ad: null } satisfies Partial<WorkspacePatch>;
 
+/**
+ * Kits approved in this tab. Coming back to the page restores the payload it was
+ * opened with, which can still say draft. Not `router.refresh()`: changing the URL
+ * with `pushState` while a refresh loads leaves the screen on the old URL.
+ */
+const approvedKits = new Map<string, KitSummary>();
+
 export type WorkspaceBrand = {
   id: string;
   domain: string;
@@ -52,14 +58,16 @@ export type WorkspaceBrand = {
  */
 export function Workspace({ brand: initial, live: initialLive }: { brand: WorkspaceBrand; live: BrandLiveData | null }) {
   const brand = useLiveBrand(initial);
-  const [kit, setKit] = useState(initial.kit);
+  const [kit, setKit] = useState(() => (initial.kit.status === "draft" ? (approvedKits.get(initial.id) ?? initial.kit) : initial.kit));
+  useEffect(() => {
+    if (kit.status === "approved") approvedKits.set(initial.id, kit);
+  }, [initial.id, kit]);
   const approved = kit.status === "approved";
   const researched = brand.research_status === "needs_confirmation" || brand.research_status === "ready";
   const state = useBrandLiveState(brand.id, approved || researched, initialLive);
   const live = useMemo(() => ({ ...state, primary: kit.primary, colors: kit.colors }), [state, kit.primary, kit.colors]);
   const url = useWorkspaceUrl();
   const { go } = url;
-  const router = useRouter();
   const [prompt, setPrompt] = useState<PromptDraft>(EMPTY_PROMPT);
   const [picks, setPicks] = useState<TemplatePicks>({});
   const [ideasAskedAt, setIdeasAskedAt] = useState<number | null>(null);
@@ -131,8 +139,6 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
     if (text) setPrompt({ ...EMPTY_PROMPT, text });
     go({ ...CLEAR, view }, "replace");
     void state.reload();
-    // Coming back to this page restores the payload it was opened with: a draft brand.
-    router.refresh();
   };
 
   return (
