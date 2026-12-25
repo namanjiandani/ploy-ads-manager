@@ -1948,6 +1948,12 @@ Owner's request: "usually about 1:10" reads as too exact.
 - **Running over is said out loud** ("taking a little longer than usual"), after 75 s for research and 60 s for a picture.
 - **Research steps lose their own times**; the one running clock stays, as a sign of life.
 
+## 2026-12-25: Let's go no longer refreshes the page
+Bug: after Let's go, making product ads showed the product list again, though the ads were being made.
+- **Cause.** Let's go called `router.refresh()`, so that coming back to the page wouldn't show the draft brand. Changing the URL with `pushState` while that refresh was loading left the address bar on the new page and the screen on the old one. Reproduced on Next.js 16.5 with a slow test page.
+- **Decision:** remember approved kits in a module-level map for the life of the tab, instead of refreshing.
+- **Alternative rejected:** `refresh()` inside the `confirmKit` action. The screen then waits for the whole page to load before it follows the URL.
+
 ## 2026-12-25: Ads lean toward the pointer and offer Edit
 Owner's request: a cool but subtle hover on ads that leads into the editor.
 - **Lift, a small lean, a soft light and an Edit pill.** The motion makes the ad feel like an object to pick up; the pill says what a click does.
