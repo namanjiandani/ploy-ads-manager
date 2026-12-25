@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { confirmKit, loadKitScreen } from "@/app/brands/[brandId]/setup-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -10,25 +10,41 @@ import { starterProgress } from "../campaigns/ideas-state";
 import { useBrandLive } from "../use-brand-live";
 import { BrandCards } from "./brand-cards";
 import { validateKit } from "./kit-form";
+import { NextDialog } from "./next-dialog";
 
-/** The brand cards' data, with a Retry when it can't be read. */
-export function useKitScreen(brandId: string) {
-  const [data, setData] = useState<KitScreenData | null>(null);
+// The last brand cards seen, so opening the Brand kit again shows them at once.
+const seen = new Map<string, KitScreenData>();
+
+export type KitScreen = ReturnType<typeof useKitScreen>;
+
+/** The brand cards' data, with a Retry when it can't be read. `null` while there is no kit to read yet. */
+export function useKitScreen(brandId: string | null) {
+  const [data, setState] = useState<KitScreenData | null>(() => (brandId ? (seen.get(brandId) ?? null) : null));
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const changed = useRef(false);
   useEffect(() => {
+    if (!brandId) return;
     let cancelled = false;
     void loadKitScreen(brandId)
       .catch(() => ({ ok: false as const, error: "We couldn't load your brand." }))
       .then((res) => {
-        if (cancelled) return;
-        if (res.ok) setData(res.data);
-        else setError(res.error);
+        // An edit made since is newer than this answer.
+        if (cancelled || changed.current) return;
+        if (res.ok) {
+          seen.set(brandId, res.data);
+          setState(res.data);
+        } else setError(res.error);
       });
     return () => {
       cancelled = true;
     };
   }, [brandId, attempt]);
+  const setData = (next: KitScreenData) => {
+    changed.current = true;
+    if (brandId) seen.set(brandId, next);
+    setState(next);
+  };
   const retry = () => {
     setError(null);
     setAttempt((a) => a + 1);
@@ -58,32 +74,53 @@ export function KitLoading({ error, retry }: { error: string | null; retry: () =
 
 /**
  * "Here's your brand" (spec §1.4, pause 1). Edits are held here and saved
- * together by Looks good, so the early ads are brought in line once.
+ * together by Let's go, so the early ads are brought in line once.
  */
-export function BrandScreen({ brandId, onConfirmed }: { brandId: string; onConfirmed: (prompt?: string) => void }) {
-  const { data, setData, error: loadError, retry } = useKitScreen(brandId);
+export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string; screen: KitScreen; onConfirmed: (to: "campaigns" | "kit", prompt?: string) => void }) {
+  const { data, setData, error: loadError, retry } = screen;
   const [edited, setEdited] = useState<Set<KitField>>(new Set());
   const [saving, setSaving] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [going, setGoing] = useState(false);
+  const saved = useRef<Promise<boolean>>(Promise.resolve(false));
   const [error, setError] = useState<string | null>(null);
   if (!data) return <KitLoading error={loadError} retry={retry} />;
   const problem = Object.values(validateKit(data.kit))[0];
 
-  const confirm = async (prompt?: string) => {
-    if (problem) return setError(problem);
+  const save = async () => {
     setSaving(true);
     setError(null);
     const res = await confirmKit({ brandId, kit: data.kit, edited: [...edited] }).catch(() => ({
       ok: false as const,
       error: "We couldn't reach the server. Your edits are still here.",
     }));
-    if (res.ok) return onConfirmed(prompt);
     setSaving(false);
-    setError(res.error);
+    if (!res.ok) {
+      setAsking(false);
+      setGoing(false);
+      setError(res.error);
+    }
+    return res.ok;
+  };
+  // The dialog opens on the click; the save runs behind it (spec §1.4).
+  const letsGo = () => {
+    if (problem) return setError(problem);
+    setAsking(true);
+    saved.current = save();
+  };
+  // Closing the dialog leaves the brand kit confirmed, so it becomes the Brand kit page.
+  const leave = async (to: "campaigns" | "kit") => {
+    setGoing(true);
+    if (await saved.current) onConfirmed(to);
+  };
+  const makeCampaign = async (prompt: string) => {
+    if (problem) return setError(problem);
+    if (await save()) onConfirmed("campaigns", prompt);
   };
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-32 sm:px-6 sm:pt-10">
-      <div className="space-y-2">
+      <div className="space-y-2 text-center">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Here&apos;s your brand</h1>
         <p className="text-muted-foreground">Click anything that looks wrong. We&apos;re already making your first ads.</p>
       </div>
@@ -100,9 +137,10 @@ export function BrandScreen({ brandId, onConfirmed }: { brandId: string; onConfi
           setError(null);
           return null;
         }}
-        onMakeCampaign={(text) => void confirm(text)}
+        onMakeCampaign={(text) => void makeCampaign(text)}
       />
-      <Bar error={error ?? problem ?? null} saving={saving} disabled={!!problem} onConfirm={() => void confirm()} />
+      <Bar error={error ?? problem ?? null} saving={saving} disabled={!!problem} onConfirm={letsGo} />
+      <NextDialog open={asking} going={going} onCampaigns={() => void leave("campaigns")} onClose={() => void leave("kit")} />
     </div>
   );
 }
@@ -115,7 +153,7 @@ function Bar({ error, saving, disabled, onConfirm }: { error: string | null; sav
   const gaveUp = !!data && ((!suggested.length && !data.starterClaimedAt) || (suggested.length > 0 && suggested.every((c) => c.status === "failed")));
   const text = error ?? (gaveUp ? "We'll finish your ads on the next screen" : ready === 0 ? "Making your first ads" : ready < total ? `${ready} of ${total} ads ready` : `${total} ads ready`);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-20 flex justify-center px-4 sm:bottom-6 sm:left-20">
       <div className="pointer-events-auto flex items-center gap-4 rounded-full bg-card py-2 pr-2 pl-5 text-sm font-medium shadow-[0_8px_32px_rgb(33_33_33/0.2)]">
         <span role="status" className={error ? "text-destructive" : undefined}>
           {text}
@@ -126,7 +164,7 @@ function Bar({ error, saving, disabled, onConfirm }: { error: string | null; sav
           </span>
         )}
         <Button size="pill" className="h-10 px-5" onClick={onConfirm} disabled={saving || disabled}>
-          {saving && <Spinner />} {error && !disabled ? "Retry" : "Looks good"}
+          {saving && <Spinner />} {error && !disabled ? "Retry" : "Let's go"}
         </Button>
       </div>
     </div>

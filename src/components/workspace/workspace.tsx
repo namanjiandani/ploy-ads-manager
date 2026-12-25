@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
+import { setOpening } from "@/components/home/store-card";
 import { isToReview, type BrandLiveData } from "@/lib/brand-live/types";
 import type { KitSummary } from "@/lib/kit-summary";
 import type { BrandStatus, ResearchStep } from "@/lib/research/steps";
@@ -14,11 +14,12 @@ import { BrandKitPanel } from "./brand-kit-panel";
 import type { PromptDraft } from "./campaigns/brief-dialog";
 import { CampaignPage } from "./campaigns/campaign-page";
 import { CampaignsTab, EMPTY_PROMPT } from "./campaigns/campaigns-tab";
+import { Rail } from "./rail";
 import { ResearchPanel } from "./research-panel";
-import { BrandScreen } from "./setup/brand-screen";
+import { BrandScreen, useKitScreen } from "./setup/brand-screen";
 import { BrandLiveProvider, useBrandLiveState } from "./use-brand-live";
-import { useLiveBrand } from "./use-live-brand";
-import { useWorkspaceUrl, type WorkspacePatch, type WorkspaceView } from "./use-workspace-url";
+import { useLiveBrand, type LiveBrand } from "./use-live-brand";
+import { useWorkspaceUrl, type WorkspacePatch } from "./use-workspace-url";
 
 /** Clears everything a screen opened. */
 const CLEAR = { campaign: null, filter: null, ad: null } satisfies Partial<WorkspacePatch>;
@@ -40,10 +41,10 @@ export type WorkspaceBrand = {
 };
 
 /**
- * The brand workspace (spec §1.1, R11 D1). While the kit is a draft it shows
- * research, then the brand screen; once approved, three tabs (Campaigns,
- * Ads, Brand kit). Everything else is URL state (`useWorkspaceUrl`), so
- * switching tabs or opening a campaign or an ad never remounts this
+ * The brand workspace (spec §1.1, R12). While the kit is a draft it shows
+ * research, then the brand screen; once approved, the rail opens Campaigns,
+ * Ads and the Brand kit. Everything else is URL state (`useWorkspaceUrl`), so
+ * switching pages or opening a campaign or an ad never remounts this
  * component.
  */
 export function Workspace({ brand: initial, live: initialLive }: { brand: WorkspaceBrand; live: BrandLiveData | null }) {
@@ -74,17 +75,20 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
     if (mainRef.current) mainRef.current.scrollTop = 0;
   }, [approved, url.view, url.campaign]);
 
+  // The store card has done its job (home/store-card.tsx).
+  useEffect(() => setOpening(null), []);
+
   const makeCampaign = (text: string) => {
     setPrompt({ ...EMPTY_PROMPT, text });
     go({ ...CLEAR, view: "campaigns" });
   };
-  const onBrandConfirmed = (text?: string) => {
+  const onBrandConfirmed = (view: "campaigns" | "kit", text?: string) => {
     const now = new Date().toISOString();
     setKit((k) => ({ ...k, status: "approved", confirmedAt: now, updatedAt: now }));
     void loadKitSummary(brand.id).then((k) => k && setKit(k));
     setIdeasAskedAt(Date.now());
     if (text) setPrompt({ ...EMPTY_PROMPT, text });
-    go({ ...CLEAR, view: "campaigns" }, "replace");
+    go({ ...CLEAR, view }, "replace");
     void state.reload();
     // Coming back to this page restores the payload it was opened with: a draft brand.
     router.refresh();
@@ -92,29 +96,17 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
 
   return (
     <BrandLiveProvider value={live}>
-      <div className="flex h-dvh flex-col bg-background">
-        {approved && (
-          <header className="flex shrink-0 items-center gap-3 border-b bg-background px-4 py-2.5 sm:gap-6 sm:px-6">
-            <Link href="/#brands" aria-label={`${name}. All your brands`} title="All your brands" className="flex h-9 min-w-0 items-center overflow-hidden rounded-lg font-semibold hover:opacity-70">
-              {kit.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- remote store image
-                <img src={kit.logoUrl} alt="" className="max-h-8 w-full max-w-24 object-contain object-left sm:max-w-32" />
-              ) : (
-                <span className="max-w-28 truncate">{name}</span>
-              )}
-            </Link>
-            <Tabs view={url.view} toReview={toReview} onChange={(view) => go({ ...CLEAR, view })} />
-          </header>
+      <div className="flex h-dvh flex-col-reverse bg-background sm:flex-row">
+        {(approved || researched) && (
+          <Rail name={name} logoUrl={kit.logoUrl} view={approved ? url.view : "kit"} toReview={toReview} locked={!approved} onChange={(view) => go({ ...CLEAR, view })} />
         )}
-        <main ref={mainRef} className="min-h-0 flex-1 overflow-y-auto text-base">
-          {!approved && !researched && <ResearchPanel brand={brand} />}
-          {!approved && researched && <BrandScreen brandId={brand.id} onConfirmed={onBrandConfirmed} />}
+        <main ref={mainRef} inert={approved && !!url.ad} className="min-h-0 min-w-0 flex-1 overflow-y-auto text-base">
+          {!approved && <Setup brand={brand} researched={researched} onConfirmed={onBrandConfirmed} />}
           {approved && (
             <div key={`${url.view}:${url.campaign ?? ""}`} className="animate-in duration-250 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
               {url.view === "campaigns" && !url.campaign && (
                 <CampaignsTab
                   brandId={brand.id}
-                  brandName={name}
                   prompt={prompt}
                   onPrompt={setPrompt}
                   onOpen={(campaign) => go({ campaign })}
@@ -145,33 +137,10 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
   );
 }
 
-const TABS: { value: WorkspaceView; label: string }[] = [
-  { value: "campaigns", label: "Campaigns" },
-  { value: "ads", label: "Ads" },
-  { value: "kit", label: "Brand kit" },
-];
-
-function Tabs({ view, toReview, onChange }: { view: WorkspaceView; toReview: number; onChange: (v: WorkspaceView) => void }) {
-  return (
-    <nav aria-label="Brand" className="ml-auto flex shrink-0 sm:ml-0 sm:gap-1">
-      {TABS.map((t) => (
-        <button
-          key={t.value}
-          type="button"
-          aria-current={view === t.value ? "page" : undefined}
-          onClick={() => onChange(t.value)}
-          className="rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current]:bg-foreground aria-[current]:text-background sm:px-4"
-        >
-          {t.label}
-          {t.value === "ads" && toReview > 0 && (
-            <span className="tabular-nums opacity-70">
-              {" · "}
-              {toReview}
-              <span className="sr-only"> to review</span>
-            </span>
-          )}
-        </button>
-      ))}
-    </nav>
-  );
+/** Research, then the brand screen. The store card stays up until the brand cards are here, so there's no gap between them. */
+function Setup({ brand, researched, onConfirmed }: { brand: LiveBrand; researched: boolean; onConfirmed: (view: "campaigns" | "kit", text?: string) => void }) {
+  const [watched] = useState(!researched);
+  const screen = useKitScreen(researched ? brand.id : null);
+  if (!researched || (watched && !screen.data && !screen.error)) return <ResearchPanel brand={brand} opening={researched} />;
+  return <BrandScreen brandId={brand.id} screen={screen} onConfirmed={onConfirmed} />;
 }

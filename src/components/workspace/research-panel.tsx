@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { fillInMyself, resumeResearch, retryResearch } from "@/app/brands/[brandId]/actions";
+import { StatusLine, StoreCard } from "@/components/home/store-card";
 import { Button } from "@/components/ui/button";
 import type { KitColors, KitFonts, KitVoice } from "@/lib/brand-kit";
 import { FIRECRAWL_SKIPPED, RESEARCH_STALE_MS, stepIndex } from "@/lib/research/steps";
@@ -14,7 +15,7 @@ import { useNow } from "./use-now";
  * as it is read, over one line saying the step really running
  * (`brands.research_step`).
  */
-export function ResearchPanel({ brand }: { brand: LiveBrand }) {
+export function ResearchPanel({ brand, opening = false }: { brand: LiveBrand; /** Research is done and the brand cards are loading. */ opening?: boolean }) {
   // Spec §5.4: opened on a researching brand, make sure the run has
   // started. The claim makes a repeat (a reload, two tabs, Strict Mode's second
   // mount) a no-op, and a run startBrand already began is left alone. Only
@@ -34,11 +35,11 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
   }, [openedResearching, resume]);
   const researching = brand.research_status === "researching";
   const now = useNow(researching);
-  const stopped = !researching || now - Date.parse(brand.updated_at) > RESEARCH_STALE_MS;
+  const stopped = opening ? false : !researching || now - Date.parse(brand.updated_at) > RESEARCH_STALE_MS;
   const found = useFound(brand.id, stepIndex(brand.research_step));
   useTabTitle(stopped ? null : `Reading ${brand.domain}`);
 
-  const line = {
+  const line = opening ? "Opening your brand" : {
     detect: "Opening your store",
     catalog: brand.productsCount ? `Reading ${brand.productsCount} products` : "Reading your products",
     branding: "Finding your colours and fonts",
@@ -49,34 +50,7 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
   const skipped = brand.research_warnings.includes(FIRECRAWL_SKIPPED);
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center gap-6 p-4 text-center sm:p-8">
-      <div className="w-full max-w-sm overflow-hidden rounded-3xl bg-card text-left shadow-[0_12px_40px_rgb(33_33_33/0.13)]">
-        <div className="flex items-center gap-1.5 px-4 py-3 text-[13px] text-muted-foreground">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="size-2.5 rounded-full bg-muted" aria-hidden />
-          ))}
-          <span className="ml-2 truncate">{brand.domain}</span>
-        </div>
-        <div className="relative h-60 overflow-hidden bg-muted">
-          {brand.screenshot_url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- Firecrawl's screenshot of the store
-            <img src={brand.screenshot_url} alt={`The ${brand.domain} homepage`} className="size-full animate-in object-cover object-top duration-500 fade-in-0" />
-          ) : (
-            !stopped && <div className="sweep absolute inset-0" />
-          )}
-        </div>
-        <div className="grid grid-cols-3 gap-2 p-3">
-          {[0, 1, 2].map((i) =>
-            found.photos[i] ? (
-              // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail
-              <img key={i} src={found.photos[i]} alt="" className="aspect-square w-full animate-in rounded-xl object-contain duration-300 fade-in-0" />
-            ) : (
-              <div key={i} className={`aspect-square rounded-xl bg-muted ${stopped ? "" : "sweep"}`} />
-            ),
-          )}
-        </div>
-      </div>
-
+    <StoreCard domain={brand.domain} screenshot={brand.screenshot_url} photos={found.photos} still={stopped}>
       {(found.colors.length > 0 || found.font || found.words.length > 0) && (
         <div className="flex max-w-lg animate-in flex-wrap items-center justify-center gap-2 duration-300 fade-in-0">
           {found.colors.map((c) => (
@@ -99,10 +73,7 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
         <Stopped brand={brand} />
       ) : (
         <div role="status" className="space-y-1">
-          <p className="font-semibold">{line}</p>
-          <p className="text-sm text-muted-foreground">
-            {skipped ? "We couldn't read your site's styling. You can pick colours next." : "Usually about a minute"}
-          </p>
+          <StatusLine line={line} hint={skipped ? "We couldn't read your site's styling. You can pick colours next." : "Usually about a minute"} />
           {startError && (
             <p className="text-sm text-destructive">
               {startError}{" "}
@@ -113,7 +84,7 @@ export function ResearchPanel({ brand }: { brand: LiveBrand }) {
           )}
         </div>
       )}
-    </div>
+    </StoreCard>
   );
 }
 

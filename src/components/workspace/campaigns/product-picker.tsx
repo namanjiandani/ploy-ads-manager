@@ -1,9 +1,9 @@
 "use client";
 
-import { CheckIcon, SearchIcon } from "lucide-react";
+import { CheckIcon, PackageIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LIMITS } from "@/lib/limits";
 import { formatMoney } from "@/lib/price";
@@ -17,26 +17,64 @@ const PAGE = 60;
 const ALL_TYPES = "__all";
 type Chip = "sale" | "new" | "bestseller";
 
-/** Product picker (spec §1.4a): one or more products, up to one per ad. */
-export function ProductPicker({ brandId, open, picked, onClose, onPick }: { brandId: string; open: boolean; picked: string[]; onClose: () => void; onPick: (ids: string[]) => void }) {
+/**
+ * The products a campaign is about (spec §1.4a): a chip each, and a button
+ * that opens the catalog under it. One click picks and closes.
+ */
+export function ProductChips({ brandId, picked, onChange }: { brandId: string; picked: string[]; onChange: (ids: string[]) => void }) {
+  const { data } = useCatalog(brandId);
+  const [open, setOpen] = useState(false);
+  const full = picked.length >= LIMITS.campaignProductsMax;
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex h-[min(88dvh,760px)] flex-col gap-4 rounded-2xl p-5 sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle className="text-lg">Pick products</DialogTitle>
-          <DialogDescription>Up to {LIMITS.campaignProductsMax}. The campaign&apos;s ads are shared between them.</DialogDescription>
-        </DialogHeader>
-        {open && <Body brandId={brandId} picked={picked} onPick={onPick} />}
-      </DialogContent>
-    </Dialog>
+    <>
+      {picked.map((id) => {
+        const p = data?.products.find((x) => x.id === id);
+        return (
+          <span key={id} className="inline-flex h-9 max-w-60 items-center gap-2 rounded-full bg-muted pl-1 text-[13px] font-medium">
+            <span className="size-7 shrink-0 overflow-hidden rounded-full bg-card">
+              {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail */}
+              {p?.image && <img src={p.image} alt="" className="size-full object-contain" />}
+            </span>
+            <span className="truncate">{p?.title ?? "Product"}</span>
+            <button type="button" aria-label={`Remove ${p?.title ?? "product"}`} onClick={() => onChange(picked.filter((x) => x !== id))} className="mr-1 rounded-full p-1.5 text-muted-foreground hover:bg-card hover:text-foreground">
+              <XIcon className="size-3.5" aria-hidden />
+            </button>
+          </span>
+        );
+      })}
+      {!full && (
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            {picked.length ? (
+              <Button type="button" size="icon-lg" variant="secondary" className="rounded-full" aria-label="Add another product" title="Add another product">
+                <PlusIcon aria-hidden />
+              </Button>
+            ) : (
+              <Button type="button" size="pill" variant="secondary">
+                <PackageIcon aria-hidden /> Product
+              </Button>
+            )}
+          </PopoverTrigger>
+          <PopoverContent className="flex h-[min(480px,var(--radix-popover-content-available-height))] w-[min(620px,calc(100vw-24px))] flex-col gap-3 p-4" aria-label="Pick a product">
+            <Body
+              brandId={brandId}
+              picked={picked}
+              onPick={(id) => {
+                onChange([...picked, id]);
+                setOpen(false);
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+      )}
+    </>
   );
 }
 
-function Body({ brandId, picked, onPick }: { brandId: string; picked: string[]; onPick: (ids: string[]) => void }) {
+function Body({ brandId, picked, onPick }: { brandId: string; picked: string[]; onPick: (id: string) => void }) {
   const { data } = useCatalog(brandId);
   const live = useBrandLive();
   const [now] = useState(() => Date.now());
-  const [chosen, setChosen] = useState(picked);
   const [query, setQuery] = useState("");
   const [chip, setChip] = useState<Chip | null>(null);
   const [type, setType] = useState(ALL_TYPES);
@@ -52,7 +90,7 @@ function Body({ brandId, picked, onPick }: { brandId: string; picked: string[]; 
   }, [data, live.data?.ads]);
 
   if (data === undefined) return <div className="flex-1 animate-pulse rounded-xl bg-muted" aria-busy />;
-  if (data === null) return <p className="flex-1 text-sm text-destructive">We couldn&apos;t load the products. Close this and try again.</p>;
+  if (data === null) return <p className="flex-1 text-sm text-destructive">We couldn&apos;t load the products. Close this and open it again.</p>;
 
   const pool = unavailable ? ordered : ordered.filter((p) => !unusableReason(p));
   const hidden = data.products.filter((p) => unusableReason(p)).length;
@@ -74,8 +112,6 @@ function Body({ brandId, picked, onPick }: { brandId: string; picked: string[]; 
     const hay = `${p.title} ${p.productType ?? ""} ${p.tags.join(" ")}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
-  const full = chosen.length >= LIMITS.campaignProductsMax;
-  const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : full ? c : [...c, id]));
 
   return (
     <>
@@ -131,16 +167,15 @@ function Body({ brandId, picked, onPick }: { brandId: string; picked: string[]; 
         {matches.length === 0 && <p className="py-12 text-center text-sm text-muted-foreground">No products match.</p>}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {matches.slice(0, shown).map((p) => {
-            const on = chosen.includes(p.id);
+            const on = picked.includes(p.id);
             const why = unusableReason(p);
             const was = onSale(p) ? formatMoney(p.compareAtPrice, data.currency) : null;
             return (
               <li key={p.id}>
                 <button
                   type="button"
-                  aria-pressed={on}
-                  disabled={!!why || (full && !on)}
-                  onClick={() => toggle(p.id)}
+                  disabled={!!why || on}
+                  onClick={() => onPick(p.id)}
                   className={cn("relative block w-full rounded-xl border p-2 text-left text-sm transition-shadow hover:border-foreground/30 disabled:opacity-45", on && "border-foreground ring-1 ring-foreground")}
                 >
                   <span className="mb-2 block aspect-square overflow-hidden rounded-lg bg-muted">
@@ -167,12 +202,6 @@ function Body({ brandId, picked, onPick }: { brandId: string; picked: string[]; 
             Show more
           </Button>
         )}
-      </div>
-      <div className="flex items-center justify-end gap-3">
-        <span className="text-sm text-muted-foreground">{full ? "That's the most one campaign can have" : ""}</span>
-        <Button size="pill" onClick={() => onPick(chosen)}>
-          {chosen.length ? `Use ${chosen.length} product${chosen.length === 1 ? "" : "s"}` : "Let us choose"}
-        </Button>
       </div>
     </>
   );

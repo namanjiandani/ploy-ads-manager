@@ -1892,3 +1892,14 @@ What differs from the spec as approved, or was settled while building. The spec 
 - **The server only fetches and deletes files it owns.** `final_url`, a version's `image_url`, the font's `url` and `final_path` sit in rows the visitor can write. The download, the zip and the renderer accept only our `ad-images` address (`src/lib/ads/stored-url.ts`), and a delete must be in the owner's folder. Found in review before release.
 - **The daily limit counts pictures of deleted ads.** It adds image calls whose job is gone (`ai_calls`), so deleting a campaign doesn't give its images back.
 - **One rewrite wins.** Two brand edits in a row start two headline rewrites. Each marks the ads with its own time, and a rewrite whose mark was replaced changes nothing.
+
+## 2026-12-25: R12, a base flow that feels like Pomelli (#301)
+Owner: "lets get the base flow to feel identical, adapted for our use case". Time to first ads is parked.
+- **Two ways in.** Home stays the landing page. "How it works" opens a welcome page, then a page with one URL card. Both start the same research.
+- **"What do you want to make?" after the brand kit**, with Campaigns, and Product ads greyed out (owner). It opens on the click and the save runs behind it.
+- **A slim rail instead of top tabs**, there from the brand screen on, so the frame doesn't change after setup. Alternative rejected: keeping tabs, which appeared only once the kit was confirmed.
+- **The store card appears on the click**, before the server has checked the store, and stays until the brand page is up. An error brings the form back. Alternative rejected: a spinner in the button, which left the user on the old page for a second or more and then flashed an empty one.
+- **A product alone can start a campaign.** Pomelli works this way. The brief writer is told the owner wrote nothing and finds the idea. Our own-prompt route keeps its brief; suggestions still have none ([research/campaign-routes.md](research/campaign-routes.md)).
+- **The product picker is a panel, one click per product**, instead of a dialog with Done. It uses Radix popover from `radix-ui`, already installed, so there is no new library.
+- **Campaign cards show one ad and the whole idea**, not a stack: the count of ads is in words.
+- **Kept ours:** Ploy's light look and type, three suggestions with four ads each, a headline and button on every ad, live text, approve and reject, the ad's agent. Left out: aspect ratio (always 9:16), voice and image upload.

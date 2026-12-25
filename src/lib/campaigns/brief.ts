@@ -83,7 +83,9 @@ export async function draftCampaignBrief(
         brandBlock(brand),
         productBlock(list, brand.currency),
         `OFFER: ${offerLine(input.offer) ?? "(none: do not mention a discount)"}`,
-        `THE OWNER'S IDEA\n<idea>\n${input.prompt.replace(/<\/?idea>/gi, "")}\n</idea>`,
+        input.prompt
+          ? `THE OWNER'S IDEA\n<idea>\n${input.prompt.replace(/<\/?idea>/gi, "")}\n</idea>`
+          : "The owner picked the products above and wrote nothing. Find the strongest honest idea for them: a moment, a use or a problem they solve.",
         "Write the campaign brief.",
       ].join("\n\n"),
       output: Output.object({ schema, name: "campaign_brief" }),

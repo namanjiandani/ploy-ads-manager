@@ -29,7 +29,7 @@ logged with this spec, `[S2]` is `docs/research/image-gen.md`, and so on.
 
 A marketer pastes their Shopify store URL. The agent researches the store and
 shows the brand as a page of cards, with the store's own words as evidence.
-The user fixes what's wrong and clicks **Looks good** (pause 1). Meanwhile the
+The user fixes what's wrong and clicks **Let's go** (pause 1). Meanwhile the
 agent has already been making three campaigns of four ads each, so the next
 screen opens on ideas with finished ads. The user opens an idea, or describes
 their own campaign and confirms one short brief (pause 2). Every ad is a 9:16
@@ -44,7 +44,7 @@ R11 is built, on loopycases.com:
 
 | Moment | Today | Target |
 |---|---|---|
-| Looks good → Campaigns on screen | 6.5 s | under 1 s |
+| Let's go → Campaigns on screen | 6.5 s | under 1 s |
 | Brand screen shown → first finished ad | about 75 s, after clicks | 60 s, with no clicks |
 | Brand screen shown → all 12 ads | not possible | 100 s |
 | Opening a campaign with finished ads | n/a | under 0.5 s |
@@ -56,16 +56,21 @@ about 20-25 s to write the first ad, then 26 s to draw it and 10 s to check.
 
 ## 1. Screens and UX
 
-### 1.1 Layout [R11 D1]
+### 1.1 Layout [R11 D1, R12]
 
 - **`/`**: home. Shows the URL input and the user's brands.
+- **`/how-it-works`** and **`/start`**: the welcome steps (§1.2a).
 - **`/brands/[brandId]`**: brand workspace, one full-width panel, no chat pane.
-  - While the kit is `draft`: research (§1.3) or the brand screen (§1.4). No
-    header, no tabs.
-  - Once the kit is `approved`: three tabs, **Campaigns** (default, §1.5),
+  - While the kit is `draft`: research (§1.3), with nothing around it, or the brand screen (§1.4).
+  - Once the kit is `approved`: three pages, **Campaigns** (default, §1.5),
     **Ads** (§1.9) and **Brand kit** (§1.8).
-- **Header**: the brand's logo and the tabs. The Ads tab shows how many ads
-  are waiting for a decision ("Ads · 12"), leaving out ads still drawing.
+- **The rail**: a slim bar on the left (along the bottom on a phone) with the
+  brand's logo (to your brands), Brand kit, Campaigns and Ads. It is there
+  from the brand screen on; Campaigns and Ads wait until the kit is
+  confirmed. Ads shows how many ads are waiting for a decision, leaving out
+  ads still drawing.
+- **Nothing waits for the server to look like it worked**: a click changes the
+  screen at once and the saving happens behind it [R12].
 - **URL state** (search params, no new routes, no remount):
   - `?view=campaigns|ads|kit` (none means `campaigns`)
   - `?campaign=<id>` opens a campaign (§1.5a)
@@ -78,7 +83,7 @@ about 20-25 s to write the first ad, then 26 s to draw it and 10 s to check.
 - **Motion**: screens and new cards rise 8 px and fade in over about 250 ms. A
   finished ad replaces its shimmer in place, so nothing around it moves. No
   motion under reduced motion.
-- **Phones**: one column. Ideas become a sideways strip, the ad grid goes two
+- **Phones**: one column, the ad grid goes two
   across, and the editor stacks the ad over its fields.
 
 There is no login screen. On the first visit the app signs the visitor in
@@ -91,7 +96,7 @@ anonymously, so every visitor gets their own workspace [D2.4].
 like a Ploy feature page (modelled on ploy.ai/features/ai-website-builder),
 full width, top to bottom:
 1. Nav: the Ploy wordmark (ploy.ai's SVG, linking to ploy.ai) then "Ads
-   Manager", How it works, FAQ, **Your brands** (only with brands; scrolls
+   Manager", How it works (to `/how-it-works`, §1.2a), FAQ, **Your brands** (only with brands; scrolls
    to the brand list), and **Sign in** (anonymous only, not in the shared
    demo), which scrolls to and opens the sign-in form (in Your brands, or in
    section 8 with no brands).
@@ -135,7 +140,10 @@ card opens the workspace on Campaigns [R11 D1].
   - **Hidden while the shared demo workspace is on** (§3.5, #133): every
     visitor is the same user, so there is nothing to save.
 
-**Submitting a URL** runs the server action `startBrand(url)`. It runs store
+**Submitting a URL** swaps the page for the store card (§1.3) straight away,
+with "Opening your store". The card stays until the brand page is up. If the
+store can't be used, the form comes back with the reason. An address that
+can't be one is caught in the browser. It runs the server action `startBrand(url)`. It runs store
 detection before any brand exists, which takes about 1 s [S1]:
 
 | Case | What the user sees |
@@ -146,6 +154,15 @@ detection before any brand exists, which takes about 1 s [S1]:
 | Shopify, but the catalog is empty | Inline: "This store has no public products to make ads from." |
 | Domain already in this workspace | Opens the existing brand |
 | Shopify | Creates the brand, starts research (§5.4) and opens the workspace on the research screen (§1.3) |
+
+### 1.2a Welcome steps (`/how-it-works`, `/start`) [R12]
+
+A second way in, for someone who wants to know what this is first.
+- **How it works**: "Welcome to Ploy ads", three numbered cards (Build your
+  brand kit, Get campaign ideas, Make every ad yours) and **Let's go**.
+- **Enter your store**: one card in the middle of the page with the same URL
+  form as Home, and **Continue**.
+- Both have the logo and a ✕, back to Home.
 
 ### 1.3 Research [R11 D1, D6]
 
@@ -167,14 +184,15 @@ as it is read:
 | `inferring` | Learning how you sound |
 | `suggesting` | Choosing products to start with |
 
-The line never loops or invents steps. When research finishes, the brand
+The line never loops or invents steps. When research finishes, the card stays
+up ("Opening your brand") until the brand cards are loaded, then the brand
 screen opens by itself.
 
 | Failure | Behaviour |
 |---|---|
 | Firecrawl down, rate-limited or times out (30 s) | The line says "We couldn't read your site's styling. You can pick colours next." Research continues from Shopify data only. Colours and fonts are stored empty with provenance `missing` |
 | Research model returns 429 or errors | Switch to the fallback model for that call, with no UI change [D1.8] |
-| Fallback fails too | "We couldn't write your brand profile." with **Retry** and **Fill it in myself**. The second opens the brand screen with those cards empty; the first campaigns start on Looks good instead of before it (§5.5) |
+| Fallback fails too | "We couldn't write your brand profile." with **Retry** and **Fill it in myself**. The second opens the brand screen with those cards empty; the first campaigns start on Let's go instead of before it (§5.5) |
 | Tab closed mid-research | The server finishes anyway (`after()`, §5.4). On return the screen shows the saved state |
 
 ### 1.4 Brand screen (pause 1) [R11 D2, D5, D6]
@@ -206,25 +224,31 @@ Cancel.
 - **No default button text.** Each ad has its own [R11 D5].
 - **Make a campaign** confirms the brand if it's still a draft, then opens
   Campaigns with the item in the prompt box, ready to edit. Nothing is sent.
-- **Bottom bar**, always in view: "7 of 12 ads ready" with a bar, and **Looks
-  good**. Before the first ad it says "Making your first ads".
+- **Bottom bar**, always in view: "7 of 12 ads ready" with a bar, and **Let's
+  go**. Before the first ad it says "Making your first ads".
 
-**Looks good** (`confirmKit`) sets the kit `approved`, `confirmed_at` and
-`kit_updated_at`, and opens Campaigns straight away, however many ads are
-ready [R11 D2]. Edits made on this screen are held in the browser until then,
+**Let's go** opens "Your brand kit is ready. What do you want to make?" at
+once, while `confirmKit` saves behind it (kit `approved`, `confirmed_at`,
+`kit_updated_at`) [R12]:
+- **Campaigns** opens Campaigns, however many ads are ready [R11 D2].
+- **Product ads** is greyed out, "Coming soon".
+- Closing it leaves the kit confirmed, on the Brand kit page.
+
+It shows once per brand. **Make a campaign** skips it. Edits made on this screen are held in the browser until then,
 and applied to the early ads once, by the rules in §2.5.
 
 | Case | Behaviour |
 |---|---|
-| Name or "What you do" is empty | Looks good is disabled and the card is marked |
+| Name or "What you do" is empty | Let's go is disabled and the card is marked |
 | No logo, or narrower than 200 px | A line on the card: "We didn't find a sharp logo. Upload one if you have it." Never blocks |
-| Saving fails | The bar shows the error with Retry; the edits are kept. In the Brand kit tab, where each dialog saves on its own, the dialog stays open |
-| The early ads couldn't be written or drawn | The bar says "We'll finish your ads on the next screen". Looks good still works (§5.5) |
+| Saving fails | The question closes and the bar shows the error with Retry; the edits are kept. In the Brand kit tab, where each dialog saves on its own, the dialog stays open |
+| The early ads couldn't be written or drawn | The bar says "We'll finish your ads on the next screen". Let's go still works (§5.5) |
 
-### 1.4a Product picker [R11 D1]
+### 1.4a Product picker [R11 D1, R12]
 
-Opened by **+ Products** on the prompt box. A dialog over Campaigns, for
-picking one or more products (up to 4, one per ad).
+Opened by **Product** on the prompt box, in a panel under it. One click picks
+the product and closes the panel. A picked product is a chip with a ✕, and
+**+** adds another (up to 4, one per ad). The campaign brief uses the same one.
 - Search (title, type, tags), then chips **On sale · New · Bestsellers** and
   the **Type** menu. A chip hides when it would match everything or nothing.
 - Research's three picks first, then products with ads, then the catalog, 60
@@ -236,19 +260,19 @@ picking one or more products (up to 4, one per ad).
 - If `brands.catalog_synced_at` is over 24 h old, the catalog is re-read in
   the background when Campaigns opens [R7 D6].
 
-### 1.5 Campaigns (`?view=campaigns`) [R11 D1, D2]
+### 1.5 Campaigns (`?view=campaigns`) [R11 D1, D2, R12]
 
-"What do you want to advertise?"
-- **Prompt box**: a large text field, **+ Products**, **+ Offer** (text, code,
-  end date) and **Create campaign** (off while the text is empty). It opens
-  the campaign brief (§1.5b).
-- **Your campaigns**, once there is one: campaigns the user started, and ideas
+"Campaigns. Start from our suggestions, or describe a new campaign."
+- **Prompt box**: a large text field, **Product**, **Offer** (text, code, end
+  date) and **Generate brief**, which opens the campaign brief (§1.5b). It
+  needs words or a product: a product alone is enough.
+- **Recent campaigns**, once there is one: campaigns the user started, and ideas
   with an approved ad, newest first.
-- **Ideas for <brand>**: the three suggested campaigns.
-- **A campaign card** is a stack of its finished ads with the first on top,
-  then its title, one sentence, and "4 ads ready to review" or "2 of 4 ads
-  ready". The top picture is a real ad from the campaign, with its headline
-  and button, not a separate cover.
+- **Suggestions based on your brand kit**: the three suggested campaigns.
+- **A campaign card** is its first finished ad, its title, the whole
+  description, and "4 ads ready to review" or "2 of 4 ads ready". The picture
+  is a real ad from the campaign, with its headline and button, not a separate
+  cover.
 - **Ads still drawing**: the card is there from the start with its title. Its
   picture shimmers until the first ad lands. The prompt box works throughout.
 - Below a "picture style changed" note, when there is one (§2.5).
@@ -257,30 +281,34 @@ picking one or more products (up to 4, one per ad).
 |---|---|
 | The ideas aren't written yet | Three shimmer cards, "Thinking up your first campaigns" |
 | Writing the ideas failed | "We couldn't come up with ideas." with **Try again**. The prompt box still works |
-| Daily limit reached | Ideas keep their title and text. The picture says "You've hit today's limit of 60 images". Create campaign answers with the same line in its dialog |
+| Daily limit reached | Ideas keep their title and text. The picture says "You've hit today's limit of 60 images". Generate brief answers with the same line in its dialog |
 
-### 1.5a Campaign page (`?campaign=<id>`) [R11 D1]
+### 1.5a Campaign page (`?campaign=<id>`) [R11 D1, R12]
 
-- **Header**: ← Campaigns, the title and description (both editable in
-  place), its products, its offer, and **+ Add ads**.
+- **Back to Campaigns**, top left.
+- **The brief**, a panel on the left that stays in view (on top on narrow
+  screens): title and description (both editable in place), products, offer,
+  and **Delete campaign**.
+- **Add ads** floats at the bottom of the grid.
 - **Add ads** asks "Anything specific?" (optional) and makes 2 more, using
   angles this campaign hasn't used where it can.
 - **Reject the rest** appears once something is approved. It rejects every
   finished ad still to review in this campaign, with Undo [R8 D4].
-- **Ads**: a large grid, four across. Cards and deciding are §1.6. Rejected
+- **Ads**: a large grid, three across (four on very wide screens, two on
+  narrow ones). Cards and deciding are §1.6. Rejected
   ads leave the grid, and a line says "2 rejected. Find them under Ads."
-- **Delete campaign** in a ⋯ menu, with its ads. The confirm says how many
-  are approved. Refused while one is drawing.
+- **Delete campaign** deletes its ads too. The confirm says how many are
+  approved. Refused while one is drawing.
 
 ### 1.5b Campaign brief (pause 2) [R11 D1]
 
 For the user's own prompt only. A dialog over Campaigns:
-1. "Writing your brief", with a shimmer. Target 10 s.
-2. **"Does this sound right?"**: Title (max 60), What it's about (max 300),
+1. "Writing your brief", with a shimmer. Target 5 s. With a product and no
+   words, the agent finds the strongest honest idea for that product.
+2. **"Campaign brief. Does this sound right?"**: Title (max 60), What it's about (max 300),
    Goal (max 120) and Offer (optional), all filled in and editable. The offer
    is filled in only from what the user gave; the agent never invents one.
-   With no products picked, it also shows the ones the agent chose, with
-   Change.
+   Its products, picked by the user or else by the agent, can be changed here.
 3. **Make 4 ads** opens the campaign page with four shimmers. Ads appear as
    they finish.
 
@@ -317,9 +345,9 @@ offer code, approved at.
 
 ### 1.7 Ad editor [R11 D4, D7]
 
-Full screen over the page, opened from any ad (`?ad=<id>`). The ad is on the
+Its own page beside the rail (full screen on a phone), opened from any ad (`?ad=<id>`). The ad is on the
 left at full height; everything that changes it is on the right.
-- **Top**: ← back to the campaign, **Download**, **Reject**, **Approve**. On an
+- **Top**: **Back to <campaign>**, **Download**, **Reject**, **Approve**. On an
   approved ad, **Edit again** replaces the last two; on a rejected one,
   **Restore**.
 - **Headline** (max 40) and **Button** (max 20, 4 words) update the ad **on
@@ -383,7 +411,7 @@ Every ad of the brand, newest first.
 
 | # | Where | Mechanism | Resumes when |
 |---|---|---|---|
-| 1 | After research | The brand screen (§1.4), shown while `kit_status = 'draft'`. The first campaigns are made meanwhile, but none can be approved, edited or added to until it's done | The user clicks Looks good |
+| 1 | After research | The brand screen (§1.4), shown while `kit_status = 'draft'`. The first campaigns are made meanwhile, but none can be approved, edited or added to until it's done | The user clicks Let's go |
 | 2 | After the user's own prompt | The campaign brief (§1.5b), while `campaigns.status = 'review'`. No ad is written or drawn before it | The user clicks Make 4 ads |
 
 A suggested campaign has no second pause: its ads already exist, and the user
@@ -440,7 +468,7 @@ and offer, and its ads. It starts in one of two ways:
 
 | | Suggested | The user's own |
 |---|---|---|
-| Starts | On its own, when research finishes (§5.5) | From the prompt box |
+| Starts | On its own, when research finishes (§5.5) | From the prompt box: words, a product, or both |
 | How many | 3 per brand, once | Any number |
 | Brief to confirm | No | Yes (§1.5b) |
 | Ads | 4 | 4 |
@@ -469,7 +497,7 @@ Applies to ads that aren't approved or rejected. Approved ads never change.
 
 - **Text the user typed is never rewritten** (`ads.text_by_user`). If it now
   contains a word to avoid, the ad gets a warning instead.
-- On the brand screen this runs once, on Looks good, for all edits together.
+- On the brand screen this runs once, on Let's go, for all edits together.
   In the Brand kit tab it runs on each save.
 - Ads not yet written or drawn simply use the new brand.
 - Rewriting uses mode `retext` (§4.3) and keeps each ad's angle and scene. If
@@ -741,7 +769,7 @@ has a normal job status. Rejection is the same: `rejected_at` [R8 D1].
 review.
 
 **Kit and campaign transitions** [R7 D8, R11 D1]
-- Kit: `draft → approved` on the first Looks good. Later saves keep
+- Kit: `draft → approved` on the first Let's go. Later saves keep
   `approved` and bump `kit_updated_at`. It never returns to `draft`.
 - Campaign: suggested, `writing → live`. Own prompt, `writing → review →
   writing → live`. Either can go `writing → failed → writing` with Retry.
@@ -961,7 +989,7 @@ and do it in `after()`:
 A confirm or Add ads repeated within 10 s returns the first one's result, so a
 double click never makes two sets.
 
-Direct server actions, no agent: Looks good, card saves, setting an ad's text,
+Direct server actions, no agent: Let's go, card saves, setting an ad's text,
 show price, approve, edit again, reject, restore, use another photo, go to a
 version, retry a failed ad, redraw after a picture style change, edit a
 campaign's title or description, delete a campaign, remove a rule, downloads.
@@ -1248,7 +1276,7 @@ Made once per brand, while the user checks it.
 - **Start**: `runResearch` calls `makeStarterCampaigns(brandId)` as its last
   step, in the same `after()`. It claims `brands.starter_claimed_at` with a
   conditional update, so a reload or a second tab never makes a second set.
-  When research was filled in by hand, Looks good starts it instead.
+  When research was filled in by hand, Let's go starts it instead.
 - **Steps**:
   1. Insert three `writing` campaigns from the research picks, with their title
      and sentence, so the cards exist straight away. Hand-filled brands have

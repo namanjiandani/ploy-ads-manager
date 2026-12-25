@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCwIcon } from "lucide-react";
-import { useActionState, useRef, useState, startTransition } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { startBrand, type StartBrandState } from "@/app/actions";
 import { whenSignedIn } from "@/components/auth/anonymous-sign-in";
 import { PloyButton } from "@/components/landing/ploy-button";
@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
+import { parseStoreUrl } from "@/lib/store/url";
+import { OpeningStore, setOpening } from "./store-card";
 
 // Public Shopify stores, each tagged with what it stress-tests. Five come
 // from the 2026-12-06 live stress test; gymshark.com was added for catalog
@@ -43,10 +44,12 @@ export function StartBrandForm({
   autoFocus = false,
   id = "store-url",
   size = "default",
+  label = "Make ads",
 }: {
   autoFocus?: boolean;
   id?: string;
   size?: "default" | "lg";
+  label?: string;
 }) {
   const [state, formAction, pending] = useActionState(startBrand, { status: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
@@ -54,10 +57,27 @@ export function StartBrandForm({
   // Hide the last error once the user changes the address.
   const [editedSinceError, setEditedSinceError] = useState(false);
 
-  const error = state.status === "error" && !editedSinceError ? state : null;
+  // Caught here, so a typo never leaves the page.
+  const [badUrl, setBadUrl] = useState(false);
+  // The store card covers the page from the click until the brand page is up.
+  // An error is a new `state`, which uncovers it.
+  const [opened, setOpened] = useState<{ domain: string; state: StartBrandState } | null>(null);
+  const covered = opened?.state === state;
+
+  const error = badUrl ? { reason: "invalid_url" as const, url } : state.status === "error" && !editedSinceError && !covered ? state : null;
+
+  useEffect(() => {
+    if (state.status === "error") setOpening(null);
+  }, [state]);
+  // Next.js keeps this page alive behind the brand page: Back must find the form, not the card.
+  useEffect(() => () => setOpened(null), []);
 
   function submit(value: string) {
+    const address = parseStoreUrl(value);
+    if (!address) return setBadUrl(true);
     setEditedSinceError(false);
+    setOpened({ domain: address.domain, state });
+    setOpening(address.domain);
     const data = new FormData();
     data.set("url", value);
     // On a first visit the anonymous sign-in may still be in flight.
@@ -66,6 +86,11 @@ export function StartBrandForm({
 
   return (
     <div className="w-full space-y-3">
+      {covered && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-background text-base">
+          <OpeningStore domain={opened.domain} />
+        </div>
+      )}
       <form
         className="flex flex-col gap-2 rounded-3xl border bg-card p-2 shadow-card focus-within:ring-3 focus-within:ring-ring/20 sm:flex-row sm:rounded-full"
         onSubmit={(e) => {
@@ -94,6 +119,7 @@ export function StartBrandForm({
           onChange={(e) => {
             setUrl(e.target.value);
             setEditedSinceError(true);
+            setBadUrl(false);
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
@@ -103,8 +129,7 @@ export function StartBrandForm({
         <PloyButton
           type="submit"
           size={size}
-          text={pending ? "Checking store" : "Make ads"}
-          leading={pending ? <Spinner /> : undefined}
+          text={label}
           disabled={pending}
           className="shrink-0"
         />
@@ -137,6 +162,7 @@ export function StartBrandForm({
             onValueChange={(store) => {
               setUrl(store);
               setEditedSinceError(true);
+            setBadUrl(false);
             }}
             disabled={pending}
           >

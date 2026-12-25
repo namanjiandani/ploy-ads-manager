@@ -33,3 +33,5 @@ explainer.
 | [features-to-keep.md](features-to-keep.md) (campaign flow) | Prototype: [Campaign flow prototype](https://claude.ai/artifact/4V7cuJPtNpRHScQLYR79ZZ) ([source](../../spikes/pomelli-flow/)) |
 
 [picture-test.md](picture-test.md) (R11 D14): which image model draws a picture the text layer can sit on. No explainer.
+
+[campaign-routes.md](campaign-routes.md) (R12): what differs between opening a suggested campaign and writing your own, in Pomelli and in ours. No explainer.

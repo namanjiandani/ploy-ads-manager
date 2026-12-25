@@ -1,13 +1,12 @@
 "use client";
 
-import { ArrowLeftIcon, MoreHorizontalIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { addAds, deleteCampaign, retryCampaign, updateCampaign } from "@/app/brands/[brandId]/campaign-actions";
 import { rejectAds, restoreAds } from "@/app/brands/[brandId]/review-actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import type { BrandCampaign } from "@/lib/brand-live/types";
@@ -17,7 +16,6 @@ import { AdCard, AdShimmer, isRunning } from "../ads/ad-card";
 import { useDecide } from "../ads/use-decide";
 import { useBrandLive } from "../use-brand-live";
 import { BrandNotes } from "./brand-notes";
-import { ProductPill } from "./brief-dialog";
 
 const UNREACHABLE = { ok: false as const, error: "We couldn't reach the server. Try again." };
 
@@ -42,8 +40,8 @@ export function CampaignPage({
   const campaign = live.data?.campaigns.find((c) => c.id === campaignId);
 
   const back = (
-    <Button variant="ghost" size="pill" className="-ml-3 text-muted-foreground" onClick={onBack}>
-      <ArrowLeftIcon aria-hidden /> Campaigns
+    <Button variant="outline" size="pill" className="bg-card" onClick={onBack}>
+      <ArrowLeftIcon aria-hidden /> Back to Campaigns
     </Button>
   );
   if (!live.data) return null;
@@ -85,67 +83,79 @@ export function CampaignPage({
     });
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-7 p-4 pb-16 sm:px-6 sm:py-6">
-      <div className="space-y-2">
-        {back}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto w-full max-w-[1600px] p-4 sm:px-8 sm:py-6">
+      {back}
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside className="space-y-5 rounded-3xl bg-card p-5 shadow-card lg:sticky lg:top-6">
           <Details key={campaign.id} campaign={campaign} />
-          <div className="flex items-center gap-2">
-            {approved > 0 && rest.length > 0 && (
-              <Button size="pill" variant="outline" className="bg-card" disabled={rejecting} onClick={rejectRest}>
-                {rejecting && <Spinner />} Reject the rest
-              </Button>
-            )}
-            {campaign.status !== "failed" && (
-              <Button size="pill" disabled={writing} onClick={() => setDialog("add")}>
-                <PlusIcon aria-hidden /> Add ads
-              </Button>
-            )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="icon-lg" variant="ghost" className="rounded-full" aria-label="More">
-                  <MoreHorizontalIcon aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem variant="destructive" disabled={writing || ads.some(isRunning)} onSelect={() => setDialog("delete")}>
-                  <Trash2Icon aria-hidden /> Delete campaign
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          <div className="space-y-2">
+            <h2 className="text-sm font-semibold">{campaign.products.length === 1 ? "Product" : "Products"}</h2>
+            <ul className="space-y-2">
+              {campaign.products.map((p) => (
+                <li key={p.id} className="flex items-center gap-3 text-sm">
+                  <span className="size-12 shrink-0 overflow-hidden rounded-xl bg-muted">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail */}
+                    {p.image && <img src={p.image} alt="" className="size-full object-contain mix-blend-multiply" />}
+                  </span>
+                  <span className="line-clamp-2">{p.title}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {campaign.products.map((p) => (
-            <ProductPill key={p.id} title={p.title} image={p.image} />
-          ))}
-          {offer && <span className="rounded-full bg-status-info px-3 py-1.5 text-[13px] text-status-info-foreground">{offer}</span>}
-        </div>
-      </div>
-      <BrandNotes brandId={brandId} />
-      {error && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-card p-4 text-sm shadow-card">
-          <p className="flex-1">{error}</p>
-          {campaign.status === "failed" && (
-            <Button size="pill" onClick={() => void start(() => retryCampaign(campaign.id))}>
-              Retry
-            </Button>
+          {offer && (
+            <div className="space-y-2">
+              <h2 className="text-sm font-semibold">Offer</h2>
+              <span className="inline-block rounded-full bg-status-info px-3 py-1.5 text-[13px] text-status-info-foreground">{offer}</span>
+            </div>
+          )}
+          <Button size="sm" variant="ghost" className="-ml-2 rounded-full text-muted-foreground" disabled={writing || ads.some(isRunning)} onClick={() => setDialog("delete")}>
+            <Trash2Icon aria-hidden /> Delete campaign
+          </Button>
+        </aside>
+
+        <div className="space-y-6">
+          <div className="space-y-1.5 text-center">
+            <h1 className="text-4xl font-semibold tracking-tight">Campaign</h1>
+            <p className="text-muted-foreground">Here are your ads. Click one to change it, approve the ones you like, or add more.</p>
+          </div>
+          <BrandNotes brandId={brandId} />
+          {error && (
+            <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-card p-4 text-sm shadow-card">
+              <p className="flex-1">{error}</p>
+              {campaign.status === "failed" && (
+                <Button size="pill" onClick={() => void start(() => retryCampaign(campaign.id))}>
+                  Retry
+                </Button>
+              )}
+            </div>
+          )}
+          <ul className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4">
+            {shown.map((ad) => (
+              <li key={ad.id}>
+                <AdCard ad={ad} decide={decide} onOpen={() => onOpenAd(ad.id, list)} />
+              </li>
+            ))}
+            {Array.from({ length: coming }, (_, i) => (
+              <li key={`coming-${i}`}>
+                <AdShimmer label="Writing…" />
+              </li>
+            ))}
+          </ul>
+          {rejected > 0 && <p className="text-sm text-muted-foreground">{rejected} rejected. Find {rejected === 1 ? "it" : "them"} under Ads.</p>}
+          {campaign.status !== "failed" && (
+            <div className="pointer-events-none sticky bottom-4 z-20 flex justify-center gap-2 pt-2 *:pointer-events-auto sm:bottom-6">
+              {approved > 0 && rest.length > 0 && (
+                <Button size="pill" variant="outline" className="h-12 bg-card px-5 shadow-[0_8px_32px_rgb(33_33_33/0.2)]" disabled={rejecting} onClick={rejectRest}>
+                  {rejecting && <Spinner />} Reject the rest
+                </Button>
+              )}
+              <Button size="pill" className="h-12 px-6 text-base shadow-[0_8px_32px_rgb(33_33_33/0.25)] disabled:opacity-100 disabled:[&>*]:opacity-60" disabled={writing} onClick={() => setDialog("add")}>
+                <PlusIcon aria-hidden /> <span>Add ads</span>
+              </Button>
+            </div>
           )}
         </div>
-      )}
-      <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-        {shown.map((ad) => (
-          <li key={ad.id}>
-            <AdCard ad={ad} decide={decide} onOpen={() => onOpenAd(ad.id, list)} />
-          </li>
-        ))}
-        {Array.from({ length: coming }, (_, i) => (
-          <li key={`coming-${i}`}>
-            <AdShimmer label="Writing…" />
-          </li>
-        ))}
-      </ul>
-      {rejected > 0 && <p className="text-sm text-muted-foreground">{rejected} rejected. Find {rejected === 1 ? "it" : "them"} under Ads.</p>}
+      </div>
 
       {dialog === "add" && (
         <AddDialog
@@ -188,10 +198,10 @@ function Details({ campaign }: { campaign: BrandCampaign }) {
       putCampaign(campaign);
     }
   };
-  const field = "-mx-2 block w-full rounded-lg bg-transparent px-2 outline-none hover:bg-foreground/5 focus:bg-card focus:ring-2 focus:ring-ring";
+  const field = "-mx-2 block w-full rounded-lg bg-transparent px-2 outline-none hover:bg-foreground/5 focus:ring-2 focus:ring-ring";
   return (
-    <div className="min-w-0 flex-1 basis-80 space-y-1">
-      <h1>
+    <div className="min-w-0 space-y-1">
+      <h2>
         <textarea
           ref={title}
           rows={1}
@@ -204,9 +214,9 @@ function Details({ campaign }: { campaign: BrandCampaign }) {
             e.preventDefault();
             e.currentTarget.blur();
           }}
-          className={`${field} field-sizing-content resize-none text-2xl font-semibold tracking-tight sm:text-3xl`}
+          className={`${field} field-sizing-content resize-none text-lg leading-snug font-semibold`}
         />
-      </h1>
+      </h2>
       <textarea
         ref={about}
         aria-label="What the campaign is about"
@@ -215,7 +225,7 @@ function Details({ campaign }: { campaign: BrandCampaign }) {
         rows={1}
         placeholder="What it's about"
         onBlur={() => void save()}
-        className={`${field} field-sizing-content max-w-2xl resize-none text-muted-foreground`}
+        className={`${field} field-sizing-content resize-none text-[15px] text-muted-foreground`}
       />
     </div>
   );

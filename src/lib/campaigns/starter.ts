@@ -1,6 +1,6 @@
 // The first campaigns (spec §5.5, R11 D2): three ideas with four ads each,
 // made once per brand while the user checks it. The last step of research,
-// or of Looks good when the brand was filled in by hand. Runs in `after()`.
+// or of Let's go when the brand was filled in by hand. Runs in `after()`.
 import "server-only";
 import { ensureAdFont } from "@/lib/ads/font";
 import type { SuggestedProduct } from "@/lib/brand-kit";

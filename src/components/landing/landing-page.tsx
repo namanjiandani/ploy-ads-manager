@@ -1,9 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { BrandCard, type BrandCardData } from "@/components/home/brand-card";
 import { SaveYourWork, type Account } from "@/components/home/save-your-work";
 import { StartBrandForm } from "@/components/home/start-brand-form";
 import { Balloon } from "./balloon";
+import { PloyLogo } from "./ploy-logo";
 import { ScrollFill } from "./scroll-fill";
 
 // Home as a Ploy feature page (spec §1.2, decisions.md 2026-12-08 and
@@ -154,9 +156,9 @@ function Nav({ showSignIn, showBrands }: { showSignIn: boolean; showBrands: bool
         <span className="text-sm text-muted-foreground">Ads Manager</span>
       </span>
       <nav className="flex items-center gap-1 text-sm sm:gap-5">
-        <a href="#how" className="hidden px-2 py-1 hover:underline sm:inline">
+        <Link href="/how-it-works" className="px-2 py-1 hover:underline">
           How it works
-        </a>
+        </Link>
         <a href="#faq" className="hidden px-2 py-1 hover:underline sm:inline">
           FAQ
         </a>
@@ -476,13 +478,3 @@ function SignIn({ account }: { account: Account | null }) {
 }
 
 // The Ploy wordmark, as drawn on ploy.ai.
-function PloyLogo() {
-  return (
-    <svg width="65" height="24" viewBox="0 0 65 24" fill="currentColor" aria-hidden="true" className="h-6 w-auto">
-      <path d="M12.8046 4.90723C24.2214 4.73166 24.2187 19.2689 12.8046 19.0928C6.05132 18.9304 5.26692 15.2347 5.26175 15.21H5.02791L5.48491 24H0V5.33301H5.48491C5.48002 5.3759 5.01708 8.79697 5.02015 8.79004H5.26175C5.26015 8.78125 6.04293 5.0646 12.8046 4.90723Z" />
-      <path d="M54.9888 12.8008L58.9019 5.33301H65L55.1751 24H49.1041L52.0596 18.374L44.8709 5.33301H51.0486L54.9888 12.8008Z" />
-      <path d="M37.6376 4.90723C42.7763 4.90724 46.1836 7.73329 46.1836 12C46.1836 16.2667 42.7763 19.0928 37.6376 19.0928C32.4988 19.0928 29.0905 16.2666 29.0905 12C29.0905 7.73347 32.4988 4.90723 37.6376 4.90723Z" />
-      <path d="M27.9097 18.667H22.5315V0H27.9097V18.667Z" />
-    </svg>
-  );
-}

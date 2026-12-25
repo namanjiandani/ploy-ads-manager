@@ -46,10 +46,10 @@ export function BrandKitPanel({ brandId, brandName, onSaved, onMakeCampaign }: {
   };
 
   return (
-    <div className="@container mx-auto w-full max-w-6xl space-y-6 p-4 pb-16 sm:px-6 sm:py-8">
+    <div className="@container mx-auto w-full max-w-6xl space-y-6 p-4 pb-16 sm:px-8 sm:pt-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-3xl font-semibold tracking-tight">Brand kit</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">Brand kit</h1>
           <p className="text-muted-foreground">Every ad follows this. Ads you&apos;ve approved never change.</p>
         </div>
         <Button size="pill" variant="outline" className="bg-card" onClick={startRefresh} disabled={refresh === "loading"}>

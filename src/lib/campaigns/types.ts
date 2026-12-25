@@ -1,7 +1,7 @@
 // Campaign shapes shared by the server and the browser (spec §2.4). Limits
 // and checks only, no server-only imports.
 import { z } from "zod";
-import { LIMITS } from "@/lib/limits";
+import { LIMITS } from "../limits.ts";
 
 export const OfferInput = z.object({
   text: z.string().trim().min(1, "Say what the offer is.").max(120, "Keep the offer under 120 characters."),
@@ -10,15 +10,17 @@ export const OfferInput = z.object({
 });
 export type CampaignOffer = z.infer<typeof OfferInput>;
 
-/** The prompt box (spec §1.5): what `POST /api/campaigns/brief` takes. */
-export const PromptInput = z.object({
-  brandId: z.uuid(),
-  prompt: z.string().trim().min(1, "Say what you want to advertise.").max(LIMITS.campaignPromptMaxChars),
-  productIds: z.array(z.uuid()).max(LIMITS.campaignProductsMax),
-  offer: OfferInput.nullable(),
-  /** The writing failed: open the form with the prompt in it, to fill in by hand. */
-  byHand: z.boolean().optional(),
-});
+/** The prompt box (spec §1.5): what `POST /api/campaigns/brief` takes. Words, a product, or both. */
+export const PromptInput = z
+  .object({
+    brandId: z.uuid(),
+    prompt: z.string().trim().max(LIMITS.campaignPromptMaxChars),
+    productIds: z.array(z.uuid()).max(LIMITS.campaignProductsMax),
+    offer: OfferInput.nullable(),
+    /** The writing failed: open the form with the prompt in it, to fill in by hand. */
+    byHand: z.boolean().optional(),
+  })
+  .refine((v) => v.prompt || v.productIds.length, "Describe a campaign, or pick a product.");
 export type PromptInput = z.infer<typeof PromptInput>;
 
 /** The campaign brief as the user confirms it (spec §1.5b). */

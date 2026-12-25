@@ -56,6 +56,19 @@ call it. All Shopify-specific code sits behind `detectStore` and
 On a first visit the form waits for the anonymous sign-in to finish before it
 submits, so a brand is never created without an owner.
 
+### The second way in, and the store card (R12)
+"How it works" in the nav opens `/how-it-works` (three cards), whose **Let's
+go** opens `/start`: one card with the same form as Home (`StartBrandForm`).
+
+**Nothing waits to look like it worked.** On submit the form checks the address
+in the browser, then covers the page with the store card
+(`home/store-card.tsx`) while `startBrand` checks the store. The brand page's
+loading state (`BrandLoading`) draws the same card with the same name, and so
+does the research screen, so the user sees one card from the click to the brand
+screen. The name is passed along in a variable in the browser (`setOpening`);
+the workspace clears it. If the store is refused, the cover lifts and the form
+shows why.
+
 ## Data and auth
 **For now, one shared workspace** (#133). When the server has
 `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` set, `src/proxy.ts` checks every
@@ -380,12 +393,17 @@ with that card's fields only (`setup/fields.tsx`).
 campaigns"). The bar at the bottom counts them, "7 of 12 ads ready", from the
 same live data the rest of the workspace uses.
 
-**Edits are held in the browser** until **Looks good** (`setup/kit-form.ts`),
+**Edits are held in the browser** until **Let's go** (`setup/kit-form.ts`),
 so a half-finished change never starts a rewrite. A logo upload is the
 exception: it's stored at once and added to the candidates
 (`setup-actions.ts`; PNG, JPEG or WebP, at most 3 MB).
 
-**Looks good** runs `confirmKit` as the visitor (RLS). It saves the kit, sets
+**Let's go** opens "What do you want to make?" (`setup/next-dialog.tsx`) on the
+click and runs `confirmKit` behind it. **Campaigns** waits for that save only if
+it is still running. Closing the dialog goes to the Brand kit page. If the save
+fails, the dialog closes and the bar says so.
+
+`confirmKit` runs as the visitor (RLS). It saves the kit, sets
 `kit_status = 'approved'` and the brand to `ready`, then opens Campaigns
 however many ads are ready. The update only matches a draft, so a double click
 changes nothing. Edits then change the early ads once, by the rules in "When
@@ -427,8 +445,11 @@ without the catalog, and lets the user pick what to take.
 
 ## The workspace shell
 `/brands/[brandId]` is one full-width panel (`workspace.tsx`). Once the kit is
-approved the header has three tabs: **Campaigns** (the default), **Ads** ("· N
-to review") and **Brand kit**. The only chat is the one on each ad.
+researched, a slim rail (`rail.tsx`; along the bottom on a phone) opens **Brand
+kit**, **Campaigns** (the default) and **Ads**, with a count of ads to review.
+The last two wait until the kit is confirmed. The only chat is the one on each
+ad. While an ad is open the page under it is `inert`, so the keyboard can't
+reach it; the rail stays usable.
 
 - **URL state.** `?view`, `?campaign`, `?filter` and `?ad` are search params
   changed with `history.pushState` (`use-workspace-url.ts`). Next.js follows
@@ -464,7 +485,7 @@ the Products tab (R11 D1).
 ### The first campaigns
 Made once per brand while the user checks it (`makeStarterCampaigns`,
 `src/lib/campaigns/starter.ts`). It's the last step of research, in the same
-`after()`; a brand filled in by hand starts it from Looks good.
+`after()`; a brand filled in by hand starts it from Let's go.
 1. **Claim**: `brands.starter_claimed_at` is set only if it was empty, so a
    reload or a second tab never makes a second set.
 2. **Ideas**: research already picked three products, each with a title and a
@@ -505,11 +526,13 @@ the sweep fails a campaign that has been `writing` for 330 s, or shows the ads
 it has.
 
 ### Your own prompt
-The prompt box (`campaigns/campaigns-tab.tsx`) takes a sentence, **+
-Products** and **+ Offer**.
-1. **Create campaign** posts to `/api/campaigns/brief`. It makes the campaign
+The prompt box (`campaigns/campaigns-tab.tsx`) takes a sentence, a
+**Product**, or both, and an **Offer**. One click in the product panel
+(`product-picker.tsx`) picks and closes.
+1. **Generate brief** posts to `/api/campaigns/brief`. It makes the campaign
    and one short model call turns the prompt into a title, a sentence and a
-   goal, and picks products if the user didn't. It never invents an offer. At
+   goal, and picks products if the user didn't. With a product and no words,
+   it is told so and finds the idea itself. It never invents an offer. At
    the daily limit the answer is a 429, which the dialog shows.
 2. **Pause 2** is that brief, in a dialog (`brief-dialog.tsx`), all editable.
    Closing it discards the campaign. The ideas skip this step: they already
@@ -518,7 +541,7 @@ Products** and **+ Offer**.
    are this brand's and there are images left, answers at once and writes the
    ads in `after()`.
 
-**+ Add ads** on a campaign page writes two more the same way, with an
+**Add ads** on a campaign page writes two more the same way, with an
 optional note. **Products** come from `use-catalog.ts`: the picker shows
 research's picks first, then products with ads, and hides gift cards and
 sold-out ones. A catalog over 24 hours old is re-read in the background.
