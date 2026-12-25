@@ -143,7 +143,7 @@ export function CampaignPage({
           <div className="space-y-1.5 text-center">
             <h1 className="text-4xl font-semibold tracking-tight">{isSet ? "Product ads" : "Campaign"}</h1>
             <p className="text-muted-foreground">{!shown.some((a) => a.image_url) && (writing || shown.some((a) => a.status !== "failed"))
-                ? "Making your ads. Each one appears as soon as it's ready."
+                ? "Making your ads. The first take about a minute, and each one appears as soon as it's ready."
                 : `Here are your ads. Click one to change it, approve the ones you like, or ${isSet ? "try other templates" : "add more"}.`}</p>
           </div>
           <BrandNotes brandId={brandId} />

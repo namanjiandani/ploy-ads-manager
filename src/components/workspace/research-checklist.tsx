@@ -9,7 +9,10 @@ import { cn } from "@/lib/utils";
 import { ResearchHeadline } from "./research-headline";
 
 export type RowStatus = "pending" | "running" | "done" | "skipped" | "failed";
-export type ChecklistRow = { step: StepState["step"]; label: string; status: RowStatus; ms?: number; detail: ReactNode };
+export type ChecklistRow = { step: StepState["step"]; label: string; status: RowStatus; detail: ReactNode };
+
+/** Past this, "about a minute" looks wrong, so the page says it knows. About one run in ten gets here. */
+const SLOW_RESEARCH_MS = 75_000;
 
 export const RESEARCH_HINT = "You can leave this page; it keeps going.";
 
@@ -45,7 +48,7 @@ export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice
           <div className="flex items-baseline justify-between gap-2 text-sm">
             <span className="font-medium tabular-nums" suppressHydrationWarning>
               {clock(elapsed)}
-              <span className="font-normal text-muted-foreground"> · usually about a minute</span>
+              <span className="font-normal text-muted-foreground"> · {elapsed > SLOW_RESEARCH_MS ? "taking a little longer than usual" : "usually about a minute"}</span>
             </span>
             <span className="text-xs text-muted-foreground tabular-nums">
               {done} of {rows.length} steps
@@ -61,14 +64,7 @@ export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice
               <StatusIcon status={row.status} />
             </span>
             <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className={cn("text-sm font-medium", row.status === "pending" && "text-muted-foreground")}>{row.label}</span>
-                {row.ms !== undefined && row.status !== "pending" && (
-                  <span className="text-xs text-muted-foreground tabular-nums" suppressHydrationWarning>
-                    {seconds(row.ms)}
-                  </span>
-                )}
-              </div>
+              <p className={cn("text-sm font-medium", row.status === "pending" && "text-muted-foreground")}>{row.label}</p>
               <div key={row.status} className="animate-in duration-250 ease-snap fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none">
                 {row.detail}
               </div>
@@ -121,9 +117,4 @@ function StatusIcon({ status }: { status: RowStatus }) {
 function clock(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
-function seconds(ms: number): string {
-  const s = Math.max(0, Math.round(ms / 1000));
-  return s < 60 ? `${s} s` : clock(ms);
 }
