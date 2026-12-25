@@ -1,7 +1,7 @@
 // Unit tests for the brief copy lint and rewrite checks (#226). Run with `pnpm test`.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { copyLint, offerCode, rewriteTask, scenesTooSimilar, siblingProblems, type Sibling } from "./lint.ts";
+import { copyLint, offerCode, repeatedHooks, rewriteTask, scenesTooSimilar, siblingProblems, type Sibling } from "./lint.ts";
 
 const ctx = { sampleLines: ["Tired of dropping your phone?", "Get in the Loop™ and StoptheDrop® today!", "Have Mercy"], offer: "20% off holiday cases, code MERRY20, ends 2026-12-24" };
 const lint = (headline: string, cta = "Get in the Loop") => copyLint({ headline, cta }, ctx).map((x) => `${x.field}: ${x.reason}`);
@@ -79,4 +79,13 @@ describe("rewriteTask", () => {
     assert.doesNotMatch(t, /ignored|FEEDBACK/);
     assert.match(t, /Rewrite only the scene so it fits that photo/);
   });
+});
+
+describe("repeatedHooks (R13)", () => {
+  const h = (...headlines: string[]) => repeatedHooks(headlines.map((headline) => ({ headline })));
+  it("flags the same headline, and the same number in two", () => {
+    assert.equal(h("Dry feet inside.", "Dry feet inside").length, 1);
+    assert.equal(h("70,000+ five-star reviews. Wow.", "Join 70,000 happy hands.").length, 1);
+  });
+  it("passes different facts", () => assert.deepEqual(h("Dropped from 8 ft. Still smiling.", "70,000+ reviews. Wow.", "Hands full? It stays put."), []));
 });

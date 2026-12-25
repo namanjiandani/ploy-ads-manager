@@ -35,3 +35,7 @@ explainer.
 [picture-test.md](picture-test.md) (R11 D14): which image model draws a picture the text layer can sit on. No explainer.
 
 [campaign-routes.md](campaign-routes.md) (R12): what differs between opening a suggested campaign and writing your own, in Pomelli and in ours. No explainer.
+
+[pomelli-photoshoot.md](pomelli-photoshoot.md) (R13): how Pomelli makes product pictures from templates, step by step. No explainer.
+
+[product-templates.md](product-templates.md) (R13): do our 12 templates leave room for a headline on real products? No explainer.

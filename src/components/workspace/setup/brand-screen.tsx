@@ -15,6 +15,9 @@ import { NextDialog } from "./next-dialog";
 // The brand cards as the server last sent them, so opening the Brand kit again shows them at once.
 const seen = new Map<string, KitScreenData>();
 
+/** Where Let's go leads. */
+export type Destination = "campaigns" | "products" | "kit";
+
 export type KitScreen = ReturnType<typeof useKitScreen>;
 
 /**
@@ -86,12 +89,12 @@ export function KitLoading({ error, retry }: { error: string | null; retry: () =
  * "Here's your brand" (spec §1.4, pause 1). Edits are held here and saved
  * together by Let's go, so the early ads are brought in line once.
  */
-export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string; screen: KitScreen; onConfirmed: (to: "campaigns" | "kit", prompt?: string) => void }) {
+export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string; screen: KitScreen; onConfirmed: (to: Destination, prompt?: string) => void }) {
   const { data, fresh, setData, error: loadError, retry } = screen;
   const [edited, setEdited] = useState<Set<KitField>>(new Set());
   const [saving, setSaving] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [going, setGoing] = useState(false);
+  const [going, setGoing] = useState<Destination | null>(null);
   const saved = useRef<Promise<boolean>>(Promise.resolve(false));
   const [error, setError] = useState<string | null>(null);
   if (!data) return <KitLoading error={loadError} retry={retry} />;
@@ -107,7 +110,7 @@ export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string;
     setSaving(false);
     if (!res.ok) {
       setAsking(false);
-      setGoing(false);
+      setGoing(null);
       setError(res.error);
     }
     return res.ok;
@@ -115,15 +118,15 @@ export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string;
   // The dialog opens on the click; the save runs behind it (spec §1.4).
   const letsGo = () => {
     if (problem) return setError(problem);
-    setGoing(false);
+    setGoing(null);
     setAsking(true);
     saved.current = save();
   };
   // Closing the dialog leaves the brand kit confirmed, so it becomes the Brand kit page.
-  const leave = async (to: "campaigns" | "kit") => {
-    setGoing(true);
+  const leave = async (to: Destination) => {
+    setGoing(to);
     if (await saved.current) onConfirmed(to);
-    else setGoing(false);
+    else setGoing(null);
   };
   const makeCampaign = async (prompt: string) => {
     if (problem) return setError(problem);
@@ -152,7 +155,7 @@ export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string;
         onMakeCampaign={(text) => void makeCampaign(text)}
       />
       <Bar error={error ?? problem ?? null} saving={saving} disabled={!!problem} onConfirm={letsGo} />
-      <NextDialog open={asking} going={going} onCampaigns={() => void leave("campaigns")} onClose={() => void leave("kit")} />
+      <NextDialog open={asking} going={going} onPick={(to) => void leave(to)} onClose={() => void leave("kit")} />
     </div>
   );
 }

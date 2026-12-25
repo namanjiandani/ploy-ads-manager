@@ -17,6 +17,7 @@ import type { BrandAd } from "@/lib/brand-live/types";
 import { ANGLE_PLAIN, checkBriefFields } from "@/lib/briefs/rules";
 import { NEW_PHOTO_LABEL, type AdDetail, type AdVersionItem } from "@/lib/jobs/detail-types";
 import { LIMITS } from "@/lib/limits";
+import { templateById } from "@/lib/product-ads/templates";
 import { cn } from "@/lib/utils";
 import { PhotoPicker } from "../photo-picker";
 import { Counter } from "../setup/fields";
@@ -335,7 +336,7 @@ function Editor({
         </div>
 
         <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto lg:p-1">
-          <p className="shrink-0 text-sm text-muted-foreground">{[ad.product_title, ad.angle && ANGLE_PLAIN[ad.angle]].filter(Boolean).join(" · ")}</p>
+          <p className="shrink-0 text-sm text-muted-foreground">{[ad.product_title, templateById(ad.template)?.name ?? (ad.angle && ANGLE_PLAIN[ad.angle])].filter(Boolean).join(" · ")}</p>
 
           {ad.status === "failed" && !rejected && (
             <Notice bad text={ad.image_url ? `That change didn't work. ${ad.error ?? ""} The picture you had is still here.` : (ad.error ?? "Something went wrong.")}>

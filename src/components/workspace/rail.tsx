@@ -1,19 +1,20 @@
 "use client";
 
-import { ImagesIcon, MegaphoneIcon, PaletteIcon, type LucideIcon } from "lucide-react";
+import { ImagesIcon, MegaphoneIcon, PackageIcon, PaletteIcon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { WorkspaceView } from "./use-workspace-url";
 
 const ITEMS: { view: WorkspaceView; label: string; icon: LucideIcon }[] = [
   { view: "kit", label: "Brand kit", icon: PaletteIcon },
   { view: "campaigns", label: "Campaigns", icon: MegaphoneIcon },
+  { view: "products", label: "Product ads", icon: PackageIcon },
   { view: "ads", label: "Ads", icon: ImagesIcon },
 ];
 
 /**
  * The one piece of furniture (spec §1.1): a slim bar on the left, along the
  * bottom on a phone. It is there from the brand screen on; until the brand
- * kit is confirmed the other two wait.
+ * kit is confirmed the others wait.
  */
 export function Rail({ name, logoUrl, view, toReview, locked, onChange }: { name: string; logoUrl: string | null; view: WorkspaceView; toReview: number; locked: boolean; onChange: (v: WorkspaceView) => void }) {
   return (

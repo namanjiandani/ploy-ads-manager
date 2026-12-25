@@ -1,11 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { makeProductAds } from "@/app/brands/[brandId]/product-ads-actions";
 import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
 import { setOpening } from "@/components/home/opening-store";
 import { isToReview, type BrandLiveData } from "@/lib/brand-live/types";
 import type { KitSummary } from "@/lib/kit-summary";
+import type { CatalogProduct } from "@/lib/products/catalog-types";
 import type { BrandStatus, ResearchStep } from "@/lib/research/steps";
 import { AdEditor } from "./ads/ad-editor";
 import { AdsTab } from "./ads/ads-tab";
@@ -14,15 +17,16 @@ import { BrandKitPanel } from "./brand-kit-panel";
 import type { PromptDraft } from "./campaigns/brief-dialog";
 import { CampaignPage } from "./campaigns/campaign-page";
 import { CampaignsTab, EMPTY_PROMPT } from "./campaigns/campaigns-tab";
+import { ProductAdsTab, type TemplatePicks } from "./product-ads/product-ads-tab";
 import { Rail } from "./rail";
 import { ResearchPanel } from "./research-panel";
-import { BrandScreen, useKitScreen } from "./setup/brand-screen";
+import { BrandScreen, useKitScreen, type Destination } from "./setup/brand-screen";
 import { BrandLiveProvider, useBrandLiveState } from "./use-brand-live";
 import { useLiveBrand, type LiveBrand } from "./use-live-brand";
 import { useWorkspaceUrl, type WorkspacePatch } from "./use-workspace-url";
 
 /** Clears everything a screen opened. */
-const CLEAR = { campaign: null, filter: null, ad: null } satisfies Partial<WorkspacePatch>;
+const CLEAR = { campaign: null, product: null, filter: null, ad: null } satisfies Partial<WorkspacePatch>;
 
 export type WorkspaceBrand = {
   id: string;
@@ -42,7 +46,7 @@ export type WorkspaceBrand = {
 /**
  * The brand workspace (spec §1.1, R12). While the kit is a draft it shows
  * research, then the brand screen; once approved, the rail opens Campaigns,
- * Ads and the Brand kit. Everything else is URL state (`useWorkspaceUrl`), so
+ * Product ads, Ads and the Brand kit. Everything else is URL state (`useWorkspaceUrl`), so
  * switching pages or opening a campaign or an ad never remounts this
  * component.
  */
@@ -57,6 +61,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
   const { go } = url;
   const router = useRouter();
   const [prompt, setPrompt] = useState<PromptDraft>(EMPTY_PROMPT);
+  const [picks, setPicks] = useState<TemplatePicks>({});
   const [ideasAskedAt, setIdeasAskedAt] = useState<number | null>(null);
   // The grid the editor was opened from, for ← and → (spec §1.7).
   const [adList, setAdList] = useState<string[] | null>(null);
@@ -72,7 +77,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
   const mainRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
-  }, [approved, url.view, url.campaign]);
+  }, [approved, url.view, url.campaign, url.product]);
 
   // The opening screen has done its job (home/opening-store.tsx).
   useEffect(() => setOpening(null), []);
@@ -81,7 +86,34 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
     setPrompt({ ...EMPTY_PROMPT, text });
     go({ ...CLEAR, view: "campaigns" });
   };
-  const onBrandConfirmed = (view: "campaigns" | "kit", text?: string) => {
+  // The set's page opens on the click, with its empty frames; the server follows (spec §1.5c).
+  const makeSet = async (product: CatalogProduct, templates: string[]) => {
+    const id = crypto.randomUUID();
+    state.putCampaign({
+      id,
+      origin: "product",
+      status: "writing",
+      title: product.title,
+      description: "",
+      prompt: null,
+      goal: null,
+      offer: null,
+      position: null,
+      templates,
+      error: null,
+      created_at: new Date().toISOString(),
+      products: [{ id: product.id, title: product.title, image: product.image }],
+    });
+    go({ ...CLEAR, view: "products", campaign: id });
+    const res = await makeProductAds({ id, brandId: brand.id, productId: product.id, templates }).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
+    // Next time this product starts from the suggestions again.
+    if (res.ok) return setPicks((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== product.id)));
+    toast.error(res.error);
+    // Back to the templates, still picked, unless the user has moved on.
+    if (new URLSearchParams(window.location.search).get("campaign") === id) go({ ...CLEAR, view: "products", product: product.id }, "replace");
+    void state.reload();
+  };
+  const onBrandConfirmed = (view: Destination, text?: string) => {
     const now = new Date().toISOString();
     setKit((k) => ({ ...k, status: "approved", confirmedAt: now, updatedAt: now }));
     void loadKitSummary(brand.id).then((k) => k && setKit(k));
@@ -102,7 +134,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
         <main ref={mainRef} inert={approved && !!state.data?.ads.some((a) => a.id === url.ad)} className="min-h-0 min-w-0 flex-1 overflow-y-auto text-base">
           {!approved && <Setup brand={brand} researched={researched} onConfirmed={onBrandConfirmed} />}
           {approved && (
-            <div key={`${url.view}:${url.campaign ?? ""}`} className="animate-in duration-250 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
+            <div key={`${url.view}:${url.campaign ?? ""}:${url.product ?? ""}`} className="animate-in duration-250 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
               {url.view === "campaigns" && !url.campaign && (
                 <CampaignsTab
                   brandId={brand.id}
@@ -113,8 +145,26 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
                   onIdeasAsked={() => setIdeasAskedAt(Date.now())}
                 />
               )}
-              {url.view === "campaigns" && url.campaign && (
-                <CampaignPage brandId={brand.id} campaignId={url.campaign} onBack={() => go({ ...CLEAR, view: "campaigns" })} onOpenAd={openAd} />
+              {url.view === "products" && !url.campaign && (
+                <ProductAdsTab
+                  brandId={brand.id}
+                  productId={url.product}
+                  picks={picks}
+                  onPicks={setPicks}
+                  onProduct={(product) => go({ product })}
+                  onOpen={(campaign) => go({ campaign, product: null })}
+                  onMake={(product, templates) => void makeSet(product, templates)}
+                />
+              )}
+              {(url.view === "campaigns" || url.view === "products") && url.campaign && (
+                <CampaignPage
+                  brandId={brand.id}
+                  campaignId={url.campaign}
+                  backLabel={url.view === "products" ? "Product ads" : "Campaigns"}
+                  onBack={() => go({ ...CLEAR, view: url.view })}
+                  onOpenAd={openAd}
+                  onMoreTemplates={(product) => go({ ...CLEAR, view: "products", product })}
+                />
               )}
               {url.view === "ads" && <AdsTab brandId={brand.id} filter={url.filter} onFilter={(filter) => go({ filter }, "replace")} onOpenAd={openAd} />}
               {url.view === "kit" && <BrandKitPanel brandId={brand.id} brandName={name} onSaved={setKit} onMakeCampaign={makeCampaign} />}
@@ -128,7 +178,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
             backLabel={url.view === "ads" ? "Ads" : (openAdCampaign?.title ?? "Campaigns")}
             onMove={(ad) => go({ ad }, "replace")}
             // A pasted link has nothing open under it: go to the ad's campaign.
-            onClose={() => go({ ad: null, ...(url.view === "campaigns" && !url.campaign && openAdCampaign ? { campaign: openAdCampaign.id } : {}) })}
+            onClose={() => go({ ad: null, ...(url.view === "campaigns" && !url.campaign && openAdCampaign ? { campaign: openAdCampaign.id, view: openAdCampaign.origin === "product" ? "products" : "campaigns" } : {}) })}
           />
         )}
       </div>
@@ -137,7 +187,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
 }
 
 /** Research, then the brand screen. The checklist stays up until the brand cards are here, so there's no gap between them. */
-function Setup({ brand, researched, onConfirmed }: { brand: LiveBrand; researched: boolean; onConfirmed: (view: "campaigns" | "kit", text?: string) => void }) {
+function Setup({ brand, researched, onConfirmed }: { brand: LiveBrand; researched: boolean; onConfirmed: (view: Destination, text?: string) => void }) {
   const [watched] = useState(!researched);
   const screen = useKitScreen(researched ? brand.id : null);
   if (!researched || (watched && !screen.data && !screen.error)) return <ResearchPanel brand={brand} opening={researched} />;

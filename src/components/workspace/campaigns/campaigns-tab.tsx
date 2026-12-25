@@ -44,7 +44,7 @@ export function CampaignsTab({
   const [offering, setOffering] = useState(false);
   const ads = data?.ads ?? [];
   // A brief still being checked isn't a campaign yet.
-  const campaigns = (data?.campaigns ?? []).filter((c) => c.status !== "review");
+  const campaigns = (data?.campaigns ?? []).filter((c) => c.status !== "review" && c.origin !== "product");
   const approvedIn = new Set(ads.filter((a) => a.approved_version_id).map((a) => a.campaign_id));
   const mine = campaigns.filter((c) => c.origin === "prompt" || approvedIn.has(c.id)).reverse();
   const allIdeas = campaigns.filter((c) => c.origin === "suggested");

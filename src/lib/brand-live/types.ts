@@ -12,7 +12,7 @@ export type BrandAd = LibraryAd & { campaign_id: string | null; product_title: s
 
 export type BrandCampaign = {
   id: string;
-  origin: "suggested" | "prompt";
+  origin: "suggested" | "prompt" | "product";
   status: CampaignStatus;
   title: string;
   description: string;
@@ -20,6 +20,8 @@ export type BrandCampaign = {
   goal: string | null;
   offer: CampaignOffer | null;
   position: number | null;
+  /** A product set's templates, in the order picked (R13); empty for the others. */
+  templates: string[];
   error: string | null;
   created_at: string;
   /** In the order picked. */

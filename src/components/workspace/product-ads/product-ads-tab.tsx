@@ -1,0 +1,229 @@
+"use client";
+
+import { CheckIcon, SparklesIcon } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { BrandAd, BrandCampaign } from "@/lib/brand-live/types";
+import { LIMITS } from "@/lib/limits";
+import { kindOf, suggestTemplates, templateById, templatesFor, templateThumb, type Template } from "@/lib/product-ads/templates";
+import { unusableReason, type CatalogProduct } from "@/lib/products/catalog-types";
+import { cn } from "@/lib/utils";
+import { AdCanvas } from "../ads/ad-canvas";
+import { AdDrift } from "../ads/ad-drift";
+import { progress } from "../campaigns/ideas-state";
+import { ProductGrid } from "../campaigns/product-picker";
+import { useCatalog } from "../campaigns/use-catalog";
+import { useBrandLive } from "../use-brand-live";
+
+/** The templates picked for each product; a product that isn't here has the suggested six. */
+export type TemplatePicks = Record<string, string[]>;
+
+/**
+ * Product ads (spec §1.5c, R13): pick a product, then up to six templates;
+ * each makes one ad. Two steps of one page, and Back works between them.
+ */
+export function ProductAdsTab({
+  brandId,
+  productId,
+  picks,
+  onPicks,
+  onProduct,
+  onOpen,
+  onMake,
+}: {
+  brandId: string;
+  productId: string | null;
+  /** Kept by the workspace, so going back doesn't lose them. */
+  picks: TemplatePicks;
+  onPicks: (p: TemplatePicks) => void;
+  onProduct: (id: string | null) => void;
+  onOpen: (setId: string) => void;
+  onMake: (product: CatalogProduct, templates: string[]) => void;
+}) {
+  const { data } = useCatalog(brandId);
+  const [today] = useState(() => new Date());
+  if (!productId) return <PickProduct brandId={brandId} onPick={onProduct} onOpen={onOpen} />;
+  const product = data?.products.find((p) => p.id === productId);
+  if (!product || unusableReason(product)) {
+    if (data === undefined) return <div className="mx-auto w-full max-w-6xl p-4 sm:px-8 sm:pt-16" aria-busy />;
+    return (
+      <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:px-8 sm:pt-16">
+        <p className="text-muted-foreground">{data ? "We can't make ads for this product: it's sold out, has no photo or is no longer in the catalog." : "We couldn't load your products."}</p>
+        <Button size="pill" onClick={() => onProduct(null)}>
+          Pick another product
+        </Button>
+      </div>
+    );
+  }
+  const kind = kindOf(product);
+  return (
+    <PickTemplates
+      product={product}
+      templates={templatesFor(kind)}
+      picked={picks[productId] ?? suggestTemplates(kind, today)}
+      onChange={(ids) => onPicks({ ...picks, [productId]: ids })}
+      onBack={() => onProduct(null)}
+      onMake={(ids) => onMake(product, ids)}
+    />
+  );
+}
+
+function PickProduct({ brandId, onPick, onOpen }: { brandId: string; onPick: (id: string) => void; onOpen: (id: string) => void }) {
+  const { data } = useBrandLive();
+  const sets = (data?.campaigns ?? []).filter((c) => c.origin === "product").reverse();
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-10 p-4 pb-16 sm:px-8 sm:pt-16">
+      <div className="space-y-2 text-center">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Product ads</h1>
+        <p className="text-muted-foreground">Pick a product, then up to {LIMITS.productTemplatesMax} templates. Each template makes one ad.</p>
+      </div>
+      {sets.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold">Recent product ads</h2>
+          <ul className="-m-2 flex gap-4 overflow-x-auto p-2">
+            {sets.map((c, i) => (
+              <li key={c.id} className="shrink-0">
+                <SetCard set={c} slot={i} ads={(data?.ads ?? []).filter((a) => a.campaign_id === c.id)} onOpen={() => onOpen(c.id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">Pick a product</h2>
+        <ProductGrid brandId={brandId} picked={[]} onPick={onPick} page />
+      </section>
+    </div>
+  );
+}
+
+function SetCard({ set, ads, slot, onOpen }: { set: BrandCampaign; ads: BrandAd[]; slot: number; onOpen: () => void }) {
+  const top = ads.find((a) => a.image_url && !a.rejected_at) ?? ads.find((a) => a.image_url);
+  const [loaded, setLoaded] = useState(!!top);
+  const { ready, total } = progress(set, ads);
+  const line = set.status === "failed" ? "Didn't work" : ready < total ? `${ready} of ${total} ready` : `${total} ad${total === 1 ? "" : "s"}`;
+  return (
+    <button type="button" onClick={onOpen} className="flex w-64 items-center gap-4 rounded-2xl bg-card p-3 text-left shadow-card transition-shadow outline-none hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] focus-visible:ring-3 focus-visible:ring-ring/50">
+      <span className="relative block aspect-[9/16] w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+        {top && <AdCanvas ad={top} sizes="64px" eager onLoad={() => setLoaded(true)} />}
+        <AdDrift show={top ? !loaded : ready < total || set.status === "writing"} slot={slot} />
+      </span>
+      <span className="min-w-0">
+        <span className="line-clamp-2 leading-snug font-medium">{set.title}</span>
+        <span className="mt-1 block text-sm text-muted-foreground">{line}</span>
+      </span>
+    </button>
+  );
+}
+
+const GROUPS = [
+  ["styles", "Styles"],
+  ["shots", "Product shots"],
+] as const;
+
+function PickTemplates({
+  product,
+  templates,
+  picked,
+  onChange,
+  onBack,
+  onMake,
+}: {
+  product: CatalogProduct;
+  templates: Template[];
+  picked: string[];
+  onChange: (ids: string[]) => void;
+  onBack: () => void;
+  onMake: (ids: string[]) => void;
+}) {
+  const max = LIMITS.productTemplatesMax;
+  const full = picked.length >= max;
+  const toggle = (id: string) => onChange(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  return (
+    <div className="mx-auto w-full max-w-6xl p-4 sm:px-8 sm:pt-12">
+      <div className="space-y-2 text-center">
+        <h1 className="text-4xl font-semibold tracking-tight">Choose templates</h1>
+        <p className="text-muted-foreground">Pick up to {max}. Each one makes one ad. We picked six that suit this product: remove one to swap it.</p>
+      </div>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <aside className="grid gap-4 lg:sticky lg:top-6">
+          <section className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-card lg:block lg:space-y-3">
+            <h2 className="sr-only text-sm font-semibold lg:not-sr-only">Product</h2>
+            <span className="block size-16 shrink-0 overflow-hidden rounded-2xl bg-muted lg:size-auto lg:aspect-square">
+              {/* eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumbnail */}
+              {product.image && <img src={product.image} alt="" className="size-full object-contain mix-blend-multiply" />}
+            </span>
+            <p className="min-w-0 flex-1 text-sm font-medium">{product.title}</p>
+            <Button size="sm" variant="outline" className="rounded-full" onClick={onBack}>
+              Change product
+            </Button>
+          </section>
+          <section className="hidden space-y-3 rounded-3xl bg-card p-4 shadow-card lg:block" aria-label="Templates picked">
+            <h2 className="text-sm font-semibold">Templates</h2>
+            <ul className="grid grid-cols-3 gap-2">
+              {Array.from({ length: max }, (_, i) => (
+                <li key={picked[i] ?? `empty-${i}`} className="aspect-[4/5] overflow-hidden rounded-lg bg-muted">
+                  {picked[i] && (
+                    // eslint-disable-next-line @next/next/no-img-element -- small static file
+                    <img src={templateThumb(picked[i])} alt={templateById(picked[i])?.name ?? ""} className="size-full animate-in object-cover duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none" />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+        <div className="space-y-8">
+          {GROUPS.map(([group, label]) => (
+            <section key={group} className="space-y-3">
+              <h2 className="text-lg font-semibold">{label}</h2>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                {templates
+                  .filter((t) => t.group === group)
+                  .map((t) => (
+                    <li key={t.id}>
+                      <TemplateTile template={t} on={picked.includes(t.id)} disabled={full && !picked.includes(t.id)} onToggle={() => toggle(t.id)} />
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+          <div className="pointer-events-none sticky bottom-4 z-20 flex justify-center pt-2 sm:bottom-6">
+            <div className="pointer-events-auto flex items-center gap-4 rounded-full bg-card py-2 pr-2 pl-5 text-sm font-medium shadow-[0_8px_32px_rgb(33_33_33/0.2)]">
+              <span role="status" className="whitespace-nowrap tabular-nums">
+                {picked.length} of {max} picked
+              </span>
+              <Button size="pill" className="h-10 px-5" disabled={!picked.length} onClick={() => onMake(picked)}>
+                <SparklesIcon aria-hidden /> Make {picked.length || ""} ad{picked.length === 1 ? "" : "s"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TemplateTile({ template: t, on, disabled, onToggle }: { template: Template; on: boolean; disabled: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      disabled={disabled}
+      onClick={onToggle}
+      title={disabled ? `You can pick up to ${LIMITS.productTemplatesMax}. Remove one first.` : undefined}
+      className={cn(
+        "group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/60 disabled:opacity-40",
+        on && "ring-2 ring-foreground",
+      )}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static file */}
+      <img src={templateThumb(t.id)} alt="" className="size-full object-cover transition-transform duration-200 group-enabled:group-hover:scale-[1.03] motion-reduce:transition-none" />
+      <span className="absolute bottom-2.5 left-2.5 rounded-full bg-card px-3 py-1 text-[13px] font-medium text-card-foreground shadow-card">{t.name}</span>
+      {on && (
+        <span className="absolute top-2.5 right-2.5 rounded-full bg-foreground p-1.5 text-background">
+          <CheckIcon className="size-3.5" aria-hidden />
+        </span>
+      )}
+    </button>
+  );
+}

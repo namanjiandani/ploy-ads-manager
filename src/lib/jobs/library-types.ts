@@ -17,6 +17,8 @@ export type LibraryAd = {
   warning: string | null;
   error: string | null;
   angle: AdAngle | null;
+  /** The template a product ad was made from (R13). */
+  template: string | null;
   /** True: `image_url` is a picture with no text, and the words below are set over it (R11 D4). */
   layered: boolean;
   headline: string | null;

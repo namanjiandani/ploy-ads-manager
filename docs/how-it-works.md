@@ -548,6 +548,30 @@ optional note. **Products** come from `use-catalog.ts`: the picker shows
 research's picks first, then products with ads, and hides gift cards and
 sold-out ones. A catalog over 24 hours old is re-read in the background.
 
+### Product ads (R13)
+One product, up to six templates, one ad each. A set is a campaign with
+`origin: 'product'`, so everything after the pictures (cards, editor, agent,
+approve, download) is the same code.
+1. **Templates** are a list in code (`src/lib/product-ads/templates.ts`): a
+   name, what the picture shows, and sometimes its own look or camera angle.
+   `kindOf` reads Shopify's product type (then the title) to sort a product
+   into food, beauty, fashion, home or general, and `suggestTemplates` picks
+   six for that kind, with one style for the season. No model call.
+2. **Make ads** (`makeProductAds`, `product-ads-actions.ts`): the browser makes
+   the set's id and shows its page with empty frames straight away. The server
+   checks the product, the templates and today's images, saves the set and
+   writes in `after()`.
+3. **Writing** (`writeFromTemplates` in `campaigns/write.ts`): one model call
+   returns one brief per template, so the headlines can be told apart from
+   each other. Repeated headlines or numbers get the usual rewrite.
+4. **Drawing** is the normal job. `picturePrompt` swaps in the template's look
+   and camera angle.
+5. **Retry** compares the set's templates with its briefs and makes only the
+   missing ones.
+
+Thumbnails are static files in `public/templates/`, drawn once by
+`spikes/product-templates/run.ts`.
+
 ### When the brand changes
 `src/lib/campaigns/brand-change.ts` compares the kit before and after:
 

@@ -7,6 +7,7 @@
 //
 // Ads from before R11 keep ./prompt.ts, where the model draws the text.
 import type { KitColors } from "@/lib/brand-kit";
+import type { Template } from "@/lib/product-ads/templates";
 
 export type PicturePromptInput = {
   product: { title: string; productType: string | null };
@@ -19,7 +20,13 @@ export type PicturePromptInput = {
   };
   /** Active `rule` notes, then the campaign's own rules (spec §2.3). */
   rules: string[];
+  /** A product ad's template, where it isn't a plain photo on location (R13). */
+  template?: Pick<Template, "look" | "framing">;
 };
+
+const LOCATION = (name: string) => `A vertical 9:16 commercial photograph for ${name}, shot on location by an advertising photographer: one real, continuous photo from edge to edge.`;
+const FRAMING =
+  "Framing: step the camera back and tilt it slightly up, so the product sits in the lower middle of the frame, with its top edge just above the centre and its bottom edge about a fifth of the way up from the bottom. Hands or people holding it stay in that same area. Above it is a lot of the scene's own background, in the same light and perspective: the same wall, sky or softly blurred room carrying on up to the top edge, with its natural texture, light falloff and depth. Nothing important happens up there. It must look like one untouched photograph: no flat colour block, panel, band, border, gradient overlay or hard horizontal line, and no change of background between the top and the rest.";
 
 const sentence = (s: string) => s.trim().replace(/[.\s]+$/, "") + ".";
 
@@ -32,15 +39,15 @@ export function picturePrompt(i: PicturePromptInput): string {
   const palette = [c.primary, c.accent, c.background].filter(Boolean).join(", ");
   return [
     [
-      `A vertical 9:16 commercial photograph for ${i.kit.name}, shot on location by an advertising photographer: one real, continuous photo from edge to edge.`,
-      i.kit.imageryStyle && `Photo style: ${sentence(i.kit.imageryStyle)}`,
+      i.template?.look ?? LOCATION(i.kit.name),
+      !i.template?.look && i.kit.imageryStyle && `Photo style: ${sentence(i.kit.imageryStyle)}`,
       i.kit.voiceAdjectives.length > 0 && `Mood: ${i.kit.voiceAdjectives.join(", ")}.`,
     ]
       .filter(Boolean)
       .join(" "),
     `Scene: ${sentence(i.scene)}`,
     `The product in the reference image is ${name}. Reproduce it faithfully, with the exact shape, proportions, colours, materials, print, label and details, lit by the same light as the scene, with natural contact shadows. Do not redesign, recolour or simplify it. Keep it unobstructed and in crisp focus.`,
-    "Framing: step the camera back and tilt it slightly up, so the product sits in the lower middle of the frame, with its top edge just above the centre and its bottom edge about a fifth of the way up from the bottom. Hands or people holding it stay in that same area. Above it is a lot of the scene's own background, in the same light and perspective: the same wall, sky or softly blurred room carrying on up to the top edge, with its natural texture, light falloff and depth. Nothing important happens up there. It must look like one untouched photograph: no flat colour block, panel, band, border, gradient overlay or hard horizontal line, and no change of background between the top and the rest.",
+    i.template?.framing ?? FRAMING,
     palette && `Where the scene has a choice of colour (a wall, a prop, fabric), lean towards the brand's palette: ${palette}.`,
     NO_TEXT,
     i.rules.length > 0 && `Rules (always follow):\n${i.rules.map((r) => `- ${r}`).join("\n")}`,

@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { BrandAd } from "@/lib/brand-live/types";
 import { ANGLE_PLAIN } from "@/lib/briefs/rules";
 import type { LibraryAd } from "@/lib/jobs/library-types";
+import { templateById } from "@/lib/product-ads/templates";
 import { cn } from "@/lib/utils";
 import { AdCanvas } from "./ad-canvas";
 import { AdDrift } from "./ad-drift";
@@ -26,7 +27,8 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
   const pending = !!decide.pending[ad.id];
   // A first picture stays covered until it has loaded, then the cover fades.
   const [loaded, setLoaded] = useState(!!ad.image_url);
-  const angle = ad.angle ? ANGLE_PLAIN[ad.angle] : null;
+  // A product ad is known by its template, a campaign ad by its angle.
+  const angle = templateById(ad.template)?.name ?? (ad.angle ? ANGLE_PLAIN[ad.angle] : null);
   const label = [angle, ad.headline].filter(Boolean).join(": ") || "ad";
 
   return (

@@ -81,6 +81,21 @@ export function copyLint(b: { headline: string; cta: string }, ctx: LintContext)
   return out;
 }
 
+/** Headlines of one set that say the same thing, or lead with the same number ("70,000+ reviews" twice). */
+export function repeatedHooks(ads: { headline: string }[]): string[] {
+  const problems: string[] = [];
+  const seen = new Map<string, string>();
+  for (const { headline } of ads) {
+    const keys = [norm(headline), ...(headline.match(/\d[\d,.]*/g) ?? []).map((n) => `#${n.replace(/[,.]/g, "")}`)];
+    for (const key of new Set(keys)) {
+      const other = seen.get(key);
+      if (other) problems.push(`"${headline}" repeats ${key[0] === "#" ? "the number in" : ""} "${other}"; lead with a different fact or idea.`);
+      else seen.set(key, headline);
+    }
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- scenes
 
 const SCENE_STOPWORDS = new Set(

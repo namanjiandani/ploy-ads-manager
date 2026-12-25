@@ -9,6 +9,7 @@ import { kitStatusLine } from "@/lib/kit-summary";
 import { startRegenerate } from "@/lib/jobs/regenerate";
 import { noteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
 import { priceText } from "@/lib/price";
+import { templateById } from "@/lib/product-ads/templates";
 import { setAdText } from "@/lib/ads/text";
 import { offerLine } from "@/lib/campaigns/types";
 import type { createClient } from "@/lib/supabase/server";
@@ -30,7 +31,7 @@ export type AdState = {
   error: string | null;
   brand: { domain: string; kitName: string | null; oneLiner: string | null; kitLine: string };
   product: { title: string; priceLine: string | null };
-  brief: { angle: string; headline: string; cta: string; showPrice: boolean; scene: string } | null;
+  brief: { angle: string; headline: string; cta: string; showPrice: boolean; scene: string; template: string | null } | null;
   /** Oldest first; `current` marks the one shown. */
   versions: { no: number; kind: string; label: string | null; current: boolean }[];
   campaign: { title: string; about: string; goal: string | null; offer: string | null; rules: string[]; prompt: string | null } | null;
@@ -40,7 +41,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
   const { data: ad } = await supabase
     .from("ads")
     .select(
-      "id, brand_id, status, current_version_id, approved_version_id, rejected_at, warning, error, products(title, price, compare_at_price), campaign_id, layered, headline, cta, show_price, briefs(angle, scene), campaigns(title, description, goal, offer, rules, prompt)",
+      "id, brand_id, status, current_version_id, approved_version_id, rejected_at, warning, error, products(title, price, compare_at_price), campaign_id, layered, headline, cta, show_price, briefs(angle, scene, template), campaigns(title, description, goal, offer, rules, prompt)",
     )
     .eq("id", adId)
     .maybeSingle();
@@ -82,7 +83,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
       priceLine: ad.products ? priceText(ad.products.price, ad.products.compare_at_price, brand.currency) : null,
     },
     brief: ad.briefs
-      ? { angle: ad.briefs.angle, headline: ad.headline ?? "", cta: ad.cta ?? "", showPrice: ad.show_price, scene: ad.briefs.scene }
+      ? { angle: ad.briefs.angle, headline: ad.headline ?? "", cta: ad.cta ?? "", showPrice: ad.show_price, scene: ad.briefs.scene, template: templateById(ad.briefs.template)?.name ?? null }
       : null,
     versions: (versions ?? []).map((v) => ({
       no: v.version_no,
@@ -146,6 +147,7 @@ export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessag
     ad.warning && `- Warning: ${ad.warning}`,
     ad.error && `- Last error: ${ad.error}`,
     b && `- Angle ${b.angle}; headline "${b.headline}"; button "${b.cta}"; price ${b.showPrice ? "shown" : "hidden"}; scene: ${b.scene}`,
+    b?.template && `- Made from the "${b.template}" template`,
     ad.versions.length
       ? ["- Versions (oldest first):", ...ad.versions.map((v) => `  - v${v.no}, ${v.kind}${v.label ? ` ("${v.label}")` : ""}${v.current ? " (shown now)" : ""}`)].join("\n")
       : "- No image yet (its first draw failed or is still running).",

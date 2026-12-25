@@ -12,7 +12,7 @@ import type { BrandCampaign } from "@/lib/brand-live/types";
 import { retextBrand } from "@/lib/campaigns/retext";
 import { makeStarterCampaigns, resetStarter } from "@/lib/campaigns/starter";
 import { BriefInput } from "@/lib/campaigns/types";
-import { writeCampaignAds } from "@/lib/campaigns/write";
+import { writeCampaignAds, type WriteInput } from "@/lib/campaigns/write";
 import { imagesLeftToday, limitMessage } from "@/lib/jobs/daily-limit";
 import { startAdJobs } from "@/lib/jobs/start";
 import { LIMITS } from "@/lib/limits";
@@ -71,15 +71,23 @@ export async function discardCampaignBrief(campaignId: string): Promise<void> {
 
 /** + Add ads (spec §1.5a): 2 more, in angles the campaign hasn't used where it can. A second click while they're written does nothing. */
 export async function addAds(campaignId: string, note: string): Promise<Result> {
-  return startWriting(campaignId, "live", LIMITS.addAds, note.trim().slice(0, 500) || undefined);
+  return startWriting(campaignId, "live", { count: LIMITS.addAds, note: note.trim().slice(0, 500) || undefined });
 }
 
-/** Retry on a campaign whose writing failed. */
+/** Retry on a campaign whose writing failed, or on a product set some templates are missing from. */
 export async function retryCampaign(campaignId: string): Promise<Result> {
-  return startWriting(campaignId, "failed", LIMITS.adsPerCampaign);
+  if (!id.safeParse(campaignId).success) return { ok: false, error: NOT_FOUND };
+  const { data: c } = await (await createClient()).from("campaigns").select("origin, status, templates, briefs(template)").eq("id", campaignId).maybeSingle();
+  if (!c) return { ok: false, error: NOT_FOUND };
+  if (c.origin === "product") {
+    const templates = c.templates.filter((t) => !c.briefs.some((b) => b.template === t));
+    if (!templates.length || (c.status !== "live" && c.status !== "failed")) return { ok: true };
+    return startWriting(campaignId, c.status, { templates });
+  }
+  return startWriting(campaignId, "failed", { count: LIMITS.adsPerCampaign });
 }
 
-async function startWriting(campaignId: string, from: "live" | "failed", count: number, note?: string): Promise<Result> {
+async function startWriting(campaignId: string, from: "live" | "failed", input: WriteInput): Promise<Result> {
   if (!id.safeParse(campaignId).success) return { ok: false, error: NOT_FOUND };
   const supabase = await createClient();
   if ((await imagesLeftToday(supabase)) < 1) return { ok: false, error: limitMessage(0) };
@@ -90,7 +98,7 @@ async function startWriting(campaignId: string, from: "live" | "failed", count: 
     .eq("status", from)
     .select("id");
   if (error) return { ok: false, error: TRY_AGAIN };
-  if (moved.length) after(() => writeCampaignAds(supabase, campaignId, { count, note }));
+  if (moved.length) after(() => writeCampaignAds(supabase, campaignId, input));
   return { ok: true };
 }
 

@@ -12,6 +12,7 @@ import type { AiTrace } from "@/lib/ai/calls";
 import type { TextAttempt } from "@/lib/ai/text";
 import type { KitColors, KitVoice } from "@/lib/brand-kit";
 import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
+import { templateById } from "@/lib/product-ads/templates";
 import { toPlacement, type AdPlacement } from "@/lib/placement";
 import { priceText } from "@/lib/price";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -430,7 +431,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const { data: ad } = await admin
     .from("ads")
     .select(
-      "id, current_version_id, brand_id, campaign_id, products(title, product_type, price, compare_at_price, images), campaigns(rules, placement)",
+      "id, current_version_id, brand_id, campaign_id, products(title, product_type, price, compare_at_price, images), campaigns(rules, placement), briefs(template)",
     )
     .eq("id", adId)
     .eq("owner_id", owner)
@@ -466,6 +467,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const kit = brand.brand_kits;
   const voice = (kit?.voice ?? null) as KitVoice | null;
   const p = ad.products;
+  const template = templateById(ad.briefs?.template);
   return {
     brandId,
     campaignId: ad.campaign_id,
@@ -484,6 +486,8 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
         voiceAdjectives: voice?.adjectives ?? [],
       },
       rules,
+      // The user asked for a different picture: the template's camera no longer has to hold, its look does.
+      template: template && (input.feedback_id ? { look: template.look } : template),
     },
   };
 }

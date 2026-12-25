@@ -8,8 +8,9 @@ import { Output } from "ai";
 import type { AiTrace } from "@/lib/ai/calls";
 import { generateTextWithFallback, statusCode, TextCallError, type TextAttempt, type TextCallResult } from "@/lib/ai/text";
 import { loadBriefPhoto } from "./photo";
-import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, PHOTO_NOTE, rewritePrompt, type BriefDraft, type BriefPromptInput, type BriefsOutput } from "./prompt";
-import { copyLint, rewriteTask, scenesTooSimilar, siblingProblems, type CurrentBrief, type LintContext, type RewriteMode, type Sibling } from "./lint";
+import { briefPrompt, briefsSchema, BRIEF_INSTRUCTIONS, PHOTO_NOTE, rewritePrompt, templateTask, type BriefDraft, type BriefPromptInput, type BriefsOutput } from "./prompt";
+import type { Template } from "@/lib/product-ads/templates";
+import { copyLint, repeatedHooks, rewriteTask, scenesTooSimilar, siblingProblems, type CurrentBrief, type LintContext, type RewriteMode, type Sibling } from "./lint";
 import { checkBriefFields, type Angle } from "./rules";
 
 export type { CurrentBrief, RewriteMode, Sibling } from "./lint";
@@ -65,8 +66,9 @@ async function draftWithRepair(
   check: Check,
   tag: string,
   opts: DraftOptions,
+  perAngle = 1,
 ): Promise<DraftRun> {
-  const schema = briefsSchema(angles, count);
+  const schema = briefsSchema(angles, count, perAngle);
   const calls: DraftCall[] = [];
   let photo = await loadBriefPhoto(opts.photoUrl);
   const once = async (p: string) => {
@@ -138,6 +140,27 @@ export async function draftBriefs(input: BriefPromptInput, opts: DraftOptions = 
   );
 }
 
+/**
+ * Product ads (R13): one brief per template, in the templates' order. There
+ * can be more templates than angles, so an angle may come back, but as few
+ * times as the count allows. `otherHeadlines`: the product's other ads.
+ */
+export async function draftTemplateBriefs(input: Omit<BriefPromptInput, "count" | "task">, templates: Pick<Template, "name" | "shot">[], otherHeadlines: string[] = [], opts: DraftOptions = {}): Promise<DraftRun> {
+  const count = templates.length;
+  const angles = input.allowedAngles;
+  const perAngle = Math.ceil(count / angles.length);
+  return draftWithRepair(
+    briefPrompt({ ...input, count, task: templateTask(templates, perAngle, otherHeadlines) }),
+    angles,
+    count,
+    "ad_briefs",
+    (d) => [...findProblems(d, angles, input.avoid, [], lintContext(input), perAngle), ...setProblems(d, input.existing ?? []), ...repeatedHooks([...(input.existing ?? []), ...d])],
+    "briefs",
+    opts,
+    perAngle,
+  );
+}
+
 /** What brief writing and a rewrite share: the brand, the campaign, the product and the brand's rules. */
 export type BriefBase = Pick<BriefPromptInput, "brand" | "campaign" | "product" | "avoid" | "rules">;
 
@@ -203,13 +226,13 @@ function setProblems(drafts: BriefDraft[], existing: { angle: Angle; cta: string
  * `lint`, also the copy lint (#226): prices, discounts and codes, stock
  * hype, copied brand lines, a CTA with no words.
  */
-export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[], required: Angle[] = [], lint?: LintContext): string[] {
+export function findProblems(drafts: BriefDraft[], angles: Angle[], avoid: string[], required: Angle[] = [], lint?: LintContext, perAngle = 1): string[] {
   const problems: string[] = [];
   const missing = required.filter((a) => !drafts.some((d) => d.angle === a));
   if (missing.length) problems.push(`Use these preferred angles: ${missing.join(", ")}.`);
   const counts = new Map<Angle, number>();
   for (const d of drafts) counts.set(d.angle, (counts.get(d.angle) ?? 0) + 1);
-  for (const [angle, n] of counts) if (n > 1) problems.push(`The ${angle} angle is used ${n} times; every brief needs a different angle.`);
+  for (const [angle, n] of counts) if (n > perAngle) problems.push(`The ${angle} angle is used ${n} times; ${perAngle > 1 ? `use it at most ${perAngle} times` : "every brief needs a different angle"}.`);
   // R9 D5: angle labels alone can still give lookalike images.
   for (let i = 0; i < drafts.length; i++) {
     for (let j = i + 1; j < drafts.length; j++) {

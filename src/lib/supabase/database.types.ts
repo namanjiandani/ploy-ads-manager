@@ -685,6 +685,7 @@ export type Database = {
           set_no: number
           show_price: boolean
           status: Database["public"]["Enums"]["brief_status"]
+          template: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -705,6 +706,7 @@ export type Database = {
           set_no?: number
           show_price?: boolean
           status?: Database["public"]["Enums"]["brief_status"]
+          template?: string | null
           updated_at?: string
         }
         Update: {
@@ -724,6 +726,7 @@ export type Database = {
           set_no?: number
           show_price?: boolean
           status?: Database["public"]["Enums"]["brief_status"]
+          template?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -813,6 +816,7 @@ export type Database = {
           prompt: string | null
           rules: string[]
           status: Database["public"]["Enums"]["campaign_status"]
+          templates: string[]
           title: string
           updated_at: string
         }
@@ -832,6 +836,7 @@ export type Database = {
           prompt?: string | null
           rules?: string[]
           status?: Database["public"]["Enums"]["campaign_status"]
+          templates?: string[]
           title: string
           updated_at?: string
         }
@@ -850,6 +855,7 @@ export type Database = {
           prompt?: string | null
           rules?: string[]
           status?: Database["public"]["Enums"]["campaign_status"]
+          templates?: string[]
           title?: string
           updated_at?: string
         }
