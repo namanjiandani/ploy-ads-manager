@@ -7,6 +7,7 @@ import { imagePrice } from "@/app/brands/[brandId]/product-actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { RETEXT_FAILED } from "@/lib/campaigns/types";
+import { usesPictureStyle } from "@/lib/product-ads/templates";
 import { isRunning } from "../ads/ad-card";
 import { useBrandLive } from "../use-brand-live";
 
@@ -17,7 +18,7 @@ export function BrandNotes({ brandId }: { brandId: string }) {
   const [busy, start] = useTransition();
   const since = data?.pictureStyleChangedAt ?? null;
   const open = (data?.ads ?? []).filter((a) => !a.approved_version_id && !a.rejected_at);
-  const old = since ? open.filter((a) => a.version_created_at && Date.parse(a.version_created_at) < Date.parse(since) && !isRunning(a) && a.status === "ready") : [];
+  const old = since ? open.filter((a) => a.version_created_at && Date.parse(a.version_created_at) < Date.parse(since) && !isRunning(a) && a.status === "ready" && usesPictureStyle(a.template)) : [];
   const reworded = open.filter((a) => a.text_before);
   const failed = data?.campaigns.some((c) => c.status === "live" && c.error === RETEXT_FAILED);
   const showStyle = old.length > 0;

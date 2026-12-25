@@ -40,6 +40,7 @@ export function adState(over: Partial<AdState> = {}): AdState {
       cta: "Shop Loopy",
       showPrice: false,
       scene: "A hand mid-scroll on a crowded subway, the loop around one finger, phone tilted toward the camera.",
+      template: null,
     },
     versions: [{ no: 1, kind: "generate", label: null, current: true }],
     campaign: CAMPAIGN,

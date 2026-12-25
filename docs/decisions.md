@@ -1923,3 +1923,13 @@ The owner found the shimmer jumpy and picked "Brand drift" from four live previe
 Owner's request: replace "Researching your store" with text about what is happening, looping within a step.
 - **Lines loop, but only name work the step does.** This revises the rule that the status line never loops (§1.3). The brand voice step is one model call of 25-40 s, so a single line there looks stuck. Alternative rejected: reporting real sub-steps, because one call has none to report.
 - **Done with CSS animation and one timer.** No new library.
+
+## 2026-12-25: Product ads (R13)
+Owner's request: "we suggest templates and the user can select up to 6. each template generates 1 ad", as Pomelli's Photoshoot does. Owner agreed the picks below ("Build it").
+- **Finished ads, not photos.** Each template gives an ad with a headline and button. Alternative rejected: Pomelli's bare photo, then a campaign from it, because ads are our whole product.
+- **Six templates come picked**, by product kind and season, from a list in code. Alternative rejected: asking a model, which adds a wait and a cost for a choice the user can change in a click.
+- **A set is a campaign row** (`origin: 'product'`), so the editor, agent, approval and download need no second version. It is listed on its own page, so Campaigns stays about ideas. Alternative rejected: a new table.
+- **One writing call per set**, not one per template: headlines written apart repeated each other.
+- **Angles may repeat within a set**; headlines and numbers may not.
+- **All 12 templates kept** after 23 test pictures on four real stores (docs/research/product-templates.md).
+- **Left out for now:** custom styles, model preferences, uploading a photo.

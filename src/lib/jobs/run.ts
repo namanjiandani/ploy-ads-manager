@@ -12,6 +12,7 @@ import type { AiTrace } from "@/lib/ai/calls";
 import type { TextAttempt } from "@/lib/ai/text";
 import type { KitColors, KitVoice } from "@/lib/brand-kit";
 import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
+import { templateById, templatePrompt } from "@/lib/product-ads/templates";
 import { toPlacement, type AdPlacement } from "@/lib/placement";
 import { priceText } from "@/lib/price";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -430,7 +431,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const { data: ad } = await admin
     .from("ads")
     .select(
-      "id, current_version_id, brand_id, campaign_id, products(title, product_type, price, compare_at_price, images), campaigns(rules, placement)",
+      "id, current_version_id, brand_id, campaign_id, products(title, product_type, price, compare_at_price, images), campaigns(rules, placement), briefs(template)",
     )
     .eq("id", adId)
     .eq("owner_id", owner)
@@ -438,7 +439,8 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const brandId = ad?.brand_id;
   if (!ad || !ad.products || !brandId) throw new Error(`ad ${adId} not found for its owner`);
 
-  const [{ data: brand }, { data: notes }] = await Promise.all([
+  const template = templateById(ad.briefs?.template);
+  const [{ data: brand }, { data: notes }, asked] = await Promise.all([
     admin
       .from("brands")
       .select("currency, brand_kits(name, colors, imagery_style, voice)")
@@ -452,6 +454,10 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
       .eq("brand_id", brandId)
       .eq("kind", "rule")
       .eq("status", "active"),
+    // Has the user asked for a different picture in their own words? Not the one-click "Try a different picture".
+    template
+      ? admin.from("feedback").select("id", { count: "exact", head: true }).eq("owner_id", owner).eq("ad_id", adId).eq("route", "regenerate").eq("source", "chat")
+      : null,
   ]);
   if (!brand) throw new Error(`brand of ad ${adId} not found for its owner`);
   // The brand's notes, then the campaign's own rules (spec §2.3).
@@ -484,6 +490,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
         voiceAdjectives: voice?.adjectives ?? [],
       },
       rules,
+      template: template && templatePrompt(template, !!asked?.count),
     },
   };
 }

@@ -49,7 +49,7 @@ export function AdsTab({
   const zip = `/api/brands/${brandId}/approved${whole ? "" : `?ids=${approved.map((a) => a.id).join(",")}`}`;
 
   const unique = (pairs: [string, string][]) => [...new Map(pairs)].sort((a, b) => a[1].localeCompare(b[1]));
-  const campaigns = unique((data?.campaigns ?? []).filter((c) => ads.some((a) => a.campaign_id === c.id)).map((c) => [c.id, c.title]));
+  const campaigns = unique((data?.campaigns ?? []).filter((c) => ads.some((a) => a.campaign_id === c.id)).map((c) => [c.id, c.origin === "product" ? `${c.title} (product ads)` : c.title]));
   const products = unique(ads.map((a) => [a.product_id, a.product_title]));
   const angles = unique(ads.flatMap((a) => (a.angle ? [[a.angle, ANGLE_LABELS[a.angle]] as [string, string]] : [])));
 

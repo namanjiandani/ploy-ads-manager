@@ -14,10 +14,10 @@ import type { BrandAd, BrandCampaign, BrandLiveData } from "./types";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const AD_COLUMNS =
-  "id, product_id, campaign_id, created_at, status, status_changed_at, current_version_id, approved_version_id, rejected_at, warning, error, layered, headline, cta, show_price, text_tone, final_url, text_updating_at, text_before, briefs(angle), products(title, price, compare_at_price), brands(currency), ad_versions!ads_current_version_id_fkey(image_url, created_at, version_no)" as const;
+  "id, product_id, campaign_id, created_at, status, status_changed_at, current_version_id, approved_version_id, rejected_at, warning, error, layered, headline, cta, show_price, text_tone, final_url, text_updating_at, text_before, briefs(angle, template), products(title, price, compare_at_price), brands(currency), ad_versions!ads_current_version_id_fkey(image_url, created_at, version_no)" as const;
 
 const CAMPAIGN_COLUMNS =
-  "id, origin, status, title, description, prompt, goal, offer, position, error, created_at, campaign_products(position, products(id, title, images))" as const;
+  "id, origin, status, title, description, prompt, goal, offer, position, templates, error, created_at, campaign_products(position, products(id, title, images))" as const;
 
 const adQuery = (s: Supabase) => s.from("ads").select(AD_COLUMNS);
 const campaignQuery = (s: Supabase) => s.from("campaigns").select(CAMPAIGN_COLUMNS);
@@ -29,6 +29,7 @@ function toBrandAd(a: AdRow): BrandAd {
   return {
     ...rest,
     angle: briefs?.angle ?? null,
+    template: briefs?.template ?? null,
     product_title: products?.title ?? "",
     price: products ? priceText(products.price, products.compare_at_price, brands?.currency ?? null) : null,
     text_tone: text_tone === "light" ? "light" : "dark",
@@ -43,7 +44,7 @@ function toBrandCampaign(c: CampaignRow): BrandCampaign {
   const { campaign_products, ...rest } = c;
   return {
     ...rest,
-    origin: c.origin === "suggested" ? "suggested" : "prompt",
+    origin: c.origin === "suggested" || c.origin === "product" ? c.origin : "prompt",
     offer: c.offer as CampaignOffer | null,
     products: [...campaign_products]
       .sort((a, b) => a.position - b.position)

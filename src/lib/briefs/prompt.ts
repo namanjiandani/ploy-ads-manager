@@ -12,7 +12,7 @@ import type { Angle } from "./rules";
  * each with an angle from `angles`. String lengths are checked in code, so
  * one long headline doesn't fail the whole call; the rewrite fixes it.
  */
-export function briefsSchema(angles: Angle[], count: number) {
+export function briefsSchema(angles: Angle[], count: number, perAngle = 1, inOrder = false) {
   return z.object({
     briefs: z
       .array(
@@ -28,7 +28,7 @@ export function briefsSchema(angles: Angle[], count: number) {
       )
       .min(count)
       .max(count)
-      .describe(`Exactly ${count} brief${count === 1 ? "" : "s"}, each with a different angle`),
+      .describe(`Exactly ${count} brief${count === 1 ? "" : "s"}, ${[inOrder && "in the order of the TEMPLATES", perAngle === 1 && "each with a different angle"].filter(Boolean).join(", ")}`),
   });
 }
 export type BriefsOutput = z.infer<ReturnType<typeof briefsSchema>>;
@@ -182,6 +182,21 @@ export function briefPrompt(i: BriefPromptInput): string {
     .map((lines) => lines.filter(Boolean).join("\n"))
     .filter(Boolean)
     .join("\n\n")}\n\n${i.task ?? `Write exactly ${i.count} brief${i.count === 1 ? "" : "s"} for this product, each with a different angle from ALLOWED ANGLES.`}`;
+}
+
+/** Product ads (R13): the closing task, with what each brief's scene must be. */
+export function templateTask(templates: { name: string; shot: string }[], perAngle: number, otherHeadlines: string[] = []): string {
+  return [
+    "TEMPLATES (the shopkeeper picked these pictures; write one brief for each, in this order)",
+    ...templates.map((t, n) => `${n + 1}. ${t.name}: ${t.shot}`),
+    "",
+    `Write exactly ${templates.length} brief${templates.length === 1 ? "" : "s"}, brief 1 for template 1 and so on.`,
+    "- The template decides the scene. Fit it to this exact product, and name real details. Where a template and the general Scene rules disagree (overhead shots, plain backdrops, painted backgrounds), the template wins. The PHOTO rules about the product, its variant and its state always hold.",
+    "- Then write the headline that picture proves: what a shopper sees in the scene and what the headline says belong together.",
+    `- Choose the angle that fits each picture. ${perAngle > 1 ? `Use an angle at most ${perAngle} times, and never twice with the same message.` : "Every brief has a different angle."}`,
+    "- Every headline leads with a different fact or idea. A number (a review count, a rating, a time) appears in one headline only.",
+    ...(otherHeadlines.length ? [`- This product already has ads with these headlines; don't repeat them or their idea: ${otherHeadlines.map((h) => `"${h}"`).join(", ")}`] : []),
+  ].join("\n");
 }
 
 /** The one rewrite after a failed code check (spec §4.3): the same prompt plus what was wrong. */

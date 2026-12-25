@@ -4,6 +4,7 @@
 // Client Components.
 export const LIMITS = {
   starterCampaigns: 3, adsPerCampaign: 4, addAds: 2,       // [R11 D2]
+  productTemplatesMax: 6,                                  // one ad per template [R13]
   campaignProductsMax: 4,                                  // one product per ad [R11 D9]
   campaignPromptMaxChars: 1000,
   campaignTitleMaxChars: 60, campaignDescriptionMaxChars: 300, goalMaxChars: 120, // [R11]

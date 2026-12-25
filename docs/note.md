@@ -176,3 +176,6 @@ What that means for the flow:
 - **The approved ad is one image.** The words are a layer while you edit and are drawn into the picture when you approve or download, which is what the assignment asks for.
 
 **Making it feel quick (R12).** Every click changes the screen at once, and the saving happens behind it. Enter a store and the research checklist appears straight away, then stays until the brand is ready, so there is never an empty page. After the brand kit we ask one question, "What do you want to make?". You can start a campaign by picking a product and typing nothing; we suggest the idea and you check one short brief. We copied Pomelli's flow and pacing, and kept Ploy's look, a headline and button on every ad, and approve and reject.
+
+## Product ads: templates, but finished ads (R13)
+Pomelli's Photoshoot asks for a product and up to six templates and returns plain photos; turning one into an ad is another step. Our users came for ads, so each template gives a finished 9:16 ad with its own headline and button. Six templates are picked for them, so the shortest path is one product and one button. There is no brief to confirm, because the templates already say what each picture will show. We drew every template on real products before shipping it, since a template that leaves no room for a headline would fail every time it's used.

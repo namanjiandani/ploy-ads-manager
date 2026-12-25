@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import type { BrandCampaign } from "@/lib/brand-live/types";
 import { offerLine, RETEXT_FAILED } from "@/lib/campaigns/types";
 import { LIMITS } from "@/lib/limits";
+import { templateById, templateThumb } from "@/lib/product-ads/templates";
 import { AdCard, isRunning } from "../ads/ad-card";
 import { AdPlaceholder } from "../ads/ad-drift";
 import { useDecide } from "../ads/use-decide";
@@ -20,17 +21,22 @@ import { BrandNotes } from "./brand-notes";
 
 const UNREACHABLE = { ok: false as const, error: "We couldn't reach the server. Try again." };
 
-/** One campaign and its ads (spec §1.5a). */
+/** One campaign and its ads (spec §1.5a), or a product's set of template ads (§1.5c). */
 export function CampaignPage({
   brandId,
   campaignId,
+  backLabel,
   onBack,
   onOpenAd,
+  onMoreTemplates,
 }: {
   brandId: string;
   campaignId: string;
+  backLabel: string;
   onBack: () => void;
   onOpenAd: (adId: string, list: string[]) => void;
+  /** Product sets: pick other templates for the same product. */
+  onMoreTemplates: (productId: string) => void;
 }) {
   const live = useBrandLive();
   const decide = useDecide(live.reload);
@@ -42,7 +48,7 @@ export function CampaignPage({
 
   const back = (
     <Button variant="outline" size="pill" className="bg-card" onClick={onBack}>
-      <ArrowLeftIcon aria-hidden /> Back to Campaigns
+      <ArrowLeftIcon aria-hidden /> Back to {backLabel}
     </Button>
   );
   if (!live.data) return null;
@@ -50,28 +56,34 @@ export function CampaignPage({
     return (
       <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:px-6 sm:py-8">
         {back}
-        <p className="text-muted-foreground">This campaign isn&apos;t here any more.</p>
+        <p className="text-muted-foreground">{backLabel === "Campaigns" ? "This campaign isn't" : "These ads aren't"} here any more.</p>
       </div>
     );
   }
 
-  const ads = live.data.ads.filter((a) => a.campaign_id === campaignId);
+  // A product set keeps the order its templates were picked in.
+  const isSet = campaign.origin === "product";
+  const place = (template: string | null) => (template ? campaign.templates.indexOf(template) : -1);
+  const ads = live.data.ads.filter((a) => a.campaign_id === campaignId).sort((a, b) => place(a.template) - place(b.template));
+  const missing = isSet ? campaign.templates.filter((t) => !ads.some((a) => a.template === t)) : [];
   const shown = ads.filter((a) => !a.rejected_at);
   const rejected = ads.length - shown.length;
   const list = shown.map((a) => a.id);
   const writing = campaign.status === "writing";
   const expected = base !== null ? base + LIMITS.addAds : ads.length < LIMITS.adsPerCampaign ? LIMITS.adsPerCampaign : ads.length + 1;
-  const coming = writing ? Math.max(0, expected - ads.length) : 0;
+  const coming = !writing ? 0 : isSet ? missing.length : Math.max(0, expected - ads.length);
   const rest = shown.filter((a) => a.status === "ready" && !a.approved_version_id);
   const approved = shown.filter((a) => a.approved_version_id).length;
   const offer = offerLine(campaign.offer);
   const error = campaign.error && campaign.error !== RETEXT_FAILED ? campaign.error : null;
+  const canRetry = campaign.status === "failed" || (!!error && missing.length > 0);
 
   const start = async (fn: () => Promise<{ ok: true } | { ok: false; error: string }>) => {
     setBase(campaign.status === "live" ? ads.length : null);
     live.putCampaign({ ...campaign, status: "writing", error: null });
     const res = await fn().catch(() => UNREACHABLE);
-    if (res.ok) return;
+    // There may have been nothing left to do: show what the server has.
+    if (res.ok) return void live.reload();
     toast.error(res.error);
     live.putCampaign(campaign);
   };
@@ -103,6 +115,19 @@ export function CampaignPage({
               ))}
             </ul>
           </div>
+          {isSet && (
+            <div className="space-y-2">
+              <h2 className="text-sm font-semibold">Templates</h2>
+              <ul className="grid grid-cols-6 gap-2 lg:grid-cols-3">
+                {campaign.templates.map((t) => (
+                  <li key={t} className="aspect-[4/5] overflow-hidden rounded-lg bg-muted" title={templateById(t)?.name}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small static file */}
+                    <img src={templateThumb(t)} alt={templateById(t)?.name ?? ""} className="size-full object-cover" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {offer && (
             <div className="space-y-2">
               <h2 className="text-sm font-semibold">Offer</h2>
@@ -110,20 +135,20 @@ export function CampaignPage({
             </div>
           )}
           <Button size="sm" variant="ghost" className="-ml-2 rounded-full text-muted-foreground" disabled={writing || ads.some(isRunning)} onClick={() => setDialog("delete")}>
-            <Trash2Icon aria-hidden /> Delete campaign
+            <Trash2Icon aria-hidden /> {isSet ? "Delete these ads" : "Delete campaign"}
           </Button>
         </aside>
 
         <div className="space-y-6">
           <div className="space-y-1.5 text-center">
-            <h1 className="text-4xl font-semibold tracking-tight">Campaign</h1>
-            <p className="text-muted-foreground">Here are your ads. Click one to change it, approve the ones you like, or add more.</p>
+            <h1 className="text-4xl font-semibold tracking-tight">{isSet ? "Product ads" : "Campaign"}</h1>
+            <p className="text-muted-foreground">Here are your ads. Click one to change it, approve the ones you like, or {isSet ? "try other templates" : "add more"}.</p>
           </div>
           <BrandNotes brandId={brandId} />
           {error && (
             <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-card p-4 text-sm shadow-card">
               <p className="flex-1">{error}</p>
-              {campaign.status === "failed" && (
+              {canRetry && (
                 <Button size="pill" onClick={() => void start(() => retryCampaign(campaign.id))}>
                   Retry
                 </Button>
@@ -150,8 +175,8 @@ export function CampaignPage({
                   {rejecting && <Spinner />} Reject the rest
                 </Button>
               )}
-              <Button size="pill" className="h-12 px-6 text-base shadow-[0_8px_32px_rgb(33_33_33/0.25)] disabled:opacity-100 disabled:[&>*]:opacity-60" disabled={writing} onClick={() => setDialog("add")}>
-                <PlusIcon aria-hidden /> <span>Add ads</span>
+              <Button size="pill" className="h-12 px-6 text-base shadow-[0_8px_32px_rgb(33_33_33/0.25)] disabled:opacity-100 disabled:[&>*]:opacity-60" disabled={writing} onClick={() => (isSet && campaign.products[0] ? onMoreTemplates(campaign.products[0].id) : setDialog("add"))}>
+                <PlusIcon aria-hidden /> <span>{isSet ? "Other templates" : "Add ads"}</span>
               </Button>
             </div>
           )}
@@ -220,6 +245,7 @@ function Details({ campaign }: { campaign: BrandCampaign }) {
       </h2>
       <textarea
         ref={about}
+        hidden={campaign.origin === "product"}
         aria-label="What the campaign is about"
         defaultValue={campaign.description}
         maxLength={LIMITS.campaignDescriptionMaxChars}

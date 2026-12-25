@@ -62,21 +62,23 @@ about 20-25 s to write the first ad, then 26 s to draw it and 10 s to check.
 - **`/how-it-works`** and **`/start`**: the welcome steps (§1.2a).
 - **`/brands/[brandId]`**: brand workspace, one full-width panel, no chat pane.
   - While the kit is `draft`: research (§1.3), with nothing around it, or the brand screen (§1.4).
-  - Once the kit is `approved`: three pages, **Campaigns** (default, §1.5),
-    **Ads** (§1.9) and **Brand kit** (§1.8).
+  - Once the kit is `approved`: four pages, **Campaigns** (default, §1.5),
+    **Product ads** (§1.5c), **Ads** (§1.9) and **Brand kit** (§1.8).
 - **The rail**: a slim bar on the left (along the bottom on a phone) with the
-  brand's logo (to your brands), Brand kit, Campaigns and Ads. It is there
-  from the brand screen on; Campaigns and Ads wait until the kit is
-  confirmed. Ads shows how many ads are waiting for a decision, leaving out
+  brand's logo (to your brands), Brand kit, Campaigns, Product ads and Ads.
+  It is there from the brand screen on; all but Brand kit wait until the kit
+  is confirmed. Ads shows how many ads are waiting for a decision, leaving out
   ads still drawing.
 - **Nothing waits for the server to look like it worked**: a click changes the
   screen at once and the saving happens behind it [R12].
 - **URL state** (search params, no new routes, no remount):
-  - `?view=campaigns|ads|kit` (none means `campaigns`)
-  - `?campaign=<id>` opens a campaign (§1.5a)
+  - `?view=campaigns|products|ads|kit` (none means `campaigns`)
+  - `?campaign=<id>` opens a campaign (§1.5a), or a product set with
+    `view=products`
+  - `?product=<id>` with `view=products`: choosing templates for it (§1.5c)
   - `?ad=<id>` opens the ad editor (§1.7) over whatever is shown
   - `?filter=to_review|approved|rejected` on the Ads tab
-  - Old links: `?view=products`, `?product=` and `?create=` open Campaigns.
+  - Old links: `?product=` without `view=products`, and `?create=`, open Campaigns.
     `?run=<id>` opens the campaign that run became (§3.7).
 - **The agent** has one chat, in the ad editor (§1.7). There is none on the
   brand kit page [owner, 2026-12-24] and none for a campaign.
@@ -252,7 +254,7 @@ Cancel.
 once, while `confirmKit` saves behind it (kit `approved`, `confirmed_at`,
 `kit_updated_at`) [R12]:
 - **Campaigns** opens Campaigns, however many ads are ready [R11 D2].
-- **Product ads** is greyed out, "Coming soon".
+- **Product ads** opens Product ads (§1.5c) [R13].
 - Closing it leaves the kit confirmed, on the Brand kit page.
 
 It shows once per brand. **Make a campaign** skips it. Edits made on this screen are held in the browser until then,
@@ -335,6 +337,41 @@ For the user's own prompt only. A dialog over Campaigns:
 
 Cancel keeps the prompt in the box and discards the brief. If the writing
 fails, the dialog says so with Retry, and the form can be filled in by hand.
+
+### 1.5c Product ads (`?view=products`) [R13]
+
+One product, up to six templates, one ad per template. Follows Pomelli's
+Photoshoot (docs/research/pomelli-photoshoot.md), except that each result is a
+finished ad with its headline and button, not a bare photo.
+
+1. **Pick a product**: the catalog, with the picker's search and filters
+   (§1.4a). One click goes on. Recent product ads sit above it.
+2. **Choose templates**: two groups of tiles, Styles and Product shots. **Six
+   are already picked** to suit the kind of product and the season. At six the
+   rest are off until one is removed. The left panel shows the product, with
+   Change product, and the templates picked. A bar at the bottom says "6 of 6
+   picked" and holds **Make 6 ads**.
+3. **The set's page** opens on that click with one drifting frame per
+   template. It is the campaign page (§1.5a) with the templates in place of
+   the description, ads in the order picked, and **Other templates** in place
+   of Add ads: it goes back to step 2 for the same product, for a new set.
+
+- **There is no brief to confirm**: the templates are the brief. Nothing is
+  written or drawn before Make ads.
+- **Cards** show the template's name where campaign ads show their angle.
+  Editing, the agent, approving and downloading are the same (§1.6, §1.7).
+- Sets are listed here, not under Campaigns. Their ads are under Ads too.
+- **Templates** (`src/lib/product-ads/templates.ts`). Shots: Studio, Floating,
+  In use, In its setting, Flat lay, What it's made of, On a model (clothes and
+  shoes only). Styles: Cozy winter, On ice, Golden hour, Watercolour, In my
+  bag. Thumbnails show one made-up bottle, so they read as examples.
+
+| Case | Behaviour |
+|---|---|
+| Fewer images left today than templates | The first ones picked are made, and a line says how many images are left, with Retry for the rest |
+| Some ads couldn't be written | "We couldn't make the ads for Flat lay.", with Retry for those only |
+| The server refuses the set | Back to the templates, still picked, with the reason |
+| The product sold out or lost its photo | "We can't make ads for this product", with Pick another product |
 
 ### 1.6 Ad cards and deciding
 
@@ -614,7 +651,8 @@ overwritten [D1.4].
 | Column | Type | Notes |
 |---|---|---|
 | `brand_id` | uuid | |
-| `origin` | text | `'suggested'` \| `'prompt'` |
+| `origin` | text | `'suggested'` \| `'prompt'` \| `'product'` (a product set, §1.5c) |
+| `templates` | text[], default `{}` | The template ids of a product set, in the order picked [R13] |
 | `status` | `campaign_status` | §2.4 |
 | `title` | text | ≤ 60 chars |
 | `description` | text | ≤ 300 chars |
@@ -641,6 +679,7 @@ snapshot.
 | `show_price` | boolean | The price text itself is formatted in code |
 | `scene` | text | ≤ 700 chars |
 | `reference_image_url` | text | The packshot chosen in code (§4.4) |
+| `template` | text null | The template a product ad was made from [R13] |
 | `set_no` | int | Per campaign: 1 for its first ads, one more for each Add ads |
 | `model` | text | The model id that wrote it |
 
@@ -945,6 +984,10 @@ so, because it deletes data**):
   drafts are lost here.
 - Regenerate `database.types.ts`.
 
+### 3.8 R13 migration
+`20261225120000_r13_product_ads.sql`, additive: `campaigns.origin` allows
+`'product'`, plus `campaigns.templates` and `briefs.template`.
+
 ## 4. Agent and tools
 
 ### 4.1 The chat route [R11 D1]
@@ -1104,6 +1147,16 @@ run in parallel)
   goes (§4.4). Each brief in a set uses its own
   shot type and lighting mood, and its scene acts out its headline.
 
+**Product sets** (`draftTemplateBriefs`, §1.5c) [R13]: one call writes one
+brief per template, in order. The template says what the picture shows; the
+model adapts it to the product and writes the words.
+- The same checks, except that an angle may repeat: six templates and at most
+  five angles, so each is used at most `ceil(count / angles)` times.
+- Headlines in a set can't repeat, nor use the same number twice. The product's
+  headlines from earlier sets are named, to be avoided.
+- A brief that still breaks a rule is written once more on its own. If it
+  misses again, the set goes on without it.
+
 **Rewrites** (`rewriteBrief`, one ad) take a mode:
 - `regenerate` (the agent's `regenerateAd`): a new scene for the same message.
   The text stays.
@@ -1139,6 +1192,12 @@ passes at least 10 of 12, stop and bring it back to the owner.
   (a wall, the sky, an out-of-focus room) carries on to the top edge as one
   continuous photo. No band, panel, gradient or change of background.
 - **No text at all**, except what is printed on the product.
+- **A template can replace two parts of the prompt** [R13]: its `look` stands
+  in for the brand's picture style (studio light, watercolour), and its
+  `framing` for the camera line (from above for Flat lay). Once the user has
+  asked the agent for a different picture, the scene decides the camera and
+  only the look stays. A template with its own look is left out when a new
+  picture style offers a redraw (§2.5).
 - Call settings come from `IMAGE_MODELS` in §6.2. Each call has a 120 s abort
   timeout and SDK `maxRetries: 2`. `warnings` go into `jobs.attempts`.
 
@@ -1418,6 +1477,7 @@ export const SAFE_BAND = SAFE_BANDS.instagram; // older callers (/safe-area)
 export const LIMITS = {
   starterCampaigns: 3, adsPerCampaign: 4, addAds: 2,       // [R11 D2]
   campaignProductsMax: 4,                                  // one product per ad [R11 D9]
+  productTemplatesMax: 6,                                  // one ad per template [R13]
   campaignTitleMaxChars: 60, campaignDescriptionMaxChars: 300, goalMaxChars: 120, // [R11]
   textSaveDelayMs: 600,                                    // typing → save (§1.7) [R11 D7]
   minTextContrast: 4.5,                                    // [R11 D4]

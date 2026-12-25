@@ -1,0 +1,293 @@
+{
+ "loopy-writing": {
+  "ms": 9010,
+  "problems": [],
+  "rewrites": 0
+ },
+ "allbirds-writing": {
+  "ms": 16161,
+  "problems": [
+   "feature brief, headline: Over 40 characters. (\"Merino wool outside. Sugarcane underfoot.\")"
+  ],
+  "rewrites": 1
+ },
+ "dieux-writing": {
+  "ms": 23172,
+  "problems": [
+   "problem-solution brief, headline: Over 40 characters. (\"Dry skin, weak barrier? Fix it overnight.\")"
+  ],
+  "rewrites": 1
+ },
+ "fishwife-writing": {
+  "ms": 26582,
+  "problems": [],
+  "rewrites": 0
+ },
+ "loopy-floating": {
+  "ms": 22063,
+  "cost": 0.047774,
+  "problems": [],
+  "angle": "feature",
+  "headline": "Dropped from 8 ft. Still smiling.",
+  "cta": "See the case",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, with its cream holiday pattern of gingerbread men, trees and mittens and the Candy Red loop, floats at a slight tilt in the lower middle of the frame. Seamless soft cream-pink studio backdrop, a soft shadow on the backdrop below. No strings, props or people. Soft even studio light, the case sharp and fully visible, plain calm backdrop filling the space above it."
+ },
+ "loopy-golden-hour": {
+  "ms": 25807,
+  "cost": 0.048579,
+  "problems": [],
+  "angle": "gift",
+  "headline": "Stocking stuffer that stops drops.",
+  "cta": "Gift the case",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, with its Candy Red loop, rests on a sunlit wooden table in low warm evening sun from one side. Long soft shadows of a window frame fall across a plain warm cream wall behind it. A small wrapped gift with red ribbon sits near it. The case is in the lower middle of the frame, sharp, seen from a step back, with more of the warm wall above."
+ },
+ "loopy-flat-lay": {
+  "ms": 27713,
+  "cost": 0.048159,
+  "problems": [],
+  "angle": "lifestyle",
+  "headline": "Cute case. Comfy loop. Zero panic.",
+  "cta": "Find your design",
+  "scene": "Seen straight from above, the Gingerbread Lane Loopy Case from the photo lies on a plain light oak wooden surface, loop visible. Beside and below it are the matching microfiber bag, a small spare Candy Red loop, a cinnamon stick and a sprig of pine. The upper third of the wooden surface is bare. Soft bright daylight, the case sharp and clear."
+ },
+ "loopy-in-use": {
+  "ms": 27941,
+  "cost": 0.048574,
+  "problems": [],
+  "angle": "feature",
+  "headline": "One finger in. Typing with one hand.",
+  "cta": "Shop the loop",
+  "scene": "A woman's hand, matching the product photo's case, holds the Gingerbread Lane Loopy Case with one finger through the Candy Red loop, thumb reaching across the screen side mid-text. She stands in a bright, modern living room with a softly blurred Christmas tree in the background. Only hand and forearm are visible. The case is the sharpest thing in the frame, in the lower middle, with the soft blurred room above."
+ },
+ "allbirds-on-model": {
+  "ms": 21011,
+  "cost": 0.054153,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Wet socks by noon? Not in these.",
+  "cta": "Shop the Mizzle",
+  "scene": "A woman's feet and lower legs in a simple studio, wearing the medium grey wool high-top shoe with light grey sole and grey laces, standing relaxed in a natural step. Plain light trousers keep the outfit simple. Soft even studio light. Frame from the knees down, shoe in the lower middle, seen from a step back. A plain pale backdrop fills the space above in the same photo."
+ },
+ "loopy-watercolour": {
+  "ms": 30136,
+  "cost": 0.047714,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "70,000+ five-star reviews. Wow.",
+  "cta": "Join the Loop",
+  "scene": "The real Gingerbread Lane Loopy Case from the photo, with its red loop, stands in the lower middle of the frame, set in a hand-painted watercolour world. Loose washes of candy red, soft pink and sage green surround it, with a few painted gingerbread men, little pine trees and mittens around its base. The paint thins to bare white paper higher up. The case itself is a crisp, photographed object."
+ },
+ "loopy-in-my-bag": {
+  "ms": 30690,
+  "cost": 0.048539,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Hands full? Your phone stays put.",
+  "cta": "Get in the Loop",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, the red loop visible, sits half out of an open canvas tote on a cafe bench, beside a pair of sunglasses and a coffee cup. Bright natural daylight from a window. Three quarters of the case is visible and sharp, in the lower middle of the frame, seen from a step back. A softly blurred cafe interior fills the space above."
+ },
+ "dieux-studio": {
+  "ms": 20256,
+  "cost": 0.053743,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "4.6 stars from 2,487 reviews. Wow.",
+  "cta": "Read the reviews",
+  "scene": "The white Dieux Instant Angel tube stands upright and alone on seamless pale blue paper, soft directional light from the left and a gentle shadow beside it. Shot from a step back, the tube sits in the lower middle of the frame. The same smooth blue paper fills the space above it, fading softly lighter toward the top. No props, no people."
+ },
+ "allbirds-golden-hour": {
+  "ms": 27803,
+  "cost": 0.054498,
+  "problems": [],
+  "angle": "gift",
+  "headline": "For the friend who walks in any weather",
+  "cta": "Gift a pair",
+  "scene": "Low, warm evening sun from one side. The medium grey wool high-top with light grey sole and grey laces sits on a sunlit wooden bench, with long soft shadows of leaves falling across a plain warm cream wall behind it. Golden light brings out the soft wool texture. The shoe sits in the lower middle from a step back, and more of the warm wall fills the space above."
+ },
+ "allbirds-flat-lay": {
+  "ms": 28108,
+  "cost": 0.054118,
+  "problems": [],
+  "angle": "feature",
+  "headline": "Merino wool up top. Sugarcane below.",
+  "cta": "See the materials",
+  "scene": "Seen straight from above, the medium grey wool high-top with light grey sole and grey laces rests on a plain linen surface. Beside and below it: a folded grey scarf, a small sprig of eucalyptus and a wooden comb. Soft overhead daylight. The shoe sits in the lower middle, and the upper third of the linen is bare, plain and calm."
+ },
+ "dieux-floating": {
+  "ms": 22202,
+  "cost": 0.053458,
+  "problems": [],
+  "angle": "feature",
+  "headline": "Peptides that firm. Zero greasy feel.",
+  "cta": "See what's inside",
+  "scene": "The white Dieux Instant Angel tube floats in mid-air at a slight tilt, cap end down, in front of a seamless soft powder-blue studio backdrop. A soft shadow falls on the backdrop below it. Bright, even light with a gentle highlight along the tube. The tube sits in the lower middle of the frame, seen from a step back, and the plain blue backdrop fills the space above. Nothing holds it."
+ },
+ "allbirds-in-my-bag": {
+  "ms": 31468,
+  "cost": 0.054473,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "Lightweight, bouncy and wildly comfy",
+  "cta": "Shop now",
+  "scene": "The medium grey wool high-top with light grey sole and grey laces is half out of an open canvas tote on a wooden bench, at least three quarters visible. Beside it: a paperback book and a water bottle. Natural soft daylight. The bag and shoe sit in the lower middle from a step back, and a softly blurred sunny park fills the space above."
+ },
+ "dieux-made-of": {
+  "ms": 25473,
+  "cost": 0.053723,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Dry skin? Rich cream, never greasy.",
+  "cta": "Try the cream",
+  "scene": "The white Dieux Instant Angel tube stands upright on a pale stone surface in soft raking light that shows texture. Beside it, a thick creamy white swipe of moisturizer and a few clear glossy droplets of glycerin catch the light. Close, tactile, calm. The tube sits in the lower middle of the frame, seen from a step back, with a softly blurred pale blue wall filling the space above."
+ },
+ "allbirds-cozy-winter": {
+  "ms": 33406,
+  "cost": 0.054498,
+  "problems": [],
+  "angle": "lifestyle",
+  "headline": "Snow on the ground. Dry feet inside.",
+  "cta": "Find your pair",
+  "scene": "A cold, bright winter day: the medium grey wool high-top with light grey sole and grey laces sits on a frosted wooden ledge with a dusting of snow and soft snowfall. Blurred snowy pines far behind. Cool bright daylight with a warm, inviting feel. The shoe sits in the lower middle from a step back, and soft blurred snowy woodland fills the space above."
+ },
+ "thumb-golden-hour": {
+  "ms": 29016,
+  "cost": 0.053864,
+  "problems": []
+ },
+ "dieux-setting": {
+  "ms": 27752,
+  "cost": 0.054013,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Skin barrier worn out? Replenish it.",
+  "cta": "Repair my barrier",
+  "scene": "The white Dieux Instant Angel tube rests upright on a light marble bathroom shelf beside a small ceramic dish and a folded white hand towel. Soft morning window light, calm and lived-in. The tube sits in the lower middle of the frame, seen from a step back, with a softly blurred pale bathroom wall and mirror edge filling the space above. No people."
+ },
+ "thumb-studio": {
+  "ms": 29200,
+  "cost": 0.053799,
+  "problems": []
+ },
+ "thumb-flat-lay": {
+  "ms": 29386,
+  "cost": 0.053554,
+  "problems": []
+ },
+ "thumb-in-use": {
+  "ms": 29730,
+  "cost": 0.053899,
+  "problems": []
+ },
+ "thumb-made-of": {
+  "ms": 29758,
+  "cost": 0.053614,
+  "problems": []
+ },
+ "thumb-floating": {
+  "ms": 30003,
+  "cost": 0.053469,
+  "problems": []
+ },
+ "dieux-on-ice": {
+  "ms": 29042,
+  "cost": 0.054053,
+  "problems": [],
+  "angle": "lifestyle",
+  "headline": "Dewy glow that layers under makeup.",
+  "cta": "Get the glow",
+  "scene": "The white Dieux Instant Angel tube stands upright on crushed ice with a few large clear ice blocks beside it. Frost and tiny water droplets catch crisp, cool light. The tube is fully visible on every side, not frozen in the ice. It sits in the lower middle of the frame, seen from a step back, before a pale icy blue backdrop that fades softly upward to fill the space above."
+ },
+ "thumb-setting": {
+  "ms": 31508,
+  "cost": 0.053849,
+  "problems": []
+ },
+ "fishwife-studio": {
+  "ms": 27209,
+  "cost": 0.054198,
+  "problems": [],
+  "angle": "feature",
+  "headline": "Garlic salt, brown sugar, then smoke.",
+  "cta": "Taste the smoke",
+  "scene": "Studio shot of the black and gold foil-illustrated Fishwife 3-pack box, exactly as in the photo, standing alone on a seamless warm tomato-red paper backdrop. Soft directional light from the left gives crisp gold foil highlights and a gentle shadow on the floor. The box sits in the lower middle of the frame, seen from a step back, with more smooth red paper rising above it. No props, no people."
+ },
+ "thumb-watercolour": {
+  "ms": 32837,
+  "cost": 0.053429,
+  "problems": []
+ },
+ "fishwife-made-of": {
+  "ms": 28584,
+  "cost": 0.054313,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "From a Fair Trade USA certified farm",
+  "cta": "See what's inside",
+  "scene": "The black and gold Fishwife 3-pack box, exactly as in the photo, on a pale wooden counter in soft window light. Around its base sit the raw ingredients: a fresh raw salmon fillet, a small dish of coarse garlic salt, a mound of brown sugar and a little bowl of glistening red chili crisp. Everything looks fresh and tactile. The box sits in the lower middle of the frame, seen from a step back, with a softly blurred, bright kitchen wall above."
+ },
+ "dieux-cozy-winter": {
+  "ms": 31335,
+  "cost": 0.054103,
+  "problems": [],
+  "angle": "gift",
+  "headline": "For the friend with winter-dry skin.",
+  "cta": "Gift Instant Angel",
+  "scene": "The white Dieux Instant Angel tube stands upright on a frosted wooden ledge dusted with fresh snow on a cold, bright winter day. Soft snowfall drifts past, with blurred snowy pines far behind. Light is warm and inviting, a soft golden glow on the tube. No decorations. The tube sits in the lower middle of the frame, seen from a step back, with hazy snowy sky and pines filling the space above."
+ },
+ "thumb-in-my-bag": {
+  "ms": 33207,
+  "cost": 0.053974,
+  "problems": []
+ },
+ "thumb-on-model": {
+  "ms": 34983,
+  "cost": 0.053819,
+  "problems": []
+ },
+ "thumb-cozy-winter": {
+  "ms": 35549,
+  "cost": 0.053894,
+  "problems": []
+ },
+ "fishwife-setting": {
+  "ms": 31411,
+  "cost": 0.054613,
+  "problems": [],
+  "angle": "lifestyle",
+  "headline": "Pantry stocked. Dinner sorted.",
+  "cta": "Fill your shelf",
+  "scene": "The black and gold Fishwife 3-pack box, exactly as in the photo, resting on a kitchen pantry shelf in warm morning light. Beside it are a glass jar of rice, a toasted baguette in paper and a ceramic bowl. The scene feels lived-in, cheerful and believable, with no people. The box sits in the lower middle of the frame, seen from a step back, with more softly blurred pantry shelves and a painted wall above."
+ },
+ "fishwife-in-use": {
+  "ms": 32649,
+  "cost": 0.054633,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "Our best-selling collab. Over rice.",
+  "cta": "Get the 3-pack",
+  "scene": "Close, casual kitchen-counter scene in bright daylight. A person's hands spoon smoked salmon with red chili crisp from an opened tin over a bowl of steaming white rice. The black and gold Fishwife 3-pack box, exactly as in the photo, stands beside the bowl and is the sharpest thing in the frame. Only the hands show, no face. The box sits in the lower middle of the frame, seen from a step back, with a softly blurred sunny kitchen above."
+ },
+ "fishwife-watercolour": {
+  "ms": 33513,
+  "cost": 0.053843,
+  "problems": [],
+  "angle": "gift",
+  "headline": "Three tins for the friend who hosts.",
+  "cta": "Gift the trio",
+  "scene": "The real black and gold Fishwife 3-pack box, exactly as in the photo, set in a hand-painted watercolour world. Loose washes of tomato red, teal and golden yellow rise from the base. A few painted shapes sit around the box: a leaping salmon, curling wisps of smoke, a red chili and small waves. The box sits in the lower middle of the frame and stays photographic and sharp. The paint thins to bare white paper higher up."
+ },
+ "thumb-on-ice": {
+  "ms": 39621,
+  "cost": 0.053944,
+  "problems": []
+ },
+ "fishwife-on-ice": {
+  "ms": 36515,
+  "cost": 0.054613,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Too hot to cook? Open a tin.",
+  "cta": "Stock your pantry",
+  "scene": "The black and gold Fishwife 3-pack box, exactly as in the photo, standing on a bed of crushed ice with a few large clear ice blocks beside it. Frost and tiny water droplets catch crisp, cool light. The box is not frozen into the ice, and the front and side stay fully visible. It sits in the lower middle of the frame, seen from a step back, before a pale, icy blue-white backdrop that continues above it."
+ }
+}

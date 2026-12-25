@@ -5,7 +5,7 @@ import { LIMITS } from "@/lib/limits";
 export function progress(campaign: BrandCampaign, ads: BrandAd[]): { ready: number; total: number } {
   const own = ads.filter((a) => a.campaign_id === campaign.id);
   const done = own.filter((a) => a.image_url || a.status === "failed").length;
-  return { ready: done, total: campaign.status === "writing" ? Math.max(LIMITS.adsPerCampaign, own.length) : own.length };
+  return { ready: done, total: campaign.status === "writing" ? Math.max(campaign.templates.length || LIMITS.adsPerCampaign, own.length) : own.length };
 }
 
 /** The first ads as a whole, for the brand screen's bar: 12 until we know better. */
