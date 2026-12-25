@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   const { productIds, ...text } = draft;
   const { data: row, error } = await supabase
     .from("campaigns")
-    .insert({ brand_id: input.brandId, origin: "prompt", status: "review", prompt: input.prompt, offer: input.offer, ...text })
+    .insert({ brand_id: input.brandId, origin: "prompt", status: "review", prompt: input.prompt || null, offer: input.offer, ...text })
     .select("id")
     .single();
   if (error) {

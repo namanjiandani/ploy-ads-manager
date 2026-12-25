@@ -1,7 +1,7 @@
 "use client";
 
-// The ad editor (spec §1.7, R11 D4, D7), full screen over the page
-// (`?ad=<id>`): the ad on the left, everything that changes it on the right.
+// The ad editor (spec §1.7, R11 D4, D7), over the page, beside the
+// rail (`?ad=<id>`): the ad on the left, everything that changes it on the right.
 // Words show on every keystroke and are saved once typing pauses; the
 // picture is changed by the ad's agent or by picking another photo.
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Columns2, Download, PencilLine, RotateCcw, X } from "lucide-react";
@@ -222,15 +222,14 @@ function Editor({
   return (
     <div
       ref={ref}
-      role="dialog"
-      aria-modal="true"
+      role="region"
       aria-label={`Edit ad: ${ad.headline ?? ""}`}
       tabIndex={-1}
-      className="fixed inset-0 z-40 flex animate-in flex-col overflow-y-auto bg-background outline-none duration-200 fade-in-0 lg:overflow-hidden"
+      className="fixed inset-0 z-40 flex animate-in flex-col sm:left-20 overflow-y-auto bg-background outline-none duration-200 fade-in-0 lg:overflow-hidden"
     >
       <header className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
-        <Button variant="ghost" size="pill" className="-ml-2" onClick={onClose}>
-          <ArrowLeft aria-hidden /> <span className="max-w-[40vw] truncate">{backLabel}</span>
+        <Button variant="outline" size="pill" className="bg-card" onClick={onClose}>
+          <ArrowLeft aria-hidden /> <span className="max-w-[40vw] truncate">Back to {backLabel}</span>
         </Button>
         {position && (
           <span className="hidden items-center gap-1 text-sm text-muted-foreground tabular-nums sm:flex">

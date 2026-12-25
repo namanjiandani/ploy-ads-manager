@@ -1,6 +1,6 @@
 "use client";
 
-import { PackageIcon, TagIcon } from "lucide-react";
+import { SparklesIcon, TagIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getIdeas, retryCampaign } from "@/app/brands/[brandId]/campaign-actions";
 import { Button } from "@/components/ui/button";
@@ -17,15 +17,13 @@ import { BrandNotes } from "./brand-notes";
 import { BriefDialog, useBrief, type PromptDraft } from "./brief-dialog";
 import { progress } from "./ideas-state";
 import { OfferFields } from "./offer-fields";
-import { ProductPicker } from "./product-picker";
-import { useCatalog } from "./use-catalog";
+import { ProductChips } from "./product-picker";
 
 export const EMPTY_PROMPT: PromptDraft = { text: "", productIds: [], offer: null };
 
-/** Campaigns (spec §1.5): a prompt box, your campaigns, and ideas that already have ads. */
+/** Campaigns (spec §1.5): a prompt box, recent campaigns, and suggestions that already have ads. */
 export function CampaignsTab({
   brandId,
-  brandName,
   prompt,
   onPrompt,
   onOpen,
@@ -33,19 +31,16 @@ export function CampaignsTab({
   onIdeasAsked,
 }: {
   brandId: string;
-  brandName: string;
   /** Kept by the workspace, so switching tabs doesn't lose it. */
   prompt: PromptDraft;
   onPrompt: (p: PromptDraft) => void;
   onOpen: (campaignId: string) => void;
-  /** When this tab asked for the first ideas (Looks good, Try again), before the server says so. */
+  /** When this tab asked for the first ideas (Let's go, Try again), before the server says so. */
   ideasAskedAt: number | null;
   onIdeasAsked: () => void;
 }) {
   const { data, putCampaign, reload } = useBrandLive();
   const brief = useBrief(brandId);
-  const { data: catalog } = useCatalog(brandId);
-  const [picking, setPicking] = useState(false);
   const [offering, setOffering] = useState(false);
   const ads = data?.ads ?? [];
   // A brief still being checked isn't a campaign yet.
@@ -54,16 +49,18 @@ export function CampaignsTab({
   const mine = campaigns.filter((c) => c.origin === "prompt" || approvedIn.has(c.id)).reverse();
   const allIdeas = campaigns.filter((c) => c.origin === "suggested");
   const ideas = allIdeas.filter((c) => !approvedIn.has(c.id)).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
-  const names = prompt.productIds.flatMap((id) => catalog?.products.find((p) => p.id === id)?.title ?? []);
-  const canCreate = !!prompt.text.trim();
+  const canCreate = !!prompt.text.trim() || prompt.productIds.length > 0;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-10 p-4 pb-16 sm:px-6 sm:py-8">
-      <div className="space-y-5">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">What do you want to advertise?</h1>
+    <div className="mx-auto w-full max-w-6xl space-y-14 p-4 pb-16 sm:px-8 sm:pt-16">
+      <div className="mx-auto max-w-3xl space-y-8">
+        <div className="space-y-2 text-center">
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Campaigns</h1>
+          <p className="text-muted-foreground">Start from our suggestions, or describe a new campaign.</p>
+        </div>
         <BrandNotes brandId={brandId} />
         <form
-          className="rounded-3xl bg-card p-4 shadow-card sm:p-5"
+          className="rounded-4xl bg-card p-5 shadow-[0_8px_32px_rgb(33_33_33/0.1)] transition-shadow focus-within:ring-2 focus-within:ring-foreground/15"
           onSubmit={(e) => {
             e.preventDefault();
             if (canCreate) void brief.start(prompt);
@@ -71,7 +68,7 @@ export function CampaignsTab({
         >
           <textarea
             aria-label="Describe a campaign"
-            placeholder="Describe a campaign, or pick an idea below"
+            placeholder="Describe the campaign you want to create"
             maxLength={LIMITS.campaignPromptMaxChars}
             rows={2}
             value={prompt.text}
@@ -85,14 +82,12 @@ export function CampaignsTab({
             className="field-sizing-content max-h-60 min-h-16 w-full resize-none bg-transparent px-1 text-lg outline-none placeholder:text-muted-foreground"
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button type="button" size="pill" variant="outline" className="max-w-full" onClick={() => setPicking(true)}>
-              <PackageIcon aria-hidden /> <span className="truncate">{names.length ? names.join(", ") : prompt.productIds.length ? `${prompt.productIds.length} products` : "Products"}</span>
-            </Button>
-            <Button type="button" size="pill" variant="outline" className="max-w-full" onClick={() => setOffering(true)}>
+            <ProductChips brandId={brandId} picked={prompt.productIds} onChange={(productIds) => onPrompt({ ...prompt, productIds })} />
+            <Button type="button" size="pill" variant="secondary" className="max-w-full" onClick={() => setOffering(true)}>
               <TagIcon aria-hidden /> <span className="truncate">{offerLine(prompt.offer) ?? "Offer"}</span>
             </Button>
             <Button type="submit" size="pill" className="ml-auto h-10 px-5" disabled={!canCreate}>
-              Create campaign
+              <SparklesIcon aria-hidden /> Generate brief
             </Button>
           </div>
         </form>
@@ -100,13 +95,13 @@ export function CampaignsTab({
 
       {mine.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Your campaigns</h2>
+          <h2 className="text-lg font-semibold">Recent campaigns</h2>
           <Cards campaigns={mine} ads={ads} onOpen={onOpen} />
         </section>
       )}
       {data && (ideas.length > 0 || allIdeas.length === 0) && (
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Ideas for {brandName}</h2>
+          <h2 className="text-lg font-semibold">Suggestions based on your brand kit</h2>
           {ideas.length > 0 ? (
             <Cards campaigns={ideas} ads={ads} onOpen={onOpen} />
           ) : (
@@ -115,16 +110,6 @@ export function CampaignsTab({
         </section>
       )}
 
-      <ProductPicker
-        brandId={brandId}
-        open={picking}
-        picked={prompt.productIds}
-        onClose={() => setPicking(false)}
-        onPick={(productIds) => {
-          onPrompt({ ...prompt, productIds });
-          setPicking(false);
-        }}
-      />
       {offering && (
         <OfferDialog
           offer={prompt.offer}
@@ -190,13 +175,14 @@ function OfferDialog({ offer, onClose, onSave }: { offer: CampaignOffer | null; 
   );
 }
 
-const GRID = "-mx-4 flex snap-x gap-5 overflow-x-auto px-4 pt-2 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-7 sm:overflow-visible sm:px-0 *:w-[68%] *:shrink-0 *:snap-center sm:*:w-auto";
+const GRID = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+const FRAME = "relative mx-auto aspect-[9/16] w-44 overflow-hidden rounded-xl";
 
 function Cards({ campaigns, ads, onOpen }: { campaigns: BrandCampaign[]; ads: BrandAd[]; onOpen: (id: string) => void }) {
   return (
     <ul className={GRID}>
       {campaigns.map((c) => (
-        <li key={c.id}>
+        <li key={c.id} className="flex">
           <CampaignCard campaign={c} ads={ads.filter((a) => a.campaign_id === c.id)} onOpen={() => onOpen(c.id)} />
         </li>
       ))}
@@ -204,7 +190,7 @@ function Cards({ campaigns, ads, onOpen }: { campaigns: BrandCampaign[]; ads: Br
   );
 }
 
-/** A stack of the campaign's own ads with a real one on top (spec §1.5). */
+/** One of the campaign's own ads, its title and its whole idea (spec §1.5). */
 function CampaignCard({ campaign: c, ads, onOpen }: { campaign: BrandCampaign; ads: BrandAd[]; onOpen: () => void }) {
   const { putCampaign } = useBrandLive();
   const [retrying, setRetrying] = useState(false);
@@ -225,31 +211,23 @@ function CampaignCard({ campaign: c, ads, onOpen }: { campaign: BrandCampaign; a
     setRetrying(false);
   };
   return (
-    <div className="group relative animate-in duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
-      <div className="relative mb-4 transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none">
-        {(top ? ads.length > 1 : c.status === "writing") && (
-          <>
-            <span aria-hidden className="absolute inset-0 translate-x-1.5 rotate-[2.4deg] rounded-2xl bg-foreground/10" />
-            <span aria-hidden className="absolute inset-0 -translate-x-1 rotate-[-1.8deg] rounded-2xl bg-foreground/15" />
-          </>
-        )}
+    <div className="group relative flex w-full animate-in flex-col rounded-3xl bg-card p-6 shadow-card transition-shadow duration-200 fade-in-0 slide-in-from-bottom-2 hover:shadow-[0_12px_32px_rgb(33_33_33/0.14)] motion-reduce:animate-none">
+      <div className={cn(FRAME, "mb-6 bg-muted transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none")}>
         {top ? (
-          <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-muted shadow-card">
-            <AdCanvas ad={top} sizes="(min-width: 640px) 370px, 68vw" eager />
-          </div>
+          <AdCanvas ad={top} sizes="180px" eager />
         ) : c.status === "writing" || ready < total ? (
-          <AdShimmer label={ads.length ? "Drawing…" : "Writing…"} />
+          <AdShimmer label={ads.length ? "Drawing…" : "Writing…"} className="rounded-none shadow-none" />
         ) : (
-          <div className="flex aspect-[9/16] items-center justify-center rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">{error ?? "No ads yet"}</div>
+          <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">{error ?? "No ads yet"}</div>
         )}
       </div>
-      <button type="button" onClick={onOpen} className="block w-full rounded-lg text-left outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
-        <span className="block font-semibold">{c.title}</span>
-        <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</span>
+      <button type="button" onClick={onOpen} className="block w-full text-left outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
+        <span className="block text-lg leading-snug font-semibold">{c.title}</span>
+        <span className="mt-1.5 block text-[15px] text-muted-foreground">{c.description}</span>
       </button>
-      {line && <p className={cn("mt-1.5 text-sm", ready < total ? "text-muted-foreground" : "font-medium")}>{line}</p>}
+      {line && <p className={cn("mt-auto pt-4 text-sm", ready < total ? "text-muted-foreground" : "font-medium")}>{line}</p>}
       {c.status === "failed" && (
-        <Button size="sm" variant="outline" className="relative z-[1] mt-2 rounded-full" disabled={retrying} onClick={() => void retry()}>
+        <Button size="sm" variant="outline" className="relative z-[1] mt-4 self-start rounded-full" disabled={retrying} onClick={() => void retry()}>
           Retry
         </Button>
       )}
@@ -276,7 +254,11 @@ function NoIdeas({ brandId, claimedAt, askedAt, onAsked, reload }: { brandId: st
         <p className="text-sm text-muted-foreground">Thinking up your first campaigns</p>
         <div className={GRID} aria-hidden>
           {Array.from({ length: LIMITS.starterCampaigns }, (_, i) => (
-            <AdShimmer key={i} label="" />
+            <div key={i} className="rounded-3xl bg-card p-6 shadow-card">
+              <AdShimmer label="" className="mx-auto mb-6 w-44 rounded-xl shadow-none" />
+              <div className="sweep h-5 w-2/3 rounded-full bg-muted" />
+              <div className="sweep mt-3 h-12 rounded-xl bg-muted" />
+            </div>
           ))}
         </div>
       </div>

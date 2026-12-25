@@ -54,9 +54,9 @@ export function AdsTab({
   const angles = unique(ads.flatMap((a) => (a.angle ? [[a.angle, ANGLE_LABELS[a.angle]] as [string, string]] : [])));
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-16 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-16 sm:px-8 sm:pt-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Ads</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">Ads</h1>
         {approved.length ? (
           <Button size="pill" variant="outline" className="bg-card" asChild>
             <a href={zip} download>

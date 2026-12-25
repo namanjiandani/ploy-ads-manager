@@ -2,7 +2,7 @@
 
 // The brand as cards (spec §1.4, §1.8, R11 D5, D6): each shows its value the
 // way it looks, and opens a small dialog to change that one thing. Used by
-// the brand screen (edits held until Looks good) and the Brand kit tab
+// the brand screen (edits held until Let's go) and the Brand kit tab
 // (saved at once): `onSave` decides.
 import { ArrowUpRightIcon, PlusIcon, QuoteIcon, XIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";

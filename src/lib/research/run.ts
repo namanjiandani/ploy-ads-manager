@@ -8,7 +8,6 @@
 import "server-only";
 import type { CitedField, KitField, Provenance, SetAsideItem, SuggestedProduct } from "@/lib/brand-kit";
 import { LIMITS } from "@/lib/config";
-import { scrapeScreenshot } from "@/lib/firecrawl";
 import { fetchCatalog } from "@/lib/store";
 import { upsertCatalog } from "@/lib/store/sync";
 import type { Json } from "@/lib/supabase/database.types";
@@ -87,12 +86,6 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
   const meta = isObject(existingSources.meta) ? existingSources.meta : null;
   finish("detect", "done", "Store found: Shopify");
   yield snapshot();
-
-  // The homepage picture for the research card (spec §1.3): on its own, so the
-  // slow full read doesn't hold it up, and a miss costs nothing.
-  const screenshot = scrapeScreenshot(brand.store_url).then(async (url) => {
-    if (url) await supabase.from("brands").update({ screenshot_url: url }).eq("id", brandId);
-  });
 
   // --- catalog -------------------------------------------------------------
   let productsCount = 0;
@@ -241,7 +234,6 @@ export async function* runResearch(supabase: Supabase, brandId: string): AsyncGe
     research_warnings: warnings,
   });
 
-  await screenshot;
   yield snapshot({
     status: "done",
     ok: true,

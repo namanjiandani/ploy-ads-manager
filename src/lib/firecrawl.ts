@@ -102,26 +102,6 @@ export async function scrapeHomepage(url: string): Promise<ScrapeResult> {
   };
 }
 
-/** A picture of the page as a visitor sees it, for the research card (spec §1.3). Null on any failure. */
-export async function scrapeScreenshot(url: string): Promise<string | null> {
-  const key = process.env.FIRECRAWL_API_KEY;
-  if (!key) return null;
-  try {
-    const res = await fetch(API, {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ url, formats: [{ type: "screenshot", fullPage: false }], timeout: LIMITS.firecrawlTimeoutMs }),
-      signal: AbortSignal.timeout(LIMITS.firecrawlTimeoutMs),
-      cache: "no-store",
-    });
-    const body = (await res.json()) as { data?: { screenshot?: unknown } };
-    const shot = body.data?.screenshot;
-    return res.ok && typeof shot === "string" && /^https:\/\//.test(shot) ? shot : null;
-  } catch {
-    return null;
-  }
-}
-
 function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x);
 }

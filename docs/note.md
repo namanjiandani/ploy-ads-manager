@@ -174,3 +174,5 @@ What that means for the flow:
 - **Sources stay.** Voice lines and facts still show the sentence they came from. "Left out of your brand" now turns a promotion into a campaign.
 - **Changing the brand is safe.** Headlines of ads you haven't approved are rewritten for free, with Undo. New pictures cost money, so we show the price and ask. Approved ads and words you typed never change.
 - **The approved ad is one image.** The words are a layer while you edit and are drawn into the picture when you approve or download, which is what the assignment asks for.
+
+**Making it feel quick (R12).** Every click changes the screen at once, and the saving happens behind it. Enter a store and the research checklist appears straight away, then stays until the brand is ready, so there is never an empty page. After the brand kit we ask one question, "What do you want to make?". You can start a campaign by picking a product and typing nothing; we suggest the idea and you check one short brief. We copied Pomelli's flow and pacing, and kept Ploy's look, a headline and button on every ad, and approve and reject.
