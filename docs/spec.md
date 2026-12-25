@@ -385,6 +385,13 @@ finished ad with its headline and button, not a bare photo.
 
 Cards update live through Realtime on `ads` by brand (§3.4).
 
+**Hovering an ad** with a mouse shows it opens: the card lifts 4 px, leans up
+to 5° toward the pointer with a soft light under it, and an **Edit** pill
+slides in at the top left ("Open" once it is approved or while it is being
+redrawn). Pressing pushes it in slightly. Keyboard focus shows the pill
+without the lean. Reduced motion keeps only the pill and the shadow; touch
+has none of it, since a tap opens the ad.
+
 **Deciding** [R8 D1, D3]:
 - Each finished ad has ✓ **Approve** and ✕ **Reject**: always visible on
   touch, on hover and focus on desktop. Both can be undone from the toast.
@@ -435,6 +442,9 @@ left at full height; everything that changes it is on the right.
 - **While a picture is drawing**, the brand's colours drift over the ad, with "usually less than a minute" ("taking a little longer than usual" after 60 s) and
   the picture controls wait. Headline and Button keep working and apply to
   the new picture. Approve and Reject wait.
+- **Moving between ads** keeps the page still: the ad stays one size, and the
+  one before it stays up until the new picture has loaded (1.2 s at most),
+  then fades off it in 200 ms. The ads on either side are loaded ahead.
 - **Keys**: A approves, X rejects, U undoes, ← → move through the ads of the
   grid it was opened from, Esc closes. Ignored while typing. Approving stays
   on the ad; rejecting returns to the grid.

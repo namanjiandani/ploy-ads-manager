@@ -1953,3 +1953,15 @@ Bug: after Let's go, making product ads showed the product list again, though th
 - **Cause.** Let's go called `router.refresh()`, so that coming back to the page wouldn't show the draft brand. Changing the URL with `pushState` while that refresh was loading left the address bar on the new page and the screen on the old one. Reproduced on Next.js 16.5 with a slow test page.
 - **Decision:** remember approved kits in a module-level map for the life of the tab, instead of refreshing.
 - **Alternative rejected:** `refresh()` inside the `confirmKit` action. The screen then waits for the whole page to load before it follows the URL.
+
+## 2026-12-25: Ads lean toward the pointer and offer Edit
+Owner's request: a cool but subtle hover on ads that leads into the editor.
+- **Lift, a small lean, a soft light and an Edit pill.** The motion makes the ad feel like an object to pick up; the pill says what a click does.
+- **CSS does the motion**; the card only passes the pointer's place as variables, so nothing re-renders. No library.
+- **Alternative rejected:** a dark cover with a button in the middle. It hides the ad just as the user looks at it.
+
+## 2026-12-25: Moving between ads in the editor is a crossfade
+Owner's report: the switch was jumpy. Each ad rebuilt the whole page: it faded in over the grid, the picture started blank, and the ad changed size once its versions arrived.
+- **The page stays, the picture crossfades**, and the neighbours' pictures, versions and photos are loaded ahead. Each ad still gets a fresh editor inside, so typed words and saves can't cross from one ad to another.
+- **The chat isn't loaded ahead**: a copy could miss a reply that arrived since. It holds its space instead.
+- **Alternative rejected:** a sideways slide. More movement on something people do many times in a row.

@@ -272,6 +272,42 @@
   }
 }
 
+/* An ad that opens the editor (ads/ad-card.tsx): inside a hovered `group` it
+   lifts, leans toward the pointer and catches a soft light there. The card
+   sets --tilt-x/y and --light-x/y as the pointer moves; the transition smooths
+   the steps and brings it back. Mouse only; reduced motion keeps the shadow. */
+@utility tilt {
+  transition:
+    transform 0.25s var(--ease-snap),
+    box-shadow 0.25s var(--ease-snap);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 0%), rgb(255 255 255 / 0.18), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.25s var(--ease-snap);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:is(.group:hover *) {
+      box-shadow: 0 18px 40px rgb(33 33 33 / 0.2);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:is(.group:hover *) {
+        transform: perspective(900px) translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      }
+      &:is(.group:hover *)::after {
+        opacity: 1;
+      }
+      &:is(.group:hover *):has(> button:active) {
+        transform: perspective(900px) scale(0.985);
+      }
+    }
+  }
+}
+
 /* The spinner (ui/spinner.tsx): four dots gather and spread while they turn a
    quarter. They look the same after a quarter turn, so the loop has no seam.
    Under reduced motion they only fade. */
