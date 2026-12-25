@@ -1,14 +1,15 @@
 "use client";
 
 // Toasts (R8 D1: Reject and Reject the rest answer with Undo, not a confirm
-// dialog). sonner, styled with the app's tokens. Light only: the app has no
-// dark theme.
+// dialog). sonner, styled with the app's tokens.
 import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { useIsDark } from "@/components/theme/use-theme";
 
 export function Toaster(props: ToasterProps) {
+  const dark = useIsDark();
   return (
     <Sonner
-      theme="light"
+      theme={dark ? "dark" : "light"}
       position="bottom-center"
       // Undo needs time to be read and reached (sonner's default is 4 s).
       duration={8000}
@@ -17,8 +18,8 @@ export function Toaster(props: ToasterProps) {
       mobileOffset={{ bottom: 76 }}
       toastOptions={{
         classNames: {
-          toast: "!rounded-xl !border !bg-card !text-foreground !shadow-card !text-sm",
-          actionButton: "!bg-foreground !text-background !rounded-full !font-medium",
+          toast: "!rounded-xl !border !bg-card !text-foreground !shadow-card dark:!bg-popover dark:!shadow-float !text-sm",
+          actionButton: "!bg-primary !text-primary-foreground !rounded-full !font-medium",
           cancelButton: "!bg-muted !text-foreground !rounded-full",
         },
       }}

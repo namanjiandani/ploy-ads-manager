@@ -271,7 +271,7 @@ function ApprovalCard({ part, active, session }: { part: AnyPart; active: boolea
   const out = part.state === "output-available" ? part.output : undefined;
   if (out?.ok) {
     return (
-      <Line icon={<CheckIcon className="text-emerald-600" />}>
+      <Line icon={<CheckIcon className="text-emerald-600 dark:text-emerald-400" />}>
         <span className="block">Saved for every new ad: {label}</span>
         {typeof out.appliesTo === "string" && <span className="text-muted-foreground">{out.appliesTo}</span>}
       </Line>

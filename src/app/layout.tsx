@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Archivo, Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { AnonymousSignIn } from "@/components/auth/anonymous-sign-in";
 import { isSharedWorkspace } from "@/lib/demo-workspace";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 // Variable names match the shadcn theme in globals.css (--font-sans, --font-geist-mono).
@@ -26,6 +27,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Page titles in the dark theme (globals.css, `page-title`). Not preloaded: light never uses it.
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+  style: "italic",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "Ploy Ads Manager",
   description: "From a store URL to 9:16 image ads.",
@@ -35,8 +44,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} ${playfair.variable} h-full antialiased`}
+      // The script below may add `dark` before React starts.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         {/* The shared demo workspace signs visitors in on the server (src/proxy.ts). */}
         {!isSharedWorkspace() && <AnonymousSignIn />}

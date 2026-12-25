@@ -45,11 +45,14 @@ export function StartBrandForm({
   id = "store-url",
   size = "default",
   label = "Make ads",
+  light = false,
 }: {
   autoFocus?: boolean;
   id?: string;
   size?: "default" | "lg";
   label?: string;
+  /** On a page that stays light in the dark theme: its menu, drawn outside the page, does too. */
+  light?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(startBrand, { status: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
@@ -91,12 +94,12 @@ export function StartBrandForm({
   return (
     <div className="w-full space-y-3">
       {covered && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-background text-left text-base text-foreground">
+        <div className="app-theme fixed inset-0 z-50 overflow-y-auto bg-background text-left text-base text-foreground">
           <OpeningStore domain={opened.domain} />
         </div>
       )}
       <form
-        className="flex flex-col gap-2 rounded-3xl border bg-card p-2 shadow-card focus-within:ring-3 focus-within:ring-ring/20 sm:flex-row sm:rounded-full"
+        className="flex flex-col gap-2 rounded-3xl border bg-card p-2 shadow-card dark:shadow-none focus-within:ring-3 focus-within:ring-ring/20 sm:flex-row sm:rounded-full"
         onSubmit={(e) => {
           e.preventDefault();
           // The button never greys out (as on ploy.ai); an empty submit
@@ -128,7 +131,7 @@ export function StartBrandForm({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           disabled={pending}
-          className="h-auto min-h-11 border-0 bg-transparent px-4 text-base shadow-none focus-visible:ring-0 md:text-base"
+          className="h-auto min-h-11 border-0 bg-transparent px-4 dark:bg-transparent text-base shadow-none focus-visible:ring-0 md:text-base"
         />
         <PloyButton
           type="submit"
@@ -178,7 +181,7 @@ export function StartBrandForm({
               {/* Children override the item text, so the trigger shows only the domain. */}
               <SelectValue placeholder="Pick one">{url}</SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={light ? "light" : undefined}>
               {DEMO_STORES.map(({ domain, stress }) => (
                 <SelectItem
                   key={domain}

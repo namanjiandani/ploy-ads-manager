@@ -80,6 +80,7 @@ export function PloyButton({ text, leading, size = "default", className, onClick
     const color = choices[Math.floor(Math.random() * choices.length)];
     lastColor.current = color;
 
+    const onLime = document.documentElement.classList.contains("dark") && !ref.current?.closest(".light");
     charAnims.current.forEach((a) => a.cancel());
     const chars = ref.current?.querySelectorAll<HTMLElement>("[data-button-char]") ?? [];
     charAnims.current = Array.from(chars).flatMap((char, i) => [
@@ -91,7 +92,8 @@ export function PloyButton({ text, leading, size = "default", className, onClick
         ],
         { duration: 700, delay: i * 17 },
       ),
-      char.animate([{ color }, { color }], { duration: 420, delay: i * 17 }),
+      // The colours are made for the black button; on dark's lime one they would vanish.
+      ...(onLime ? [] : [char.animate([{ color }, { color }], { duration: 420, delay: i * 17 })]),
     ]);
   }
 
@@ -110,7 +112,7 @@ export function PloyButton({ text, leading, size = "default", className, onClick
       ref={ref}
       aria-label={text}
       className={cn(
-        "relative flex max-w-full cursor-pointer items-center justify-center gap-[6px] overflow-hidden rounded-full border-none bg-[#212121] font-semibold tracking-[-0.01em] text-white outline-none [-webkit-tap-highlight-color:transparent] focus-visible:shadow-[0_0_0_3px_rgba(255,255,255,0.6),0_0_0_5px_rgba(33,33,33,0.3)] disabled:cursor-default",
+        "relative flex max-w-full cursor-pointer items-center justify-center gap-[6px] overflow-hidden rounded-full border-none bg-[#212121] font-semibold tracking-[-0.01em] text-white dark:bg-primary dark:text-primary-foreground outline-none [-webkit-tap-highlight-color:transparent] focus-visible:shadow-[0_0_0_3px_rgba(255,255,255,0.6),0_0_0_5px_rgba(33,33,33,0.3)] disabled:cursor-default",
         SIZES[size],
         className,
       )}

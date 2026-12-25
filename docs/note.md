@@ -182,3 +182,6 @@ Pomelli's Photoshoot asks for a product and up to six templates and returns plai
 
 ## Your own campaign: say who it's for (#311)
 We tested the prompt box with 13 realistic ideas. The best ads came from a customer and their moment ("commuters who are tired of dropping their phone"), so that is what the box now asks for, with examples to click. The test also showed three quieter failures that a better hint would only have exposed more: a sale never appeared on the ads, a named product was often missed, and remarks meant for the user ended up in the ad copy. Now the offer is printed on every ad by code, exactly as confirmed. The brief searches the whole catalog. If the store doesn't sell the product, the brief says so and leaves the choice to the user instead of quietly advertising something else.
+
+## A dark theme
+Ads are pictures, and a dark page lets them stand out. The theme borrows Pomelli's olive black and serif titles, and keeps Ploy's lime for the one button that matters on each screen. It follows the device by default, so nobody has to find a setting. The ads themselves never change with it: what you approve is what you download.

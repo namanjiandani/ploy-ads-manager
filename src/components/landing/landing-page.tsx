@@ -192,7 +192,7 @@ function Hero() {
           Ploy reads your brand and makes ads for your products, in your colours, in your voice.
         </p>
         <div className="w-full max-w-xl">
-          <StartBrandForm size="lg" />
+          <StartBrandForm size="lg" light />
         </div>
       </div>
       <HeroAds />

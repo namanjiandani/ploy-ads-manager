@@ -202,7 +202,7 @@ export function SaveYourWork({ account }: { account: Account }) {
       )}
 
       <Dialog open={confirmLeave} onOpenChange={setConfirmLeave}>
-        <DialogContent>
+        <DialogContent className="light">
           <DialogHeader>
             <DialogTitle>Leave this browser&apos;s brands?</DialogTitle>
             <DialogDescription>

@@ -135,7 +135,7 @@ export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string;
   return (
     <div inert={!fresh} className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-32 sm:px-6 sm:pt-10">
       <div className="space-y-2 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Here&apos;s your brand</h1>
+        <h1 className="page-title text-3xl sm:text-4xl">Here&apos;s your brand</h1>
         <p className="text-muted-foreground">Click anything that looks wrong. We&apos;re already making your first ads.</p>
       </div>
       <BrandCards
@@ -167,7 +167,7 @@ function Bar({ error, saving, disabled, onConfirm }: { error: string | null; sav
   const text = error ?? (gaveUp ? "We'll finish your ads on the next screen" : null);
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-20 z-20 flex justify-center px-4 sm:bottom-6 sm:left-20">
-      <div className={`pointer-events-auto flex items-center gap-4 rounded-full text-sm font-medium shadow-[0_8px_32px_rgb(33_33_33/0.2)] ${text ? "bg-card py-2 pr-2 pl-5" : ""}`}>
+      <div className={`pointer-events-auto flex items-center gap-4 rounded-full text-sm font-medium shadow-[0_8px_32px_rgb(33_33_33/0.2)] ${text ? "dark:shadow-float bg-card py-2 pr-2 pl-5" : ""}`}>
         {text && (
           <span role="status" className={error ? "text-destructive" : undefined}>
             {text}

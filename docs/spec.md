@@ -97,6 +97,16 @@ about 20-25 s to write the first ad, then 26 s to draw it and 10 s to check.
   seconds"), and round up from what the logs show, so most waits end early.
 - **The spinner** is four dots that gather and spread as they turn, the same
   everywhere. Under reduced motion it only fades.
+- **Theme** [owner, 2026-12-25]: light or dark. It follows the device until the
+  visitor picks **Light**, **Dark** or **System** from the menu at the foot of
+  the rail (on a phone, at the top of the Brand kit page). The choice is kept in the browser.
+  - Dark is olive black with cream text, Ploy's lime for the main button, thin
+    borders instead of shadows, and page titles in a serif italic. Light keeps
+    its own look and title font.
+  - Logos and product photos sit on a white tile in dark, unless the logo has
+    the brand's own background.
+  - Home stays light, like ploy.ai. The welcome steps and research follow the theme.
+  - Ads look the same in both, and so do the files.
 - **Phones**: one column, the ad grid goes two
   across, and the editor stacks the ad over its fields.
 

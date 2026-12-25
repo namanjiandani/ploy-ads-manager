@@ -32,7 +32,7 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
   return (
     // The whole card opens the workspace on Campaigns (a stretched link); Finish
     // setup sits above it, so no link is nested in another.
-    <div className="group relative space-y-3 rounded-xl border bg-card p-4 shadow-card transition-colors has-[>a:hover]:border-foreground/20">
+    <div className="group relative space-y-3 rounded-xl border bg-card p-4 shadow-card dark:shadow-none transition-colors has-[>a:hover]:border-foreground/20">
       <Link
         href={href}
         className="absolute inset-0 rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
