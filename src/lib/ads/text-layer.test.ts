@@ -42,6 +42,18 @@ test("the price sits above the button, or takes its place", () => {
   assert.equal(layout("Hi").price, null);
 });
 
+test("the offer sits under the headline, clear of the product, inside the margins", () => {
+  const offer = { text: "Buy two candles and get the third one completely free today!", detail: "Code ABCDEFGHIJKLMNOPQRST · Ends Sep 30" };
+  const of = (headline: string) => layoutText({ headline, cta: "Shop now", price: "$27.99", offer, widths });
+  const t = of("New year, new loop. Same firm grip here.");
+  const end = t.headline.top + (t.headline.lines.length * t.headline.size * t.headline.lineHeight * 1080) / 1920;
+  assert.ok(t.offer!.top > end);
+  assert.ok(t.offer!.lines.length <= 2);
+  for (const l of t.offer!.lines) assert.ok(textWidth(l, widths) * t.offer!.size <= room - 2 * t.offer!.padX + 1e-6, l);
+  assert.ok(textWidth(offer.detail, widths) * t.offer!.detailSize <= room - 2 * t.offer!.padX + 1e-6);
+  assert.equal(layout("Hi").offer, null);
+});
+
 test("button text is whichever of black and white reads better", () => {
   assert.equal(buttonColors("#000080").text, "#ffffff");
   assert.equal(buttonColors("#ffe100").text, "#17171a");

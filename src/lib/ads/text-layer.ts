@@ -1,5 +1,5 @@
-// The text layer (spec §4.4, R11 D4): one layout for the headline, price and
-// button on top of a text-free picture. Pure numbers, as shares of the ad's
+// The text layer (spec §4.4, R11 D4): one layout for the headline, offer,
+// price and button on top of a text-free picture. Pure numbers, as shares of the ad's
 // width, used by both renderers: HTML in the browser (ad-canvas.tsx) and the
 // finished PNG (render.tsx). Line breaks are worked out here, from the font's
 // own letter widths, so both break in the same place.
@@ -20,6 +20,8 @@ const SIDE = 0.07;
 const HEADLINE = { max: 0.112, min: 0.08, step: 0.004, lines: 4, lineHeight: 1.04 };
 const BUTTON = { font: 0.046, padX: 0.066, padY: 0.032, bottom: 0.93 };
 const PRICE = { font: 0.042, gap: 0.03 };
+/** Under the headline, which keeps to `headlineLines` to leave it room above the product. */
+const OFFER = { font: 0.05, min: 0.036, lines: 2, detail: 0.036, padX: 0.036, padY: 0.016, gap: 0.03, lineHeight: 1.2, headlineLines: 3 };
 
 /** Dark and light text, and the shade behind it (the opposite tone). */
 export const TONES: Record<TextTone, { text: string; shade: string }> = {
@@ -67,6 +69,7 @@ export function breakLines(text: string, max: number, widths: FontWidths): strin
 
 export type TextLayout = {
   headline: { lines: string[]; size: number; lineHeight: number; top: number };
+  offer: { lines: string[]; size: number; detail: string | null; detailSize: number; lineHeight: number; padX: number; padY: number; top: number } | null;
   price: { text: string; size: number; bottom: number } | null;
   button: { text: string; size: number; padX: number; height: number; bottom: number } | null;
 };
@@ -75,11 +78,12 @@ export type TextLayout = {
  * Everything in shares of the ad's WIDTH, except `top` and `bottom`, which
  * are distances from the top and bottom edge as shares of the height.
  */
-export function layoutText(i: { headline: string; cta: string; price: string | null; widths: FontWidths }): TextLayout {
+export function layoutText(i: { headline: string; cta: string; price: string | null; offer?: { text: string; detail: string | null } | null; widths: FontWidths }): TextLayout {
+  const maxLines = i.offer ? OFFER.headlineLines : HEADLINE.lines;
   const room = 1 - 2 * SIDE;
   let size = HEADLINE.max;
   let lines = breakLines(i.headline, room / size, i.widths);
-  const fits = () => lines.length <= HEADLINE.lines && lines.every((l) => textWidth(l, i.widths) * size <= room + 1e-6);
+  const fits = () => lines.length <= maxLines && lines.every((l) => textWidth(l, i.widths) * size <= room + 1e-6);
   while (!fits() && size > HEADLINE.min) {
     size = Math.max(HEADLINE.min, size - HEADLINE.step);
     lines = breakLines(i.headline, room / size, i.widths);
@@ -92,8 +96,27 @@ export function layoutText(i: { headline: string; cta: string; price: string | n
   const height = BUTTON.font * 1.2 + BUTTON.padY * 2;
   const bottom = 1 - BUTTON.bottom;
   const ratio = AD_SIZE.width / AD_SIZE.height;
+  const inside = room - 2 * OFFER.padX;
+  // Shrinks a word or a code that is too wide for the box.
+  const fit = (texts: string[], at: number) => Math.min(at, inside / Math.max(...texts.map((l) => textWidth(l, i.widths)), 1e-6));
+  let offerSize = OFFER.font;
+  let offerLines = i.offer ? breakLines(i.offer.text, inside / offerSize, i.widths) : [];
+  while (offerLines.length > OFFER.lines && offerSize > OFFER.min) {
+    offerSize = Math.max(OFFER.min, offerSize - 0.002);
+    offerLines = breakLines(i.offer!.text, inside / offerSize, i.widths);
+  }
   return {
     headline: { lines, size, lineHeight: HEADLINE.lineHeight, top: HEADLINE_ZONE.top },
+    offer: i.offer ? {
+      lines: offerLines,
+      size: fit(offerLines, offerSize),
+      detail: i.offer.detail,
+      detailSize: fit([i.offer.detail ?? ""], Math.min(OFFER.detail, offerSize)),
+      lineHeight: OFFER.lineHeight,
+      padX: OFFER.padX,
+      padY: OFFER.padY,
+      top: HEADLINE_ZONE.top + (lines.length * size * HEADLINE.lineHeight + OFFER.gap) * ratio,
+    } : null,
     price: i.price ? { text: i.price, size: PRICE.font, bottom: bottom + (cta ? (height + PRICE.gap) * ratio : 0) } : null,
     button: cta ? { text: cta, size: BUTTON.font, padX: BUTTON.padX, height, bottom } : null,
   };

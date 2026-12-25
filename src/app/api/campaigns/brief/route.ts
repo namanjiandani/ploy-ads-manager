@@ -4,7 +4,7 @@
 // is only inserted once there is a brief: Cancel, or a failed call, leaves
 // nothing behind.
 import { loadBrandContext } from "@/lib/campaigns/context";
-import { draftCampaignBrief } from "@/lib/campaigns/brief";
+import { draftCampaignBrief, type DraftBrief } from "@/lib/campaigns/brief";
 import { imagesLeftToday, limitMessage } from "@/lib/jobs/daily-limit";
 import { PromptInput, type CampaignBrief } from "@/lib/campaigns/types";
 import { createClient } from "@/lib/supabase/server";
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   const left = await imagesLeftToday(supabase);
   if (left < 1) return fail(limitMessage(0), 429);
 
-  let draft = { title: "", description: input.prompt.slice(0, 300), goal: "", productIds: picked.map((p) => p.id) };
+  let draft: DraftBrief = { title: "", description: input.prompt.slice(0, 300), goal: "", productIds: picked.map((p) => p.id), offer: input.offer, note: null };
   if (!input.byHand) {
     try {
       draft = await draftCampaignBrief(supabase, input.brandId, context, { prompt: input.prompt, offer: input.offer, picked });
@@ -44,10 +44,10 @@ export async function POST(req: Request) {
       return fail("We couldn't write the brief.", 502);
     }
   }
-  const { productIds, ...text } = draft;
+  const { productIds, note, ...text } = draft;
   const { data: row, error } = await supabase
     .from("campaigns")
-    .insert({ brand_id: input.brandId, origin: "prompt", status: "review", prompt: input.prompt || null, offer: input.offer, ...text })
+    .insert({ brand_id: input.brandId, origin: "prompt", status: "review", prompt: input.prompt || null, ...text })
     .select("id")
     .single();
   if (error) {
@@ -55,5 +55,5 @@ export async function POST(req: Request) {
     return fail("We couldn't save the brief.", 500);
   }
   if (productIds.length) await supabase.from("campaign_products").insert(productIds.map((product_id, position) => ({ campaign_id: row.id, product_id, position })));
-  return Response.json({ id: row.id, ...draft, offer: input.offer } satisfies CampaignBrief);
+  return Response.json({ id: row.id, ...text, productIds, note } satisfies CampaignBrief);
 }

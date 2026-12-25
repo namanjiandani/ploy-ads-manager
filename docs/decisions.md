@@ -1953,3 +1953,13 @@ Bug: after Let's go, making product ads showed the product list again, though th
 - **Cause.** Let's go called `router.refresh()`, so that coming back to the page wouldn't show the draft brand. Changing the URL with `pushState` while that refresh was loading left the address bar on the new page and the screen on the old one. Reproduced on Next.js 16.5 with a slow test page.
 - **Decision:** remember approved kits in a module-level map for the life of the tab, instead of refreshing.
 - **Alternative rejected:** `refresh()` inside the `confirmKit` action. The screen then waits for the whole page to load before it follows the URL.
+
+## 2026-12-25: Create campaign, round one (#311)
+Found by reading the flow and running 13 prompts through the real brief and ad writers. The owner approved the round ("Build round one").
+- **The offer is set on every ad by code, under the headline.** Before, the headline wasn't allowed to state a discount and nothing else drew it, so offers never reached an ad. Under the headline and not by the price, because the space above the button is already taken by the price. Alternatives rejected: letting the model write the terms in the headline (it can get a number or code wrong); showing it only on the offer-angle ad (the other three would hide the sale).
+- **It is read from the campaign, not copied to each ad.** No migration. Unapproved ads in older campaigns with an offer now show it; approved files don't change.
+- **Offers are capped at 60 characters and codes at 20** (were 120 and 40), so they fit on the ad.
+- **An offer typed in the prompt fills in the brief's Offer** (closes #290). The model reads it and code checks the numbers and the code against the prompt. The user still confirms it. Alternative rejected: patterns alone, which miss "buy one, get one" and dates.
+- **The brief writer sees up to 150 products, not 30 with a `packshot`.** That label only means the photo has variant ids: it left 1 of 317 available Allbirds products. Research still uses it (#312). Alternatives rejected: sending the whole catalog (some stores have thousands); embeddings (a new service for something word matching does).
+- **No product is better than a wrong one.** An idea about something the store doesn't sell gets an empty product field and a note.
+- **The examples in the prompt box are the same for every store.** Alternative rejected: writing them per store, which needs another model call; the suggestions below the box already do that.

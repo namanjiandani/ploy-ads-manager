@@ -1,7 +1,7 @@
 "use client";
 
 import { SparklesIcon, TagIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getIdeas, retryCampaign } from "@/app/brands/[brandId]/campaign-actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,6 +20,9 @@ import { OfferFields } from "./offer-fields";
 import { ProductChips } from "./product-picker";
 
 export const EMPTY_PROMPT: PromptDraft = { text: "", productIds: [], offer: null };
+
+/** Ideas that work for any store: a customer and their moment, which is what the brief writer does best with. */
+const EXAMPLES = ["Gifts for someone who's hard to shop for", "First-time buyers who aren't sure it's worth it", "Busy mornings when everything takes too long"];
 
 /** Campaigns (spec §1.5): a prompt box, recent campaigns, and suggestions that already have ads. */
 export function CampaignsTab({
@@ -42,6 +45,7 @@ export function CampaignsTab({
   const { data, putCampaign, reload } = useBrandLive();
   const brief = useBrief(brandId);
   const [offering, setOffering] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
   const ads = data?.ads ?? [];
   // A brief still being checked isn't a campaign yet.
   const campaigns = (data?.campaigns ?? []).filter((c) => c.status !== "review" && c.origin !== "product");
@@ -67,8 +71,9 @@ export function CampaignsTab({
           }}
         >
           <textarea
+            ref={box}
             aria-label="Describe a campaign"
-            placeholder="Describe the campaign you want to create"
+            placeholder="Who is it for, and what's going on in their life?"
             maxLength={LIMITS.campaignPromptMaxChars}
             rows={2}
             value={prompt.text}
@@ -91,6 +96,25 @@ export function CampaignsTab({
             </Button>
           </div>
         </form>
+        <div className="-mt-3 space-y-3 text-center text-sm text-muted-foreground">
+          <p>You&apos;ll get {LIMITS.adsPerCampaign} image ads. You check the brief first.</p>
+          {/* Keeps its room once there is an idea, so the page doesn't jump while typing. */}
+          <div className={cn("flex flex-wrap justify-center gap-2", (prompt.text || prompt.productIds.length > 0) && "invisible")}>
+            {EXAMPLES.map((text) => (
+              <button
+                key={text}
+                type="button"
+                className="rounded-full border px-3 py-1.5 transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                onClick={() => {
+                  onPrompt({ ...prompt, text });
+                  box.current?.focus();
+                }}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {mine.length > 0 && (
@@ -145,7 +169,7 @@ function OfferDialog({ offer, onClose, onSave }: { offer: CampaignOffer | null; 
       <DialogContent className="gap-5 rounded-2xl p-6 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl">Add an offer</DialogTitle>
-          <DialogDescription>Ads only state an offer you give them.</DialogDescription>
+          <DialogDescription>It goes on every ad, with its code and end date.</DialogDescription>
         </DialogHeader>
         <form
           className="space-y-4"

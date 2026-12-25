@@ -43,6 +43,7 @@ const ANGLE_GUIDE: Record<Angle, string> = {
   feature: "sells one concrete feature or material of the product",
 };
 
+// briefs@6 (#311): the offer is set on every ad by code.
 // briefs@5 (R11 D4, D5): the text is set in code over the picture, so scenes
 // leave natural room above the product; no default CTA.
 // briefs@4 (#255): the scene must match the attached PHOTO.
@@ -52,7 +53,7 @@ const ANGLE_GUIDE: Record<Angle, string> = {
 // stores), and a short scene: the image prompt (src/lib/jobs/prompt.ts)
 // already places the headline and button, so the scene only keeps their
 // space calm.
-export const BRIEF_INSTRUCTIONS = `You write briefs for 9:16 static product ads that run on the brand's own website and store (product, collection and landing pages), not social feeds. An image model photographs each scene from the real product photo, with no text in it. The app then sets your headline large across the top third, and the price line (if shown) and the CTA button at the bottom.
+export const BRIEF_INSTRUCTIONS = `You write briefs for 9:16 static product ads that run on the brand's own website and store (product, collection and landing pages), not social feeds. An image model photographs each scene from the real product photo, with no text in it. The app then sets your headline large across the top third, the campaign's OFFER with its code and end date under it (if there is one, on every ad), and the price line (if shown) and the CTA button at the bottom.
 
 Each brief sells ONE message through one selling angle:
 ${Object.entries(ANGLE_GUIDE)
@@ -66,7 +67,7 @@ Hard limits (checked by code; a brief that breaks one is sent back):
 - scene: at most ${LIMITS.sceneMaxChars} characters
 - Never use a word or phrase from AVOID, in any form.
 - Follow every RULE.
-- No price, currency amount, discount or promo code in the headline or CTA: the price line and the offer are set separately. Set show_price to true when the price helps the angle (always for an offer or a sale price), otherwise false.
+- No price, currency amount, discount or promo code in the headline or CTA: the app sets the price line and the full offer on the ad itself, so a headline may say a sale is on but never its terms. Set show_price to true when the price helps the angle (always for an offer or a sale price), otherwise false.
 - No stock hype ("revolutionary", "game-changer", "must-have", "next-level") and no AI copy clichés ("X, meet Y", "Say hello to", "Elevate your", "a sweet deal on", "in shades of"). Never copy one of the brand's site lines word for word: they show the voice; they are not copy.
 
 Headline (a shopper reads it in half a second):

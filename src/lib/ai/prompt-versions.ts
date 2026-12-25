@@ -9,12 +9,12 @@
 export const PROMPT_VERSIONS = {
   /** src/lib/research/prompt.ts (@4: a title and sentence per pick, no default CTA, R11) */
   research: "research@4",
-  /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back (@5: text set in code, a campaign instead of a run, R11) */
-  briefs: "briefs@5",
+  /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back (@5: text set in code, a campaign instead of a run, R11; @6: the offer is set on every ad, #311) */
+  briefs: "briefs@6",
   /** src/lib/briefs/lint.ts rewrite task per mode, on top of briefs (@5: only the scene changes, R11) */
   brief_rewrite: "brief_rewrite@5",
-  /** src/lib/campaigns/brief.ts: the campaign brief, and first ideas for a hand-filled brand */
-  campaign_brief: "campaign_brief@1",
+  /** src/lib/campaigns/brief.ts: the campaign brief, and first ideas for a hand-filled brand (@2: the whole catalog, a typed offer, a note to the owner, #311) */
+  campaign_brief: "campaign_brief@2",
   /** src/lib/campaigns/retext.ts: headlines and buttons after a brand edit */
   retext: "retext@1",
   /** src/lib/jobs/ocr.ts PROMPT and OcrSchema: edits of ads from before R11 */
@@ -25,8 +25,8 @@ export const PROMPT_VERSIONS = {
   image_generate: "image_generate@4",
   /** Layered ads: src/lib/jobs/picture-prompt.ts pictureEditPrompt (@5). Older ads: src/lib/jobs/prompt.ts editPrompt (@2: placement band, keep-everything wording, #231; @3: website button ends above 86%, #232; @4: "Fix text" names the price line and extra text, #83) */
   image_edit: "image_edit@5",
-  /** src/lib/chat/ad-session.ts instructions, state and tools */
-  ad_agent: "ad_agent@4",
+  /** src/lib/chat/ad-session.ts instructions, state and tools (@5: the offer is on the ad, #311) */
+  ad_agent: "ad_agent@5",
 } as const;
 
 export type Skill = keyof typeof PROMPT_VERSIONS;

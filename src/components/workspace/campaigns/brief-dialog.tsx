@@ -98,7 +98,7 @@ export function BriefDialog({
 }
 
 function BriefForm({ brandId, brief, onCancel, onConfirmed }: { brandId: string; brief: CampaignBrief; onCancel: () => void; onConfirmed: (id: string, campaign: BrandCampaign | null) => void }) {
-  const { id, ...initial } = brief;
+  const { id, note, ...initial } = brief;
   const [form, setForm] = useState<BriefInput>(initial);
   const [error, setError] = useState<string | null>(null);
   const [saving, start] = useTransition();
@@ -127,6 +127,11 @@ function BriefForm({ brandId, brief, onCancel, onConfirmed }: { brandId: string;
         <DialogTitle className="text-2xl">Campaign brief</DialogTitle>
         <DialogDescription>Does this sound right? Change anything. Every ad follows it.</DialogDescription>
       </DialogHeader>
+      {note && (
+        <p role="note" className="rounded-2xl bg-muted px-4 py-3 text-sm">
+          {note}
+        </p>
+      )}
       <Row label="Title" htmlFor="brief-title" count={<Counter value={form.title} max={LIMITS.campaignTitleMaxChars} />}>
         <Input id="brief-title" className="h-10 rounded-xl" value={form.title} maxLength={LIMITS.campaignTitleMaxChars} onChange={(e) => set({ title: e.currentTarget.value })} />
       </Row>
@@ -138,6 +143,7 @@ function BriefForm({ brandId, brief, onCancel, onConfirmed }: { brandId: string;
       </Row>
       <Row label="Offer">
         <OfferFields offer={form.offer} onChange={(offer) => set({ offer })} />
+        {form.offer && <p className="text-xs text-muted-foreground">Shown on all {LIMITS.adsPerCampaign} ads.</p>}
       </Row>
       <Row label="Products">
         <div className="flex flex-wrap items-center gap-2">
