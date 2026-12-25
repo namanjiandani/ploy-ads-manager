@@ -112,9 +112,7 @@ export function BrandCards({
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-      <Card {...card("about")} className="sm:col-span-2 lg:col-span-4" cite={cite("one_liner")}>
-        {kit.one_liner ? <p className="text-xl leading-snug font-semibold sm:text-2xl">{kit.one_liner}</p> : <Missing>Say what you do</Missing>}
-      </Card>
+      {/* Who you are, how you look, who you talk to and how, then the rules (spec §1.4). */}
       <Card {...card("logo")} className="lg:col-span-2">
         {kit.logo && (
           <span className={cn("flex h-20 w-full items-center justify-center rounded-xl bg-muted p-3")} style={kit.colors.background && HEX.test(kit.colors.background) ? { backgroundColor: kit.colors.background } : undefined}>
@@ -125,7 +123,56 @@ export function BrandCards({
         {kit.name ? <p className="font-semibold">{kit.name}</p> : <Missing>Add your name</Missing>}
         {needsSharperLogo(kit.logo) && <p className="text-sm text-muted-foreground">We didn&apos;t find a sharp logo. Upload one if you have it.</p>}
       </Card>
+      <Card {...card("about")} className="lg:col-span-4" cite={cite("one_liner")}>
+        {kit.one_liner ? <p className="text-xl leading-snug font-semibold lg:text-3xl">{kit.one_liner}</p> : <Missing>Say what you do</Missing>}
+      </Card>
 
+      <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-1">
+        <Card {...card("colors")}>
+          {swatches.length ? (
+            <ul className="flex flex-wrap gap-3">
+              {swatches.map((c) => (
+                <li key={c} className="space-y-1 text-center">
+                  <span className="block size-14 rounded-full border border-foreground/10" style={{ backgroundColor: c }} />
+                  <span className="block font-mono text-[11px] text-muted-foreground">{c}</span>
+                  {c === kit.colors.primary?.toUpperCase() && <span className="block text-[11px] font-medium">Ad buttons</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Missing>Pick a colour</Missing>
+          )}
+          {swatches.length > 0 && !kit.colors.primary && <Missing>Pick a main colour</Missing>}
+        </Card>
+        <Card label="Fonts">
+          {kit.fonts.heading || kit.fonts.body ? (
+            <>
+              <p className="text-5xl leading-none font-bold" style={{ fontFamily: `"${adFont ?? kit.fonts.heading ?? kit.fonts.body}", var(--font-sans)` }}>
+                Aa
+              </p>
+              <p className="font-medium">{[...new Set([kit.fonts.heading, kit.fonts.body].filter(Boolean))].join(", with ")}</p>
+            </>
+          ) : (
+            <p className="text-muted-foreground">We couldn&apos;t read your fonts, so ads use a clean default.</p>
+          )}
+        </Card>
+      </div>
+      <Card {...card("look")} className="sm:col-span-2 lg:col-span-4">
+        {photos.length > 0 && (
+          <span className="grid w-full grid-cols-3 gap-2">
+            {photos.slice(0, 3).map((url) => (
+              // eslint-disable-next-line @next/next/no-img-element -- store CDN image
+              <img key={url} src={url} alt="" loading="lazy" className="aspect-square w-full rounded-xl bg-muted object-cover" />
+            ))}
+          </span>
+        )}
+        {kit.imagery_style ? <p>{kit.imagery_style}</p> : <Missing>Describe your pictures</Missing>}
+      </Card>
+
+      <Card {...card("audience")} className="lg:col-span-3" cite={cite("audience")}>
+        {kit.audience.summary ? <p>{kit.audience.summary}</p> : <Missing>Say who buys from you</Missing>}
+        <Chips values={kit.audience.segments} />
+      </Card>
       <Card {...card("voice")} className="lg:col-span-3">
         {words.length ? <Chips values={words} /> : <Missing>Pick three words</Missing>}
         {kit.voice.sample_lines.length > 0 && (
@@ -140,49 +187,6 @@ export function BrandCards({
             <p className="text-sm text-muted-foreground">Lines from your own site. Your ads match them.</p>
           </>
         )}
-      </Card>
-      <Card {...card("audience")} className="lg:col-span-3" cite={cite("audience")}>
-        {kit.audience.summary ? <p>{kit.audience.summary}</p> : <Missing>Say who buys from you</Missing>}
-        <Chips values={kit.audience.segments} />
-      </Card>
-
-      <Card {...card("colors")} className="lg:col-span-2">
-        {swatches.length ? (
-          <ul className="flex flex-wrap gap-3">
-            {swatches.map((c) => (
-              <li key={c} className="space-y-1 text-center">
-                <span className="block size-14 rounded-full border border-foreground/10" style={{ backgroundColor: c }} />
-                <span className="font-mono text-[11px] text-muted-foreground">{c}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Missing>Pick a colour</Missing>
-        )}
-        {swatches.length > 0 && !kit.colors.primary && <Missing>Pick a main colour</Missing>}
-      </Card>
-      <Card label="Fonts" className="lg:col-span-2">
-        {kit.fonts.heading || kit.fonts.body ? (
-          <>
-            <p className="text-5xl leading-none font-bold" style={{ fontFamily: `"${adFont ?? kit.fonts.heading ?? kit.fonts.body}", var(--font-sans)` }}>
-              Aa
-            </p>
-            <p className="font-medium">{[...new Set([kit.fonts.heading, kit.fonts.body].filter(Boolean))].join(", with ")}</p>
-          </>
-        ) : (
-          <p className="text-muted-foreground">We couldn&apos;t read your fonts, so ads use a clean default.</p>
-        )}
-      </Card>
-      <Card {...card("look")} className="lg:col-span-2">
-        {photos.length > 0 && (
-          <span className="flex gap-2">
-            {photos.slice(0, 3).map((url) => (
-              // eslint-disable-next-line @next/next/no-img-element -- store CDN image
-              <img key={url} src={url} alt="" loading="lazy" className="h-20 w-16 rounded-xl bg-muted object-cover" />
-            ))}
-          </span>
-        )}
-        {kit.imagery_style ? <p className="text-sm">{kit.imagery_style}</p> : <Missing>Describe your pictures</Missing>}
       </Card>
 
       <Card {...card("facts")} className="sm:col-span-2 lg:col-span-4">

@@ -77,7 +77,7 @@ export function KitLoading({ error, retry }: { error: string | null; retry: () =
   }
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-3 p-4 sm:grid-cols-3 sm:px-6 sm:py-10" aria-busy>
-      {[2, 1, 1, 2].map((span, i) => (
+      {[1, 2, 1, 2].map((span, i) => (
         <div key={i} className={`sweep h-44 rounded-2xl bg-muted ${span === 2 ? "sm:col-span-2" : ""}`} />
       ))}
     </div>

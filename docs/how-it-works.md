@@ -376,8 +376,8 @@ Which one comes from the kit's own state (`brand_kits.kit_status`), never from
 an agent. A campaign can't be confirmed before the kit is approved.
 
 **What it shows** (`setup/brand-cards.tsx`, shared with the Brand kit tab).
-One card each for the name and logo, colours, fonts, what you do, audience,
-voice, picture style, facts and words to avoid. Clicking a card opens a dialog
+One card each, in reading order: logo and name, what you do, colours, fonts,
+picture style, audience, voice, facts and words to avoid. Clicking a card opens a dialog
 with that card's fields only (`setup/fields.tsx`).
 - **Sources stay**: the voice card quotes the brand's own lines, and facts,
   the one-liner and the audience show the sentence they came from.
