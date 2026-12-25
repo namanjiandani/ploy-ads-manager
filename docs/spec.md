@@ -140,8 +140,8 @@ card opens the workspace on Campaigns [R11 D1].
   - **Hidden while the shared demo workspace is on** (§3.5, #133): every
     visitor is the same user, so there is nothing to save.
 
-**Submitting a URL** swaps the page for the store card (§1.3) straight away,
-with "Opening your store". The card stays until the brand page is up. If the
+**Submitting a URL** swaps the page for the research page (§1.3) straight away.
+It stays until the brand page is up. If the
 store can't be used, the form comes back with the reason. An address that
 can't be one is caught in the browser. It runs the server action `startBrand(url)`. It runs store
 detection before any brand exists, which takes about 1 s [S1]:
@@ -164,33 +164,30 @@ A second way in, for someone who wants to know what this is first.
   form as Home, and **Continue**.
 - Both have the logo and a ✕, back to Home.
 
-### 1.3 Research [R11 D1, D6]
+### 1.3 Research [R12]
 
-One calm card in the middle of the screen, filled with the user's own store
-as it is read:
-- **The store's homepage** as a small browser window: a Firecrawl screenshot
-  of it. Until it arrives, a shimmer; if there is none, the catalog's photos.
-- **Three product photos** under it, as soon as the catalog is read.
-- **What we've found**, appearing as it is found: colours and fonts, then the
-  voice words.
-- **One status line**, always the step really running
-  (`brands.research_step`, through Realtime), with "Usually about a minute":
+A checklist of the steps really running (`brands.research_step`, through
+Realtime), with nothing around it. It has the store's address, "Researching
+your store", "You can leave this page; it keeps going.", a clock against
+"usually about 1:10", and a bar with "2 of 5 steps". Each row has its state,
+its time, and what it found:
 
-| Step | Status line |
-|---|---|
-| `detect` | Opening your store |
-| `catalog` | Reading 242 products |
-| `branding` | Finding your colours and fonts |
-| `inferring` | Learning how you sound |
-| `suggesting` | Choosing products to start with |
+| Step | Row | Once done |
+|---|---|---|
+| `detect` | Store found | Shopify, and the number of products |
+| `catalog` | Catalog | Product photos |
+| `branding` | Brand look | Colours and fonts |
+| `inferring` | Brand voice | The one-liner |
+| `suggesting` | Picking products | |
 
-The line never loops or invents steps. When research finishes, the card stays
-up ("Opening your brand") until the brand cards are loaded, then the brand
-screen opens by itself.
+The same page shows from the click, with the first step running, while the
+server checks the store (§1.2). It never loops or invents steps. When research
+finishes it says "Research done" until the brand cards are loaded, then the
+brand screen opens by itself.
 
 | Failure | Behaviour |
 |---|---|
-| Firecrawl down, rate-limited or times out (30 s) | The line says "We couldn't read your site's styling. You can pick colours next." Research continues from Shopify data only. Colours and fonts are stored empty with provenance `missing` |
+| Firecrawl down, rate-limited or times out (30 s) | The Brand look row says "Skipped. We couldn't read the site's styling. You'll pick colours next." Research continues from Shopify data only. Colours and fonts are stored empty with provenance `missing` |
 | Research model returns 429 or errors | Switch to the fallback model for that call, with no UI change [D1.8] |
 | Fallback fails too | "We couldn't write your brand profile." with **Retry** and **Fill it in myself**. The second opens the brand screen with those cards empty; the first campaigns start on Let's go instead of before it (§5.5) |
 | Tab closed mid-research | The server finishes anyway (`after()`, §5.4). On return the screen shows the saved state |
@@ -540,7 +537,7 @@ brands ─1:1─ brand_kits
 | `currency` | text | From `/meta.json` |
 | `research_status` | `brand_status` | |
 | `research_step` | `research_step` | Drives the status line in §1.3 |
-| `screenshot_url` | text null | The homepage picture on the research screen (§1.3) |
+| `screenshot_url` | text null | Unused since R12. Dropped with the contract migration (§3.7) |
 | `starter_claimed_at` | timestamptz null | Set when the first campaigns are claimed, so they are made once (§5.5) [R11 D2] |
 | `research_error` | text null | Plain-language reason |
 | `research_warnings` | text[] | E.g. "firecrawl_skipped" |
@@ -784,7 +781,7 @@ each visitor only receives their own rows.
 |---|---|---|---|
 | `ads` | `brand_id=eq.{id}` [R10 D10] | INSERT, UPDATE | `status`, `status_changed_at`, `current_version_id`, `approved_version_id`, `rejected_at`, `headline`, `cta`, `text_tone`, `warning`, `error` |
 | `campaigns` | `brand_id=eq.{id}` | INSERT, UPDATE | `status`, `title`, `description` (Campaigns, the brief dialog, the brand screen's bottom bar) |
-| `brands` | `id=eq.{id}` | UPDATE | `research_status`, `research_step`, `research_warnings`, `screenshot_url` |
+| `brands` | `id=eq.{id}` | UPDATE | `research_status`, `research_step`, `research_warnings` |
 
 `ad_versions` is not subscribed: when an ad's `current_version_id` changes,
 the client refetches that ad [R10 D10]. A text change saved in this tab is
@@ -1008,8 +1005,6 @@ Removed [R11 D1]: the run session, `startRun`, `writeBriefs`, `reviseBriefs`,
 3. In parallel, each with a 30 s timeout:
    - Firecrawl `scrape` of the homepage with `branding`, `json` (schema: voice,
      value prop, audience, proof points) and `images`
-   - A second, separate `scrape` for the homepage `screenshot`, so the picture
-     shows as early as possible and its failure costs nothing (§1.3)
    - The logo candidates: the header image and og:image, header first
      unless its file name is seasonal; blank images dropped [#223]
 4. The research model writes the inferred kit fields as structured output.

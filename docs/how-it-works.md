@@ -56,16 +56,16 @@ call it. All Shopify-specific code sits behind `detectStore` and
 On a first visit the form waits for the anonymous sign-in to finish before it
 submits, so a brand is never created without an owner.
 
-### The second way in, and the store card (R12)
+### The second way in, and the opening screen (R12)
 "How it works" in the nav opens `/how-it-works` (three cards), whose **Let's
 go** opens `/start`: one card with the same form as Home (`StartBrandForm`).
 
 **Nothing waits to look like it worked.** On submit the form checks the address
-in the browser, then covers the page with the store card
-(`home/store-card.tsx`) while `startBrand` checks the store. The brand page's
-loading state (`BrandLoading`) draws the same card with the same name, and so
-does the research screen, so the user sees one card from the click to the brand
-screen. The name is passed along in a variable in the browser (`setOpening`);
+in the browser, then covers the page with the research
+page (`home/opening-store.tsx`) while `startBrand` checks the store. The brand page's
+loading state (`BrandLoading`) draws the same page with the same name, and so
+does the research panel (all use `research-checklist.tsx`), so the user sees one
+screen from the click to the brand screen. The name is passed along in a variable in the browser (`setOpening`);
 the workspace clears it. If the store is refused, the cover lifts and the form
 shows why.
 
@@ -311,7 +311,7 @@ checklist follows over Supabase Realtime.
    key, timeout), the step shows "Skipped", colours and fonts are stored
    empty with provenance `missing`, and research continues from Shopify data.
    The colours, fonts and logo are saved as soon as this step ends, so the
-   research card can show them while the voice is still being written.
+   research page can show them while the voice is still being written.
 4. **Brand voice**: the research model (`MODELS.research`) gets the store
    description from `/meta.json`, the homepage text and up to 60 candidate
    products (available, with a packshot, not a gift card; bestseller/new tags

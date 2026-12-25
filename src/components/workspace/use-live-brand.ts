@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { StepState } from "@/lib/research/steps";
 import { createClient } from "@/lib/supabase/client";
 import type { WorkspaceBrand } from "./workspace";
 
-export type LiveBrand = WorkspaceBrand;
+export type LiveBrand = WorkspaceBrand & {
+  /** When the running step began. */
+  stepAt: number;
+  /** How long each step took, as seen in this tab. */
+  liveTimings: Partial<Record<StepState["step"], number>>;
+};
 
-const KEYS = ["research_status", "research_step", "research_error", "research_warnings", "updated_at", "screenshot_url"] as const;
+const KEYS = ["research_status", "research_step", "research_error", "research_warnings", "updated_at"] as const;
 
 /**
  * The brand row, kept current over Realtime (spec §3.4: `brands`, UPDATE,
@@ -15,17 +21,23 @@ const KEYS = ["research_status", "research_step", "research_error", "research_wa
  * the channel connects, so a step that finished before it did isn't missed.
  */
 export function useLiveBrand(initial: WorkspaceBrand): LiveBrand {
-  const [brand, setBrand] = useState<LiveBrand>(initial);
+  const [brand, setBrand] = useState<LiveBrand>(() => ({ ...initial, stepAt: Date.parse(initial.updated_at), liveTimings: {} }));
 
   useEffect(() => {
     const supabase = createClient();
     const merge = (row: Partial<WorkspaceBrand>) =>
-      setBrand((prev) =>
+      setBrand((prev) => {
         // The read on connecting can arrive after a newer event.
-        row.updated_at && Date.parse(row.updated_at) < Date.parse(prev.updated_at)
-          ? prev
-          : { ...prev, ...Object.fromEntries(KEYS.filter((k) => row[k] !== undefined).map((k) => [k, row[k]])) },
-      );
+        if (row.updated_at && Date.parse(row.updated_at) < Date.parse(prev.updated_at)) return prev;
+        const next: LiveBrand = { ...prev, ...Object.fromEntries(KEYS.filter((k) => row[k] !== undefined).map((k) => [k, row[k]])) };
+        if (next.research_step === prev.research_step) return next;
+        // Time a step from the update that entered it to the one that left it.
+        next.stepAt = Date.parse(next.updated_at);
+        const seen = prev.research_status === "researching" && prev.research_step !== "detect";
+        // Back at "detect", a Retry started over.
+        next.liveTimings = next.research_step === "detect" ? {} : seen ? { ...prev.liveTimings, [prev.research_step]: next.stepAt - prev.stepAt } : prev.liveTimings;
+        return next;
+      });
     const channel = supabase
       .channel(`brand:${initial.id}`)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "brands", filter: `id=eq.${initial.id}` }, (payload) =>

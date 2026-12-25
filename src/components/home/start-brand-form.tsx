@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { parseStoreUrl } from "@/lib/store/url";
-import { OpeningStore, setOpening } from "./store-card";
+import { OpeningStore, setOpening } from "./opening-store";
 
 // Public Shopify stores, each tagged with what it stress-tests. Five come
 // from the 2026-12-06 live stress test; gymshark.com was added for catalog
@@ -59,7 +59,7 @@ export function StartBrandForm({
 
   // Caught here, so a typo never leaves the page.
   const [badUrl, setBadUrl] = useState(false);
-  // The store card covers the page from the click until the brand page is up.
+  // The research page covers the page from the click until the brand page is up.
   // An error is a new `state`, which uncovers it.
   const [opened, setOpened] = useState<{ domain: string; state: StartBrandState } | null>(null);
   const covered = opened?.state === state;
@@ -91,7 +91,7 @@ export function StartBrandForm({
   return (
     <div className="w-full space-y-3">
       {covered && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-background text-base">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-background text-left text-base text-foreground">
           <OpeningStore domain={opened.domain} />
         </div>
       )}

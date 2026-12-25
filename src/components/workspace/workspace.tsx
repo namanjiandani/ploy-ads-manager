@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { loadKitSummary } from "@/app/brands/[brandId]/kit-actions";
-import { setOpening } from "@/components/home/store-card";
+import { setOpening } from "@/components/home/opening-store";
 import { isToReview, type BrandLiveData } from "@/lib/brand-live/types";
 import type { KitSummary } from "@/lib/kit-summary";
 import type { BrandStatus, ResearchStep } from "@/lib/research/steps";
@@ -33,7 +33,6 @@ export type WorkspaceBrand = {
   research_error: string | null;
   research_warnings: string[];
   updated_at: string;
-  screenshot_url: string | null;
   name: string | null;
   productsCount: number;
   /** The kit's approval state and glance fields. Not live: it changes only through this tab's own actions. */
@@ -75,7 +74,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
     if (mainRef.current) mainRef.current.scrollTop = 0;
   }, [approved, url.view, url.campaign]);
 
-  // The store card has done its job (home/store-card.tsx).
+  // The opening screen has done its job (home/opening-store.tsx).
   useEffect(() => setOpening(null), []);
 
   const makeCampaign = (text: string) => {
@@ -137,7 +136,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
   );
 }
 
-/** Research, then the brand screen. The store card stays up until the brand cards are here, so there's no gap between them. */
+/** Research, then the brand screen. The checklist stays up until the brand cards are here, so there's no gap between them. */
 function Setup({ brand, researched, onConfirmed }: { brand: LiveBrand; researched: boolean; onConfirmed: (view: "campaigns" | "kit", text?: string) => void }) {
   const [watched] = useState(!researched);
   const screen = useKitScreen(researched ? brand.id : null);

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BrandLoading } from "@/components/home/store-card";
+import { BrandLoading } from "@/components/home/opening-store";
 import { Workspace, type WorkspaceBrand } from "@/components/workspace/workspace";
 import { readBrandLive } from "@/lib/brand-live/load";
 import { KIT_SUMMARY_COLUMNS, kitSummaryFrom } from "@/lib/kit-summary";
@@ -26,7 +26,7 @@ async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, 
   const { data: brand } = await supabase
     .from("brands")
     .select(
-      `id, domain, store_url, research_status, research_step, research_error, research_warnings, updated_at, screenshot_url, brand_kits(${KIT_SUMMARY_COLUMNS})`,
+      `id, domain, store_url, research_status, research_step, research_error, research_warnings, updated_at, brand_kits(${KIT_SUMMARY_COLUMNS})`,
     )
     .eq("id", brandId)
     .maybeSingle();
@@ -48,7 +48,6 @@ async function WorkspaceLoader({ params }: Pick<PageProps<"/brands/[brandId]">, 
     research_error: brand.research_error,
     research_warnings: brand.research_warnings,
     updated_at: brand.updated_at,
-    screenshot_url: brand.screenshot_url,
     name: brand.brand_kits?.name ?? null,
     productsCount: products.count ?? 0,
     kit,

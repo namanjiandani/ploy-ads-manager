@@ -1903,3 +1903,9 @@ Owner: "lets get the base flow to feel identical, adapted for our use case". Tim
 - **The product picker is a panel, one click per product**, instead of a dialog with Done. It uses Radix popover from `radix-ui`, already installed, so there is no new library.
 - **Campaign cards show one ad and the whole idea**, not a stack: the count of ads is in words.
 - **Kept ours:** Ploy's light look and type, three suggestions with four ads each, a headline and button on every ad, live text, approve and reject, the ad's agent. Left out: aspect ratio (always 9:16), voice and image upload.
+
+## 2026-12-25: The research page goes back to the checklist (#301)
+The owner tried R12 and preferred our original research page to the Pomelli-style store card. Everything else in R12 stays.
+- **Restored**: the step checklist with its clock, bar, step times and results. Replaces R11 D6's single card.
+- **It also shows from the click**, while the server checks the store, so one page doesn't swap for another.
+- **The homepage screenshot is gone from research.** Only the card used it, and it cost a second Firecrawl call per brand. `brands.screenshot_url` stays until the contract migration (#298).
