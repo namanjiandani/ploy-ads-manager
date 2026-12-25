@@ -66,9 +66,10 @@ async function draftWithRepair(
   check: Check,
   tag: string,
   opts: DraftOptions,
-  perAngle = 1,
+  /** Set for a template set, whose briefs also come back in the templates' order. */
+  perAngle?: number,
 ): Promise<DraftRun> {
-  const schema = briefsSchema(angles, count, perAngle);
+  const schema = briefsSchema(angles, count, perAngle, perAngle !== undefined);
   const calls: DraftCall[] = [];
   let photo = await loadBriefPhoto(opts.photoUrl);
   const once = async (p: string) => {

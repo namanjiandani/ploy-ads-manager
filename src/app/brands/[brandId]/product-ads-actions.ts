@@ -44,6 +44,11 @@ export async function makeProductAds(raw: z.infer<typeof Input>): Promise<{ ok: 
   const { error } = await supabase
     .from("campaigns")
     .insert({ id, brand_id: brandId, origin: "product", status: "writing", title: product.title.slice(0, LIMITS.campaignTitleMaxChars), templates });
+  if (error?.code === "23505") {
+    // The same request again, after its answer got lost: the set is already being made. RLS only shows their own.
+    const { data: mine } = await supabase.from("campaigns").select("id").eq("id", id).eq("brand_id", brandId).eq("origin", "product").maybeSingle();
+    return mine ? { ok: true } : { ok: false, error: TRY_AGAIN };
+  }
   if (error) {
     console.error("[product-ads] insert failed", error);
     return { ok: false, error: TRY_AGAIN };

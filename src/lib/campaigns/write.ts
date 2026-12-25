@@ -36,7 +36,13 @@ export async function writeCampaignAds(supabase: Supabase, campaignId: string, i
     console.error(`[campaigns] writing ${campaignId} failed`, e);
     error = FAILED;
   }
-  const { count: total } = await supabase.from("ads").select("id", { count: "exact", head: true }).eq("campaign_id", campaignId);
+  const { data: all } = await supabase.from("ads").select("briefs(template)").eq("campaign_id", campaignId);
+  const total = all?.length ?? 0;
+  if ("templates" in input && total && (!error || error === FAILED)) {
+    // Said here and not worked out by the page, which may hear "live" before it has every ad.
+    const missing = input.templates.filter((t) => !all?.some((a) => a.briefs?.template === t));
+    error = missing.length ? `We couldn't make ${missing.length === 1 ? "the ad" : "the ads"} for ${missing.map((t) => templateById(t)?.name ?? t).join(", ")}.` : null;
+  }
   // Out of images isn't a failure: the idea stays, with + Add ads for tomorrow.
   const status = total || error !== FAILED ? ("live" as const) : ("failed" as const);
   await supabase.from("campaigns").update({ status, error }).eq("id", campaignId).eq("status", "writing");
@@ -193,6 +199,8 @@ async function saveAds(supabase: Supabase, ctx: CampaignContext, product: Produc
     .from("ads")
     .insert(rows.map(({ briefId, text }) => ({ ...shared, brief_id: briefId, status: "queued" as const, layered: true, ...text })))
     .select("id");
+  // A brief without its ad would look like work that is done.
+  if (adsError) await supabase.from("briefs").delete().in("id", rows.map((r) => r.briefId));
   if (adsError || !ads) throw new Error(`ads insert: ${adsError?.message}`);
   await startAdJobs(supabase, ads.map((a) => a.id));
   return ads.length;

@@ -1194,8 +1194,10 @@ passes at least 10 of 12, stop and bring it back to the owner.
 - **No text at all**, except what is printed on the product.
 - **A template can replace two parts of the prompt** [R13]: its `look` stands
   in for the brand's picture style (studio light, watercolour), and its
-  `framing` for the camera line (from above for Flat lay). A picture the user
-  asks for by feedback keeps the look but not the framing.
+  `framing` for the camera line (from above for Flat lay). Once the user has
+  asked the agent for a different picture, the scene decides the camera and
+  only the look stays. A template with its own look is left out when a new
+  picture style offers a redraw (§2.5).
 - Call settings come from `IMAGE_MODELS` in §6.2. Each call has a 120 s abort
   timeout and SDK `maxRetries: 2`. `warnings` go into `jobs.attempts`.
 

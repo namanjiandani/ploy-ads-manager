@@ -153,3 +153,19 @@ export function suggestTemplates(kind: ProductKind, date: Date): TemplateId[] {
 export function templatesFor(kind: ProductKind): Template[] {
   return TEMPLATES.filter((t) => !t.only || t.only.includes(kind));
 }
+
+/**
+ * A template's part of the picture prompt. Once the user has asked in their
+ * own words for another picture, the scene decides the camera (the template
+ * may say "from above" where they said "on a table"), and only the look holds.
+ */
+export function templatePrompt(t: Template, askedFor: boolean): Pick<Template, "look" | "framing"> {
+  return { look: t.look, framing: askedFor && t.framing ? SCENE_FRAMING : t.framing };
+}
+
+const SCENE_FRAMING = `Framing: take the camera angle from the scene. The product sits in the middle and lower part of the frame, its top edge below the top third. The scene's own background carries on up to the top edge. ${CALM_TOP}`;
+
+/** False for a template with its own look: the brand's picture style isn't in its prompt, so changing the style changes nothing. */
+export function usesPictureStyle(template: string | null | undefined): boolean {
+  return !templateById(template)?.look;
+}

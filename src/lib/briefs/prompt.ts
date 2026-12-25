@@ -12,7 +12,7 @@ import type { Angle } from "./rules";
  * each with an angle from `angles`. String lengths are checked in code, so
  * one long headline doesn't fail the whole call; the rewrite fixes it.
  */
-export function briefsSchema(angles: Angle[], count: number, perAngle = 1) {
+export function briefsSchema(angles: Angle[], count: number, perAngle = 1, inOrder = false) {
   return z.object({
     briefs: z
       .array(
@@ -28,7 +28,7 @@ export function briefsSchema(angles: Angle[], count: number, perAngle = 1) {
       )
       .min(count)
       .max(count)
-      .describe(`Exactly ${count} brief${count === 1 ? "" : "s"}, ${perAngle > 1 ? "in the order of the TEMPLATES" : "each with a different angle"}`),
+      .describe(`Exactly ${count} brief${count === 1 ? "" : "s"}, ${[inOrder && "in the order of the TEMPLATES", perAngle === 1 && "each with a different angle"].filter(Boolean).join(", ")}`),
   });
 }
 export type BriefsOutput = z.infer<ReturnType<typeof briefsSchema>>;

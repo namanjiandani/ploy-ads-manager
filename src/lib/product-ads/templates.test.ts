@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
-import { kindOf, suggestTemplates, TEMPLATES, templatesFor, type ProductKind } from "./templates.ts";
+import { kindOf, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, usesPictureStyle, type ProductKind } from "./templates.ts";
 
 const KINDS: ProductKind[] = ["food", "beauty", "fashion", "home", "general"];
 
@@ -18,6 +18,19 @@ describe("product ad templates", () => {
         assert.equal(new Set(ids).size, 6, `${kind} ${m}`);
         for (const id of ids) assert.ok(templatesFor(kind).some((t) => t.id === id), `${kind} ${id}`);
       }
+  });
+  it("lets the scene decide the camera once the user asks for another picture, and keeps the look", () => {
+    const flat = templateById("flat-lay")!;
+    assert.match(templatePrompt(flat, false).framing!, /straight down/);
+    assert.doesNotMatch(templatePrompt(flat, true).framing!, /straight down/);
+    const paint = templateById("watercolour")!;
+    assert.equal(templatePrompt(paint, true).look, paint.look);
+    assert.equal(templatePrompt(templateById("golden-hour")!, true).framing, undefined);
+  });
+  it("knows which templates the brand's picture style reaches", () => {
+    assert.equal(usesPictureStyle("studio"), false);
+    assert.equal(usesPictureStyle("golden-hour"), true);
+    assert.equal(usesPictureStyle(null), true);
   });
   it("puts a model only on clothes", () => {
     assert.ok(templatesFor("fashion").some((t) => t.id === "on-model"));

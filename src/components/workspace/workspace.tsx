@@ -86,9 +86,14 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
     setPrompt({ ...EMPTY_PROMPT, text });
     go({ ...CLEAR, view: "campaigns" });
   };
+  const making = useRef(new Map<string, { id: string; templates: string[]; pending: boolean }>());
   // The set's page opens on the click, with its empty frames; the server follows (spec §1.5c).
   const makeSet = async (product: CatalogProduct, templates: string[]) => {
-    const id = crypto.randomUUID();
+    // One set at a time per product. If the answer to a request got lost, asking again for the same thing reuses its id.
+    const busy = making.current.get(product.id);
+    if (busy?.pending) return go({ ...CLEAR, view: "products", campaign: busy.id });
+    const id = busy && busy.templates.join() === templates.join() ? busy.id : crypto.randomUUID();
+    making.current.set(product.id, { id, templates, pending: true });
     state.putCampaign({
       id,
       origin: "product",
@@ -105,10 +110,15 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
       products: [{ id: product.id, title: product.title, image: product.image }],
     });
     go({ ...CLEAR, view: "products", campaign: id });
-    const res = await makeProductAds({ id, brandId: brand.id, productId: product.id, templates }).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
-    // Next time this product starts from the suggestions again.
-    if (res.ok) return setPicks((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== product.id)));
-    toast.error(res.error);
+    const res = await makeProductAds({ id, brandId: brand.id, productId: product.id, templates }).catch(() => null);
+    if (res) making.current.delete(product.id);
+    else making.current.set(product.id, { id, templates, pending: false });
+    if (res?.ok) {
+      // Next time this product starts from the suggestions again.
+      setPicks((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== product.id)));
+      return void state.reload();
+    }
+    toast.error(res?.error ?? "We couldn't reach the server. Try again.");
     // Back to the templates, still picked, unless the user has moved on.
     if (new URLSearchParams(window.location.search).get("campaign") === id) go({ ...CLEAR, view: "products", product: product.id }, "replace");
     void state.reload();

@@ -75,16 +75,15 @@ export function CampaignPage({
   const rest = shown.filter((a) => a.status === "ready" && !a.approved_version_id);
   const approved = shown.filter((a) => a.approved_version_id).length;
   const offer = offerLine(campaign.offer);
-  const names = missing.map((t) => templateById(t)?.name ?? t).join(", ");
-  const error =
-    campaign.error && campaign.error !== RETEXT_FAILED ? campaign.error : !writing && missing.length ? `We couldn't make ${missing.length === 1 ? "the ad" : "the ads"} for ${names}.` : null;
-  const canRetry = campaign.status === "failed" || (!writing && missing.length > 0);
+  const error = campaign.error && campaign.error !== RETEXT_FAILED ? campaign.error : null;
+  const canRetry = campaign.status === "failed" || (!!error && missing.length > 0);
 
   const start = async (fn: () => Promise<{ ok: true } | { ok: false; error: string }>) => {
     setBase(campaign.status === "live" ? ads.length : null);
     live.putCampaign({ ...campaign, status: "writing", error: null });
     const res = await fn().catch(() => UNREACHABLE);
-    if (res.ok) return;
+    // There may have been nothing left to do: show what the server has.
+    if (res.ok) return void live.reload();
     toast.error(res.error);
     live.putCampaign(campaign);
   };
