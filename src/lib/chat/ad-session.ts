@@ -1,6 +1,6 @@
 // The ad session (spec §2.2, §4.1, §4.2, R10 D2): a chat bound to one ad.
 // Feedback typed in the ad's drawer comes here, so there is no attaching:
-// every turn gets the ad's brief, versions, run settings and review state.
+// every turn gets the ad's text, scene, versions, campaign and review state.
 // Its tools take no ad id: they are bound here to the chat's ad.
 import "server-only";
 import { tool, type InferUITools, type SystemModelMessage, type UIMessage } from "ai";
@@ -9,7 +9,8 @@ import { kitStatusLine } from "@/lib/kit-summary";
 import { startRegenerate } from "@/lib/jobs/regenerate";
 import { noteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
 import { priceText } from "@/lib/price";
-import { GOAL_PRESET_INFO } from "@/lib/setup/goal-presets";
+import { setAdText } from "@/lib/ads/text";
+import { offerLine } from "@/lib/campaigns/types";
 import type { createClient } from "@/lib/supabase/server";
 import { editAdForAgent } from "./ad-feedback";
 
@@ -19,31 +20,27 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export type AdState = {
   id: string;
   brandId: string;
+  campaignId: string | null;
+  /** The words are a layer over the picture; false for ads from before R11. */
+  layered: boolean;
   status: string;
   approvedVersionNo: number | null;
   rejected: boolean;
   warning: string | null;
   error: string | null;
-  brand: { domain: string; kitName: string | null; oneLiner: string | null; defaultCta: string | null; kitLine: string };
+  brand: { domain: string; kitName: string | null; oneLiner: string | null; kitLine: string };
   product: { title: string; priceLine: string | null };
   brief: { angle: string; headline: string; cta: string; showPrice: boolean; scene: string } | null;
   /** Oldest first; `current` marks the one shown. */
   versions: { no: number; kind: string; label: string | null; current: boolean }[];
-  run: {
-    goal: string | null;
-    offer: { text: string; code?: string; ends_at?: string } | null;
-    rules: string[];
-    /** The marketer's own words for the run's briefs (`ad_runs.direction`, #226). */
-    direction: string | null;
-    artifactName: string | null;
-  } | null;
+  campaign: { title: string; about: string; goal: string | null; offer: string | null; rules: string[]; prompt: string | null } | null;
 };
 
 export async function loadAdState(supabase: Supabase, adId: string): Promise<AdState | null> {
   const { data: ad } = await supabase
     .from("ads")
     .select(
-      "id, brand_id, status, current_version_id, approved_version_id, rejected_at, warning, error, products(title, price, compare_at_price), briefs(angle, headline, cta, show_price, scene), ad_runs(goal_preset, goal, offer, rules, direction, ad_artifacts(name))",
+      "id, brand_id, status, current_version_id, approved_version_id, rejected_at, warning, error, products(title, price, compare_at_price), campaign_id, layered, headline, cta, show_price, briefs(angle, scene), campaigns(title, description, goal, offer, rules, prompt)",
     )
     .eq("id", adId)
     .maybeSingle();
@@ -52,7 +49,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
   const [{ data: brand }, { data: versions }] = await Promise.all([
     supabase
       .from("brands")
-      .select("domain, currency, brand_kits(name, one_liner, default_cta, kit_status, confirmed_at, kit_updated_at)")
+      .select("domain, currency, brand_kits(name, one_liner, kit_status, confirmed_at, kit_updated_at)")
       .eq("id", brandId)
       .maybeSingle(),
     supabase
@@ -63,11 +60,12 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
   ]);
   if (!brand) return null;
   const kit = brand.brand_kits;
-  const run = ad.ad_runs;
-  const offer = run?.offer as NonNullable<AdState["run"]>["offer"];
+  const c = ad.campaigns;
   return {
     id: ad.id,
     brandId,
+    campaignId: ad.campaign_id,
+    layered: ad.layered,
     status: ad.status,
     approvedVersionNo: versions?.find((v) => v.id === ad.approved_version_id)?.version_no ?? (ad.approved_version_id ? 0 : null),
     rejected: !!ad.rejected_at,
@@ -77,7 +75,6 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
       domain: brand.domain,
       kitName: kit?.name ?? null,
       oneLiner: kit?.one_liner ?? null,
-      defaultCta: kit?.default_cta ?? null,
       kitLine: kit ? kitStatusLine({ status: kit.kit_status, confirmedAt: kit.confirmed_at, updatedAt: kit.kit_updated_at }) : "not set up",
     },
     product: {
@@ -85,7 +82,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
       priceLine: ad.products ? priceText(ad.products.price, ad.products.compare_at_price, brand.currency) : null,
     },
     brief: ad.briefs
-      ? { angle: ad.briefs.angle, headline: ad.briefs.headline, cta: ad.briefs.cta, showPrice: ad.briefs.show_price, scene: ad.briefs.scene }
+      ? { angle: ad.briefs.angle, headline: ad.headline ?? "", cta: ad.cta ?? "", showPrice: ad.show_price, scene: ad.briefs.scene }
       : null,
     versions: (versions ?? []).map((v) => ({
       no: v.version_no,
@@ -93,36 +90,35 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
       label: v.feedback?.text ?? v.instruction ?? null,
       current: v.id === ad.current_version_id,
     })),
-    run: run
-      ? {
-          goal: run.goal ?? (run.goal_preset ? (GOAL_PRESET_INFO[run.goal_preset as keyof typeof GOAL_PRESET_INFO]?.goal ?? null) : null),
-          offer: offer?.text ? offer : null,
-          rules: run.rules,
-          direction: run.direction,
-          artifactName: run.ad_artifacts?.name ?? null,
-        }
-      : null,
+    campaign: c && { title: c.title, about: c.description, goal: c.goal, offer: offerLine(c.offer), rules: c.rules, prompt: c.prompt },
   };
 }
 
-const ROLE = `You are the agent inside an AI ads manager for Shopify stores. This chat is about ONE 9:16 image ad; its brief, versions and review state are under "This ad" below, read from the database on every turn. Everything you change here changes only this ad.
+const ROLE = `You are the agent inside an AI ads manager for Shopify stores. This chat is about ONE 9:16 image ad; its words, picture, versions and review state are under "This ad" below, read from the database on every turn. Everything you change here changes only this ad.
+
+An ad is a picture with its headline, price and button set on top in code. The words and the picture change separately.
 
 How you work:
 - Keep replies short: one to three sentences. Plain words, no hype, no emoji. Never invent facts about the store or product.
-- Changes are drawn by background jobs; the ad image in this drawer updates live ("Updating…" while it runs) and the chat shows which version is coming and how long it usually takes, so never give a time yourself. Don't describe the new image before it exists.
+- Pictures are drawn by background jobs; the ad updates live and the editor shows how long it usually takes, so never give a time yourself. Don't describe the new picture before it exists.
 
 Route every piece of feedback with these rules:
-- Local change to the image: call editAd. Examples: "change the headline to Summer ready" (instruction: Change only the headline to "Summer ready"; also pass headline: "Summer ready"), "make the button say Shop now" (pass cta too), "warmer", "warmer light", "make the background less busy", "remove the plant", "make the text white", "brighter". The instruction starts with "Change only" and names exactly what changes. Whenever the edit changes the headline or button words, pass the new text in headline or cta as well, copied exactly; a change to how the text looks (colour, size, position) leaves headline and cta out. Headline: at most 40 characters; button: at most 20 characters and 4 words; if the user's text is longer, ask for a shorter one instead of cutting it.
-- Concept change (a new picture, not a tweak): call regenerateAd with the user's words as feedbackText. Examples: "show it in someone's hand", "put it on a beach", "make it a lifestyle shot", "show it in use", "a different angle", "lead with the sale". The brief is rewritten (with this ad's run settings) and the ad is drawn again from the product photo.
-- Unclear feedback that could mean several different changes ("make it pop", "it's boring", "make it better"): don't guess. Call askUser with two or three concrete options (never more than three), each one change you would make, e.g. for "make it pop": "Brighter, bolder colours", "A bigger, bolder headline", "A more dramatic new scene". When the answer comes back, route it with these rules.
-- A rule for every future ad of the brand ("never say…", "always…", "don't use…", "no … in any ad", "for all ads…"): call proposeStandingNote. The card asks "Save this for all future ads?" with Save and Don't save; the note is saved only on Save. Notes are always brand-wide. If the user also asked to change this ad, call editAd or regenerateAd too, in the same step; a note alone never changes existing ads.
+- New words for the headline or button: call setText. Examples: "change the headline to Summer ready" (headline: "Summer ready"), "make the button say Shop now" (cta: "Shop now"), "make it punchier", "shorter headline", "mention the warranty" (write it yourself, true to the product and brand). Headline: at most 40 characters; button: at most 20 characters and 4 words. If the user's exact text is longer, ask for a shorter one instead of cutting it. Nothing is redrawn, so it shows at once.
+- A local change to the picture: call editAd. Examples: "warmer", "warmer light", "make the background less busy", "remove the plant", "brighter". The instruction starts with "Change only" and names exactly what changes. Never use it for the words.
+- A different picture (a new scene, not a tweak): call regenerateAd with the user's words as feedbackText. Examples: "show it in someone's hand", "put it on a beach", "make it a lifestyle shot", "show it in use", "a different angle". The scene is rewritten and drawn again from the product photo; the words stay.
+- How the words look (their font, colour, size or place): these are set by the layout and can't be changed here yet. The font and the button's colour come from the Brand kit. Say so in one sentence.
+- The price: the Show price switch beside this chat turns it on and off. Say so in one sentence.
+- Unclear feedback that could mean several different changes ("make it pop", "it's boring", "make it better"): don't guess. Call askUser with two or three concrete options (never more than three), each one change you would make, e.g. for "make it pop": "Brighter, bolder colours", "A punchier headline", "A more dramatic new scene". When the answer comes back, route it with these rules.
+- A rule for every future ad of the brand ("never say…", "always…", "don't use…", "no … in any ad", "for all ads…"): call proposeStandingNote. The card asks "Save this for every new ad?"; the rule is saved only when the user clicks Save. If the user also asked to change this ad, call setText, editAd or regenerateAd too, in the same step; a rule alone never changes existing ads.
   - kind "avoid" for a word or claim never to use in the copy; text is only that word or short phrase ("never say grip" → "grip").
   - kind "rule" for anything else; text is the rule as one short sentence in the user's words ("no dark backgrounds" → "No dark backgrounds").
-  - Don't propose a note already listed under "Brand notes".
-- About other ads ("make all of them warmer", "the other ads too"): say in one sentence that this chat changes only this ad; each ad has its own chat. If it reads as a rule for every ad, offer a brand note with proposeStandingNote.
-- A proposeStandingNote result with ok true means the user already clicked Save: the note is saved, nothing waits on the card. Say in one sentence that it's saved, that it applies to new briefs and images, and that this ad stays as it is unless they ask to change it. Denied: ask in one sentence what to change.
+  - Don't propose a rule already listed under "Brand rules".
+- About other ads ("make all of them warmer", "the other ads too"): say in one sentence that this chat changes only this ad; each ad has its own chat. If it reads as a rule for every ad, offer one with proposeStandingNote.
+- A proposeStandingNote result with ok true means the user already clicked Save: nothing waits on the card. Say in one sentence that it's saved for new ads, and that this ad stays as it is unless they ask to change it. Denied: carry on with this ad only.
 - editAd or regenerateAd started (ok true): one sentence on what is changing, with no time estimate. Refused (ok false): pass the reason on in one sentence. An approved ad can't change: tell the user to click the "Edit again" button first (those exact words). A rejected ad: Restore it first.
-- You can't approve, reject or restore ads, restore an older version, edit the brand kit or change the run's settings: those are buttons for the user. Say so in one sentence if asked.`;
+- You can't approve, reject or restore ads, go back to an older version, or edit the brand kit or the campaign: those are buttons for the user. Say so in one sentence if asked.`;
+
+const OLDER_AD = `This ad was made before the words became a separate layer: they are drawn into its image. setText still works, but it redraws the image. editAd may also change how the words look (colour, size, place).`;
 
 export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessage[] {
   const active = notes.filter((n) => n.status === "active");
@@ -137,29 +133,29 @@ export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessag
           : ad.status === "failed"
             ? "failed (the user can click Retry)"
             : "updating (a job is running)";
-  const r = ad.run;
+  const c = ad.campaign;
   const state = [
     `Store: ${ad.brand.domain}${ad.brand.kitName ? ` (${ad.brand.kitName})` : ""}`,
     ad.brand.oneLiner && `One-liner: ${ad.brand.oneLiner}`,
-    `Default CTA: ${ad.brand.defaultCta ?? "not set"}`,
     `Brand kit: ${ad.brand.kitLine}`,
-    active.length > 0 && ["Brand notes (every new brief and image follows them):", ...active.map((n) => `- ${n.kind} "${n.text}"`)].join("\n"),
+    active.length > 0 && ["Brand rules (every new ad follows them):", ...active.map((n) => `- ${n.kind} "${n.text}"`)].join("\n"),
     "",
     "This ad:",
     `- Product: ${ad.product.title}; ${ad.product.priceLine ?? "no price"}`,
     `- Review state: ${review}`,
-    ad.warning && `- Text warning: ${ad.warning}`,
+    ad.warning && `- Warning: ${ad.warning}`,
     ad.error && `- Last error: ${ad.error}`,
-    b && `- Brief: angle ${b.angle}; headline "${b.headline}"; button "${b.cta}"; price ${b.showPrice ? "shown" : "hidden"}; scene: ${b.scene}`,
+    b && `- Angle ${b.angle}; headline "${b.headline}"; button "${b.cta}"; price ${b.showPrice ? "shown" : "hidden"}; scene: ${b.scene}`,
     ad.versions.length
       ? ["- Versions (oldest first):", ...ad.versions.map((v) => `  - v${v.no}, ${v.kind}${v.label ? ` ("${v.label}")` : ""}${v.current ? " (shown now)" : ""}`)].join("\n")
       : "- No image yet (its first draw failed or is still running).",
-    r && "The run it came from:",
-    r?.artifactName && `- Saved artifact: ${r.artifactName}`,
-    r && `- Goal: ${r.goal ?? "none"}`,
-    r && `- Offer: ${r.offer ? [r.offer.text, r.offer.code && `code ${r.offer.code}`, r.offer.ends_at && `ends ${r.offer.ends_at}`].filter(Boolean).join(", ") : "none"}`,
-    r && r.rules.length > 0 && `- Rules: ${r.rules.map((x) => `"${x}"`).join("; ")}`,
-    r?.direction && `- The user's direction for its briefs: "${r.direction}" (a regenerate's rewrite follows it too)`,
+    !ad.layered && OLDER_AD,
+    c && `The campaign it belongs to: "${c.title}"`,
+    c?.about && `- About: ${c.about}`,
+    c && `- Goal: ${c.goal ?? "none"}`,
+    c && `- Offer: ${c.offer ?? "none"}`,
+    c && c.rules.length > 0 && `- Rules: ${c.rules.map((x) => `"${x}"`).join("; ")}`,
+    c?.prompt && `- The user's own words for it: "${c.prompt}"`,
   ]
     .filter((l) => l !== false && l !== null && l !== undefined)
     .join("\n");
@@ -173,7 +169,7 @@ export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessag
 /** What the model is told about a call that is still waiting (see `closeWaitingCalls`). */
 export const AD_WAITING_NOTES: Record<string, string> = {
   "tool-askUser": "The user didn't pick an option; their next message is the answer.",
-  "tool-proposeStandingNote": "The note card is still in the chat; the user hasn't clicked Save or Don't save. Nothing is saved yet.",
+  "tool-proposeStandingNote": "The note card is still in the chat; the user hasn't clicked Save or Just this ad. Nothing is saved yet.",
 };
 
 /** The approvals of an ad session (spec §2.3, §4.2). */
@@ -185,23 +181,39 @@ export const AD_APPROVALS = { proposeStandingNote: "user-approval" } as const;
  */
 export function adTools(supabase: Supabase, adId: string, brandId: string, source: NoteSource = NO_SOURCE) {
   return {
+    // Spec §2.2, §4.2: the words, with nothing redrawn.
+    setText: tool({
+      description:
+        "Set this ad's headline and/or button text. Shows at once and nothing is redrawn. Refused for approved and rejected ads, over a length limit, or when the text uses something on the Never say list.",
+      inputSchema: z.object({
+        headline: z.string().optional().describe("The new headline, at most 40 characters. Leave out to keep the current one"),
+        cta: z.string().optional().describe("The new button text, at most 20 characters and 4 words. Leave out to keep the current one"),
+      }),
+      async execute(input) {
+        try {
+          return await setAdText(supabase, adId, input, { text: source.userText });
+        } catch (error) {
+          console.error("[ad] setText failed", error);
+          return { ok: false as const, error: "Saving the text failed on our side." };
+        }
+      },
+    }),
+
     // Spec §2.2, §4.2: a local change to the current image, on the model that made it.
     editAd: tool({
       description:
-        "Edit this ad's current image for a local change: headline or button text, colour, light, warmth, a less busy background, removing an object. Uses the image model that made the ad, so the look stays the same. Refused for approved, rejected and updating ads. Starts a background job (about a minute) and returns straight away.",
+        "Edit this ad's current picture for a local change: colour, light, warmth, a less busy background, removing an object. Never for the headline or button words. Uses the image model that made the ad, so the look stays the same. Refused for approved, rejected and updating ads. Starts a background job (about a minute) and returns straight away.",
       inputSchema: z.object({
         instruction: z
           .string()
           .min(1)
           .max(500)
-          .describe('Starts with "Change only" and names exactly what changes, e.g. Change only the light to warmer, golden-hour tones. Quote new text exactly: Change only the headline to "Summer ready".'),
+          .describe('Starts with "Change only" and names exactly what changes, e.g. Change only the light to warmer, golden-hour tones.'),
         feedbackText: z
           .string()
           .min(1)
           .max(1000)
           .describe("The user's own words for this change (after a quick reply, their message plus the option they picked), stored as the feedback"),
-        headline: z.string().optional().describe("The new headline, only when the edit changes it (same text as quoted in instruction)"),
-        cta: z.string().optional().describe("The new button text, only when the edit changes it"),
       }),
       async execute(input) {
         try {
@@ -214,11 +226,11 @@ export function adTools(supabase: Supabase, adId: string, brandId: string, sourc
       },
     }),
 
-    // Spec §2.2, §4.2: a concept change. The briefs model rewrites the brief
-    // with the feedback and the run's settings, then the generate model draws.
+    // Spec §2.2, §4.2: a different picture. The briefs model rewrites the
+    // scene with the feedback, then the generate model draws.
     regenerateAd: tool({
       description:
-        "Rewrite this ad's brief with the user's feedback and draw a new image from it: a different scene, setting, pose, camera angle or lead message (\"show it in someone's hand\", \"lead with the sale\"). Takes 10-30 s to rewrite, then the image renders in the background (about a minute). Refused for approved, rejected and updating ads.",
+        "Rewrite this ad's scene with the user's feedback and draw a new picture from it: a different scene, setting, pose or camera angle (\"show it in someone's hand\"). The words stay. Takes 10-30 s to rewrite, then the picture renders in the background. Refused for approved, rejected and updating ads.",
       inputSchema: z.object({
         feedbackText: z.string().min(1).max(1000).describe("What the user wants changed, in their words"),
       }),
@@ -235,7 +247,7 @@ export function adTools(supabase: Supabase, adId: string, brandId: string, sourc
     // Spec §2.3: brand-wide, saved only on Save.
     proposeStandingNote: tool({
       description:
-        "Propose a brand note: a rule for every future ad of this brand (\"never say grip\", \"no dark backgrounds\"). The chat shows a card with Save and Don't save. It changes new briefs and images only, never existing ads.",
+        "Propose a brand rule: something for every future ad of this brand (\"never say grip\", \"no dark backgrounds\"). The chat shows a card with Save and Just this ad. It changes new ads only, never existing ads.",
       inputSchema: noteInputSchema,
       async execute(input) {
         try {

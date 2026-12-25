@@ -7,22 +7,26 @@
 // the model fills. Kept in one file, not next to each prompt, so the change
 // is easy to see in review and the files below stay as they are.
 export const PROMPT_VERSIONS = {
-  /** src/lib/research/prompt.ts */
-  research: "research@3",
-  /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back (@4: the reference photo is attached and the scene must match it, #255) */
-  briefs: "briefs@4",
-  /** src/lib/briefs/draft.ts rewrite task per mode (revise, regenerate, fresh), on top of briefs (@4: briefs@4's photo, #255) */
-  brief_rewrite: "brief_rewrite@4",
-  /** src/lib/jobs/ocr.ts PROMPT and OcrSchema */
+  /** src/lib/research/prompt.ts (@4: a title and sentence per pick, no default CTA, R11) */
+  research: "research@4",
+  /** src/lib/briefs/prompt.ts (BRIEF_INSTRUCTIONS, briefPrompt, rewritePrompt) and the lint findProblems sends back (@5: text set in code, a campaign instead of a run, R11) */
+  briefs: "briefs@5",
+  /** src/lib/briefs/lint.ts rewrite task per mode, on top of briefs (@5: only the scene changes, R11) */
+  brief_rewrite: "brief_rewrite@5",
+  /** src/lib/campaigns/brief.ts: the campaign brief, and first ideas for a hand-filled brand */
+  campaign_brief: "campaign_brief@1",
+  /** src/lib/campaigns/retext.ts: headlines and buttons after a brand edit */
+  retext: "retext@1",
+  /** src/lib/jobs/ocr.ts PROMPT and OcrSchema: edits of ads from before R11 */
   ocr: "ocr@1",
-  /** src/lib/jobs/prompt.ts imagePrompt, retryNote (@2: placement layouts, #231; @3: website lower zone 70-84%, button ends above 86%, #232) */
-  image_generate: "image_generate@3",
-  /** src/lib/jobs/prompt.ts editPrompt (@2: placement band, keep-everything wording, #231; @3: website button ends above 86%, #232; @4: "Fix text" names the price line and extra text, #83) */
-  image_edit: "image_edit@4",
-  /** src/lib/chat/run-session.ts instructions, state and tools */
-  run_agent: "run_agent@2",
+  /** src/lib/jobs/picture-check.ts */
+  picture_check: "picture_check@1",
+  /** src/lib/jobs/picture-prompt.ts picturePrompt (@4: a text-free picture, R11; before that jobs/prompt.ts: @2: placement layouts, #231; @3: website lower zone 70-84%, button ends above 86%, #232) */
+  image_generate: "image_generate@4",
+  /** Layered ads: src/lib/jobs/picture-prompt.ts pictureEditPrompt (@5). Older ads: src/lib/jobs/prompt.ts editPrompt (@2: placement band, keep-everything wording, #231; @3: website button ends above 86%, #232; @4: "Fix text" names the price line and extra text, #83) */
+  image_edit: "image_edit@5",
   /** src/lib/chat/ad-session.ts instructions, state and tools */
-  ad_agent: "ad_agent@3",
+  ad_agent: "ad_agent@4",
 } as const;
 
 export type Skill = keyof typeof PROMPT_VERSIONS;

@@ -1,9 +1,7 @@
 "use client";
 
-// A session's chat (spec §4.1, R10 D2): the run panel next to the brief
-// cards, and the ad drawer's "Agent". One hook for the state, one
-// panel to show it; the parts are drawn by their tool name, so both kinds
-// share it.
+// The ad's chat (spec §1.7, §4.1): one hook for the state, one panel to show
+// it. Parts are drawn by their tool name.
 import { useChat } from "@ai-sdk/react";
 import {
   DefaultChatTransport,
@@ -11,15 +9,13 @@ import {
   lastAssistantMessageIsCompleteWithToolCalls,
   type UIMessage,
 } from "ai";
-import { BookmarkIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, PencilIcon, RefreshCwIcon, SparklesIcon, XIcon } from "lucide-react";
+import { BookmarkIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, PencilIcon, RefreshCwIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, PromptInputTextarea, PromptInputTools } from "@/components/ai-elements/prompt-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { ANGLE_LABELS, type Angle } from "@/lib/briefs/rules";
-import { DEFAULT_FIRST_MESSAGE } from "@/lib/chat/first-message";
 import { cn } from "@/lib/utils";
 
 /**
@@ -44,7 +40,7 @@ export function useSession(id: string, request: Record<string, string>, initial:
 
 export type Session = ReturnType<typeof useSession>;
 
-// Tool parts are read loosely here: the run and ad sessions have different tool sets.
+// Tool parts are read loosely: saved chats can hold tools from before R11.
 type AnyPart = {
   type: string;
   state?: string;
@@ -105,7 +101,7 @@ export function SessionPanel({
   const lastId = messages.at(-1)?.id;
   // The agent is answering, or a job it started is still running: nothing new until it ends.
   const blocked = busy || paused !== undefined;
-  const shown = messages.filter((m, i) => !isAutoFirst(m, i));
+  const shown = messages;
   const sent = new Set(messages.filter((m) => m.role === "user").map((m) => textOf(m).trim().toLowerCase()));
   const offered = suggestions?.filter((s) => !sent.has(s.toLowerCase())) ?? [];
   const hasInput = locked === undefined;
@@ -219,11 +215,6 @@ function textOf(m: UIMessage): string {
   return m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
 }
 
-/** A run's first message when the app sent the default for the user: they never typed it (#209). */
-function isAutoFirst(m: UIMessage, i: number): boolean {
-  return i === 0 && m.role === "user" && m.parts.length === 1 && m.parts[0].type === "text" && m.parts[0].text.trim() === DEFAULT_FIRST_MESSAGE;
-}
-
 function Part({ part, active, session, versionFor }: { part: AnyPart; active: boolean; session: Session; versionFor?: JobVersion }) {
   if (part.type === "text") return part.text ? <MessageResponse>{part.text}</MessageResponse> : null;
   if (!part.type.startsWith("tool-") || part.state === "input-streaming") return null;
@@ -232,46 +223,18 @@ function Part({ part, active, session, versionFor }: { part: AnyPart; active: bo
   const failed = part.state === "output-error";
 
   switch (tool) {
-    case "writeBriefs": {
-      if (!out) return failed ? <Line bad>Writing the briefs failed.</Line> : <Line busy>Writing briefs…</Line>;
-      if (out.error) return <Line bad>{String(out.error)}</Line>;
-      const angles = (out.angles as Angle[] | undefined) ?? [];
-      return <Line icon={<SparklesIcon />}>Wrote {angles.length} brief{angles.length === 1 ? "" : "s"}: {angles.map((a) => ANGLE_LABELS[a]?.toLowerCase() ?? a).join(", ")}</Line>;
-    }
-    case "reviseBriefs": {
-      if (!out) return failed ? <Line bad>Rewriting failed.</Line> : <Line busy>Rewriting briefs…</Line>;
-      const revised = (out.revised as { angle: Angle; headline: string }[] | undefined) ?? [];
-      const refused = (out.refused as { error: string }[] | undefined) ?? [];
-      return (
-        <>
-          {revised.length > 0 && <Line icon={<PencilIcon />}>Rewrote {revised.map((r) => `${ANGLE_LABELS[r.angle]?.toLowerCase() ?? r.angle}: “${r.headline}”`).join("; ")}</Line>}
-          {refused.map((r, i) => (
-            <Line key={i} bad>
-              {r.error}
-            </Line>
-          ))}
-        </>
-      );
-    }
-    case "generateAds": {
-      if (part.state === "approval-requested") return <Line icon={<SparklesIcon />}>Waiting for you: check the briefs, then Generate.</Line>;
-      if (part.state === "approval-responded") return <Line busy>{part.approval?.approved ? "Starting the ads…" : "Cancelling…"}</Line>;
-      if (part.state === "output-denied") return <Line icon={<XIcon />}>Cancelled. Nothing was drawn.</Line>;
-      // generateAds catches its own failures (out.error below), so an error part is a call the
-      // status gate didn't offer in that step: nothing ran, and the forced call follows (#220).
+    case "setText": {
       if (failed) return null;
-      if (!out) return <Line busy>Starting the ads…</Line>;
-      if (out.error) return <Line bad>{String(out.error)}</Line>;
-      const n = (out.adIds as string[] | undefined)?.length ?? 0;
-      return <Line icon={<CheckIcon />}>Started {n} ad{n === 1 ? "" : "s"}.</Line>;
+      if (!out) return <Line busy>Changing the words…</Line>;
+      if (!out.ok) return <Line bad>{String(out.error)}</Line>;
+      return <Line icon={<PencilIcon />}>Now “{String(out.headline)}” with “{String(out.cta)}”</Line>;
     }
     case "editAd":
     case "regenerateAd": {
-      const label = tool === "editAd" ? `Edit: ${String(part.input?.instruction ?? "")}` : "New brief";
+      const label = tool === "editAd" ? `Edit: ${String(part.input?.instruction ?? "")}` : "New picture";
       if (failed) return <Line bad>{tool === "editAd" ? "The edit didn't start." : "The new image didn't start."}</Line>;
-      if (!out) return <Line busy>{tool === "editAd" ? label : "Rewriting the brief…"}</Line>;
+      if (!out) return <Line busy>{tool === "editAd" ? label : "Thinking of a new picture…"}</Line>;
       if (!out.ok) return <Line bad>{String(out.error)}</Line>;
-      const brief = out.brief as { headline?: string; scene?: string } | undefined;
       const made = typeof out.jobId === "string" ? versionFor?.(out.jobId) : null;
       const link = made && (
         <button type="button" onClick={made.onView} className="ml-1.5 font-medium underline underline-offset-3 hover:no-underline">
@@ -286,15 +249,14 @@ function Part({ part, active, session, versionFor }: { part: AnyPart; active: bo
       ) : (
         <Line icon={<RefreshCwIcon />}>
           <span className="block">
-            New brief: “{brief?.headline}”{link}
+            New picture{link}
           </span>
-          <span className="line-clamp-2 text-muted-foreground">{brief?.scene}</span>
+          <span className="line-clamp-2 text-muted-foreground">{typeof out.scene === "string" ? out.scene : null}</span>
         </Line>
       );
     }
     case "proposeStandingNote":
-    case "saveArtifact":
-      return <ApprovalCard tool={tool} part={part} active={active} session={session} />;
+      return <ApprovalCard part={part} active={active} session={session} />;
     case "askUser":
       return <AskCard part={part} active={active} session={session} />;
     default:
@@ -302,26 +264,21 @@ function Part({ part, active, session, versionFor }: { part: AnyPart; active: bo
   }
 }
 
-/** The two cards that need the user's OK (spec §2.3, §4.2): a brand note and a saved artifact. */
-function ApprovalCard({ tool, part, active, session }: { tool: "proposeStandingNote" | "saveArtifact"; part: AnyPart; active: boolean; session: Session }) {
+/** The card that needs the user's OK (spec §2.3): a rule for every new ad. */
+function ApprovalCard({ part, active, session }: { part: AnyPart; active: boolean; session: Session }) {
   const input = part.input ?? {};
-  const note = tool === "proposeStandingNote";
-  const label = note
-    ? input.kind === "avoid"
-      ? `Never say “${String(input.text)}”`
-      : `“${String(input.text)}”`
-    : `“${String(input.name)}”`;
+  const label = input.kind === "avoid" ? `Never say “${String(input.text)}”` : `“${String(input.text)}”`;
   const out = part.state === "output-available" ? part.output : undefined;
   if (out?.ok) {
     return (
       <Line icon={<CheckIcon className="text-emerald-600" />}>
-        <span className="block">{note ? `Saved: ${label} · Brand-wide` : `Saved artifact ${label}. It's under Brand kit → Saved artifacts.`}</span>
-        {note && typeof out.appliesTo === "string" && <span className="text-muted-foreground">{out.appliesTo}</span>}
+        <span className="block">Saved for every new ad: {label}</span>
+        {typeof out.appliesTo === "string" && <span className="text-muted-foreground">{out.appliesTo}</span>}
       </Line>
     );
   }
   if (out && !out.ok) return <Line bad>{String(out.error)}</Line>;
-  // Both tools catch their own failures (ok false above), so an error part is
+  // The tool catches its own failures (ok false above), so an error part is
   // input the SDK refused (a schema error, or a tool the status gate didn't
   // offer in that step). Nothing ran and the agent retries: show nothing (#220).
   if (part.state === "output-error") return null;
@@ -334,13 +291,7 @@ function ApprovalCard({ tool, part, active, session }: { tool: "proposeStandingN
       <p className="flex items-start gap-2">
         <BookmarkIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
         <span>
-          {note ? (
-            <>
-              Save this for all future ads? {label} · <span className="font-medium">Brand-wide</span>
-            </>
-          ) : (
-            <>Save artifact {label} for future products?</>
-          )}
+          Save this for every new ad? {label}
         </span>
       </p>
       {waiting && active && part.approval && (
@@ -348,8 +299,8 @@ function ApprovalCard({ tool, part, active, session }: { tool: "proposeStandingN
           <Button size="sm" onClick={() => void session.addToolApprovalResponse({ id: part.approval!.id, approved: true })}>
             Save
           </Button>
-          <Button size="sm" variant="outline" onClick={() => void session.addToolApprovalResponse({ id: part.approval!.id, approved: false, reason: "The user clicked Don't save." })}>
-            Don&apos;t save
+          <Button size="sm" variant="outline" onClick={() => void session.addToolApprovalResponse({ id: part.approval!.id, approved: false, reason: "The user said just this ad." })}>
+            Just this ad
           </Button>
         </div>
       )}

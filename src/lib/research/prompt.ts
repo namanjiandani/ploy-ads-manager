@@ -38,9 +38,6 @@ export const ResearchOutput = z.object({
       .describe("2 to 4 lines quoted exactly from the SOURCES that show the voice"),
   }),
   imagery_style: z.string().describe("What the brand's photos look like, to steer a generated scene"),
-  default_cta: z
-    .string()
-    .describe(`A call to action in the brand's voice, at most ${LIMITS.ctaMaxWords} words and ${LIMITS.ctaMaxChars} characters`),
   set_aside: z
     .array(z.object({ text: z.string(), reason: z.string() }))
     .describe("Promotions, discounts (including standing sign-up or referral offers), seasonal or holiday campaigns you left out of the kit"),
@@ -49,10 +46,12 @@ export const ResearchOutput = z.object({
       z.object({
         id: z.string().describe("The product's id from the PRODUCTS list, e.g. P4"),
         reason: z.string().describe("One short line on why this product makes a good first ad. No prices"),
+        campaign_title: z.string().describe(`A name for a first ad campaign about it: 2 to 5 concrete words, sentence case, at most ${LIMITS.campaignTitleMaxChars} characters`),
+        campaign_description: z.string().describe("One sentence on what that campaign's ads show and why someone would care. No prices, discounts or dates"),
       }),
     )
-    .length(LIMITS.suggestedProducts)
-    .describe(`Exactly ${LIMITS.suggestedProducts} different products to make the first ads for`),
+    .length(LIMITS.starterCampaigns)
+    .describe(`Exactly ${LIMITS.starterCampaigns} different products to make the first ads for`),
 });
 export type ResearchOutput = z.infer<typeof ResearchOutput>;
 
@@ -67,9 +66,9 @@ Rules:
 - Never use site furniture as a sample line or proof point: navigation and menu labels, buttons ("Shop now", "Add to cart"), cart and checkout text, shipping thresholds ("Free shipping on orders $75+", "You're $40 away"), sign-up offers, cookie, legal and copyright text.
 - one_liner: plain words, says what the product does for the customer.
 - one_liner_source_quote and audience.source_quote: copy, character for character, the SOURCES text each is mostly based on, so the user can check it. Merchant text only, not the scraper extraction.
-- default_cta: short, in the brand's voice, at most ${LIMITS.ctaMaxWords} words and ${LIMITS.ctaMaxChars} characters (a button label).
 - Some SOURCES are extractions by our scraper and may be wrong; prefer text the merchant wrote.
-- suggested_products: pick 3 different products from PRODUCTS that would make strong, distinct first ads (a bestseller, something on sale, something new, a clear hero product). Use their ids. Do not state prices in the reason; the app shows prices itself.`;
+- suggested_products: pick 3 different products from PRODUCTS that would make strong, distinct first ads (a bestseller, something on sale, something new, a clear hero product). Use their ids. Do not state prices in the reason; the app shows prices itself.
+- campaign_title and campaign_description: each pick is also an idea for a campaign of 4 ads. Make the three ideas clearly different from each other, each built on something true about that product, in plain words the store's owner would use. Never a discount, season or date.`;
 
 export type ResearchSources = {
   storeName: string | null;

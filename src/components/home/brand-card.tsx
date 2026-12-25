@@ -9,8 +9,7 @@ export type BrandCardData = {
   logoUrl: string | null;
   researchStatus: Database["public"]["Enums"]["brand_status"];
   approvedCount: number;
-  /** Distinct products with at least one ad that isn't rejected. */
-  productsWithAds: number;
+  campaignCount: number;
   /** ISO timestamp, for sorting */
   lastActivity: string;
   /** "5 minutes ago", computed on the server at request time */
@@ -31,7 +30,7 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
   const href = `/brands/${brand.id}`;
   const draft = brand.kitStatus === "draft" && brand.researchStatus === "needs_confirmation";
   return (
-    // The whole card opens the workspace on Products (a stretched link); Finish
+    // The whole card opens the workspace on Campaigns (a stretched link); Finish
     // setup sits above it, so no link is nested in another.
     <div className="group relative space-y-3 rounded-xl border bg-card p-4 shadow-card transition-colors has-[>a:hover]:border-foreground/20">
       <Link
@@ -50,7 +49,7 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
           </div>
           <p className="truncate text-sm text-muted-foreground">{brand.domain}</p>
           <p className="text-xs text-muted-foreground">
-            {draft ? "Brand kit not approved yet" : `${brand.approvedCount} approved ad${brand.approvedCount === 1 ? "" : "s"} · ${brand.productsWithAds} product${brand.productsWithAds === 1 ? "" : "s"} with ads · ${brand.lastActivityLabel}`}
+            {draft ? "Your first ads are waiting" : `${brand.approvedCount} approved ad${brand.approvedCount === 1 ? "" : "s"} · ${brand.campaignCount} campaign${brand.campaignCount === 1 ? "" : "s"} · ${brand.lastActivityLabel}`}
           </p>
         </div>
         {draft && (

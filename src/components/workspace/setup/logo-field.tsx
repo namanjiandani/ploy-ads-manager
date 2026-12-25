@@ -7,7 +7,6 @@ import { Spinner } from "@/components/ui/spinner";
 import type { KitLogo, LogoCandidate } from "@/lib/brand-kit";
 import { LOGO_MAX_BYTES, LOGO_MIN_WIDTH, LOGO_TYPES, needsSharperLogo } from "@/lib/setup/types";
 import { cn } from "@/lib/utils";
-import { Field, type Badge } from "./fields";
 
 const SOURCE_LABEL: Record<LogoCandidate["source"], string> = {
   og: "Share image",
@@ -16,20 +15,18 @@ const SOURCE_LABEL: Record<LogoCandidate["source"], string> = {
 };
 
 /**
- * Logo (spec §1.4): research's candidates side by side (og:image first, the
- * header logo second) plus Upload. The user picks one. v1 ads don't use the
- * logo [D1.4], so a missing or small one is a notice, not a blocker.
+ * Logo (spec §1.4): research's candidates side by side plus Upload. The user
+ * picks one. Ads don't use the logo [D1.4], so a missing or small one is a
+ * notice, not a blocker.
  */
 export function LogoField({
   brandId,
   logo,
-  badge,
   background,
   onChange,
 }: {
   brandId: string;
   logo: KitLogo | null;
-  badge: Badge;
   /** The brand's background colour: each candidate is also shown on it (R6 §3.2). */
   background: string | null;
   onChange: (logo: KitLogo) => void;
@@ -58,7 +55,7 @@ export function LogoField({
   };
 
   return (
-    <Field label="Logo" badge={badge}>
+    <div className="space-y-2">
       <div className="flex flex-wrap gap-3">
         {candidates.map((c) => {
           const selected = logo?.url === c.url;
@@ -132,10 +129,10 @@ export function LogoField({
       {needsSharperLogo(logo) && (
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
           <InfoIcon className="mt-px size-3.5 shrink-0" />
-          We didn&apos;t find a sharp logo. Upload one (not used in v1 ads, kept for later).
+          We didn&apos;t find a sharp logo. Upload one if you have it.
         </p>
       )}
-    </Field>
+    </div>
   );
 }
 

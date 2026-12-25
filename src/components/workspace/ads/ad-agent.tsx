@@ -1,0 +1,81 @@
+"use client";
+
+// "Change the picture" (spec §1.7, §2.2): the ad's agent and its saved chat.
+import type { UIMessage } from "ai";
+import { useEffect, useState } from "react";
+import { loadAdSession } from "@/app/brands/[brandId]/session-actions";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import type { Angle } from "@/lib/briefs/rules";
+import type { AdVersionItem } from "@/lib/jobs/detail-types";
+import type { LibraryAd } from "@/lib/jobs/library-types";
+import { SessionPanel, useSession } from "../session/session-panel";
+import { isRunning } from "./ad-card";
+
+type Props = {
+  ad: LibraryAd;
+  /** Undefined while loading. */
+  versions: AdVersionItem[] | undefined;
+  onViewVersion: (versionId: string) => void;
+  /** Bumped by Edit again: the input takes the cursor once it unlocks. */
+  focusKey: number;
+};
+
+const PROMPTS = ["Warmer light", "Cooler light", "Softer background"];
+const ANGLE_PROMPTS: Partial<Record<Angle, string>> = {
+  lifestyle: "Show it in use",
+  gift: "Make it feel like a gift",
+  offer: "Make the product larger",
+  feature: "Zoom in on the key detail",
+  "problem-solution": "Make the problem clearer",
+};
+
+export function AdAgent(props: Props) {
+  const adId = props.ad.id;
+  const [initial, setInitial] = useState<UIMessage[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void loadAdSession(adId)
+      .then((s) => !cancelled && setInitial(s.messages))
+      .catch(() => !cancelled && setInitial([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [adId]);
+  if (!initial) return <Skeleton className="h-64 shrink-0 rounded-2xl" />;
+  return <Panel {...props} initial={initial} />;
+}
+
+function Panel({ ad, versions = [], onViewVersion, focusKey, initial }: Props & { initial: UIMessage[] }) {
+  // The route finds or creates the ad's chat from `adId` (spec §4.1).
+  const session = useSession(`ad-${ad.id}`, { adId: ad.id }, initial);
+  const running = isRunning(ad);
+  const closed = !!(ad.rejected_at || ad.approved_version_id);
+  const angle = ad.angle ? ANGLE_PROMPTS[ad.angle] : undefined;
+  return (
+    <SessionPanel
+      session={session}
+      title="Change the picture"
+      placeholder="Tell us what to change"
+      empty="Say it in your own words, or pick one below."
+      locked={closed ? "" : undefined}
+      collapsed={closed}
+      paused={running ? "Wait for the picture to finish" : undefined}
+      suggestions={[...PROMPTS, ...(angle ? [angle] : [])]}
+      versionFor={(jobId) => {
+        const v = versions.find((x) => x.job_id === jobId);
+        return v ? { no: v.version_no, onView: () => onViewVersion(v.id) } : null;
+      }}
+      status={
+        running && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+            <Spinner className="size-3.5" />
+            {ad.status === "checking_text" ? "Checking the picture…" : `Drawing v${Math.max(0, ...versions.map((v) => v.version_no)) + 1}…`}
+          </p>
+        )
+      }
+      focusKey={focusKey}
+      className="h-[420px] shrink-0 lg:h-auto lg:min-h-[320px] lg:flex-1"
+    />
+  );
+}

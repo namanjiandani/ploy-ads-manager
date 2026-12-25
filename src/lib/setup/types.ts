@@ -27,7 +27,6 @@ export type KitDraft = {
   audience: KitAudience;
   voice: KitVoice;
   imagery_style: string;
-  default_cta: string;
   proof_points: ProofPoint[];
 };
 
@@ -56,7 +55,6 @@ export const KitInput = z.object({
     avoid: z.array(z.string().trim().min(1).max(80)).max(30),
   }),
   imagery_style: nullableText(),
-  default_cta: z.string().trim().max(LIMITS.ctaMaxChars),
   proof_points: z
     .array(z.object({ text: z.string().trim().min(1).max(300), source_quote: z.string(), source_url: z.string() }))
     .max(LIMITS.proofPointsMax),
@@ -72,7 +70,6 @@ const EDITABLE: [KitField, ...KitField[]] = [
   "audience",
   "voice",
   "imagery_style",
-  "default_cta",
 ];
 
 /** Confirm brand kit (spec §1.4, R10 D7): the kit as the screen left it, and the fields the user changed. */
@@ -84,11 +81,13 @@ export const ConfirmKitInput = z.object({
 });
 export type ConfirmKitInput = z.input<typeof ConfirmKitInput>;
 
-/** What the kit screen loads (spec §1.4). */
+/** What the brand cards load (spec §1.4, §1.8). */
 export type KitScreenData = {
   brandId: string;
   kit: KitDraft;
   provenance: Provenance;
+  /** Up to three of the store's own photos, for the Picture style card. */
+  photos: string[];
   setAside: SetAsideItem[];
 };
 

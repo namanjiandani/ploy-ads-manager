@@ -18,6 +18,16 @@ export const ANGLE_LABELS: Record<Angle, string> = {
   feature: "Feature",
 };
 
+/** Under each ad (spec §1.6): the angle in plain words. */
+export const ANGLE_PLAIN: Record<Angle, string> = {
+  offer: "On offer",
+  "problem-solution": "Solves a problem",
+  "social-proof": "Proof",
+  lifestyle: "In everyday use",
+  gift: "As a gift",
+  feature: "Shows a feature",
+};
+
 /** What decides which angles are allowed: the run's offer and the kit's proof points. */
 export type AngleContext = { hasOffer: boolean; hasProofPoints: boolean };
 
@@ -84,9 +94,6 @@ export function findAvoidTerm(text: string, avoid: string[]): string | null {
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
-
-/** Totals bar (spec §1.5): about 30 s whatever the count, since ads render in parallel [D1.6, S2]. */
-export const TYPICAL_AD_SECONDS = 30;
 
 // Moved to lint.ts (no value imports, so `pnpm test` can load it); re-exported for the editor.
 export { scenesTooSimilar } from "./lint";

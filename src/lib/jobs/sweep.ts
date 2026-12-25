@@ -9,12 +9,26 @@ import type { Database } from "@/lib/supabase/database.types";
 
 export const TOO_LONG = "This took too long.";
 
+/** A campaign still `writing` after 330 s lost its function; it fails with Retry, or shows the ads it has (spec §2.4). */
+async function sweepStaleCampaigns(supabase: SupabaseClient<Database>, ownerId: string): Promise<void> {
+  const cutoff = new Date(Date.now() - LIMITS.campaign.writingStaleMs).toISOString();
+  const { data: stale } = await supabase.from("campaigns").select("id, ads(id)").eq("owner_id", ownerId).eq("status", "writing").lt("updated_at", cutoff);
+  for (const c of stale ?? []) {
+    await supabase
+      .from("campaigns")
+      .update(c.ads.length ? { status: "live", error: null } : { status: "failed", error: TOO_LONG })
+      .eq("id", c.id)
+      .eq("status", "writing");
+  }
+}
+
 /**
  * Runs with the visitor's client (workspace load, RLS applies) or the admin
  * client (job start). Always filtered by `ownerId`, so the admin client
  * never touches another visitor's rows.
  */
 export async function sweepStaleJobs(supabase: SupabaseClient<Database>, ownerId: string): Promise<number> {
+  await sweepStaleCampaigns(supabase, ownerId);
   const cutoff = new Date(Date.now() - LIMITS.job.staleAfterMs).toISOString();
   const { data: stale, error } = await supabase
     .from("jobs")

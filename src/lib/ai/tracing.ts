@@ -44,7 +44,7 @@ export function startAiSpan(name: string, ids: Partial<AiTrace>, input?: unknown
         skill: ids.skill,
         prompt_version: ids.skill && PROMPT_VERSIONS[ids.skill],
         brand_id: ids.brandId,
-        run_id: ids.runId,
+        campaign_id: ids.campaignId,
         ad_id: ids.adId,
         job_id: ids.jobId,
         chat_id: ids.chatId,

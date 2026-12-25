@@ -1,11 +1,11 @@
 // Starting an edit of an ad's current image (spec §4.4 "Edit", §1.7). Used
-// by the drawer's Headline / CTA Apply and Fix text placement, and by the
-// agent's `editAd` (E8). Runs as the visitor, so RLS applies.
+// by the agent's `editAd` (E8), and by the headline, button and Fix text
+// placement edits of ads from before R11, whose text is drawn into the image.
+// Runs as the visitor, so RLS applies.
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { imagesUsedToday } from "@/lib/briefs/generate";
-import { LIMITS } from "@/lib/limits";
 import type { Database } from "@/lib/supabase/database.types";
+import { imagesLeftToday, limitMessage } from "./daily-limit";
 import { startJobs, type BriefSnapshot } from "./start";
 
 type Supabase = SupabaseClient<Database>;
@@ -50,10 +50,7 @@ export async function startEdit(supabase: Supabase, req: EditRequest): Promise<E
   if (ad.status !== "ready" && ad.status !== "failed") return { ok: false, error: EDIT_REFUSALS.running };
   if (!ad.current_version_id || !ad.ad_versions) return { ok: false, error: EDIT_REFUSALS.noImage };
 
-  const used = await imagesUsedToday(supabase);
-  if (used >= LIMITS.imagesPerOwnerPerDay) {
-    return { ok: false, error: `You've hit today's demo limit of ${LIMITS.imagesPerOwnerPerDay} images.` };
-  }
+  if ((await imagesLeftToday(supabase)) < 1) return { ok: false, error: limitMessage(0) };
 
   // The claim: only one job at a time, and never on an approved ad. The
   // current image stays visible ("Updating…", spec §1.6).
@@ -94,5 +91,5 @@ export async function startEdit(supabase: Supabase, req: EditRequest): Promise<E
   return failed.length ? { ok: false, error: "We couldn't start the edit. Try again." } : { ok: true, jobId: jobIds[ad.id] };
 }
 
-/** `ad_versions.ocr` as stored: an OCR result, or `{ checked: false }` when the OCR models failed. */
+/** `ad_versions.ocr` as stored for an ad from before R11: an OCR result, or `{ checked: false }` when the OCR models failed. */
 export type StoredOcr = { checked: false } | { checked?: undefined; headline: { exact: boolean }; cta: { exact: boolean }; in_safe_band: boolean };

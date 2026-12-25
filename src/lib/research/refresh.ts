@@ -21,7 +21,6 @@ export const REFRESH_FIELDS = [
   "audience",
   "voice",
   "imagery_style",
-  "default_cta",
   "proof_points",
 ] as const satisfies readonly KitField[];
 export type RefreshField = (typeof REFRESH_FIELDS)[number];
@@ -103,14 +102,12 @@ export async function proposeKitRefresh(supabase: Supabase, brandId: string): Pr
       audience: voice.inferred.audience as never,
       voice: voice.inferred.voice as never,
       imagery_style: voice.inferred.imagery_style,
-      default_cta: voice.inferred.default_cta,
       proof_points: (voice.inferred.proof_points ?? []) as never,
     });
     if (inferred.one_liner) proposed.one_liner = inferred.one_liner;
     if (inferred.audience.summary || inferred.audience.segments.length) proposed.audience = inferred.audience;
     if (inferred.voice.adjectives.length) proposed.voice = inferred.voice;
     if (inferred.imagery_style) proposed.imagery_style = inferred.imagery_style;
-    if (inferred.default_cta) proposed.default_cta = inferred.default_cta;
     if (inferred.proof_points.length) proposed.proof_points = inferred.proof_points;
   }
 

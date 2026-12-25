@@ -1,18 +1,18 @@
 "use client";
 
-// Deciding from a card or the drawer (spec §1.6, R8 D1, D3): Approve and
+// Deciding from a card or the editor (spec §1.6, R8 D1, D3): Approve and
 // Reject with an Undo toast, Restore, Retry and Dismiss. Shared by the
-// product page, the Ads tab and the ad drawer.
+// campaign page, the Ads tab and the ad editor.
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { dismissAdError, retryAd } from "@/app/brands/[brandId]/ad-actions";
-import { approveAd, unapproveAd } from "@/app/brands/[brandId]/ad-detail-actions";
+import { approveAd, tryDifferentPicture, unapproveAd } from "@/app/brands/[brandId]/ad-detail-actions";
 import { rejectAds, restoreAds } from "@/app/brands/[brandId]/review-actions";
 import type { BrandAd } from "@/lib/brand-live/types";
 
 type Result = { ok: true } | { ok: false; error: string };
 
-export function useDecide(reload: () => Promise<void>, onMakeAnother?: (ad: BrandAd) => void) {
+export function useDecide(reload: () => Promise<void>) {
   const [pending, setPending] = useState<Record<string, boolean>>({});
 
   const act = useCallback(
@@ -37,9 +37,8 @@ export function useDecide(reload: () => Promise<void>, onMakeAnother?: (ad: Bran
     const ok = await act(ad.id, (id) => rejectAds([id]));
     if (ok) {
       toast("Rejected", {
-        description: "It's kept under Rejected.",
+        description: "It's kept under Ads, in Rejected.",
         action: { label: "Undo", onClick: () => void act(ad.id, (id) => restoreAds([id])) },
-        ...(onMakeAnother ? { cancel: { label: "Make another", onClick: () => onMakeAnother(ad) } } : {}),
       });
     }
     return ok;
@@ -53,6 +52,7 @@ export function useDecide(reload: () => Promise<void>, onMakeAnother?: (ad: Bran
     restore: (ad: BrandAd) => act(ad.id, (id) => restoreAds([id])),
     unapprove: (ad: BrandAd) => act(ad.id, unapproveAd),
     retry: (ad: BrandAd) => act(ad.id, retryAd),
+    newPicture: (ad: BrandAd) => act(ad.id, tryDifferentPicture),
     dismiss: (ad: BrandAd) => act(ad.id, dismissAdError),
   };
 }

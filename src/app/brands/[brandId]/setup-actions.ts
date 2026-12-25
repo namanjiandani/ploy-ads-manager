@@ -3,12 +3,16 @@
 // Server actions of the kit screen (spec §1.4, pause 1, R10 D7). They run as the
 // visitor (RLS applies), except the logo upload, which writes to Storage with
 // the secret key (spec §3.5: server-only writes, path starts with owner_id).
+import { after } from "next/server";
 import type {
   KitLogo,
   LogoCandidate,
   Provenance,
   SetAsideItem,
+  SuggestedProduct,
 } from "@/lib/brand-kit";
+import { applyBrandChange, brandChange } from "@/lib/campaigns/brand-change";
+import { makeStarterCampaigns } from "@/lib/campaigns/starter";
 import { imageSize } from "@/lib/research/logo";
 import {
   ConfirmKitInput,
@@ -72,18 +76,27 @@ export async function uploadLogo(formData: FormData): Promise<{ ok: true; candid
   return { ok: true, candidate };
 }
 
-/** The kit screen's data, read fresh from the database (spec §1.4). */
+/** The brand cards' data, for the brand screen and the Brand kit tab, read fresh from the database (spec §1.4). */
 export async function loadKitScreen(brandId: string): Promise<{ ok: true; data: KitScreenData } | Fail> {
   const supabase = await createClient();
   const { data: brand } = await supabase.from("brands").select("id, brand_kits(*)").eq("id", brandId).maybeSingle();
   if (!brand) return { ok: false, error: "Brand not found." };
   const kit = brand.brand_kits;
+  const picks = ((kit?.sources ?? {}) as { suggested_products?: SuggestedProduct[] | null }).suggested_products ?? [];
+  const { data: products } = picks.length
+    ? await supabase.from("products").select("images").in("id", picks.map((p) => p.product_id))
+    : await supabase.from("products").select("images").eq("brand_id", brandId).limit(3);
   return {
     ok: true,
     data: {
       brandId: brand.id,
       kit: kitDraftFrom(kit),
       provenance: (isObject(kit?.provenance) ? kit.provenance : {}) as Provenance,
+      // Past the first photo, usually a packshot, stores put the product in a scene.
+      photos: (products ?? []).flatMap((p) => {
+        const urls = (Array.isArray(p.images) ? (p.images as { url?: string }[]) : []).flatMap((i) => i.url ?? []);
+        return urls.length ? [urls[Math.min(1, urls.length - 1)]] : [];
+      }),
       setAside: (Array.isArray(kit?.set_aside) ? kit.set_aside : []) as SetAsideItem[],
     },
   };
@@ -92,7 +105,7 @@ export async function loadKitScreen(brandId: string): Promise<{ ok: true; data: 
 /**
  * Confirm brand kit (spec §1.4, §2.1 pause 1, R10 D7): saves the kit as the
  * screen left it and approves it (`confirmed_at`, `kit_updated_at`), and
- * marks the brand ready. Nothing else is created. Only a draft kit is
+ * marks the brand ready. Only a draft kit is
  * written: once approved, edits go through the Brand kit tab (R7 D2), so a
  * second Confirm (another tab, a double click) is a no-op.
  */
@@ -106,13 +119,14 @@ export async function confirmKit(raw: ConfirmKitInput): Promise<{ ok: true } | F
   const supabase = await createClient();
   const { data: brand } = await supabase
     .from("brands")
-    .select("id, research_status, brand_kits(provenance, kit_status)")
+    .select("id, research_status, starter_claimed_at, brand_kits(*)")
     .eq("id", input.brandId)
     .maybeSingle();
   if (!brand?.brand_kits) return { ok: false, error: "Brand not found." };
   if (brand.brand_kits.kit_status === "approved") return { ok: true };
 
   const now = new Date().toISOString();
+  const change = brandChange(kitDraftFrom(brand.brand_kits), input.kit);
   const { error: kitError } = await supabase
     .from("brand_kits")
     .update({
@@ -120,6 +134,7 @@ export async function confirmKit(raw: ConfirmKitInput): Promise<{ ok: true } | F
       confirmed_at: now,
       kit_status: "approved",
       kit_updated_at: now,
+      ...(change.style ? { picture_style_changed_at: now } : {}),
     })
     .eq("brand_id", input.brandId)
     .eq("kit_status", "draft");
@@ -131,6 +146,9 @@ export async function confirmKit(raw: ConfirmKitInput): Promise<{ ok: true } | F
     const { error } = await supabase.from("brands").update({ research_status: "ready" }).eq("id", input.brandId);
     if (error) console.error("[kit] brand status update failed", error);
   }
+  // The early ads follow the user's edits (spec §2.5). A brand filled in by hand has none yet: they start now (§5.5).
+  if (brand.starter_claimed_at) await applyBrandChange(supabase, input.brandId, change);
+  else after(() => makeStarterCampaigns(supabase, input.brandId));
   return { ok: true };
 }
 

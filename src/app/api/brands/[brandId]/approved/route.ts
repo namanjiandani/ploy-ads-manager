@@ -2,7 +2,7 @@
 // product page and Download (.zip) on the Ads tab (spec §1.6, §1.9). Every
 // approved ad of the brand, or only the ids given (the selection, or what the
 // filters show). Runs as the visitor, so RLS limits it to their own brand.
-// One folder per product.
+// One folder per campaign.
 import { z } from "zod";
 import { approvedZipResponse, slug, ZIP_AD_SELECT, zipAdFrom } from "@/lib/approved-zip";
 import { createClient } from "@/lib/supabase/server";

@@ -15,7 +15,7 @@ export type AiTrace = {
   brandId: string | null;
   /** Known in jobs (admin client); otherwise looked up from the brand. */
   ownerId?: string | null;
-  runId?: string | null;
+  campaignId?: string | null;
   adId?: string | null;
   jobId?: string | null;
   chatId?: string | null;
@@ -82,7 +82,7 @@ async function insert(trace: AiTrace, calls: AiCall[]): Promise<void> {
       generation_id: gw.generationId,
       step: c.step ?? null,
       brand_id: trace.brandId,
-      run_id: trace.runId ?? null,
+      campaign_id: trace.campaignId ?? null,
       ad_id: trace.adId ?? null,
       job_id: trace.jobId ?? null,
       chat_id: trace.chatId ?? null,
