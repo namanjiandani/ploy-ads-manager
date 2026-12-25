@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { KitField } from "@/lib/brand-kit";
 import type { KitScreenData } from "@/lib/setup/types";
-import { starterProgress } from "../campaigns/ideas-state";
 import { useBrandLive } from "../use-brand-live";
 import { BrandCards } from "./brand-cards";
 import { validateKit } from "./kit-form";
@@ -160,22 +159,18 @@ export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string;
   );
 }
 
-/** How the first ads are coming along, and the one button that moves on. */
+/** The one button that moves on, with a line beside it only when something went wrong. */
 function Bar({ error, saving, disabled, onConfirm }: { error: string | null; saving: boolean; disabled: boolean; onConfirm: () => void }) {
   const { data } = useBrandLive();
   const suggested = data?.campaigns.filter((c) => c.origin === "suggested") ?? [];
-  const { ready, total } = starterProgress(data?.campaigns ?? [], data?.ads ?? []);
   const gaveUp = !!data && ((!suggested.length && !data.starterClaimedAt) || (suggested.length > 0 && suggested.every((c) => c.status === "failed")));
-  const text = error ?? (gaveUp ? "We'll finish your ads on the next screen" : ready === 0 ? "Making your first ads" : ready < total ? `${ready} of ${total} ads ready` : `${total} ads ready`);
+  const text = error ?? (gaveUp ? "We'll finish your ads on the next screen" : null);
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-20 z-20 flex justify-center px-4 sm:bottom-6 sm:left-20">
-      <div className="pointer-events-auto flex items-center gap-4 rounded-full bg-card py-2 pr-2 pl-5 text-sm font-medium shadow-[0_8px_32px_rgb(33_33_33/0.2)]">
-        <span role="status" className={error ? "text-destructive" : undefined}>
-          {text}
-        </span>
-        {!error && !gaveUp && (
-          <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-muted sm:block" aria-hidden>
-            <span className="block h-full rounded-full bg-foreground transition-[width] duration-500 ease-snap" style={{ width: `${Math.max(4, (ready / Math.max(1, total)) * 100)}%` }} />
+      <div className={`pointer-events-auto flex items-center gap-4 rounded-full text-sm font-medium shadow-[0_8px_32px_rgb(33_33_33/0.2)] ${text ? "bg-card py-2 pr-2 pl-5" : ""}`}>
+        {text && (
+          <span role="status" className={error ? "text-destructive" : undefined}>
+            {text}
           </span>
         )}
         <Button size="pill" className="h-10 px-5" onClick={onConfirm} disabled={saving || disabled}>
