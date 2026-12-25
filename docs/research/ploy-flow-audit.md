@@ -124,3 +124,29 @@ These were the proposals going into stage 3. The outcomes are in
 - Repeat runs, other stores, phones, errors, and a laptop-width window.
 - Approve, reject, download, change photo and a CTA edit.
 - Which app makes better ads. That needs a blind comparison.
+
+## After R11: the same steps on the live app
+
+2026-12-24 (evening, US time), production, right after the R11 deploy. **One
+run, on eatfishwife.com**, because the test workspace already had a Loopy
+brand. A different store makes the research and drawing times only roughly
+comparable with the table above.
+
+| Step | Before | After | Pomelli |
+|---|---|---|---|
+| URL to brand screen | 55.5 s | 72 s | 57 s |
+| Looks good to the next screen | 6.5 s | 0.6 s | not timed |
+| Brand screen to first finished ad | about 75 s of waiting | 54 s, made while the user reads | about 1 s |
+| Brand screen to all 12 ads | not offered | about 65 s | not timed |
+| Own prompt: brief written | 29 s | 4.4 s | 8.8 s |
+| Own prompt: ads after the brief | 44 s (5 ads, 1 product) | about 60 s (4 ads, 4 products) | 86 s (6 ads) |
+| Change a headline | 31 s | as you type | 5.5 s |
+| Change the light in words | 41 s | about 40 s | not found |
+
+- **Someone who confirms the brand in under a minute still sees ads filling
+  in.** Writing takes about 25 s of the 54 s and drawing about 30 s.
+- Loopy on a local build the same day took 68 s to the brand screen, so
+  research didn't get faster and may be slower than the 55.5 s run. Most of it
+  (54 s here) is the one research model call.
+- On tall products the price and button sit over the bottom of the product.
+  The picture check only looks at the headline area.
