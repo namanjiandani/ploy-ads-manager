@@ -178,27 +178,93 @@
   letter-spacing: -0.005em;
 }
 
-/* A diagonal sweep over a card that is drawing (R6 §3.4). Still under reduced motion. */
+/* A grey placeholder with a light passing over it. The light starts and ends
+   outside the box and rests between passes, so the loop has no visible seam.
+   Still under reduced motion. */
 @utility sweep {
-  background-image: linear-gradient(
-    115deg,
-    transparent 35%,
-    color-mix(in oklch, var(--card) 65%, transparent) 50%,
-    transparent 65%
-  );
-  background-size: 250% 100%;
-  animation: sweep 1.8s linear infinite;
+  position: relative;
+  overflow: hidden;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 200%;
+    background-image: linear-gradient(115deg, transparent 38%, color-mix(in oklch, var(--card) 65%, transparent) 50%, transparent 62%);
+    transform: translateX(-100%);
+    animation: sweep 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    &::before {
+      animation: none;
+    }
   }
 }
 
 @keyframes sweep {
-  from {
-    background-position: 150% 0;
+  80%,
+  100% {
+    transform: translateX(50%);
   }
+}
+
+/* The brand's colours drifting over an ad being drawn (ads/ad-drift.tsx sets
+   --drift-1 to 3). Only `transform` moves, so the browser needn't repaint, and
+   each blob goes there and back, so it never jumps. */
+@utility drift {
+  --drift-1: oklch(0.82 0 0);
+  --drift-2: oklch(0.74 0 0);
+  --drift-3: oklch(0.88 0 0);
+  overflow: hidden;
+  background-color: var(--muted);
+  background-image: linear-gradient(color-mix(in oklab, var(--drift-1) 38%, transparent), color-mix(in oklab, var(--drift-1) 38%, transparent));
+  & > i {
+    position: absolute;
+    width: 170%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    animation: drift-1 9s ease-in-out var(--drift-delay, 0s) infinite alternate;
+  }
+  & > i:nth-child(1) {
+    top: -18%;
+    left: -70%;
+    background: radial-gradient(closest-side, var(--drift-1), transparent);
+  }
+  & > i:nth-child(2) {
+    top: 22%;
+    left: 10%;
+    background: radial-gradient(closest-side, var(--drift-2), transparent);
+    animation-name: drift-2;
+    animation-duration: 11s;
+  }
+  & > i:nth-child(3) {
+    top: 52%;
+    left: -50%;
+    background: radial-gradient(closest-side, var(--drift-3), transparent);
+    animation-name: drift-3;
+    animation-duration: 13s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & > i {
+      animation: none;
+    }
+  }
+}
+
+@keyframes drift-1 {
   to {
-    background-position: -50% 0;
+    transform: translate(42%, 22%) scale(1.15);
+  }
+}
+
+@keyframes drift-2 {
+  to {
+    transform: translate(-46%, -20%) scale(0.9);
+  }
+}
+
+@keyframes drift-3 {
+  to {
+    transform: translate(40%, -26%) scale(1.2);
   }
 }
 

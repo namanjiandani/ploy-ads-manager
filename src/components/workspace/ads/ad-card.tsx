@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, Check, RotateCcw, X } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { BrandAd } from "@/lib/brand-live/types";
@@ -8,6 +9,7 @@ import { ANGLE_PLAIN } from "@/lib/briefs/rules";
 import type { LibraryAd } from "@/lib/jobs/library-types";
 import { cn } from "@/lib/utils";
 import { AdCanvas } from "./ad-canvas";
+import { AdDrift } from "./ad-drift";
 import type { Decide } from "./use-decide";
 
 /** Running states: a job is drawing or checking this ad. */
@@ -15,33 +17,17 @@ export function isRunning(ad: Pick<LibraryAd, "status">): boolean {
   return ad.status === "queued" || ad.status === "generating" || ad.status === "checking_text";
 }
 
-/** A 9:16 frame that shimmers: an ad being written or drawn. */
-export function AdShimmer({ label = "Drawing…", className }: { label?: string; className?: string }) {
-  return (
-    <div className={cn("sweep relative aspect-[9/16] overflow-hidden rounded-2xl bg-muted shadow-card", className)} role="status">
-      <span className="absolute inset-x-0 bottom-4 text-center text-xs text-muted-foreground">{label}</span>
-    </div>
-  );
-}
-
 export const TAG = "rounded-full px-2.5 py-0.5 text-xs font-medium shadow-card";
 
 /** One ad in a grid (spec §1.6 table). A click opens the editor; ✓ and ✕ decide in place. */
-export function AdCard({ ad, decide, onOpen }: { ad: BrandAd; decide: Decide; onOpen: () => void }) {
+export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in the grid. */ slot: number; decide: Decide; onOpen: () => void }) {
   const running = isRunning(ad);
   const failed = ad.status === "failed";
   const pending = !!decide.pending[ad.id];
+  // A first picture stays covered until it has loaded, then the cover fades.
+  const [loaded, setLoaded] = useState(!!ad.image_url);
   const angle = ad.angle ? ANGLE_PLAIN[ad.angle] : null;
   const label = [angle, ad.headline].filter(Boolean).join(": ") || "ad";
-
-  if (!ad.image_url && !failed) {
-    return (
-      <article aria-label={label} aria-busy>
-        <AdShimmer label={ad.status === "checking_text" ? "Checking…" : "Drawing…"} />
-        <p className="mt-2 text-[13px] text-muted-foreground">{angle}</p>
-      </article>
-    );
-  }
 
   return (
     <article className="group relative" aria-label={label} aria-busy={running}>
@@ -49,7 +35,7 @@ export function AdCard({ ad, decide, onOpen }: { ad: BrandAd; decide: Decide; on
         {ad.image_url && (
           <>
             <div className={cn("absolute inset-0 transition-opacity", ad.rejected_at && "opacity-50")}>
-              <AdCanvas ad={ad} sizes="(min-width: 1024px) 280px, 50vw" />
+              <AdCanvas ad={ad} sizes="(min-width: 1024px) 280px, 50vw" onLoad={() => setLoaded(true)} />
             </div>
             <button
               type="button"
@@ -60,7 +46,12 @@ export function AdCard({ ad, decide, onOpen }: { ad: BrandAd; decide: Decide; on
           </>
         )}
 
-        {running && <Cover className="sweep bg-background/50 text-sm font-medium">Updating…</Cover>}
+        <AdDrift
+          show={!failed && (running || !loaded)}
+          veil={!!ad.image_url && loaded}
+          slot={slot}
+          label={ad.image_url && loaded ? "Updating…" : ad.status === "checking_text" ? "Checking…" : "Drawing…"}
+        />
 
         {failed && !ad.image_url && (
           <Cover className="gap-3 p-4 text-center text-sm">
@@ -111,7 +102,7 @@ export function AdCard({ ad, decide, onOpen }: { ad: BrandAd; decide: Decide; on
           )}
         </div>
       </div>
-      <Actions ad={ad} decide={decide} label={label} />
+      {(ad.image_url || failed) && <Actions ad={ad} decide={decide} label={label} />}
       <p className="mt-2 text-[13px] text-muted-foreground pointer-coarse:flex pointer-coarse:min-h-10 pointer-coarse:items-center pointer-coarse:pr-23">{angle}</p>
     </article>
   );

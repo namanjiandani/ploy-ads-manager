@@ -93,9 +93,9 @@ export function AdsTab({
         <p className="py-16 text-center text-muted-foreground">{pill.empty}</p>
       ) : (
         <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-          {shown.map((ad) => (
+          {shown.map((ad, i) => (
             <li key={ad.id}>
-              <AdCard ad={ad} decide={decide} onOpen={() => onOpenAd(ad.id, list)} />
+              <AdCard ad={ad} slot={i} decide={decide} onOpen={() => onOpenAd(ad.id, list)} />
             </li>
           ))}
         </ul>

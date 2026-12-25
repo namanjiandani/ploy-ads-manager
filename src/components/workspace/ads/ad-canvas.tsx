@@ -90,6 +90,7 @@ export function AdCanvas({
   version,
   sizes,
   eager,
+  onLoad,
 }: {
   ad: LibraryAd;
   words?: AdWords;
@@ -97,6 +98,8 @@ export function AdCanvas({
   /** The width it's shown at, for the picture's `sizes`. */
   sizes: string;
   eager?: boolean;
+  /** The picture is on screen, or won't load. */
+  onLoad?: () => void;
 }) {
   const own = useMemo<AdWords>(
     () => ({ headline: ad.headline ?? "", cta: ad.cta ?? "", price: ad.show_price ? ad.price : null }),
@@ -109,7 +112,7 @@ export function AdCanvas({
   const img = { alt: "", fill: true, sizes, loading: eager ? ("eager" as const) : ("lazy" as const), className: "object-cover" };
   return (
     <div role="img" aria-label={[text.headline, text.cta].filter(Boolean).join(". ") || "Ad"} className="absolute inset-0">
-      <Image {...img} src={url} alt="" />
+      <Image {...img} src={url} alt="" onLoad={onLoad} onError={onLoad} />
       {layered && <TextLayer words={text} tone={version?.tone ?? ad.text_tone} />}
       {/* Approved: the finished file, over its own twin so nothing blinks while it loads. */}
       {!version && ad.final_url && <Image {...img} src={ad.final_url} alt="" />}
