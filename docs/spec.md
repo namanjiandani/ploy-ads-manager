@@ -235,15 +235,19 @@ shows its value the way it looks, not as a form field. **Edit**, or a click
 anywhere on the card, opens a small dialog for that one thing, with Save and
 Cancel.
 
+The cards read in this order: who you are (logo beside what you do), how you
+look (colours over fonts, beside picture style), who you talk to and how, then
+the rules. Phones keep the same order in one column.
+
 | Card | Shows | Evidence |
 |---|---|---|
-| What you do | The one-liner, large. Max 120 characters | Source quote behind ❝ |
 | Logo and name | The chosen logo. The dialog offers the header logo, the share image (order as today: header first unless its file name is seasonal, blank images left out) and Upload | |
-| How you sound | 3 words, then 2-3 lines quoted from the site | The lines are the evidence. One found on a page links to it |
-| Who you sell to | A summary and the audience groups as chips | Source quote behind ❝ |
-| Colours | Large swatches with hex. Repeats are shown once. Shopify's default link blues are never taken [#223] | |
+| What you do | The one-liner, large. Max 120 characters | Source quote behind ❝ |
+| Colours | Large swatches with hex. The main one is labelled "Ad buttons". Repeats are shown once. Shopify's default link blues are never taken [#223] | |
 | Fonts | "Aa" in the heading font, and the names. Read-only | |
-| Picture style | Three of the store's own photos and a sentence | The photos |
+| Picture style | Three of the store's own photos, large, and a sentence | The photos |
+| Who you sell to | A summary and the audience groups as chips | Source quote behind ❝ |
+| How you sound | 3 words, then 2-3 lines quoted from the site | The lines are the evidence. One found on a page links to it |
 | Facts your ads can use | Up to 5 | Each opens the site at the line it came from |
 | Never say | Words and claims to avoid, and saved rules (§2.3). Empty at first | |
 | Left out of your brand | Only if research set something aside: what it was and why | **Make a campaign** on each |
