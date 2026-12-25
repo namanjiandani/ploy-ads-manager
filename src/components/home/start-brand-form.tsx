@@ -69,8 +69,12 @@ export function StartBrandForm({
   useEffect(() => {
     if (state.status === "error") setOpening(null);
   }, [state]);
-  // Next.js keeps this page alive behind the brand page: Back must find the form, not the card.
-  useEffect(() => () => setOpened(null), []);
+  // Next.js keeps this page alive behind the brand page: Back must find the form,
+  // not the card, and the next brand opened from here isn't this one.
+  useEffect(() => {
+    setOpening(null);
+    return () => setOpened(null);
+  }, []);
 
   function submit(value: string) {
     const address = parseStoreUrl(value);

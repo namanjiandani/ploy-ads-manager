@@ -12,14 +12,19 @@ import { BrandCards } from "./brand-cards";
 import { validateKit } from "./kit-form";
 import { NextDialog } from "./next-dialog";
 
-// The last brand cards seen, so opening the Brand kit again shows them at once.
+// The brand cards as the server last sent them, so opening the Brand kit again shows them at once.
 const seen = new Map<string, KitScreenData>();
 
 export type KitScreen = ReturnType<typeof useKitScreen>;
 
-/** The brand cards' data, with a Retry when it can't be read. `null` while there is no kit to read yet. */
+/**
+ * The brand cards' data, with a Retry when it can't be read. `null` while there
+ * is no kit to read yet. Not `fresh` means remembered cards: show them, but
+ * don't edit them, because a save writes the whole kit.
+ */
 export function useKitScreen(brandId: string | null) {
   const [data, setState] = useState<KitScreenData | null>(() => (brandId ? (seen.get(brandId) ?? null) : null));
+  const [fresh, setFresh] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const changed = useRef(false);
@@ -34,7 +39,12 @@ export function useKitScreen(brandId: string | null) {
         if (res.ok) {
           seen.set(brandId, res.data);
           setState(res.data);
-        } else setError(res.error);
+          setFresh(true);
+        } else {
+          seen.delete(brandId);
+          setState(null);
+          setError(res.error);
+        }
       });
     return () => {
       cancelled = true;
@@ -42,14 +52,14 @@ export function useKitScreen(brandId: string | null) {
   }, [brandId, attempt]);
   const setData = (next: KitScreenData) => {
     changed.current = true;
-    if (brandId) seen.set(brandId, next);
+    if (brandId) seen.delete(brandId);
     setState(next);
   };
   const retry = () => {
     setError(null);
     setAttempt((a) => a + 1);
   };
-  return { data, setData, error, retry };
+  return { data, fresh, setData, error, retry };
 }
 
 export function KitLoading({ error, retry }: { error: string | null; retry: () => void }) {
@@ -77,7 +87,7 @@ export function KitLoading({ error, retry }: { error: string | null; retry: () =
  * together by Let's go, so the early ads are brought in line once.
  */
 export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string; screen: KitScreen; onConfirmed: (to: "campaigns" | "kit", prompt?: string) => void }) {
-  const { data, setData, error: loadError, retry } = screen;
+  const { data, fresh, setData, error: loadError, retry } = screen;
   const [edited, setEdited] = useState<Set<KitField>>(new Set());
   const [saving, setSaving] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -105,6 +115,7 @@ export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string;
   // The dialog opens on the click; the save runs behind it (spec §1.4).
   const letsGo = () => {
     if (problem) return setError(problem);
+    setGoing(false);
     setAsking(true);
     saved.current = save();
   };
@@ -112,6 +123,7 @@ export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string;
   const leave = async (to: "campaigns" | "kit") => {
     setGoing(true);
     if (await saved.current) onConfirmed(to);
+    else setGoing(false);
   };
   const makeCampaign = async (prompt: string) => {
     if (problem) return setError(problem);
@@ -119,7 +131,7 @@ export function BrandScreen({ brandId, screen, onConfirmed }: { brandId: string;
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-32 sm:px-6 sm:pt-10">
+    <div inert={!fresh} className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-32 sm:px-6 sm:pt-10">
       <div className="space-y-2 text-center">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Here&apos;s your brand</h1>
         <p className="text-muted-foreground">Click anything that looks wrong. We&apos;re already making your first ads.</p>

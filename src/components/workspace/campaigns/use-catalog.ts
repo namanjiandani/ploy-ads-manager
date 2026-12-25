@@ -12,7 +12,12 @@ const loads = new Map<string, Promise<CatalogData | null>>();
 const checks = new Map<string, Promise<boolean>>();
 
 function load(brandId: string, fresh = false) {
-  if (fresh || !loads.has(brandId)) loads.set(brandId, loadCatalog(brandId).catch(() => null));
+  if (fresh || !loads.has(brandId)) {
+    const loading = loadCatalog(brandId).catch(() => null);
+    loads.set(brandId, loading);
+    // A failure isn't kept, so opening the picker again tries again.
+    void loading.then((d) => !d && loads.get(brandId) === loading && loads.delete(brandId));
+  }
   return loads.get(brandId)!;
 }
 

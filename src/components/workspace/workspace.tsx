@@ -100,7 +100,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
         {(approved || researched) && (
           <Rail name={name} logoUrl={kit.logoUrl} view={approved ? url.view : "kit"} toReview={toReview} locked={!approved} onChange={(view) => go({ ...CLEAR, view })} />
         )}
-        <main ref={mainRef} inert={approved && !!url.ad} className="min-h-0 min-w-0 flex-1 overflow-y-auto text-base">
+        <main ref={mainRef} inert={approved && !!state.data?.ads.some((a) => a.id === url.ad)} className="min-h-0 min-w-0 flex-1 overflow-y-auto text-base">
           {!approved && <Setup brand={brand} researched={researched} onConfirmed={onBrandConfirmed} />}
           {approved && (
             <div key={`${url.view}:${url.campaign ?? ""}`} className="animate-in duration-250 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
