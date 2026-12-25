@@ -82,14 +82,19 @@ about 20-25 s to write the first ad, then 26 s to draw it and 10 s to check.
     `?run=<id>` opens the campaign that run became (§3.7).
 - **The agent** has one chat, in the ad editor (§1.7). There is none on the
   brand kit page [owner, 2026-12-24] and none for a campaign.
-- **Motion**: screens and new cards rise 8 px and fade in over about 250 ms. A
+- **Motion**: screens and new cards rise 8 px and fade in over about 200 ms, quick
+  to start and soft to land (`ease-snap`). A
   finished ad appears in its own frame, so nothing around it moves. No
   motion under reduced motion.
-- **While an ad is written or drawn**, the brand's own colours drift slowly
-  over its frame, with a small label ("Writing…", "Drawing…"). They stay until
-  the picture has loaded, then fade off it. Over an older picture that is being
+- **While an ad is written or drawn**, the brand's own colours circle over
+  its frame without stopping, and a band of light passes every 2.4 s. A small
+  line says what is happening and changes every 2.4 s ("Setting the scene",
+  "Placing your product"); it names only work that phase does. The colours stay
+  until the picture has loaded, then fade off it in 400 ms as it settles. Over an older picture that is being
   redrawn they are see-through. A brand with no colours gets greys. Other
   placeholders (the brand screen, the brief) are grey with a light passing.
+- **The spinner** is four dots that gather and spread as they turn, the same
+  everywhere. Under reduced motion it only fades.
 - **Phones**: one column, the ad grid goes two
   across, and the editor stacks the ad over its fields.
 
@@ -387,7 +392,7 @@ Cards update live through Realtime on `ads` by brand (§3.4).
 
 | Card state (`ads.status`) | What it shows |
 |---|---|
-| `queued`, `generating`, `checking_text` | The brand's colours drifting (§1.1), "Drawing…". The picture appears only once it has been checked |
+| `queued`, `generating`, `checking_text` | The brand's colours drifting (§1.1), with what is happening. The picture appears only once it has been checked |
 | `ready` | The ad. A click opens the editor |
 | `failed`, no picture yet | The reason in plain words, **Retry** and **Try a different picture** |
 | `failed`, with a picture (a change failed) | The previous picture, "That change didn't work", **Retry** and **Dismiss** |

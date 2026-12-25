@@ -251,7 +251,7 @@ function Card({ label, onOpen, cite, className, children }: { id?: CardId; label
   return (
     <section
       className={cn(
-        "relative flex animate-in flex-col items-start gap-3 rounded-2xl bg-card p-5 shadow-card duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none",
+        "relative flex animate-in flex-col items-start gap-3 rounded-2xl bg-card p-5 shadow-card duration-200 ease-snap fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none",
         onOpen && "transition-shadow hover:ring-2 hover:ring-foreground",
         className,
       )}

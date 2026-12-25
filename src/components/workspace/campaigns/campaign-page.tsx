@@ -142,7 +142,9 @@ export function CampaignPage({
         <div className="space-y-6">
           <div className="space-y-1.5 text-center">
             <h1 className="text-4xl font-semibold tracking-tight">{isSet ? "Product ads" : "Campaign"}</h1>
-            <p className="text-muted-foreground">Here are your ads. Click one to change it, approve the ones you like, or {isSet ? "try other templates" : "add more"}.</p>
+            <p className="text-muted-foreground">{!shown.some((a) => a.image_url) && (writing || shown.some((a) => a.status !== "failed"))
+                ? "Making your ads. Each one appears as soon as it's ready."
+                : `Here are your ads. Click one to change it, approve the ones you like, or ${isSet ? "try other templates" : "add more"}.`}</p>
           </div>
           <BrandNotes brandId={brandId} />
           {error && (
@@ -163,7 +165,7 @@ export function CampaignPage({
             ))}
             {Array.from({ length: coming }, (_, i) => (
               <li key={`coming-${i}`}>
-                <AdPlaceholder label="Writing…" slot={shown.length + i} />
+                <AdPlaceholder phase="writing" slot={shown.length + i} />
               </li>
             ))}
           </ul>

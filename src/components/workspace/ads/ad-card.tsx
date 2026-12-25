@@ -36,7 +36,7 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
       <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-muted shadow-card">
         {ad.image_url && (
           <>
-            <div className={cn("absolute inset-0 transition-opacity", ad.rejected_at && "opacity-50")}>
+            <div className={cn("absolute inset-0 transition-[opacity,scale] duration-500 ease-snap motion-reduce:transition-none", !loaded && "scale-104", ad.rejected_at && "opacity-50")}>
               <AdCanvas ad={ad} sizes="(min-width: 1024px) 280px, 50vw" onLoad={() => setLoaded(true)} />
             </div>
             <button
@@ -52,7 +52,7 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
           show={!failed && (running || !loaded)}
           veil={!!ad.image_url && loaded}
           slot={slot}
-          label={ad.image_url && loaded ? "Updating…" : ad.status === "checking_text" ? "Checking…" : "Drawing…"}
+          phase={ad.image_url && loaded ? "updating" : ad.status === "checking_text" ? "checking" : "drawing"}
         />
 
         {failed && !ad.image_url && (

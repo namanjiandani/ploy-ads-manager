@@ -598,12 +598,14 @@ Pictures go through `next/image`, so a card loads a small copy of a file that
 is several megabytes.
 
 **An ad still being drawn** (`ads/ad-drift.tsx`) shows the brand's colours
-drifting over its frame. `driftColors` (`src/lib/ads/drift-colors.ts`) takes the
+circling over its frame. `driftColors` (`src/lib/ads/drift-colors.ts`) takes the
 kit's first three colours, softens near-black, and gives neighbouring frames a
 different order. The movement is CSS (`drift` in `globals.css`). Every frame
-counts its motion from page load, so when "Writing…" is replaced by "Drawing…"
+counts its motion from page load, so when an ad goes from being written to being drawn
 the colours carry on instead of starting over. They stay until the picture has
-loaded, then fade.
+loaded, then fade. The changing line (`ads/drift-label.tsx`) reads the clock for
+the same reason. Its lines describe the phase, not real sub-steps: one model
+call draws the picture and doesn't report how far it is.
 
 **The editor** (`ads/ad-editor.tsx`, `?ad=<id>`) opens over the page:
 - **Headline, button and price** change on the ad as you type. They save

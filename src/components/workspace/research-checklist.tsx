@@ -60,7 +60,9 @@ export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice
       <ol className="divide-y rounded-xl border bg-card shadow-card">
         {rows.map((row) => (
           <li key={row.step} className="flex gap-3 p-4">
-            <StatusIcon status={row.status} />
+            <span key={row.status} className="h-fit animate-in duration-250 ease-snap fade-in-0 zoom-in-50 motion-reduce:animate-none">
+              <StatusIcon status={row.status} />
+            </span>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-baseline justify-between gap-2">
                 <span className={cn("text-sm font-medium", row.status === "pending" && "text-muted-foreground")}>{row.label}</span>
@@ -70,7 +72,9 @@ export function ResearchChecklist({ domain, running, hint, elapsed, rows, notice
                   </span>
                 )}
               </div>
-              {row.detail}
+              <div key={row.status} className="animate-in duration-250 ease-snap fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none">
+                {row.detail}
+              </div>
             </div>
           </li>
         ))}
@@ -92,7 +96,7 @@ function StatusIcon({ status }: { status: RowStatus }) {
     case "running":
       return (
         <span className={base} role="img" aria-label="Running">
-          <Spinner className="size-4" />
+          <Spinner className="size-5" />
         </span>
       );
     case "skipped":

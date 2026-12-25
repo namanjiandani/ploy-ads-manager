@@ -53,11 +53,11 @@ export function ResearchHeadline({ step }: { step: ResearchStep }) {
         {LINES[step][0]}
       </span>
       {shown.before && (
-        <span key={shown.n - 1} aria-hidden className="absolute inset-x-0 top-0 animate-out fill-mode-forwards duration-350 fade-out-0 slide-out-to-top-3 motion-reduce:[--tw-exit-translate-y:0]">
+        <span key={shown.n - 1} aria-hidden className="absolute inset-x-0 top-0 animate-out fill-mode-forwards duration-250 ease-snap fade-out-0 slide-out-to-top-3 motion-reduce:[--tw-exit-translate-y:0]">
           {shown.before}
         </span>
       )}
-      <span key={shown.n} aria-hidden className={shown.n ? "block animate-in duration-350 fade-in-0 slide-in-from-bottom-3 motion-reduce:[--tw-enter-translate-y:0]" : "block"}>
+      <span key={shown.n} aria-hidden className={shown.n ? "block animate-in duration-250 ease-snap fade-in-0 slide-in-from-bottom-3 motion-reduce:[--tw-enter-translate-y:0]" : "block"}>
         {shown.text}
       </span>
     </h1>

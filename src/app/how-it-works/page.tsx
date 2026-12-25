@@ -18,7 +18,7 @@ const CARDS: { title: string; body: string; picture: ReactNode }[] = [
 export default function HowItWorksPage() {
   return (
     <OnboardingShell>
-      <div className="w-full max-w-6xl animate-in space-y-10 text-center duration-500 fade-in-0 slide-in-from-bottom-4 motion-reduce:animate-none">
+      <div className="w-full max-w-6xl animate-in space-y-10 text-center duration-250 ease-snap fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
         <div className="space-y-3">
           <h1 className="font-display text-5xl sm:text-7xl">Welcome to Ploy ads</h1>
           <p className="text-lg text-muted-foreground">On-brand 9:16 ads for your store, ready to run.</p>

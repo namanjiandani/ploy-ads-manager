@@ -144,7 +144,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
         <main ref={mainRef} inert={approved && !!state.data?.ads.some((a) => a.id === url.ad)} className="min-h-0 min-w-0 flex-1 overflow-y-auto text-base">
           {!approved && <Setup brand={brand} researched={researched} onConfirmed={onBrandConfirmed} />}
           {approved && (
-            <div key={`${url.view}:${url.campaign ?? ""}:${url.product ?? ""}`} className="animate-in duration-250 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
+            <div key={`${url.view}:${url.campaign ?? ""}:${url.product ?? ""}`} className="animate-in duration-200 ease-snap fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
               {url.view === "campaigns" && !url.campaign && (
                 <CampaignsTab
                   brandId={brand.id}
