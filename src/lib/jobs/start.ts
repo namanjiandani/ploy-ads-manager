@@ -16,6 +16,8 @@ export type JobInput = {
   brief_snapshot: BriefSnapshot;
   instruction?: string;
   source_version_id?: string | null;
+  /** Regenerate only: lay out the store's own photo again instead of drawing (a new photo for a Store photo ad). */
+  store_photo?: boolean;
   /** The `feedback` row behind an edit; the new version points back to it (spec §3.2). */
   feedback_id?: string | null;
 };

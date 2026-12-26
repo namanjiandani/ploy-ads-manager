@@ -10,6 +10,7 @@ import { startRegenerate } from "@/lib/jobs/regenerate";
 import { noteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
 import { priceText } from "@/lib/price";
 import { loadTemplates } from "@/lib/product-ads/styles";
+import { STORE_PHOTO } from "@/lib/product-ads/templates";
 import { setAdText } from "@/lib/ads/text";
 import { offerLine } from "@/lib/campaigns/types";
 import type { createClient } from "@/lib/supabase/server";
@@ -24,6 +25,8 @@ export type AdState = {
   campaignId: string | null;
   /** The words are a layer over the picture; false for ads from before R11. */
   layered: boolean;
+  /** The picture shown is the store's own photo, untouched by an image model. */
+  storePhoto: boolean;
   status: string;
   approvedVersionNo: number | null;
   rejected: boolean;
@@ -55,7 +58,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
       .maybeSingle(),
     supabase
       .from("ad_versions")
-      .select("id, version_no, kind, instruction, feedback(text)")
+      .select("id, version_no, kind, model, instruction, feedback(text)")
       .eq("ad_id", adId)
       .order("version_no"),
     loadTemplates(supabase, ad.briefs?.template ? [ad.briefs.template] : []),
@@ -68,6 +71,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
     brandId,
     campaignId: ad.campaign_id,
     layered: ad.layered,
+    storePhoto: versions?.find((v) => v.id === ad.current_version_id)?.model === STORE_PHOTO,
     status: ad.status,
     approvedVersionNo: versions?.find((v) => v.id === ad.approved_version_id)?.version_no ?? (ad.approved_version_id ? 0 : null),
     rejected: !!ad.rejected_at,
@@ -122,6 +126,8 @@ Route every piece of feedback with these rules:
 
 const OLDER_AD = `This ad was made before the words became a separate layer: they are drawn into its image. setText still works, but it redraws the image. editAd may also change how the words look (colour, size, place).`;
 
+const OWN_PHOTO = `- The picture shown is the store's own product photo, not drawn by AI. editAd and regenerateAd still work, but an image model then redraws the picture from it: when you start one, say in your sentence that the new picture is AI-made and that the original stays under Versions. For another of the store's photos as it is, point to "Use another photo" beside this chat.`;
+
 export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessage[] {
   const active = notes.filter((n) => n.status === "active");
   const b = ad.brief;
@@ -152,6 +158,7 @@ export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessag
     ad.versions.length
       ? ["- Versions (oldest first):", ...ad.versions.map((v) => `  - v${v.no}, ${v.kind}${v.label ? ` ("${v.label}")` : ""}${v.current ? " (shown now)" : ""}`)].join("\n")
       : "- No image yet (its first draw failed or is still running).",
+    ad.storePhoto && OWN_PHOTO,
     !ad.layered && OLDER_AD,
     c && `The campaign it belongs to: "${c.title}"`,
     c?.about && `- About: ${c.about}`,

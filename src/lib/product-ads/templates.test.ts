@@ -2,14 +2,14 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
-import { findTemplate, kindOf, styleTemplate, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, templateThumb, usesPictureStyle, type ProductKind } from "./templates.ts";
+import { findTemplate, kindOf, STORE_PHOTO, styleTemplate, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, templateThumb, usesPictureStyle, type ProductKind } from "./templates.ts";
 
 const KINDS: ProductKind[] = ["food", "beauty", "fashion", "home", "tech", "general"];
 
 describe("product ad templates", () => {
   it("each has its own id and a thumbnail", () => {
     assert.equal(new Set(TEMPLATES.map((t) => t.id)).size, TEMPLATES.length);
-    for (const kind of KINDS) for (const t of TEMPLATES) assert.ok(existsSync(`public${templateThumb(t.id, kind)}`), `${kind} ${t.id}`);
+    for (const kind of KINDS) for (const t of TEMPLATES) if (t.id !== STORE_PHOTO) assert.ok(existsSync(`public${templateThumb(t.id, kind)}`), `${kind} ${t.id}`);
   });
   it("suggests six different templates that the product is offered, all year", () => {
     for (const kind of KINDS)
@@ -17,6 +17,13 @@ describe("product ad templates", () => {
         const ids = suggestTemplates(kind, new Date(2026, m, 15)).map((s) => s.id);
         assert.equal(new Set(ids).size, 6, `${kind} ${m}`);
         for (const id of ids) assert.ok(templatesFor(kind).some((t) => t.id === id), `${kind} ${id}`);
+      }
+  });
+  it("starts every product with the store's own photo, until it has an ad from it", () => {
+    for (const kind of KINDS)
+      for (const month of [0, 6]) {
+        assert.equal(suggestTemplates(kind, new Date(2026, month, 15))[0].id, STORE_PHOTO);
+        assert.ok(!suggestTemplates(kind, new Date(2026, month, 15), new Set([STORE_PHOTO])).some((s) => s.id === STORE_PHOTO));
       }
   });
   it("gives every kind of product its own first picks", () => {
@@ -53,6 +60,7 @@ describe("product ad templates", () => {
     assert.equal(usesPictureStyle("studio"), false);
     assert.equal(usesPictureStyle("golden-hour"), true);
     assert.equal(usesPictureStyle(null), true);
+    assert.equal(usesPictureStyle(STORE_PHOTO), false);
     assert.equal(usesPictureStyle("5b0c1f0e-0000-4000-8000-000000000000"), false, "one of the brand's own");
   });
   it("turns one of the brand's own styles into a template, and finds both sorts", () => {

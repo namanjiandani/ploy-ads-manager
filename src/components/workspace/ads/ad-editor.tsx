@@ -29,6 +29,7 @@ import { AdDrift } from "./ad-drift";
 import { useDecide } from "./use-decide";
 import { FontMenu } from "./font-menu";
 import { useFindTemplate } from "../product-ads/template-thumb";
+import { STORE_PHOTO } from "@/lib/product-ads/templates";
 
 type Result = { ok: true; note?: string } | { ok: false; error: string };
 const UNREACHABLE = { ok: false as const, error: "We couldn't reach the server. Try again." };
@@ -211,6 +212,7 @@ function Editor({
   const ref = useRef<HTMLDivElement>(null);
   const live = useBrandLive();
   const findTemplate = useFindTemplate();
+  const isStorePhoto = ad.template === STORE_PHOTO;
   const decide = useDecide(live.reload);
   const [detail, setDetail] = useState<AdDetail | null | undefined>(() => details.get(ad.id));
   const [loaded, setLoaded] = useState(false);
@@ -491,8 +493,8 @@ function Editor({
                 images={detail.photos}
                 current={detail.photoUrl}
                 disabled={busy}
-                hint={acting === "photo" ? "Fitting the scene to it…" : "Drawn from this photo"}
-                description="We'll draw a new picture from this photo, with the scene changed to fit. The one you have stays under Versions."
+                hint={isStorePhoto ? "Made from this photo" : acting === "photo" ? "Fitting the scene to it…" : "Drawn from this photo"}
+                description={isStorePhoto ? "The ad will use this photo as it is. The one you have stays under Versions." : "We'll draw a new picture from this photo, with the scene changed to fit. The one you have stays under Versions."}
                 onPick={(url) => void act("photo", () => changeAdPhoto(ad.id, url))}
               />
             </section>

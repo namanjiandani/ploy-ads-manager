@@ -13,7 +13,7 @@ import { EDIT_REFUSALS, startEdit, type StoredOcr } from "@/lib/jobs/edit";
 import { passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "@/lib/jobs/ocr";
 import { pictureWarning, type PictureCheck } from "@/lib/jobs/picture-rules";
 import { placementInstruction } from "@/lib/jobs/prompt";
-import { startPhotoSwap, startRegenerate } from "@/lib/jobs/regenerate";
+import { nextStorePhoto, startPhotoSwap, startRegenerate } from "@/lib/jobs/regenerate";
 import { isLayered, PICTURE_NOT_CHECKED } from "@/lib/jobs/run";
 import type { BriefSnapshot } from "@/lib/jobs/start";
 import { toPlacement } from "@/lib/placement";
@@ -92,11 +92,13 @@ export async function saveAdText(adId: string, patch: TextPatch): Promise<Result
   return setAdText(await createClient(), adId, patch);
 }
 
-/** Try a different picture (spec §1.6): the same idea and words, a new scene. */
+/** Try a different picture (spec §1.6): the same idea and words, a new scene. On a Store photo ad, another of the store's photos. */
 export async function tryDifferentPicture(adId: string): Promise<Result> {
   const supabase = await createClient();
   const { data: ad } = await supabase.from("ads").select("brand_id").eq("id", adId).maybeSingle();
   if (!ad?.brand_id) return { ok: false, error: EDIT_REFUSALS.notFound };
+  const photoUrl = await nextStorePhoto(supabase, adId);
+  if (photoUrl) return startPhotoSwap(supabase, ad.brand_id, { adId, photoUrl });
   return startRegenerate(supabase, ad.brand_id, { adId, feedbackText: "Try a different picture", source: "field" });
 }
 

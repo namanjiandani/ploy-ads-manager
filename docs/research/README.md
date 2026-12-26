@@ -42,3 +42,5 @@ explainer.
 [product-templates.md](product-templates.md) (R13): do our 12 templates leave room for a headline on real products? No explainer.
 
 [test-brands.md](test-brands.md): ten more stores to test with, what each one stresses, and all 120 ads the default flow made for them ([HTML](../explainers/ten-brands-default-flow.html)).
+
+[store-photos.md](store-photos.md): can an ad be the store's own photo with only the words added? No explainer.

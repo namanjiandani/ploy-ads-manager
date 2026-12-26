@@ -7,12 +7,14 @@ import { randomUUID } from "node:crypto";
 import { TextCallError } from "@/lib/ai/text";
 import { draftBriefs, draftTemplateBriefs, findProblems } from "@/lib/briefs/draft";
 import { loadProductFacts, type ProductFacts, type ProductRow } from "@/lib/briefs/product-facts";
-import type { BriefDraft, BriefPromptInput } from "@/lib/briefs/prompt";
+import { storePhotoTask, type BriefDraft, type BriefPromptInput } from "@/lib/briefs/prompt";
 import { allowedAngles, type Angle } from "@/lib/briefs/rules";
 import { imagesLeftToday, limitMessage } from "@/lib/jobs/daily-limit";
 import { startAdJobs } from "@/lib/jobs/start";
 import { priceText } from "@/lib/price";
+import { chooseStorePhoto } from "@/lib/product-ads/choose-photo";
 import { loadTemplates } from "@/lib/product-ads/styles";
+import { STORE_PHOTO } from "@/lib/product-ads/templates";
 import { loadCampaignContext, type CampaignContext, type Supabase } from "./context";
 import { planAds, type AdPlan } from "./plan";
 
@@ -55,25 +57,31 @@ type Existing = { angle: Angle; headline: string; cta: string; scene: string };
 async function write(supabase: Supabase, campaignId: string, count: number, note?: string): Promise<number> {
   const ctx = await loadCampaignContext(supabase, campaignId);
   if (!ctx?.products.length) throw new Error("campaign without products");
-  const { data: ads } = await supabase.from("ads").select("headline, cta, briefs(angle, scene)").eq("campaign_id", campaignId);
+  const { data: ads } = await supabase.from("ads").select("headline, cta, briefs(angle, scene, template)").eq("campaign_id", campaignId);
   const existing: Existing[] = (ads ?? []).flatMap((a) =>
     a.briefs ? [{ angle: a.briefs.angle, scene: a.briefs.scene, headline: a.headline ?? "", cta: a.cta ?? "" }] : [],
   );
   const allowed = allowedAngles({ hasOffer: !!ctx.campaign.offer, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   const plans = planAds({ products: ctx.products.length, count, allowed, used: existing.map((e) => e.angle) });
+  // One ad of every campaign is the store's own photo; + Add ads gives one to a campaign from before that.
+  const needsStorePhoto = !ads?.some((a) => a.briefs?.template === STORE_PHOTO);
   // `existing` is shared: each product's call adds what it made, so two of them don't end up with the same button.
-  const results = await Promise.all(plans.map((p) => writeForProduct(supabase, ctx, ctx.products[p.product], p, existing, note)));
+  const results = await Promise.all(plans.map((p, n) => writeForProduct(supabase, ctx, ctx.products[p.product], p, existing, needsStorePhoto && n === 0, note)));
   return results.reduce((n, r) => n + r, 0);
 }
 
-async function writeForProduct(supabase: Supabase, ctx: CampaignContext, product: ProductRow, plan: AdPlan, existing: Existing[], note?: string): Promise<number> {
+async function writeForProduct(supabase: Supabase, ctx: CampaignContext, product: ProductRow, plan: AdPlan, existing: Existing[], storePhoto: boolean, note?: string): Promise<number> {
   const facts = await loadProductFacts(supabase, ctx.storeUrl, product);
+  const photo = storePhoto ? pickStorePhoto(supabase, ctx, product, facts) : null;
   const known = promptContext(ctx, product, facts);
-  const kept: BriefDraft[] = [];
+  const kept: SavedDraft[] = [];
   let model = "";
   // A brief that still breaks a rule after its rewrite is dropped, and written once more from scratch.
   for (let pass = 0; pass < 2 && kept.length < plan.count; pass++) {
     const angles = plan.angles.filter((a) => !kept.some((k) => k.angle === a));
+    const count = plan.count - kept.length;
+    // Brief 1 is the store photo's, until one is kept.
+    const first = storePhoto && !kept.some((k) => k.template);
     try {
       const r = await draftBriefs(
         {
@@ -82,12 +90,14 @@ async function writeForProduct(supabase: Supabase, ctx: CampaignContext, product
           preferredAngles: plan.required.filter((a) => angles.includes(a)),
           direction: [ctx.campaign.prompt, note].filter(Boolean).join("\nFor these new ads: ") || undefined,
           existing: [...existing],
-          count: plan.count - kept.length,
+          count,
+          task: first ? storePhotoTask(count) : undefined,
         },
         { trace: { skill: "briefs", brandId: ctx.campaign.brandId, campaignId: ctx.campaign.id }, label: product.title, photoUrl: facts.referenceImageUrl },
       );
       model = r.model;
-      for (const d of r.drafts) {
+      for (const [n, draft] of r.drafts.entries()) {
+        const d: SavedDraft = first && n === 0 ? { ...draft, scene: STORE_PHOTO_SCENE, template: STORE_PHOTO } : draft;
         const sameCta = pass === 0 && existing.some((e) => e.cta.trim().toLowerCase() === d.cta.trim().toLowerCase());
         if (kept.length < plan.count && !sameCta && !kept.some((k) => k.angle === d.angle) && !findProblems([d], angles, ctx.avoid).length) {
           kept.push(d);
@@ -99,7 +109,26 @@ async function writeForProduct(supabase: Supabase, ctx: CampaignContext, product
       break;
     }
   }
-  return saveAds(supabase, ctx, product, facts, model, kept);
+  return saveAds(supabase, ctx, product, facts, model, kept, photo);
+}
+
+const STORE_PHOTO_SCENE = "The store's own photo of the product, as it is.";
+
+/** The photo for this product's Store photo ad, one its earlier ones don't use where it can. Null: the usual reference photo. */
+async function pickStorePhoto(supabase: Supabase, ctx: CampaignContext, product: ProductRow, facts: ProductFacts): Promise<string | null> {
+  try {
+    const { data } = await supabase.from("briefs").select("reference_image_url").eq("product_id", product.id).eq("template", STORE_PHOTO);
+    return await chooseStorePhoto({
+      images: product.images,
+      main: facts.referenceImageUrl,
+      title: product.title,
+      used: (data ?? []).flatMap((b) => b.reference_image_url ?? []),
+      trace: { brandId: ctx.campaign.brandId, campaignId: ctx.campaign.id },
+    });
+  } catch (error) {
+    console.error(`[store-photo] ${product.title}: no photo picked`, error);
+    return null;
+  }
 }
 
 /**
@@ -120,6 +149,7 @@ async function writeFromTemplates(supabase: Supabase, campaignId: string, ids: s
   const earlier = (before ?? []).flatMap((a) =>
     a.briefs ? [{ here: a.campaign_id === campaignId, angle: a.briefs.angle, scene: a.briefs.scene, headline: a.headline ?? "", cta: a.cta ?? "" }] : [],
   );
+  const photo = ids.includes(STORE_PHOTO) ? pickStorePhoto(supabase, ctx, product, facts) : null;
   const angles = allowedAngles({ hasOffer: false, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   const kept: SavedDraft[] = [];
   let left = templates;
@@ -137,7 +167,7 @@ async function writeFromTemplates(supabase: Supabase, campaignId: string, ids: s
       const again: typeof left = [];
       left.forEach((t, n) => {
         const d = r.drafts[n];
-        if (d && !findProblems([d], angles, ctx.avoid).length) kept.push({ ...d, template: t.id });
+        if (d && !findProblems([d], angles, ctx.avoid).length) kept.push({ ...d, ...(t.id === STORE_PHOTO ? { scene: STORE_PHOTO_SCENE } : {}), template: t.id });
         else again.push(t);
       });
       left = again;
@@ -146,7 +176,7 @@ async function writeFromTemplates(supabase: Supabase, campaignId: string, ids: s
       break;
     }
   }
-  return saveAds(supabase, ctx, product, facts, model, kept);
+  return saveAds(supabase, ctx, product, facts, model, kept, photo);
 }
 
 /** What the writer knows about the brand, the campaign and one product. */
@@ -172,10 +202,11 @@ function promptContext(ctx: CampaignContext, product: ProductRow, facts: Product
 type SavedDraft = BriefDraft & { template?: string };
 
 /** Saves the briefs and their ads, and starts drawing them. */
-async function saveAds(supabase: Supabase, ctx: CampaignContext, product: ProductRow, facts: ProductFacts, model: string, drafts: SavedDraft[]): Promise<number> {
+async function saveAds(supabase: Supabase, ctx: CampaignContext, product: ProductRow, facts: ProductFacts, model: string, drafts: SavedDraft[], storePhoto: Promise<string | null> | null): Promise<number> {
   // Another campaign may have used the last images while this one was being written.
   const kept = drafts.length ? drafts.slice(0, await imagesLeftToday(supabase)) : [];
   if (!kept.length) return 0;
+  const photo = kept.some((d) => d.template === STORE_PHOTO) ? await storePhoto : null;
   const hasPrice = !!priceText(product.price, product.compare_at_price, ctx.currency);
   const rows = kept.map((d) => ({
     briefId: randomUUID(),
@@ -190,7 +221,7 @@ async function saveAds(supabase: Supabase, ctx: CampaignContext, product: Produc
       angle: draft.angle,
       scene: draft.scene.trim(),
       template: draft.template ?? null,
-      reference_image_url: facts.referenceImageUrl,
+      reference_image_url: (draft.template === STORE_PHOTO && photo) || facts.referenceImageUrl,
       status: "approved" as const,
       model,
       ...text,
