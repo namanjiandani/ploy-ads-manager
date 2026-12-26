@@ -665,7 +665,11 @@ call draws the picture and doesn't report how far it is.
 - **Font** (`ads/font-menu.tsx`) is saved the same way, as soon as it's picked.
   Opening the menu loads the fonts, so a pick shows without a flash.
 - **Use another photo**, **Try a different picture** and the **agent** change
-  the picture. Each makes a new version.
+  the picture. Each makes a new version. The server first rewrites the scene
+  (about 5 s) and only then marks the ad as generating, so `startAd`
+  (`use-brand-live.ts`) shows it as busy from the click, in this tab, on every
+  screen. If the action fails, the ad goes back to how it was, with the error.
+  When a new picture is ready, the colours stay until its file has loaded.
 - **Versions** are pictures, not text edits (R11 D7), so going back to v1
   keeps today's words. **Hold to compare** shows the one before.
 - **Keys**: A approves, X rejects, U undoes, ← and → move through the ads.

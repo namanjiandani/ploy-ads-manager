@@ -29,8 +29,11 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
   const running = isRunning(ad);
   const failed = ad.status === "failed";
   const pending = !!decide.pending[ad.id];
-  // A first picture stays covered until it has loaded, then the cover fades.
-  const [loaded, setLoaded] = useState(!!ad.image_url);
+  // A new picture stays covered until it has loaded, then the cover fades.
+  const [loadedUrl, setLoadedUrl] = useState(ad.image_url);
+  const loaded = loadedUrl === ad.image_url;
+  /** There's an earlier picture to see through the cover. */
+  const had = loadedUrl !== null;
   // A product ad is known by its template, a campaign ad by its angle.
   const angle = findTemplate(ad.template)?.name ?? (ad.angle ? ANGLE_PLAIN[ad.angle] : null);
   const label = [angle, ad.headline].filter(Boolean).join(": ") || "ad";
@@ -55,8 +58,8 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
       <div ref={frame} className={cn("relative aspect-[9/16] overflow-hidden rounded-2xl bg-muted shadow-card", ad.image_url && "tilt")}>
         {ad.image_url && (
           <>
-            <div className={cn("absolute inset-0 transition-[opacity,scale] duration-500 ease-snap motion-reduce:transition-none", !loaded && "scale-104", ad.rejected_at && "opacity-50")}>
-              <AdCanvas ad={ad} sizes="(min-width: 1024px) 280px, 50vw" onLoad={() => setLoaded(true)} />
+            <div className={cn("absolute inset-0 transition-[opacity,scale] duration-500 ease-snap motion-reduce:transition-none", !had && "scale-104", ad.rejected_at && "opacity-50")}>
+              <AdCanvas ad={ad} sizes="(min-width: 1024px) 280px, 50vw" onLoad={() => setLoadedUrl(ad.image_url)} />
             </div>
             <button
               type="button"
@@ -69,9 +72,9 @@ export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in
 
         <AdDrift
           show={!failed && (running || !loaded)}
-          veil={!!ad.image_url && loaded}
+          veil={had}
           slot={slot}
-          phase={ad.image_url && loaded ? "updating" : ad.status === "checking_text" ? "checking" : "drawing"}
+          phase={had ? "updating" : ad.status === "checking_text" ? "checking" : "drawing"}
         />
 
         {failed && !ad.image_url && (

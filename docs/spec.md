@@ -487,7 +487,10 @@ left at full height; everything that changes it is on the right.
 - **Hold to compare** shows the version before this one while pressed.
 - **While a picture is drawing**, the brand's colours drift over the ad, with "usually less than a minute" ("taking a little longer than usual" after 60 s) and
   the picture controls wait. Headline and Button keep working and apply to
-  the new picture. Approve and Reject wait.
+  the new picture. Approve and Reject wait. This starts on the click, before
+  the server has rewritten the scene, and ends once the new picture has loaded.
+  The next version shows as a waiting chip, and older versions can be looked at
+  uncovered meanwhile.
 - **Moving between ads** keeps the page still: the ad stays one size, and the
   one before it stays up until the new picture has loaded (1.2 s at most),
   then fades off it in 200 ms. The ads on either side are loaded ahead.

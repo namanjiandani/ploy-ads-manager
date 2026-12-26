@@ -211,9 +211,13 @@ function Editor({
   const ref = useRef<HTMLDivElement>(null);
   const live = useBrandLive();
   const findTemplate = useFindTemplate();
-  const decide = useDecide(live.reload);
+  const decide = useDecide();
   const [detail, setDetail] = useState<AdDetail | null | undefined>(() => details.get(ad.id));
   const [loaded, setLoaded] = useState(false);
+  // Pictures the browser has. A new one stays covered until it's here.
+  const [seen, setSeen] = useState<(string | null)[]>([ad.image_url]);
+  /** The photo just picked, until the picture drawn from it lands. */
+  const [picked, setPicked] = useState<string | null>(null);
   const [acting, setActing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -232,11 +236,15 @@ function Editor({
         if (n !== seq.current) return;
         if (d) details.set(ad.id, d);
         setDetail(d);
+        if (!isRunning(ad)) setPicked(null);
       })
       .catch(() => n === seq.current && setDetail((d) => d ?? null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only these fields of the ad matter
   }, [ad.id, ad.current_version_id, ad.status, ad.approved_version_id]);
 
   const running = isRunning(ad);
+  const landing = !running && !!ad.image_url && !seen.includes(ad.image_url);
+  const hadPicture = seen.some(Boolean);
   const now = useNow(running);
   const approved = !!ad.approved_version_id;
   const rejected = !!ad.rejected_at;
@@ -247,11 +255,12 @@ function Editor({
   const preview = previewId && previewId !== ad.current_version_id ? (versions.find((v) => v.id === previewId) ?? null) : null;
   const shown = preview ?? current;
   const before = shown ? (versions.filter((v) => v.version_no < shown.version_no).sort((a, b) => b.version_no - a.version_no)[0] ?? null) : null;
+  const onScreen = preview?.image_url ?? ad.image_url;
   const typed = useMemo<AdWords>(
     () => ({ headline: words.headline, cta: words.cta, price: ad.show_price ? ad.price : null, font: words.font }),
     [words.headline, words.cta, words.font, ad.show_price, ad.price],
   );
-  const canApprove = !closed && !busy && ad.status === "ready" && !ad.text_updating_at && !words.problems.headline && !words.problems.cta;
+  const canApprove = !closed && !busy && !landing && ad.status === "ready" && !ad.text_updating_at && !words.problems.headline && !words.problems.cta;
   const canReject = !closed && !busy && (ad.status === "ready" || ad.status === "failed");
 
   const act = async (key: string, fn: () => Promise<Result>) => {
@@ -263,6 +272,11 @@ function Editor({
     if (!res.ok) setError(res.error);
     else if (res.note) setNote(res.note);
     return res.ok;
+  };
+  /** An action that ends in a new picture: the ad says so from the click, in front of any older version being looked at. */
+  const redraw = (key: string, label: string, fn: () => Promise<Result>) => {
+    setPreviewId(null);
+    return act(key, () => live.startAd(ad.id, label, fn));
   };
   const approve = async () => {
     // What's on screen is what gets approved: save the last keystrokes first.
@@ -351,19 +365,32 @@ function Editor({
               {comparing && before ? (
                 <AdCanvas ad={ad} words={typed} version={before} sizes="520px" eager />
               ) : (
-                <AdCanvas ad={ad} words={typed} version={preview} sizes="520px" eager onLoad={() => setLoaded(true)} />
+                <AdCanvas
+                  ad={ad}
+                  words={typed}
+                  version={preview}
+                  sizes="520px"
+                  eager
+                  onLoad={() => {
+                    setLoaded(true);
+                    setSeen((s) => (s.includes(onScreen) ? s : [...s, onScreen]));
+                  }}
+                />
               )}
               {/* Fetched ahead, so holding shows it at once. */}
               {before && !comparing && <div className="invisible absolute inset-0"><AdCanvas ad={ad} words={typed} version={before} sizes="520px" eager /></div>}
               {/* Out at once while comparing, so the older version isn't seen through it. */}
               {!comparing && (
-                <AdDrift key={ad.id} show={running} veil={!!ad.image_url}>
-                  <div className="absolute top-1/2 left-1/2 -translate-1/2 rounded-2xl bg-card px-4 py-2.5 text-center text-sm font-medium shadow-card">
+                <AdDrift key={ad.id} show={(running || landing) && !preview} veil={hadPicture}>
+                  <div className="absolute top-1/2 left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-1/2 rounded-2xl bg-card px-4 py-2.5 text-center text-sm font-medium shadow-card">
                     <p className="flex items-center justify-center gap-2 tabular-nums">
                       <Spinner aria-hidden role="presentation" />
-                      {ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · {clock(now - Date.parse(ad.status_changed_at))}
+                      {/* The clock counts the drawing, so it starts when that does. */}
+                      {landing
+                        ? "Loading the new picture"
+                        : (ad.starting ?? `${ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · ${clock(now - Date.parse(ad.status_changed_at))}`)}
                     </p>
-                    <p className="text-xs font-normal text-muted-foreground">{now - Date.parse(ad.status_changed_at) > 60_000 ? "Taking a little longer than usual" : "Usually less than a minute"}</p>
+                    <p className={cn("text-xs font-normal text-muted-foreground", landing && "hidden")}>{!ad.starting && now - Date.parse(ad.status_changed_at) > 60_000 ? "Taking a little longer than usual" : "Usually less than a minute"}</p>
                   </div>
                 </AdDrift>
               )}
@@ -383,6 +410,7 @@ function Editor({
               versions={versions}
               current={ad.current_version_id}
               shown={shown?.id ?? null}
+              drawing={running}
               onView={(v) => setPreviewId(v === ad.current_version_id ? null : v)}
               compare={before ? { no: before.version_no, on: comparing, set: setComparing } : null}
             />
@@ -438,7 +466,7 @@ function Editor({
           {ad.status === "ready" && ad.warning && !closed && (
             <Notice text={ad.warning}>
               {detail?.canFixText && !ad.layered && (
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => void act("fix", () => fixTextPlacement(ad.id))}>
+                <Button size="sm" variant="outline" disabled={busy} onClick={() => void redraw("fix", "Getting started", () => fixTextPlacement(ad.id))}>
                   Fix text placement
                 </Button>
               )}
@@ -478,8 +506,8 @@ function Editor({
               </>
             ) : (
               <>
-                <DrawnField key={`h:${ad.headline}`} label="Headline" initial={ad.headline ?? ""} check={(v) => checkBriefFields({ headline: v, cta: "-", scene: "-" }, detail?.avoid ?? []).headline} disabled={closed || busy} onApply={(headline) => void act("headline", () => saveAdText(ad.id, { headline }))} />
-                <DrawnField key={`c:${ad.cta}`} label="Button" initial={ad.cta ?? ""} check={(v) => checkBriefFields({ headline: "-", cta: v, scene: "-" }, detail?.avoid ?? []).cta} disabled={closed || busy} onApply={(cta) => void act("cta", () => saveAdText(ad.id, { cta }))} />
+                <DrawnField key={`h:${ad.headline}`} label="Headline" initial={ad.headline ?? ""} check={(v) => checkBriefFields({ headline: v, cta: "-", scene: "-" }, detail?.avoid ?? []).headline} disabled={closed || busy} onApply={(headline) => void redraw("headline", "Getting started", () => saveAdText(ad.id, { headline }))} />
+                <DrawnField key={`c:${ad.cta}`} label="Button" initial={ad.cta ?? ""} check={(v) => checkBriefFields({ headline: "-", cta: v, scene: "-" }, detail?.avoid ?? []).cta} disabled={closed || busy} onApply={(cta) => void redraw("cta", "Getting started", () => saveAdText(ad.id, { cta }))} />
                 <p className="text-xs text-muted-foreground">The words are part of this older ad&apos;s picture, so changing them draws it again.</p>
               </>
             )}
@@ -489,11 +517,14 @@ function Editor({
             <section className="shrink-0 rounded-2xl bg-card p-4 shadow-card" aria-label="Photo">
               <PhotoPicker
                 images={detail.photos}
-                current={detail.photoUrl}
+                current={picked ?? detail.photoUrl}
                 disabled={busy}
-                hint={acting === "photo" ? "Fitting the scene to it…" : "Drawn from this photo"}
+                hint={picked && running ? "Drawing from this photo…" : "Drawn from this photo"}
                 description="We'll draw a new picture from this photo, with the scene changed to fit. The one you have stays under Versions."
-                onPick={(url) => void act("photo", () => changeAdPhoto(ad.id, url))}
+                onPick={(url) => {
+                  setPicked(url);
+                  void redraw("photo", "Fitting the scene to the photo", () => changeAdPhoto(ad.id, url));
+                }}
               />
             </section>
           )}
@@ -594,16 +625,19 @@ function Versions({
   versions,
   current,
   shown,
+  drawing,
   onView,
   compare,
 }: {
   versions: AdVersionItem[];
   current: string | null;
   shown: string | null;
+  /** The next version is being drawn. */
+  drawing: boolean;
   onView: (id: string) => void;
   compare: { no: number; on: boolean; set: (on: boolean) => void } | null;
 }) {
-  if (versions.length < 2) return null;
+  if (versions.length < (drawing ? 1 : 2)) return null;
   const hold = (on: boolean) => () => compare?.set(on);
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Versions">
@@ -620,6 +654,12 @@ function Versions({
           {v.id === current && <span className="sr-only"> (current)</span>}
         </button>
       ))}
+      {drawing && (
+        <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed px-3 text-sm text-muted-foreground">
+          <Spinner aria-hidden role="presentation" className="size-3" /> v{Math.max(...versions.map((v) => v.version_no)) + 1}
+          <span className="sr-only"> (being drawn)</span>
+        </span>
+      )}
       {compare && (
         <button
           type="button"
