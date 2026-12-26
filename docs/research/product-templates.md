@@ -34,3 +34,27 @@
 **Decision.** Keep all ten.
 
 **Limits.** The same as above: one reviewer (Claude), one picture per pair.
+
+## Can a rewrite fix In use? (2026-12-26)
+**Question.** In a blind test on 2026-12-25 the owner would run 4 of 10 In use ads, against 10 of 10 for the other realistic templates. The owner said the six rejected ones look fake or staged, not too busy. Does new wording fix that?
+
+**Method.** `spikes/in-use/`: the six rejected products and two accepted ones, each drawn three ways with the app's own writer, prompt and picture check. The headline and button are the same within a product. The owner marked the 24 ads blind and shuffled. $1.27. Marks: [marks.txt](../../spikes/in-use/out/marks.txt), wording: [cases.ts](../../spikes/in-use/cases.ts).
+- **Today**: the template as it is, redrawn, so it gets the same fresh chance as the rewrites.
+- **A, real action**: one ordinary action with the product itself, no posing with it or holding it up to the camera.
+- **B, snapshot**: A, plus a candid phone-photo look in place of the advertising shoot.
+
+| Version | Run | Don't run | No run mark | Marked fake | Best |
+|---|---|---|---|---|---|
+| Today | 3 of 8 | 1 | 4 | 4 | 1 |
+| A, real action | 1 of 8 | 2 | 5 | 4 | 2 |
+| B, snapshot | 2 of 8 | 1 | 5 | 5 | 2 |
+
+**Findings**
+- **Neither rewrite won.** Both got fewer Run marks than today's wording, and neither was marked fake less often.
+- **13 of 24 were marked fake**, spread evenly over the three versions. Wording that asks for a real action or a snapshot did not make the pictures look real.
+- **The same wording gives different results each time.** Today's version of the salmon and the skin kit was rejected in the first test and accepted here; the espresso machine went the other way.
+- **All 24 passed the app's picture check**, which looks for stray text, room for the headline, contrast and pasted bands, not for whether a picture looks fake.
+
+**Decision.** Keep the template's wording, and stop suggesting it (owner). It can still be picked. Over both tests today's wording got 7 Run marks out of 18.
+
+**Limits.** One judge, one picture per version and product. Six of the eight products were picked because they had failed before. 14 ads have no run mark: 13 are marked fake, and the kettle in version A is marked best only. Counting that one as a yes gives A 2 of 8, which changes nothing.
