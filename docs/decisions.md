@@ -2012,3 +2012,12 @@ Owner's request: the template page felt like the same one template. Owner agreed
 - **Each kind of product has its own ranked list**, still in code, and phone cases and other tech accessories are a kind of their own. Before, four of the six were the same for every product. Alternative rejected: asking a model, for the same reason as in R13 (a wait and a cost for a choice one click changes).
 - **Templates the product already has ads from come last**, so "Other templates" offers something new. They can still be picked.
 - **The suggestions hold still while the page is open**, even if an ad finishes in the background.
+
+## 2026-12-25: Product ads: add your own style (#325)
+Owner agreed: "describe a look or upload a reference image, then reuse it across the brand" ("Build all four").
+- **A picture becomes words before it is used.** The user sees and can change exactly what we'll ask for, and the picture's own product, logo or text can't end up in an ad. Alternative rejected: sending the picture to the image model as a second reference, which may copy the look more closely but also what's in it.
+- **A style is a row whose id works like a template's**, so sets, Retry, the editor and the agent needed no second version. No new table link: `briefs.template` stays text.
+- **Removing a style hides it.** Its ads keep their name and Retry keeps working.
+- **No editing a saved style** for now: changing it would change what older ads are redrawn with. Make another one instead.
+- **A new style is picked straight away**, in place of the last pick when six are picked.
+- **Tested** on two real products with a typed style and one read from a picture full of another product and text: docs/research/product-templates.md.

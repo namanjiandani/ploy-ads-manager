@@ -28,10 +28,22 @@ export type BrandCampaign = {
   products: { id: string; title: string; image: string | null }[];
 };
 
+/** One of the brand's own ad styles (#325), used as a template by its id. */
+export type BrandStyle = {
+  id: string;
+  name: string;
+  description: string;
+  image_url: string | null;
+  /** Out of the picker; kept because ads were made from it. */
+  removed_at: string | null;
+};
+
 export type BrandLiveData = {
   /** Oldest first, both. */
   ads: BrandAd[];
   campaigns: BrandCampaign[];
+  /** Newest first, removed ones included. */
+  styles: BrandStyle[];
   /** The text layer's font; null until it's ready (the page's own bold stands in). */
   font: AdFont | null;
   /** When the first ideas were started; null when they never were, or failed (spec §5.5). */

@@ -12,10 +12,10 @@ import { Spinner } from "@/components/ui/spinner";
 import type { BrandCampaign } from "@/lib/brand-live/types";
 import { offerLine, RETEXT_FAILED } from "@/lib/campaigns/types";
 import { LIMITS } from "@/lib/limits";
-import { templateById, templateThumb } from "@/lib/product-ads/templates";
 import { AdCard, isRunning } from "../ads/ad-card";
 import { AdPlaceholder } from "../ads/ad-drift";
 import { useDecide } from "../ads/use-decide";
+import { TemplateThumb, useFindTemplate } from "../product-ads/template-thumb";
 import { useBrandLive } from "../use-brand-live";
 import { BrandNotes } from "./brand-notes";
 
@@ -39,6 +39,7 @@ export function CampaignPage({
   onMoreTemplates: (productId: string) => void;
 }) {
   const live = useBrandLive();
+  const findTemplate = useFindTemplate();
   const decide = useDecide(live.reload);
   const [dialog, setDialog] = useState<"add" | "delete" | null>(null);
   // How many ads there were when Add ads was pressed, for the right number of empty frames.
@@ -120,9 +121,8 @@ export function CampaignPage({
               <h2 className="text-sm font-semibold">Templates</h2>
               <ul className="grid grid-cols-6 gap-2 lg:grid-cols-3">
                 {campaign.templates.map((t) => (
-                  <li key={t} className="aspect-[4/5] overflow-hidden rounded-lg bg-muted" title={templateById(t)?.name}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- small static file */}
-                    <img src={templateThumb(t)} alt={templateById(t)?.name ?? ""} className="size-full object-cover" />
+                  <li key={t} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted" title={findTemplate(t)?.name}>
+                    <TemplateThumb id={t} alt={findTemplate(t)?.name} />
                   </li>
                 ))}
               </ul>

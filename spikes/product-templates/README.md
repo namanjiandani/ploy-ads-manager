@@ -8,3 +8,4 @@ the app's own prompts draw. Costs about $0.05 a picture.
 
     RAW_DIR=<folder for full-size PNGs> node --env-file=.env.local --import ./evals/register.mjs --import tsx spikes/product-templates/run.ts [names]
     node spikes/product-templates/sheets.cjs
+    node --env-file=.env.local --import ./evals/register.mjs --import tsx spikes/product-templates/styles.ts [typed|picture]

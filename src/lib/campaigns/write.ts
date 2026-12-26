@@ -12,7 +12,7 @@ import { allowedAngles, type Angle } from "@/lib/briefs/rules";
 import { imagesLeftToday, limitMessage } from "@/lib/jobs/daily-limit";
 import { startAdJobs } from "@/lib/jobs/start";
 import { priceText } from "@/lib/price";
-import { templateById } from "@/lib/product-ads/templates";
+import { loadTemplates } from "@/lib/product-ads/styles";
 import { loadCampaignContext, type CampaignContext, type Supabase } from "./context";
 import { planAds, type AdPlan } from "./plan";
 
@@ -41,7 +41,8 @@ export async function writeCampaignAds(supabase: Supabase, campaignId: string, i
   if ("templates" in input && total && (!error || error === FAILED)) {
     // Said here and not worked out by the page, which may hear "live" before it has every ad.
     const missing = input.templates.filter((t) => !all?.some((a) => a.briefs?.template === t));
-    error = missing.length ? `We couldn't make ${missing.length === 1 ? "the ad" : "the ads"} for ${missing.map((t) => templateById(t)?.name ?? t).join(", ")}.` : null;
+    const names = missing.length ? (await loadTemplates(supabase, missing).catch(() => [])).map((t) => t.name) : [];
+    error = missing.length ? `We couldn't make ${missing.length === 1 ? "the ad" : "the ads"} for ${names.join(", ") || "some templates"}.` : null;
   }
   // Out of images isn't a failure: the idea stays, with + Add ads for tomorrow.
   const status = total || error !== FAILED ? ("live" as const) : ("failed" as const);
@@ -110,17 +111,18 @@ async function writeFromTemplates(supabase: Supabase, campaignId: string, ids: s
   const ctx = await loadCampaignContext(supabase, campaignId);
   const product = ctx?.products[0];
   if (!ctx || !product) throw new Error("product set without its product");
-  const [facts, { data: before }] = await Promise.all([
+  const [facts, { data: before }, templates] = await Promise.all([
     loadProductFacts(supabase, ctx.storeUrl, product),
     // This product's ads in any set: new headlines should differ from those too.
     supabase.from("ads").select("campaign_id, headline, cta, briefs(angle, scene)").eq("product_id", product.id).order("created_at", { ascending: false }).limit(12),
+    loadTemplates(supabase, ids),
   ]);
   const earlier = (before ?? []).flatMap((a) =>
     a.briefs ? [{ here: a.campaign_id === campaignId, angle: a.briefs.angle, scene: a.briefs.scene, headline: a.headline ?? "", cta: a.cta ?? "" }] : [],
   );
   const angles = allowedAngles({ hasOffer: false, hasProofPoints: ctx.kit.proofPoints.length > 0 });
   const kept: SavedDraft[] = [];
-  let left = ids.flatMap((id) => templateById(id) ?? []);
+  let left = templates;
   let model = "";
   for (let pass = 0; pass < 2 && left.length; pass++) {
     try {

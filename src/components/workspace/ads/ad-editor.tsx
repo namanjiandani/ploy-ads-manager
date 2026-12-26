@@ -17,7 +17,6 @@ import type { BrandAd } from "@/lib/brand-live/types";
 import { ANGLE_PLAIN, checkBriefFields } from "@/lib/briefs/rules";
 import { NEW_PHOTO_LABEL, type AdDetail, type AdVersionItem } from "@/lib/jobs/detail-types";
 import { LIMITS } from "@/lib/limits";
-import { templateById } from "@/lib/product-ads/templates";
 import { cn } from "@/lib/utils";
 import { PhotoPicker } from "../photo-picker";
 import { Counter } from "../setup/fields";
@@ -28,6 +27,7 @@ import { AdCanvas, type AdWords } from "./ad-canvas";
 import { isRunning, TAG } from "./ad-card";
 import { AdDrift } from "./ad-drift";
 import { useDecide } from "./use-decide";
+import { useFindTemplate } from "../product-ads/template-thumb";
 
 type Result = { ok: true; note?: string } | { ok: false; error: string };
 const UNREACHABLE = { ok: false as const, error: "We couldn't reach the server. Try again." };
@@ -197,6 +197,7 @@ function Editor({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const live = useBrandLive();
+  const findTemplate = useFindTemplate();
   const decide = useDecide(live.reload);
   const [detail, setDetail] = useState<AdDetail | null | undefined>(() => details.get(ad.id));
   const [loaded, setLoaded] = useState(false);
@@ -403,7 +404,7 @@ function Editor({
         </div>
 
         <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto lg:p-1">
-          <p className="shrink-0 text-sm text-muted-foreground">{[ad.product_title, templateById(ad.template)?.name ?? (ad.angle && ANGLE_PLAIN[ad.angle])].filter(Boolean).join(" · ")}</p>
+          <p className="shrink-0 text-sm text-muted-foreground">{[ad.product_title, findTemplate(ad.template)?.name ?? (ad.angle && ANGLE_PLAIN[ad.angle])].filter(Boolean).join(" · ")}</p>
 
           {ad.status === "failed" && !rejected && (
             <Notice bad text={ad.image_url ? `That change didn't work. ${ad.error ?? ""} The picture you had is still here.` : (ad.error ?? "Something went wrong.")}>

@@ -760,6 +760,48 @@ export type Database = {
           },
         ]
       }
+      brand_styles: {
+        Row: {
+          brand_id: string
+          created_at: string
+          description: string
+          id: string
+          image_url: string | null
+          name: string
+          owner_id: string
+          removed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          created_at?: string
+          description: string
+          id?: string
+          image_url?: string | null
+          name: string
+          owner_id?: string
+          removed_at?: string | null
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          name?: string
+          owner_id?: string
+          removed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_styles_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_products: {
         Row: {
           campaign_id: string

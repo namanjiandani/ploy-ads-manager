@@ -18,7 +18,7 @@ const Input = z.object({
   brandId: z.uuid(),
   productId: z.uuid(),
   templates: z
-    .array(z.string().refine((t) => !!templateById(t), "Pick another template."))
+    .array(z.union([z.string().refine((t) => !!templateById(t)), z.uuid()], "Pick another template."))
     .min(1, "Pick a template.")
     .max(LIMITS.productTemplatesMax, `Pick up to ${LIMITS.productTemplatesMax} templates.`)
     .refine((t) => new Set(t).size === t.length, "Each template can be picked once."),
@@ -31,10 +31,14 @@ export async function makeProductAds(raw: z.infer<typeof Input>): Promise<{ ok: 
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Pick a product and templates." };
   const { id, brandId, productId, templates } = parsed.data;
   const supabase = await createClient();
-  const [{ data: product }, left] = await Promise.all([
+  // The rest are the brand's own styles (#325).
+  const own = templates.filter((t) => !templateById(t));
+  const [{ data: product }, left, styles] = await Promise.all([
     supabase.from("products").select("id, title, product_type, tags, available, images, brands(brand_kits(kit_status))").eq("id", productId).eq("brand_id", brandId).maybeSingle(),
     imagesLeftToday(supabase),
+    own.length ? supabase.from("brand_styles").select("id").eq("brand_id", brandId).is("removed_at", null).in("id", own) : null,
   ]);
+  if (own.length !== (styles?.data?.length ?? 0)) return { ok: false, error: "One of your styles is no longer there. Pick another." };
   if (!product) return { ok: false, error: "This product is no longer in the catalog. Pick another." };
   if (product.brands?.brand_kits?.kit_status !== "approved") return { ok: false, error: "Check your brand first." };
   if (!product.available) return { ok: false, error: "This product is sold out. Pick another." };

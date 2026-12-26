@@ -12,7 +12,8 @@ import type { AiTrace } from "@/lib/ai/calls";
 import type { TextAttempt } from "@/lib/ai/text";
 import type { KitColors, KitVoice } from "@/lib/brand-kit";
 import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
-import { templateById, templatePrompt } from "@/lib/product-ads/templates";
+import { loadTemplates } from "@/lib/product-ads/styles";
+import { templatePrompt } from "@/lib/product-ads/templates";
 import { toPlacement, type AdPlacement } from "@/lib/placement";
 import { priceText } from "@/lib/price";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -439,7 +440,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const brandId = ad?.brand_id;
   if (!ad || !ad.products || !brandId) throw new Error(`ad ${adId} not found for its owner`);
 
-  const template = templateById(ad.briefs?.template);
+  const [template] = ad.briefs?.template ? await loadTemplates(admin, [ad.briefs.template], owner) : [];
   const [{ data: brand }, { data: notes }, asked] = await Promise.all([
     admin
       .from("brands")

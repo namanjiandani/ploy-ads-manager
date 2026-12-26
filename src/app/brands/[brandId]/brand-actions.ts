@@ -15,7 +15,7 @@ const REMOVE_CHUNK = 100;
  * Delete the brand row; everything below it (kit, products, campaigns, briefs,
  * ads, versions, jobs, feedback, notes, chats) cascades. Then
  * remove its files from Storage: every ad version's picture, the finished
- * files, the logo and the ad font. Refused while one of its ads is drawing, so no job writes into a
+ * files, the logo, the pictures of its own styles and the ad font. Refused while one of its ads is drawing, so no job writes into a
  * brand that is gone. A Storage failure is logged, not shown: the brand is
  * already deleted.
  */
@@ -55,7 +55,7 @@ export async function deleteBrand(brandId: string): Promise<{ ok: true } | { ok:
   try {
     const admin = createAdminClient();
     const logoFolder = `${ownerId}/brands/${brandId}`;
-    const { data: logos } = await admin.storage.from(BUCKET).list(logoFolder);
+    const { data: logos } = await admin.storage.from(BUCKET).list(logoFolder, { limit: 1000 });
     const paths = [
       // Only this owner's files, whatever a row says.
       ...new Set((versions ?? []).flatMap((v) => [v.image_path, v.ads.final_path]).filter((p): p is string => !!p && p.startsWith(`${ownerId}/`))),

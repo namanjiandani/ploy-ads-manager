@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
-import { kindOf, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, usesPictureStyle, type ProductKind } from "./templates.ts";
+import { findTemplate, kindOf, styleTemplate, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, usesPictureStyle, type ProductKind } from "./templates.ts";
 
 const KINDS: ProductKind[] = ["food", "beauty", "fashion", "home", "tech", "general"];
 
@@ -46,6 +46,18 @@ describe("product ad templates", () => {
     assert.equal(usesPictureStyle("studio"), false);
     assert.equal(usesPictureStyle("golden-hour"), true);
     assert.equal(usesPictureStyle(null), true);
+    assert.equal(usesPictureStyle("5b0c1f0e-0000-4000-8000-000000000000"), false, "one of the brand's own");
+  });
+  it("turns one of the brand's own styles into a template, and finds both sorts", () => {
+    const style = { id: "5b0c1f0e-0000-4000-8000-000000000000", name: "Neon night", description: "Wet street, neon light." };
+    const t = findTemplate(style.id, [style])!;
+    assert.deepEqual(t, styleTemplate(style));
+    assert.match(t.shot, /Wet street, neon light\./);
+    assert.match(t.look!, /Wet street, neon light\./);
+    assert.match(templatePrompt(t, false).framing!, /top third/);
+    assert.equal(findTemplate("studio", [style])?.name, "Studio");
+    assert.equal(findTemplate("gone", [style]), undefined);
+    assert.equal(findTemplate(null, [style]), undefined);
   });
   it("puts a model only on clothes", () => {
     assert.ok(templatesFor("fashion").some((t) => t.id === "on-model"));
