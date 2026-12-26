@@ -3,7 +3,9 @@
 // server and the tests share it. Every template passed the test in
 // spikes/product-templates.
 
-export type ProductKind = "food" | "beauty" | "fashion" | "home" | "general";
+import { LIMITS } from "../limits.ts";
+
+export type ProductKind = "food" | "beauty" | "fashion" | "home" | "tech" | "general";
 
 export type Template = {
   id: string;
@@ -122,12 +124,14 @@ const KINDS: [Exclude<ProductKind, "general">, RegExp][] = [
   ["food", /\b(food|snacks?|seafood|tinned|canned|coffee beans?|coffee|teas?|chocolate|candy|sauces?|spices?|drinks?|beverages?|soda|juice|wine|beer|protein (powder|bar)s?|supplements?|gumm(y|ies)|oils?|honey|granola|cookies?|pasta)\b/],
   ["home", /\b(home|furniture|candles?|bedding|pillows?|blankets?|throws?|rugs?|lamps?|lighting|vases?|decor|kitchen|cookware|drinkware|mugs?|glassware|brewers?|kettles?|grinders?|towels?|planters?|posters?|prints?)\b/],
 ];
+const TECH = /\b(phone|iphone|airpods?|tablet|ipad|laptop) (cases?|covers?|sleeves?|accessor(y|ies))\b|^cases?$|\b(chargers?|power ?banks?|headphones|earbuds|earphones)\b/;
 const NOT_WHAT_IT_SAYS = /\b(phone )?cases?\b|\baccessor(y|ies)\b|\bgift cards?\b/;
 
 /** What sort of product it is, from Shopify's type first, then its title. Only decides which templates are suggested. */
 export function kindOf(p: { productType: string | null; title: string }): ProductKind {
   for (const text of [p.productType, p.title]) {
     const t = text?.toLowerCase() ?? "";
+    if (TECH.test(t)) return "tech";
     if (NOT_WHAT_IT_SAYS.test(t)) return "general";
     const hit = KINDS.find(([, re]) => re.test(t));
     if (hit) return hit[0];
@@ -135,18 +139,88 @@ export function kindOf(p: { productType: string | null; title: string }): Produc
   return "general";
 }
 
-const SUGGESTED: Record<ProductKind, TemplateId[]> = {
-  food: ["studio", "made-of", "in-use", "setting", "on-ice"],
-  beauty: ["studio", "floating", "made-of", "in-use", "setting"],
-  fashion: ["on-model", "in-use", "studio", "flat-lay", "setting"],
-  home: ["studio", "in-use", "setting", "floating", "flat-lay"],
-  general: ["studio", "floating", "in-use", "setting", "in-my-bag"],
+/** Every kind's templates, best first, each with the reason the shopkeeper reads. */
+const RANKED: Record<ProductKind, [TemplateId, string][]> = {
+  food: [
+    ["made-of", "Shows what's in it"],
+    ["on-ice", "Looks fresh and cold"],
+    ["in-use", "Shows it being enjoyed"],
+    ["flat-lay", "Sets the table around it"],
+    ["studio", "Puts the packaging first"],
+    ["watercolour", "Gives it a story"],
+    ["setting", "At home in the kitchen"],
+    ["floating", "Simple and eye-catching"],
+    ["in-my-bag", "A snack for the road"],
+  ],
+  beauty: [
+    ["made-of", "Shows what's in it"],
+    ["floating", "Clean, like a beauty counter"],
+    ["in-use", "Shows how it goes on"],
+    ["watercolour", "Soft colour around it"],
+    ["setting", "On the bathroom shelf"],
+    ["studio", "Puts the packaging first"],
+    ["on-ice", "Looks cool and fresh"],
+    ["in-my-bag", "An everyday carry"],
+    ["flat-lay", "Part of the routine"],
+  ],
+  fashion: [
+    ["on-model", "Shows the fit"],
+    ["in-use", "Worn in real life"],
+    ["flat-lay", "Shows the whole outfit"],
+    ["made-of", "Shows the fabric up close"],
+    ["setting", "Part of their wardrobe"],
+    ["studio", "Every detail, no distraction"],
+    ["floating", "Simple and eye-catching"],
+    ["watercolour", "Gives it a story"],
+    ["in-my-bag", "Packed and ready to go"],
+  ],
+  home: [
+    ["setting", "Shows it in a real home"],
+    ["in-use", "Shows it doing its job"],
+    ["made-of", "Shows the material up close"],
+    ["studio", "Shows the shape clearly"],
+    ["flat-lay", "Styled from above"],
+    ["floating", "Simple and eye-catching"],
+    ["watercolour", "Gives it a story"],
+    ["in-my-bag", "Just bought, on its way home"],
+  ],
+  tech: [
+    ["in-use", "Shows it in the hand"],
+    ["floating", "Shows off the design"],
+    ["in-my-bag", "An everyday carry"],
+    ["flat-lay", "With the rest of the essentials"],
+    ["studio", "Every detail, no distraction"],
+    ["watercolour", "Plays up the pattern"],
+    ["setting", "On a desk they'd recognise"],
+    ["made-of", "Shows the finish up close"],
+  ],
+  general: [
+    ["in-use", "Shows what it's for"],
+    ["studio", "Every detail, no distraction"],
+    ["setting", "Shows it in real life"],
+    ["floating", "Simple and eye-catching"],
+    ["flat-lay", "Styled from above"],
+    ["watercolour", "Gives it a story"],
+    ["in-my-bag", "Goes where they go"],
+    ["made-of", "Shows the material up close"],
+  ],
 };
 
-/** Six to start with: one style for the season, then five that suit the product. */
-export function suggestTemplates(kind: ProductKind, date: Date): TemplateId[] {
+export type Suggestion = { id: TemplateId; reason: string };
+
+/**
+ * Six to start with: one for the season, then the best for the product.
+ * Templates the product already has ads from come last, so coming back
+ * suggests something new.
+ */
+export function suggestTemplates(kind: ProductKind, date: Date, used: ReadonlySet<string> = new Set()): Suggestion[] {
   const month = date.getMonth();
-  return [month === 11 || month <= 1 ? "cozy-winter" : "golden-hour", ...SUGGESTED[kind]];
+  const golden: [TemplateId, string] = ["golden-hour", "Warm, flattering light"];
+  const winter = month === 11 || month <= 1;
+  // Golden hour suits any month, so in winter it waits at the end of the list.
+  const ranked = winter ? [["cozy-winter", "Right for the season"] as const, ...RANKED[kind], golden] : [golden, ...RANKED[kind]];
+  const all = ranked.map(([id, reason]) => ({ id, reason }));
+  return [...all.filter((s) => !used.has(s.id)), ...all.filter((s) => used.has(s.id))].slice(0, LIMITS.productTemplatesMax);
 }
 
 /** The templates offered for a product, in the order they're shown. */
