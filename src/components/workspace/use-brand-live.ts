@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { loadBrandAd, loadBrandCampaign, loadBrandLive } from "@/app/brands/[brandId]/workspace-actions";
 import type { BrandAd, BrandCampaign, BrandLiveData } from "@/lib/brand-live/types";
 import { createClient } from "@/lib/supabase/client";
@@ -15,6 +15,12 @@ export type BrandLive = {
   reload: () => Promise<void>;
   /** Show a change to an ad at once, before the server and Realtime confirm it. */
   patchAd: (id: string, patch: Partial<BrandAd>) => void;
+  /**
+   * Run something that ends in a new picture. The ad looks busy from this
+   * moment, on every screen: the server may first rewrite the scene, which
+   * takes seconds, and only then marks the ad's row.
+   */
+  startAd: <T>(id: string, label: string, run: () => Promise<T>) => Promise<T>;
   putCampaign: (campaign: BrandCampaign) => void;
 };
 
@@ -46,6 +52,7 @@ function put<T extends { id: string }>(list: T[], item: T): T[] {
  */
 export function useBrandLiveState(brandId: string, enabled: boolean, initial: BrandLiveData | null): Omit<BrandLive, "primary" | "colors"> {
   const [data, setData] = useState<BrandLiveData | undefined>(initial ?? undefined);
+  const [starting, setStarting] = useState<Record<string, { label: string }>>({});
   const seq = useRef(0);
   const latest = useRef(data);
   useEffect(() => {
@@ -61,6 +68,20 @@ export function useBrandLiveState(brandId: string, enabled: boolean, initial: Br
   const patchAd = useCallback(
     (id: string, patch: Partial<BrandAd>) => setData((d) => d && { ...d, ads: d.ads.map((a) => (a.id === id ? { ...a, ...patch } : a)) }),
     [],
+  );
+  const startAd = useCallback(
+    async <T,>(id: string, label: string, run: () => Promise<T>): Promise<T> => {
+      const mine = { label };
+      setStarting((s) => ({ ...s, [id]: mine }));
+      try {
+        return await run();
+      } finally {
+        // Fresh rows first, so the old picture doesn't show between the two.
+        await reload();
+        setStarting((s) => (s[id] === mine ? Object.fromEntries(Object.entries(s).filter(([k]) => k !== id)) : s));
+      }
+    },
+    [reload],
   );
   const putCampaign = useCallback((c: BrandCampaign) => setData((d) => d && { ...d, campaigns: put(d.campaigns, c) }), []);
 
@@ -79,10 +100,12 @@ export function useBrandLiveState(brandId: string, enabled: boolean, initial: Br
         const row = payload.new as Partial<BrandAd> & { id: string };
         // Read from the last render: an updater may run later.
         const known = latest.current?.ads.find((a) => a.id === row.id);
-        if (known) patchAd(row.id, pick(row, AD_KEYS));
-        if (!known || (row.current_version_id !== undefined && known.current_version_id !== row.current_version_id)) {
-          void loadBrandAd(row.id).then((ad) => ad && setData((d) => d && { ...d, ads: put(d.ads, ad) }));
-        }
+        const patch = () => patchAd(row.id, pick(row, AD_KEYS));
+        if (known && (row.current_version_id === undefined || known.current_version_id === row.current_version_id)) return patch();
+        // A new picture: "ready" waits for its URL, or the old one would show as if finished.
+        void loadBrandAd(row.id)
+          .catch(() => null)
+          .then((ad) => (ad ? setData((d) => d && { ...d, ads: put(d.ads, ad) }) : patch()));
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "campaigns", filter: `brand_id=eq.${brandId}` }, (payload) => {
         if (payload.eventType === "DELETE") {
@@ -118,7 +141,22 @@ export function useBrandLiveState(brandId: string, enabled: boolean, initial: Br
     return () => clearInterval(timer);
   }, [waiting, reload]);
 
-  return { data, reload, patchAd, putCampaign };
+  // Laid over the rows, not written into them, so a reload or an event meanwhile can't undo it.
+  // Once the row itself says it's running, the row speaks.
+  const shown = useMemo(
+    () =>
+      data && Object.keys(starting).length
+        ? {
+            ...data,
+            ads: data.ads.map((a) =>
+              starting[a.id] && (a.status === "ready" || a.status === "failed") ? { ...a, status: "generating" as const, error: null, starting: starting[a.id].label } : a,
+            ),
+          }
+        : data,
+    [data, starting],
+  );
+
+  return { data: shown, reload, patchAd, startAd, putCampaign };
 }
 
 const BrandLiveContext = createContext<BrandLive | null>(null);

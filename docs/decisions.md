@@ -2066,3 +2066,10 @@ Owner's request, after 30 prototypes on ten stores: "these all look great, and b
 - **There is always a photo to use.** If none has a plain backdrop, the best one is cropped, so no product is left out.
 - **Edits and new pictures through the agent use the image model**, and the agent says so. Choosing another photo doesn't.
 - **It counts toward the daily limit** like any ad, so the count stays one job, one image.
+
+## 2026-12-26: A redraw shows from the click
+Owner's report: after Use another photo, the old ad stayed on screen for seconds as if nothing had happened.
+- **The browser marks the ad busy at once**, for every action that ends in a new picture (another photo, a different picture, Retry, the agent). The server only marks it after rewriting the scene, about 5 s later.
+- **Laid over the live rows, not written into them**, so a reload or a Realtime event during the wait can't bring the old ad back.
+- **Alternative rejected: mark the row before the rewrite on the server.** Other tabs would see it too, but a failed rewrite or a dead server would leave a good ad stuck as drawing until the sweep.
+- **The old picture stays covered until the new one has loaded**, and Approve waits for that too.
