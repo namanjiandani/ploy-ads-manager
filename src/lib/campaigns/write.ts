@@ -12,7 +12,9 @@ import { allowedAngles, type Angle } from "@/lib/briefs/rules";
 import { imagesLeftToday, limitMessage } from "@/lib/jobs/daily-limit";
 import { startAdJobs } from "@/lib/jobs/start";
 import { priceText } from "@/lib/price";
+import { pickOwnPhoto } from "@/lib/product-ads/photo-pick";
 import { loadTemplates } from "@/lib/product-ads/styles";
+import { OWN_PHOTO, ownPhotoShot } from "@/lib/product-ads/templates";
 import { loadCampaignContext, type CampaignContext, type Supabase } from "./context";
 import { planAds, type AdPlan } from "./plan";
 
@@ -111,12 +113,21 @@ async function writeFromTemplates(supabase: Supabase, campaignId: string, ids: s
   const ctx = await loadCampaignContext(supabase, campaignId);
   const product = ctx?.products[0];
   if (!ctx || !product) throw new Error("product set without its product");
-  const [facts, { data: before }, templates] = await Promise.all([
+  const [facts, { data: before }, found, photo] = await Promise.all([
     loadProductFacts(supabase, ctx.storeUrl, product),
     // This product's ads in any set: new headlines should differ from those too.
     supabase.from("ads").select("campaign_id, headline, cta, briefs(angle, scene)").eq("product_id", product.id).order("created_at", { ascending: false }).limit(12),
     loadTemplates(supabase, ids),
+    // Already looked at when the page offered it, so this is normally a cache read.
+    ids.includes(OWN_PHOTO.id)
+      ? pickOwnPhoto(product, ctx.campaign.brandId).catch((e) => {
+          console.error(`[product-ads] ${product.title}: own photo failed`, e);
+          return null;
+        })
+      : null,
   ]);
+  // Without its photo there is nothing to make, and the set says which template is missing.
+  const templates = found.flatMap((t) => (t.id !== OWN_PHOTO.id ? t : photo ? { ...t, shot: ownPhotoShot(photo.shows) } : []));
   const earlier = (before ?? []).flatMap((a) =>
     a.briefs ? [{ here: a.campaign_id === campaignId, angle: a.briefs.angle, scene: a.briefs.scene, headline: a.headline ?? "", cta: a.cta ?? "" }] : [],
   );
@@ -137,7 +148,7 @@ async function writeFromTemplates(supabase: Supabase, campaignId: string, ids: s
       const again: typeof left = [];
       left.forEach((t, n) => {
         const d = r.drafts[n];
-        if (d && !findProblems([d], angles, ctx.avoid).length) kept.push({ ...d, template: t.id });
+        if (d && !findProblems([d], angles, ctx.avoid).length) kept.push({ ...d, template: t.id, photoUrl: t.id === OWN_PHOTO.id ? photo?.url : undefined });
         else again.push(t);
       });
       left = again;
@@ -169,7 +180,7 @@ function promptContext(ctx: CampaignContext, product: ProductRow, facts: Product
   };
 }
 
-type SavedDraft = BriefDraft & { template?: string };
+type SavedDraft = BriefDraft & { template?: string; /** Another photo than the product's packshot. */ photoUrl?: string };
 
 /** Saves the briefs and their ads, and starts drawing them. */
 async function saveAds(supabase: Supabase, ctx: CampaignContext, product: ProductRow, facts: ProductFacts, model: string, drafts: SavedDraft[]): Promise<number> {
@@ -190,7 +201,7 @@ async function saveAds(supabase: Supabase, ctx: CampaignContext, product: Produc
       angle: draft.angle,
       scene: draft.scene.trim(),
       template: draft.template ?? null,
-      reference_image_url: facts.referenceImageUrl,
+      reference_image_url: draft.photoUrl ?? facts.referenceImageUrl,
       status: "approved" as const,
       model,
       ...text,

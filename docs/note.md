@@ -180,6 +180,9 @@ What that means for the flow:
 ## Product ads: templates, but finished ads (R13)
 Pomelli's Photoshoot asks for a product and up to six templates and returns plain photos; turning one into an ad is another step. Our users came for ads, so each template gives a finished 9:16 ad with its own headline and button. Six templates are picked for them, so the shortest path is one product and one button. There is no brief to confirm, because the templates already say what each picture will show. We drew every template on real products before shipping it, since a template that leaves no room for a headline would fail every time it's used.
 
+## Your photo: the brand's own shoot, as the ad
+Brands on Shopify have already paid a photographer. So when a product has a photo with room for a headline, we offer it as it is and only add the words. We tested this blind before building it. Photos that fill the frame did about as well as drawn ads, and a photo with a coloured panel round it did badly, so we only offer the first kind. In five real stores that was 17 of 40 products, and for the rest the templates draw a picture as before. A model says what is in each photo; plain rules in code decide if it fits, so we can explain every yes and no.
+
 ## Your own campaign: say who it's for (#311)
 We tested the prompt box with 13 realistic ideas. The best ads came from a customer and their moment ("commuters who are tired of dropping their phone"), so that is what the box now asks for, with examples to click. The test also showed three quieter failures that a better hint would only have exposed more: a sale never appeared on the ads, a named product was often missed, and remarks meant for the user ended up in the ad copy. Now the offer is printed on every ad by code, exactly as confirmed. The brief searches the whole catalog. If the store doesn't sell the product, the brief says so and leaves the choice to the user instead of quietly advertising something else.
 

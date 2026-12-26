@@ -18,6 +18,8 @@ export type JobInput = {
   source_version_id?: string | null;
   /** The `feedback` row behind an edit; the new version points back to it (spec §3.2). */
   feedback_id?: string | null;
+  /** Use the reference photo as the picture, with nothing drawn (spec §1.5d). A first draw decides this from the template. */
+  own_photo?: boolean;
 };
 export type BriefSnapshot = Pick<
   Tables<"briefs">,

@@ -40,3 +40,5 @@ explainer.
 [pomelli-photoshoot.md](pomelli-photoshoot.md) (R13): how Pomelli makes product pictures from templates, step by step. No explainer.
 
 [product-templates.md](product-templates.md) (R13): do our 12 templates leave room for a headline on real products? No explainer.
+
+[real-photos.md](real-photos.md): can a brand's own photos run as ads with only our text on top? No explainer.

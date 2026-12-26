@@ -27,6 +27,7 @@ export function adState(over: Partial<AdState> = {}): AdState {
     brandId: "brand-eval",
     campaignId: "campaign-eval",
     layered: true,
+    ownPhoto: false,
     status: "ready",
     approvedVersionNo: null,
     rejected: false,

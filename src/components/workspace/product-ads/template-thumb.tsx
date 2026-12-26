@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { findTemplate, templateThumb, type ProductKind, type Template } from "@/lib/product-ads/templates";
+import { findTemplate, OWN_PHOTO, templateThumb, type ProductKind, type Template } from "@/lib/product-ads/templates";
 import { cn } from "@/lib/utils";
 import { useBrandLive } from "../use-brand-live";
 
@@ -14,10 +14,15 @@ export function useFindTemplate(): (id: string | null) => Template | undefined {
 /**
  * A template's thumbnail, filling its parent. One of the brand's own styles
  * shows its reference picture, else the newest ad made from it, else its words.
+ * "Your photo" shows the photo itself, once there is one.
  */
-export function TemplateThumb({ id, kind, alt = "", className }: { id: string; /** What the example shows. */ kind: ProductKind; alt?: string; className?: string }) {
+export function TemplateThumb({ id, kind, alt = "", className, photo }: { id: string; /** The picture for "Your photo". */ photo?: string | null; /** What the example shows. */ kind: ProductKind; alt?: string; className?: string }) {
   const { data } = useBrandLive();
   const style = data?.styles.find((s) => s.id === id);
+  if (id === OWN_PHOTO.id) {
+    // eslint-disable-next-line @next/next/no-img-element -- a data URL, or the store's own photo
+    return photo ? <img src={photo} alt={alt} className={cn("size-full object-cover object-[50%_85%]", className)} /> : null;
+  }
   if (!style) {
     // eslint-disable-next-line @next/next/no-img-element -- small static file
     return <img src={templateThumb(id, kind)} alt={alt} className={cn("size-full object-cover object-[50%_85%]", className)} />; // low, where the product is

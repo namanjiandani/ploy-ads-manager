@@ -124,7 +124,7 @@ export function CampaignPage({
               <ul className="grid grid-cols-6 gap-2 lg:grid-cols-3">
                 {campaign.templates.map((t) => (
                   <li key={t} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted" title={findTemplate(t)?.name}>
-                    <TemplateThumb id={t} kind={kind} alt={findTemplate(t)?.name} />
+                    <TemplateThumb id={t} kind={kind} photo={ads.find((a) => a.template === t)?.image_url ?? campaign.products[0]?.image} alt={findTemplate(t)?.name} />
                   </li>
                 ))}
               </ul>

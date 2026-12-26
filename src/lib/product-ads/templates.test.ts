@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
-import { findTemplate, kindOf, styleTemplate, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, templateThumb, usesPictureStyle, type ProductKind } from "./templates.ts";
+import { findTemplate, kindOf, OWN_PHOTO, styleTemplate, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, templateThumb, usesPictureStyle, type ProductKind } from "./templates.ts";
 
 const KINDS: ProductKind[] = ["food", "beauty", "fashion", "home", "tech", "general"];
 
@@ -46,7 +46,15 @@ describe("product ad templates", () => {
     assert.equal(usesPictureStyle("studio"), false);
     assert.equal(usesPictureStyle("golden-hour"), true);
     assert.equal(usesPictureStyle(null), true);
+    assert.equal(usesPictureStyle(OWN_PHOTO.id), false, "the store's own photo");
     assert.equal(usesPictureStyle("5b0c1f0e-0000-4000-8000-000000000000"), false, "one of the brand's own");
+  });
+  it("finds Your photo by id, but never lists or suggests it", () => {
+    assert.equal(templateById(OWN_PHOTO.id), OWN_PHOTO);
+    for (const kind of KINDS) {
+      assert.ok(!templatesFor(kind).includes(OWN_PHOTO));
+      assert.ok(!suggestTemplates(kind, new Date(2026, 6, 15)).some((s) => s.id === OWN_PHOTO.id));
+    }
   });
   it("turns one of the brand's own styles into a template, and finds both sorts", () => {
     const style = { id: "5b0c1f0e-0000-4000-8000-000000000000", name: "Neon night", description: "Wet street, neon light." };

@@ -1,0 +1,38 @@
+alpine-1: yes
+alpine-2: no
+alpine-3: no
+alpine-4: yes BEST
+raspberry-1: no
+raspberry-2: yes BEST
+raspberry-3: no
+trio-1: yes
+trio-2: yes
+trio-3: yes BEST
+trio-4: no
+salmon-1: yes BEST
+salmon-2: no
+salmon-3: no
+salmon-4: yes
+hoodie-1: yes
+hoodie-2: yes
+hoodie-3: yes BEST
+hoodie-4: no
+tube-1: yes
+tube-2: yes BEST
+tube-3: no
+tube-4: yes
+eyemask-1: no
+eyemask-2: no
+eyemask-3: yes
+eyemask-4: yes BEST
+face-1: no
+face-2: yes
+face-3: no
+face-4: - BEST
+espresso-1: yes BEST
+espresso-2: yes
+espresso-3: yes
+espresso-4: yes
+kettle-1: no
+kettle-2: yes BEST
+kettle-3: no

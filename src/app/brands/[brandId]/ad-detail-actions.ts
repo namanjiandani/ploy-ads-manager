@@ -13,6 +13,7 @@ import { EDIT_REFUSALS, startEdit, type StoredOcr } from "@/lib/jobs/edit";
 import { passed, TEXT_NOT_CHECKED, warningFor, type OcrResult } from "@/lib/jobs/ocr";
 import { pictureWarning, type PictureCheck } from "@/lib/jobs/picture-rules";
 import { placementInstruction } from "@/lib/jobs/prompt";
+import { OWN_PHOTO_MODEL } from "@/lib/jobs/own-photo";
 import { startPhotoSwap, startRegenerate } from "@/lib/jobs/regenerate";
 import { isLayered, PICTURE_NOT_CHECKED } from "@/lib/jobs/run";
 import type { BriefSnapshot } from "@/lib/jobs/start";
@@ -34,7 +35,7 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
   const [{ data: versions }, { data: jobs }, ctx, { data: brand }] = await Promise.all([
     supabase
       .from("ad_versions")
-      .select("id, version_no, kind, image_url, instruction, ocr, brief_snapshot, created_at, latency_ms, feedback(text)")
+      .select("id, version_no, kind, model, image_url, instruction, ocr, brief_snapshot, created_at, latency_ms, feedback(text)")
       .eq("ad_id", adId)
       .order("version_no", { ascending: false }),
     // Which job made which version: the chat's edit lines link to them.
@@ -58,6 +59,7 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
     productHandle: ad.products.handle,
     angle: ad.briefs.angle,
     photos: productPhotoUrls(ad.products.images),
+    ownPhoto: current?.model === OWN_PHOTO_MODEL,
     photoUrl: ad.briefs.reference_image_url,
     avoid: ctx?.avoid ?? [],
     versions: (versions ?? []).map(

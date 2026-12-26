@@ -1,0 +1,232 @@
+{
+ "alpine": {
+  "kind": "tech",
+  "headline": "Hands full? Your phone stays put.",
+  "cta": "Get in the Loop",
+  "scenes": {
+   "in-use": "The Alpine Green case from the photo, a deep green case with a matching green finger loop, held by the same woman with glittery gold nails and a gold ring, her finger through the loop as she scrolls mid-moment. The product is the sharpest thing in the frame, seen from a step back in the lower middle. Soft warm window light, cozy room with a blurred Christmas tree lights and red throw behind, the same softly blurred room filling the space above her hand. Gift-wrapped parcel with green velvet ribbon below.",
+   "floating": "The Alpine Green phone case, deep green with its matching finger loop and camera cutout, floats in mid-air at a slight tilt, shown from a step back in the lower middle of the frame. Seamless studio backdrop in a soft warm cream tone, with the same smooth backdrop continuing above it. Soft, even studio light and a gentle diffused shadow on the backdrop below. Nothing holds it, no people, no props, no strings."
+  },
+  "drawn": {
+   "floating": {
+    "ms": 18718,
+    "cost": 0.047769,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 27160,
+    "cost": 0.048674,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "raspberry": {
+  "kind": "tech",
+  "headline": "Phone slipping again? Loop a finger in.",
+  "cta": "Find your loop",
+  "scenes": {
+   "in-use": "A woman's hand holds up the Raspberry Rose pink leather-look phone case with the loop on the back, one finger through the loop, caught mid-moment on a sunny city sidewalk. The case is sharp and in focus in the lower middle of the frame, seen from a step back, with the same pink colour and loop as the photo. Soft, warm daylight. Above it is a softly blurred street with pale buildings and trees, calm and natural.",
+   "floating": "The Raspberry Rose pink phone case with its finger loop floats in mid-air at a slight tilt, camera lens side and loop both visible, in the lower middle of the frame. Seamless studio backdrop in a soft rosy pink, with a gentle shadow on the backdrop below it. Clean, bright, even studio light. The backdrop continues smoothly above the case. Nothing holds it, with no props or people."
+  },
+  "drawn": {
+   "floating": {
+    "ms": 19911,
+    "cost": 0.047729,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 27939,
+    "cost": 0.048584,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "espresso": {
+  "kind": "general",
+  "headline": "Espresso feels fragile? Not anymore.",
+  "cta": "Meet Series 1",
+  "scenes": {
+   "in-use": "A person's hands, no face, pull the wood-handled portafilter toward the red and black Rebrew Espresso Series 1, mid-moment as they lock in the ground coffee. The red machine with its chrome steam wand and two glasses on top stays sharp and in focus. Warm morning light in a modern home kitchen, side-lit, on an oak counter. The machine sits in the lower middle of the frame, seen from a step back, with a softly blurred cream wall filling the space above it.",
+   "setting": "The red and black Rebrew Espresso Series 1 rests on an oak kitchen counter, with the wood-handled tamper, the portafilter, a red knock box and a glass jar of coffee beans nearby. No people. Soft, golden late-afternoon window light from the side, calm and lived-in. The machine sits in the lower middle of the frame, seen from a step back, with a plain warm cream wall and soft shadows filling the space above it."
+  },
+  "drawn": {
+   "setting": {
+    "ms": 23606,
+    "cost": 0.054543,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 25567,
+    "cost": 0.054583,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "tube": {
+  "kind": "beauty",
+  "headline": "0.1% retinal. Zero harsh side effects.",
+  "cta": "Meet Level 2",
+  "scenes": {
+   "made-of": "The dark green Firm Revival Level 2 tube stands upright, cap down, exactly as in the photo, sharp and in focus. A glossy, translucent dab of serum sits on a smooth stone slab beside its base, shot in low raking side light that shows the texture and the matte finish of the tube. Shot from a step back with the tube in the lower middle of the frame. Above it, a softly blurred sage-green wall fills the space. No ingredients are shown, as the facts name none.",
+   "in-use": "A person with natural, unretouched skin stands at a bright bathroom mirror at a calm moment, a fingertip touching a small dab of serum to one cheek. The dark green Firm Revival Level 2 tube is held in the other hand, label facing the camera, the sharpest thing in the frame. Soft morning window light, shot from a step back, with the person and tube in the lower middle of the frame. Above them, a softly blurred pale-tiled wall and mirror edge fill the space."
+  },
+  "drawn": {
+   "made-of": {
+    "ms": 21795,
+    "cost": 0.053823,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 25647,
+    "cost": 0.054168,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "salmon": {
+  "kind": "food",
+  "headline": "Smoked over beech, maple and birch.",
+  "cta": "See what's inside",
+  "scenes": {
+   "made-of": "Close step-back product shot in soft side light. The black and gold Fishwife 3-pack box from the photo sits in the lower middle of the frame, sharp and in focus, same box and angle. Around its base on a pale wood counter lie chunks of beech, maple and birch wood, a fresh salmon fillet, and a small dish of glossy red chili crisp. Above the box is a calm, softly blurred warm kitchen wall in morning light.",
+   "in-use": "Candid mid-moment at a bright kitchen counter. A person's hands, face out of frame, fork flaked glistening smoked salmon over a rice bowl. The black and gold Fishwife 3-pack box from the photo stands in the lower middle of the frame, the sharpest thing in the shot, unchanged. Warm afternoon window light. Above it is a softly blurred sunlit kitchen with plants and tiled wall."
+  },
+  "drawn": {
+   "made-of": {
+    "ms": 28853,
+    "cost": 0.054283,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 31676,
+    "cost": 0.054578,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "hoodie": {
+  "kind": "fashion",
+  "headline": "Merino-soft. All day, every day.",
+  "cta": "See the hoodie",
+  "scenes": {
+   "on-model": "Studio shot of the same young woman from the photo, with curly auburn hair, in the same deep navy merino blend hoodie, navy knit beanie and navy puffer vest. Frame her from head to hip, from a step back, standing in soft side profile with one hand at her collar. The ultra-soft hoodie sleeves and body are in sharp focus in the lower middle of the frame. Above her is more of the plain pale grey studio wall, lit by even, soft daylight.",
+   "in-use": "Mid-moment on a quiet city sidewalk on a cool morning. The same woman from the photo, with curly auburn hair, pulls her deep navy merino blend hoodie collar up with both hands. She wears the same navy beanie and navy puffer vest over it. The hoodie's cuffs and hands are the sharpest thing in the frame. She sits in the lower middle, seen from a step back, with a softly blurred muted brick wall and pale overcast sky above her. The light is soft and grey."
+  },
+  "drawn": {
+   "on-model": {
+    "ms": 19527,
+    "cost": 0.054233,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 26653,
+    "cost": 0.054608,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "face": {
+  "kind": "general",
+  "headline": "Redness, dark spots? Soften the look.",
+  "cta": "Shop the kit",
+  "scenes": {
+   "in-use": "Eye-level shot from a step back in a bright modern bathroom. An adult with natural, unretouched skin, visible texture and a little redness, smooths white Instant Angel moisturizer onto one cheek with fingertips, the tube held in the other hand. The navy Deliverance 3-in-1 Repair Serum bottle stands on the vanity beside them. Both products are sharp and clearly in focus in the lower middle of the frame. Soft window daylight; a softly blurred pale wall fills the space above.",
+   "setting": "Straight-on shot from a step back of a calm bathroom vanity in soft morning light. The navy Deliverance 3-in-1 Repair Serum bottle and the white Instant Angel moisturizer tube stand side by side on a stone shelf, both sharp and in the lower middle of the frame. A folded linen towel, a glass of water and a small green plant sit nearby. No people. Above them, a softly blurred pale tiled wall and a window glow fill the space."
+  },
+  "drawn": {
+   "setting": {
+    "ms": 26921,
+    "cost": 0.054088,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 28834,
+    "cost": 0.054118,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "trio": {
+  "kind": "food",
+  "headline": "Chili crisp. Chili flakes. Hot pepper.",
+  "cta": "See the heat",
+  "scenes": {
+   "made-of": "The three illustrated boxes from the photo stand just as shown: black box stacked on the orange box, with the pink box tilted on its corner beside them. Around their base lie whole dried red chilies, a scatter of red chili flakes and a small bowl of glossy chili crisp, all fresh and tactile. Warm, low raking light from the side on a pale stone counter, close and crisp on the boxes. The boxes sit in the lower middle of the frame, seen from a step back, and a softly blurred, plain cream kitchen wall fills the space above them.",
+   "in-use": "A pair of hands opens the orange box from the photo over a casual snack board on a sunlit wooden table, mid-moment. Sliced toasted baguette and a small bowl of olives sit nearby. The black box and the pink box from the photo rest beside it, and the boxes are the sharpest thing in the frame. Bright, cheerful late-afternoon window light. The scene sits in the lower middle of the frame, seen from a step back, with a softly blurred, bright home kitchen with a pale wall above it. No face is shown."
+  },
+  "drawn": {
+   "made-of": {
+    "ms": 29171,
+    "cost": 0.054363,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 30611,
+    "cost": 0.054693,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "kettle": {
+  "kind": "home",
+  "headline": "Tea, oatmeal, pour-over. Pick your heat.",
+  "cta": "See the kettle",
+  "scenes": {
+   "setting": "The polished steel kettle with the black handle, sitting on its black base, stays as in the photo. It rests on a round stone-topped side table in a sunny living room. A mug, a small tea tin and a folded knit throw sit beside it. Soft warm window light, side-lit. The kettle sits in the lower middle of the frame, seen from a step back. A softly blurred sofa, pale wall and window fill the space above. No people.",
+   "in-use": "Close medium shot in a bright home kitchen in the morning. A person's hands, no face, hold a ceramic mug beside the same polished steel kettle with the black handle on its black base, and pour hot water in a steady stream. The kettle is the sharpest thing in the frame, in the lower middle, seen from a step back. Cool daylight from the side. A calm, softly blurred kitchen wall and shelf fill the space above."
+  },
+  "drawn": {
+   "in-use": {
+    "ms": 23390,
+    "cost": 0.054197,
+    "tone": "dark",
+    "problems": []
+   },
+   "setting": {
+    "ms": 24572,
+    "cost": 0.054227,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ },
+ "eyemask": {
+  "kind": "beauty",
+  "headline": "100% medical-grade silicone. Zero waste.",
+  "cta": "Meet the patches",
+  "scenes": {
+   "made-of": "Close-up of the open silver Dieux tin held in the same hand as the photo, the two clear silicone eye patches with white Sun In and Moon In designs sharp and in focus. Raking side light shows the glossy, flexible silicone finish. Product sits in the lower middle, seen from a step back, with a softly blurred warm apricot-to-cream backdrop filling the space above. No text added.}",
+   "in-use": "A woman with bare, natural skin sits at a bright bathroom vanity in soft morning window light. She presses one clear silicone eye patch gently under her eye with her fingertips, mid-moment, the open silver Dieux tin with the second patch held in her other hand and in sharp focus. Product sits in the lower middle of the frame, seen from a step back, with a softly blurred pale tiled wall filling the space above."
+  },
+  "drawn": {
+   "made-of": {
+    "ms": 22506,
+    "cost": 0.053703,
+    "tone": "dark",
+    "problems": []
+   },
+   "in-use": {
+    "ms": 27013,
+    "cost": 0.054053,
+    "tone": "dark",
+    "problems": []
+   }
+  }
+ }
+}

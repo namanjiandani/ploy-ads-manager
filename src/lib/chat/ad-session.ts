@@ -6,6 +6,7 @@ import "server-only";
 import { tool, type InferUITools, type SystemModelMessage, type UIMessage } from "ai";
 import { z } from "zod";
 import { kitStatusLine } from "@/lib/kit-summary";
+import { OWN_PHOTO_MODEL } from "@/lib/jobs/own-photo";
 import { startRegenerate } from "@/lib/jobs/regenerate";
 import { noteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
 import { priceText } from "@/lib/price";
@@ -24,6 +25,8 @@ export type AdState = {
   campaignId: string | null;
   /** The words are a layer over the picture; false for ads from before R11. */
   layered: boolean;
+  /** The picture shown is the store's own photo, with nothing drawn. */
+  ownPhoto: boolean;
   status: string;
   approvedVersionNo: number | null;
   rejected: boolean;
@@ -55,7 +58,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
       .maybeSingle(),
     supabase
       .from("ad_versions")
-      .select("id, version_no, kind, instruction, feedback(text)")
+      .select("id, version_no, kind, model, instruction, feedback(text)")
       .eq("ad_id", adId)
       .order("version_no"),
     loadTemplates(supabase, ad.briefs?.template ? [ad.briefs.template] : []),
@@ -68,6 +71,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
     brandId,
     campaignId: ad.campaign_id,
     layered: ad.layered,
+    ownPhoto: versions?.find((v) => v.id === ad.current_version_id)?.model === OWN_PHOTO_MODEL,
     status: ad.status,
     approvedVersionNo: versions?.find((v) => v.id === ad.approved_version_id)?.version_no ?? (ad.approved_version_id ? 0 : null),
     rejected: !!ad.rejected_at,
@@ -149,6 +153,7 @@ export function adInstructions(ad: AdState, notes: NoteRow[]): SystemModelMessag
     ad.error && `- Last error: ${ad.error}`,
     b && `- Angle ${b.angle}; headline "${b.headline}"; button "${b.cta}"; price ${b.showPrice ? "shown" : "hidden"}; scene: ${b.scene}`,
     b?.template && `- Made from the "${b.template}" template`,
+    ad.ownPhoto && "- The picture is the store's own photo, used as it is. editAd and regenerateAd replace it with a drawn picture, so say that when you use them",
     ad.versions.length
       ? ["- Versions (oldest first):", ...ad.versions.map((v) => `  - v${v.no}, ${v.kind}${v.label ? ` ("${v.label}")` : ""}${v.current ? " (shown now)" : ""}`)].join("\n")
       : "- No image yet (its first draw failed or is still running).",

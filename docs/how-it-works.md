@@ -622,6 +622,29 @@ Thumbnails are static files in `public/templates/<kind>/`, drawn once by
 `spikes/product-templates/thumbs.ts` on a made-up product per kind. General
 products borrow the home ones.
 
+### Your photo (R14)
+One of the store's own photos as an ad, with only our text on it (spec §1.5d).
+It acts as a template with the id `photo`, but isn't in the template list.
+
+1. **Looking** (`src/lib/product-ads/photo-pick.ts`): opening the templates
+   calls `GET /api/brands/:id/products/:id/photo`. Up to 8 photos are read at
+   the same time. `readPhoto` asks a vision model what each one shows and where
+   the product and any face are. Next's remote cache keeps the answer by the
+   photo's address, so the later steps don't ask again.
+2. **Deciding** (`photo-rules.ts`, pure code with tests): crop to 9:16, extend a
+   plain backdrop, or no. The product has to be clear of the headline and the
+   button.
+3. **Placing** (`photo-fit.ts`): `sharp` crops or extends the photo and picks
+   dark or light text.
+4. **Writing** is the normal call for the set. This template's line tells the
+   writer what the photo shows, so the headline suits it.
+5. **The job** (`placeOwnPhoto` in `jobs/run.ts`) stores the placed photo as
+   version 1. No image model runs, and there is no picture check: the rules
+   already did it. The version's `model` is `own-photo`.
+6. **Changes**: Use another photo places another one, or says why it can't. An
+   edit by the agent goes to the image model, so the picture becomes a drawn
+   one.
+
 ### When the brand changes
 `src/lib/campaigns/brand-change.ts` compares the kit before and after:
 

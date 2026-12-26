@@ -422,6 +422,43 @@ finished ad with its headline and button, not a bare photo.
 | The server refuses the set | Back to the templates, still picked, with the reason |
 | The product sold out or lost its photo | "We can't make ads for this product", with Pick another product |
 
+### 1.5d Your photo [R14]
+
+Stores already pay for good photos. When one of the product's own photos can
+fill a 9:16 ad, step 2 of Product ads offers it above the templates, used
+**as it is**: only the headline, price and button are ours. Tested blind
+against drawn ads in docs/research/real-photos.md.
+
+- **Finding it**: opening step 2 looks at up to 8 of the product's photos that
+  are at least 700 px on both sides, those not tied to a variant first. A vision model says what each shows and
+  where the product and any face are; code decides the rest
+  (`src/lib/product-ads/photo-rules.ts`).
+- **Crop** when a 9:16 cut at least 540 px wide keeps the product whole, below
+  the headline and above the button. **Extend** when the photo's top edge is
+  plain: the photo stays whole at full width and its edge colours are carried
+  on in code. A photo with a face stands on the ad's foot, where the button
+  may sit on the person's clothes.
+- **Never**: a cut-out on blank white, a graphic or collage, a photo of
+  something else, or one where neither dark nor light text reads at 4.5:1.
+- A crop is chosen before an extended photo, then the store's own order.
+- **The card** has the same height in every state, so nothing moves when the
+  answer lands. It isn't picked for the user. With six templates picked, it
+  takes the last one's place and a toast says so.
+- **Making it** uses no image model: the job places the photo, so it is ready
+  in seconds. It still counts as one of the day's images. The writer is told
+  what the photo shows, so the headline suits it.
+- **Changing it**: Use another photo keeps it a real photo, and refuses one
+  that doesn't fit. Asking the agent for a change to the picture turns it into
+  a drawn one, and the agent says so. The photo stays under Versions.
+- Each photo's answer is kept in Next's remote cache by its address, so it is
+  paid for once (about half a cent each).
+
+| Case | Behaviour |
+|---|---|
+| No photo fits | The card says so; the templates are as before |
+| We couldn't look, or the day's images are used up | The card says so, or that no photo fits; the templates are as before |
+| The photo is gone or changed by the time it's made | The set says it couldn't make Your photo, or the ad fails with "This photo can't fill the ad any more" |
+
 ### 1.6 Ad cards and deciding
 
 Cards update live through Realtime on `ads` by brand (§3.4).

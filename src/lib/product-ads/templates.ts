@@ -199,7 +199,23 @@ const LIST = [
 export const TEMPLATES: readonly Template[] = LIST;
 export type TemplateId = (typeof LIST)[number]["id"];
 
-const byId = new Map(TEMPLATES.map((t) => [t.id, t]));
+/**
+ * "Your photo" (spec §1.5d): the store's own photo with only our text on it.
+ * Picked like a template but not in the list, since it's only offered when
+ * the product has a photo that fits (./photo-pick), and nothing is drawn.
+ */
+export const OWN_PHOTO: Template = {
+  id: "photo",
+  name: "Your photo",
+  group: "shots",
+  shot: "The store's own photo of the product, used exactly as it is.",
+};
+
+/** For the writer: the headline goes with this photo, and the scene only records what is in it. */
+export const ownPhotoShot = (shows: string) =>
+  `The store's own photo, already taken and used exactly as it is: "${shows}" It isn't the photo you may have been shown. For the scene, describe this photo and add nothing to it. Write a headline that suits what it shows.`;
+
+const byId = new Map([...TEMPLATES, OWN_PHOTO].map((t) => [t.id, t]));
 export const templateById = (id: string | null | undefined): Template | undefined => (id ? byId.get(id) : undefined);
 
 /** The kinds with their own thumbnails: each shows one made-up product, so a case store doesn't see hand cream. */
@@ -390,6 +406,8 @@ export function findTemplate(id: string | null | undefined, styles: { id: string
 /** False for a template with its own look: the brand's picture style isn't in its prompt, so changing the style changes nothing. */
 export function usesPictureStyle(template: string | null | undefined): boolean {
   if (!template) return true;
+  // The store's own photo has no picture style of ours in it.
+  if (template === OWN_PHOTO.id) return false;
   // Not in the list: one of the brand's own styles, which has its own look.
   const t = templateById(template);
   return !!t && !t.look;

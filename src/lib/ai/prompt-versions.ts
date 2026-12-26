@@ -23,12 +23,14 @@ export const PROMPT_VERSIONS = {
   picture_check: "picture_check@1",
   /** src/lib/product-ads/styles.ts: a reference picture's style in words (#325) */
   style_read: "style_read@1",
+  /** src/lib/product-ads/photo-fit.ts: what a store photo shows and where, for "Your photo" */
+  photo_read: "photo_read@1",
   /** src/lib/jobs/picture-prompt.ts picturePrompt (@4: a text-free picture, R11; before that jobs/prompt.ts: @2: placement layouts, #231; @3: website lower zone 70-84%, button ends above 86%, #232) */
   image_generate: "image_generate@4",
   /** Layered ads: src/lib/jobs/picture-prompt.ts pictureEditPrompt (@5). Older ads: src/lib/jobs/prompt.ts editPrompt (@2: placement band, keep-everything wording, #231; @3: website button ends above 86%, #232; @4: "Fix text" names the price line and extra text, #83) */
   image_edit: "image_edit@5",
-  /** src/lib/chat/ad-session.ts instructions, state and tools (@5: the offer is on the ad, #311) */
-  ad_agent: "ad_agent@5",
+  /** src/lib/chat/ad-session.ts instructions, state and tools (@5: the offer is on the ad, #311; @6: says when the picture is the store's own photo) */
+  ad_agent: "ad_agent@6",
 } as const;
 
 export type Skill = keyof typeof PROMPT_VERSIONS;

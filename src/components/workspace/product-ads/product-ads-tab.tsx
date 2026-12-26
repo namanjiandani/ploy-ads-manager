@@ -7,7 +7,7 @@ import { removeStyle } from "@/app/brands/[brandId]/style-actions";
 import { Button } from "@/components/ui/button";
 import type { BrandAd, BrandCampaign, BrandStyle } from "@/lib/brand-live/types";
 import { LIMITS } from "@/lib/limits";
-import { kindOf, styleTemplate, suggestTemplates, templateById, templatesFor, type ProductKind, type Suggestion, type Template } from "@/lib/product-ads/templates";
+import { kindOf, OWN_PHOTO, styleTemplate, suggestTemplates, templateById, templatesFor, type ProductKind, type Suggestion, type Template } from "@/lib/product-ads/templates";
 import { unusableReason, type CatalogProduct } from "@/lib/products/catalog-types";
 import { cn } from "@/lib/utils";
 import { AdCanvas } from "../ads/ad-canvas";
@@ -17,6 +17,7 @@ import { ProductGrid } from "../campaigns/product-picker";
 import { useCatalog } from "../campaigns/use-catalog";
 import { useBrandLive } from "../use-brand-live";
 import { AddStyleDialog } from "./add-style-dialog";
+import { OwnPhotoCard, useOwnPhoto } from "./own-photo";
 import { TemplateThumb, useFindTemplate } from "./template-thumb";
 
 /** The templates picked for each product; a product that isn't here has the suggested six. */
@@ -169,11 +170,20 @@ function PickTemplates({
   const live = useBrandLive();
   const findTemplate = useFindTemplate();
   const [adding, setAdding] = useState(false);
+  const ownPhoto = useOwnPhoto(brandId, product.id);
+  const photo = typeof ownPhoto === "object" ? ownPhoto : null;
   // A style removed since it was picked, here or in another tab, is no longer a pick.
-  const offered = (id: string) => templates.some((t) => t.id === id) || styles.some((s) => s.id === id);
+  const offered = (id: string) => (id === OWN_PHOTO.id && !!photo) || templates.some((t) => t.id === id) || styles.some((s) => s.id === id);
   const picked = (picks ?? suggested.map((s) => s.id)).filter(offered);
   const full = picked.length >= max;
   const toggle = (id: string) => onChange(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  // Six are ticked from the start, so "Your photo" takes the last one's place rather than asking them to remove one first.
+  const togglePhoto = () => {
+    if (picked.includes(OWN_PHOTO.id) || !full) return toggle(OWN_PHOTO.id);
+    const out = picked.at(-1)!;
+    onChange([...picked.slice(0, -1), OWN_PHOTO.id]);
+    toast(`${OWN_PHOTO.name} is picked, in place of ${findTemplate(out)?.name}`);
+  };
   // A style someone just made is one they want to use: with six picked, it takes the last one's place.
   const saved = async (style: BrandStyle) => {
     setAdding(false);
@@ -212,13 +222,17 @@ function PickTemplates({
             <ul className="grid grid-cols-3 gap-2">
               {Array.from({ length: max }, (_, i) => (
                 <li key={picked[i] ?? `empty-${i}`} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
-                  {picked[i] && <TemplateThumb id={picked[i]} kind={kind} alt={findTemplate(picked[i])?.name} className="animate-in duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none" />}
+                  {picked[i] && <TemplateThumb id={picked[i]} kind={kind} photo={photo?.thumb} alt={findTemplate(picked[i])?.name} className="animate-in duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none" />}
                 </li>
               ))}
             </ul>
           </section>
         </aside>
         <div className="space-y-10">
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">{OWN_PHOTO.name}</h2>
+            <OwnPhotoCard state={ownPhoto} on={picked.includes(OWN_PHOTO.id)} used={used.has(OWN_PHOTO.id)} onToggle={togglePhoto} />
+          </section>
           <section className="space-y-3">
             <h2 className="text-lg font-semibold">Suggested for this product</h2>
             <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4">

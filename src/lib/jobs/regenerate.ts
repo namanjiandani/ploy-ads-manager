@@ -10,6 +10,9 @@ import { toPlacement } from "@/lib/placement";
 import { imagesLeftToday, limitMessage } from "./daily-limit";
 import { NEW_PHOTO_LABEL } from "./detail-types";
 import { EDIT_REFUSALS } from "./edit";
+import { OWN_PHOTO } from "@/lib/product-ads/templates";
+import { ownPhoto, type OwnPhoto } from "@/lib/product-ads/photo-pick";
+import { OWN_PHOTO_MODEL } from "./own-photo";
 import { startJobs, type BriefSnapshot } from "./start";
 
 const NOT_STARTED = "We couldn't start the new picture. Try again.";
@@ -70,6 +73,10 @@ export async function startPhotoSwap(supabase: Supabase, brandId: string, input:
   if (!productPhotoUrls(ad.products?.images).includes(input.photoUrl)) return { ok: false, error: "That photo isn't one of this product's." };
   if (input.photoUrl === ad.briefs.reference_image_url) return { ok: false, error: "The ad is already drawn from that photo." };
 
+  // An ad that is the store's own photo stays one: the new photo is used as it is.
+  const asIs = ad.ad_versions ? ad.ad_versions.model === OWN_PHOTO_MODEL : ad.briefs.template === OWN_PHOTO.id;
+  if (asIs) return swapOwnPhoto(supabase, brandId, ad, input.photoUrl);
+
   const refit = await rewriteScene(supabase, {
     campaignId: ad.campaign_id,
     productId: ad.product_id,
@@ -93,8 +100,26 @@ export async function startPhotoSwap(supabase: Supabase, brandId: string, input:
   return failed.length ? { ok: false, error: NOT_STARTED } : { ok: true, jobId: jobIds[ad.id], sceneRefit: refit.ok };
 }
 
+/** Another of the store's photos, as it is. Refused before anything changes when the photo can't fill the ad. */
+async function swapOwnPhoto(supabase: Supabase, brandId: string, ad: RedrawAd, photoUrl: string): Promise<PhotoSwapResult> {
+  let photo: OwnPhoto | null;
+  try {
+    photo = await ownPhoto(photoUrl, ad.products?.title ?? "", brandId);
+  } catch (error) {
+    console.error("[regenerate] own photo failed", error);
+    return { ok: false, error: "We couldn't check that photo. Try again." };
+  }
+  if (!photo) return { ok: false, error: "That photo can't fill the ad and leave room for the headline and button. Pick another." };
+  if (!(await claim(supabase, ad))) return { ok: false, error: EDIT_REFUSALS.running };
+  const snapshot = { ...ad.briefs, scene: photo.shows, reference_image_url: photoUrl, placement: toPlacement(ad.campaigns?.placement) } satisfies BriefSnapshot;
+  const { failed, jobIds } = await startJobs(supabase, [
+    { ad_id: ad.id, kind: "regenerate", input: { brief_snapshot: snapshot, source_version_id: ad.current_version_id, instruction: NEW_PHOTO_LABEL, own_photo: true } },
+  ]);
+  return failed.length ? { ok: false, error: NOT_STARTED } : { ok: true, jobId: jobIds[ad.id], sceneRefit: true };
+}
+
 const REDRAW_COLUMNS =
-  "id, brand_id, campaign_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id), campaigns(placement), products(images)" as const;
+  "id, brand_id, campaign_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id, template), campaigns(placement), products(title, images), ad_versions!ads_current_version_id_fkey(model)" as const;
 
 /** The ad, if a new picture may be drawn for it: in this brand, not approved or rejected, no job running, under today's limit. */
 async function loadForRedraw(supabase: Supabase, brandId: string, adId: string) {

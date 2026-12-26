@@ -32,6 +32,8 @@ export type AdDetail = {
   /** The product's photos (Change photo, #267) and the one the brief draws from now. */
   photos: string[];
   photoUrl: string | null;
+  /** The picture shown is that photo itself, with nothing drawn (spec §1.5d). */
+  ownPhoto: boolean;
   /** The brand's Never say terms (spec §2.3), checked as the user types. */
   avoid: string[];
   /** Newest first. */

@@ -491,8 +491,8 @@ function Editor({
                 images={detail.photos}
                 current={detail.photoUrl}
                 disabled={busy}
-                hint={acting === "photo" ? "Fitting the scene to it…" : "Drawn from this photo"}
-                description="We'll draw a new picture from this photo, with the scene changed to fit. The one you have stays under Versions."
+                hint={acting === "photo" ? (detail.ownPhoto ? "Checking it fits…" : "Fitting the scene to it…") : detail.ownPhoto ? "This photo, as it is" : "Drawn from this photo"}
+                description={detail.ownPhoto ? "We'll use this photo as it is, if it leaves room for the headline and button. The one you have stays under Versions." : "We'll draw a new picture from this photo, with the scene changed to fit. The one you have stays under Versions."}
                 onPick={(url) => void act("photo", () => changeAdPhoto(ad.id, url))}
               />
             </section>

@@ -2043,3 +2043,12 @@ Owner's request: change an ad's font from a curated set of 10 to 15, with the te
 - **The files and letter widths ship with the app** (1.6 MB, loaded only when the menu opens or an ad uses one). Alternative rejected: fetching from Google on first pick, as for the brand's font, which adds a wait to something that should feel instant.
 - **A menu that stays open after a pick**, not a select, so fonts can be tried in a row. A focused select also jumps to a font by letter, which would clash with A for Approve.
 - **The ad's agent can't change the font** yet.
+
+## 2026-12-25: Product ads: use the store's own photo as it is
+Owner's idea: brands already pay for professional photos, so use one as it is and only add our text. Tested blind first (docs/research/real-photos.md); the owner then said "Build it".
+- **Only photos that can fill the frame.** Filling photos did about as well as drawn ads (5 of 8 run, against 14 of 20). A photo kept whole with a colour round it did badly (3 of 10), so that layout is dropped.
+- **Beside the drawn templates, not instead of them.** Drawn ads were still the favourite for 7 of 10 products, and most products have no photo that fits.
+- **A vision model says where things are; code decides if the photo fits.** The rules can be read, tested and explained. Alternative rejected: asking the model "would this make a good ad?", which gives a yes we can't check.
+- **Not picked for the user.** The answer takes a few seconds, and ticks that move by themselves would break "the suggestions hold still" (#323).
+- **Answers are kept in Next's remote cache**, not a new column: they depend only on the photo's address, and can be worked out again if lost. No database change.
+- **The photo ad counts against the daily limit** like any other, though it costs almost nothing: one rule for every ad.
