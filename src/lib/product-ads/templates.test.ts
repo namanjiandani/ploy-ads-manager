@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import { kindOf, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, usesPictureStyle, type ProductKind } from "./templates.ts";
 
-const KINDS: ProductKind[] = ["food", "beauty", "fashion", "home", "general"];
+const KINDS: ProductKind[] = ["food", "beauty", "fashion", "home", "tech", "general"];
 
 describe("product ad templates", () => {
   it("each has its own id and a thumbnail", () => {
@@ -14,10 +14,25 @@ describe("product ad templates", () => {
   it("suggests six different templates that the product is offered, all year", () => {
     for (const kind of KINDS)
       for (let m = 0; m < 12; m++) {
-        const ids = suggestTemplates(kind, new Date(2026, m, 15));
+        const ids = suggestTemplates(kind, new Date(2026, m, 15)).map((s) => s.id);
         assert.equal(new Set(ids).size, 6, `${kind} ${m}`);
         for (const id of ids) assert.ok(templatesFor(kind).some((t) => t.id === id), `${kind} ${id}`);
       }
+  });
+  it("gives every kind of product its own first picks", () => {
+    const firsts = KINDS.map((k) => suggestTemplates(k, new Date(2026, 6, 15)).map((s) => s.id).join());
+    assert.equal(new Set(firsts).size, KINDS.length);
+  });
+  it("suggests templates the product has no ads from first, and still six once most are used", () => {
+    const july = new Date(2026, 6, 15);
+    for (const kind of KINDS) {
+      const first = suggestTemplates(kind, july).map((s) => s.id);
+      const next = suggestTemplates(kind, july, new Set(first)).map((s) => s.id);
+      assert.equal(new Set(next).size, 6, kind);
+      const fresh = next.filter((id) => !first.includes(id));
+      assert.ok(fresh.length >= 3, `${kind} ${fresh}`);
+      assert.deepEqual(next.slice(0, fresh.length), fresh);
+    }
   });
   it("lets the scene decide the camera once the user asks for another picture, and keeps the look", () => {
     const flat = templateById("flat-lay")!;
@@ -43,8 +58,10 @@ describe("product ad templates", () => {
     assert.equal(kind("Shoes"), "fashion");
     assert.equal(kind("Drinkware"), "home");
     assert.equal(kind(null, "Woven wool scarf"), "fashion");
-    assert.equal(kind("cases", "Gingerbread Lane"), "general");
-    assert.equal(kind("Phone Cases", "Coffee Dots"), "general");
+    assert.equal(kind("cases", "Gingerbread Lane"), "tech");
+    assert.equal(kind("Phone Cases", "Coffee Dots"), "tech");
+    assert.equal(kind("Accessories", "Coffee Dots"), "general");
+    assert.equal(kind("Bedding", "Linen pillow case"), "home");
     assert.equal(kind(null, "Mystery thing"), "general");
   });
 });

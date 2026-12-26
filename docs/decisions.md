@@ -2005,3 +2005,10 @@ Owner's request: a dark theme like Pomelli's. The owner chose from mocks: "A wit
 - **Home stays light**, because it follows ploy.ai. A `.light` wrapper keeps that part of the page out of the theme.
 - **A small script in `<head>` sets the theme before the first paint**, as the Next.js guide does, so a dark page never flashes white. Alternatives rejected: a cookie read on the server (every page would wait for the request); `next-themes` (a library for about 60 lines).
 - **Photos and logos get a white tile in dark.** This replaces "normal blend in dark" for product photos: a tile also covers logos.
+
+## 2026-12-25: Product ads: suggestions you can see, that move on (#323)
+Owner's request: the template page felt like the same one template. Owner agreed the picks below ("Build all four").
+- **Suggested for this product is its own row, with a reason under each tile.** Before, the six were only ticks scattered through the full list. Pomelli preselects six too, but doesn't say why.
+- **Each kind of product has its own ranked list**, still in code, and phone cases and other tech accessories are a kind of their own. Before, four of the six were the same for every product. Alternative rejected: asking a model, for the same reason as in R13 (a wait and a cost for a choice one click changes).
+- **Templates the product already has ads from come last**, so "Other templates" offers something new. They can still be picked.
+- **The suggestions hold still while the page is open**, even if an ad finishes in the background.

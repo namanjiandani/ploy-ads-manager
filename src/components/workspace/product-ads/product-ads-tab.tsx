@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { BrandAd, BrandCampaign } from "@/lib/brand-live/types";
 import { LIMITS } from "@/lib/limits";
-import { kindOf, suggestTemplates, templateById, templatesFor, templateThumb, type Template } from "@/lib/product-ads/templates";
+import { kindOf, suggestTemplates, templateById, templatesFor, templateThumb, type Suggestion, type Template } from "@/lib/product-ads/templates";
 import { unusableReason, type CatalogProduct } from "@/lib/products/catalog-types";
 import { cn } from "@/lib/utils";
 import { AdCanvas } from "../ads/ad-canvas";
@@ -41,6 +41,7 @@ export function ProductAdsTab({
   onMake: (product: CatalogProduct, templates: string[]) => void;
 }) {
   const { data } = useCatalog(brandId);
+  const { data: live } = useBrandLive();
   const [today] = useState(() => new Date());
   if (!productId) return <PickProduct brandId={brandId} onPick={onProduct} onOpen={onOpen} />;
   const product = data?.products.find((p) => p.id === productId);
@@ -55,12 +56,18 @@ export function ProductAdsTab({
       </div>
     );
   }
+  // The suggestions depend on the ads this product already has.
+  if (!live) return <div className="mx-auto w-full max-w-6xl p-4 sm:px-8 sm:pt-16" aria-busy />;
   const kind = kindOf(product);
+  const used = new Set(live.ads.flatMap((a) => (a.product_id === productId && a.template ? [a.template] : [])));
   return (
     <PickTemplates
+      key={productId}
       product={product}
+      suggest={() => suggestTemplates(kind, today, used)}
+      used={used}
       templates={templatesFor(kind)}
-      picked={picks[productId] ?? suggestTemplates(kind, today)}
+      picks={picks[productId]}
       onChange={(ids) => onPicks({ ...picks, [productId]: ids })}
       onBack={() => onProduct(null)}
       onMake={(ids) => onMake(product, ids)}
@@ -117,33 +124,42 @@ function SetCard({ set, ads, slot, onOpen }: { set: BrandCampaign; ads: BrandAd[
 }
 
 const GROUPS = [
-  ["styles", "Styles"],
-  ["shots", "Product shots"],
+  ["styles", "More styles"],
+  ["shots", "More product shots"],
 ] as const;
 
 function PickTemplates({
   product,
+  suggest,
+  used,
   templates,
-  picked,
+  picks,
   onChange,
   onBack,
   onMake,
 }: {
   product: CatalogProduct;
+  suggest: () => Suggestion[];
+  /** Templates this product already has ads from. */
+  used: ReadonlySet<string>;
   templates: Template[];
-  picked: string[];
+  /** Undefined until the user changes something: the suggested six. */
+  picks: string[] | undefined;
   onChange: (ids: string[]) => void;
   onBack: () => void;
   onMake: (ids: string[]) => void;
 }) {
   const max = LIMITS.productTemplatesMax;
+  // Kept while the page is open: an ad landing in the background mustn't move the tiles.
+  const [suggested] = useState(suggest);
+  const picked = picks ?? suggested.map((s) => s.id);
   const full = picked.length >= max;
   const toggle = (id: string) => onChange(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
   return (
     <div className="mx-auto w-full max-w-6xl p-4 sm:px-8 sm:pt-12">
       <div className="space-y-2 text-center">
         <h1 className="page-title text-4xl">Choose templates</h1>
-        <p className="text-muted-foreground">Pick up to {max}. Each one makes one ad. We picked six that suit this product: remove one to swap it.</p>
+        <p className="text-muted-foreground">Pick up to {max}. Each one makes one ad. We picked six to start with: remove one to swap it.</p>
       </div>
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="grid gap-4 lg:sticky lg:top-6">
@@ -172,16 +188,34 @@ function PickTemplates({
             </ul>
           </section>
         </aside>
-        <div className="space-y-8">
+        <div className="space-y-10">
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">Suggested for this product</h2>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4">
+              {suggested.map(({ id, reason }) => {
+                const t = templateById(id);
+                return (
+                  t && (
+                    <li key={id} className="space-y-2">
+                      <TemplateTile template={t} reasonId={`why-${id}`} used={used.has(id)} on={picked.includes(id)} disabled={full && !picked.includes(id)} onToggle={() => toggle(id)} />
+                      <p id={`why-${id}`} className="px-1 text-sm text-muted-foreground">
+                        {reason}
+                      </p>
+                    </li>
+                  )
+                );
+              })}
+            </ul>
+          </section>
           {GROUPS.map(([group, label]) => (
             <section key={group} className="space-y-3">
               <h2 className="text-lg font-semibold">{label}</h2>
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                 {templates
-                  .filter((t) => t.group === group)
+                  .filter((t) => t.group === group && !suggested.some((s) => s.id === t.id))
                   .map((t) => (
                     <li key={t.id}>
-                      <TemplateTile template={t} on={picked.includes(t.id)} disabled={full && !picked.includes(t.id)} onToggle={() => toggle(t.id)} />
+                      <TemplateTile template={t} used={used.has(t.id)} on={picked.includes(t.id)} disabled={full && !picked.includes(t.id)} onToggle={() => toggle(t.id)} />
                     </li>
                   ))}
               </ul>
@@ -203,11 +237,12 @@ function PickTemplates({
   );
 }
 
-function TemplateTile({ template: t, on, disabled, onToggle }: { template: Template; on: boolean; disabled: boolean; onToggle: () => void }) {
+function TemplateTile({ template: t, reasonId, used, on, disabled, onToggle }: { template: Template; reasonId?: string; used: boolean; on: boolean; disabled: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
       aria-pressed={on}
+      aria-describedby={reasonId}
       disabled={disabled}
       onClick={onToggle}
       title={disabled ? `You can pick up to ${LIMITS.productTemplatesMax}. Remove one first.` : undefined}
@@ -219,6 +254,7 @@ function TemplateTile({ template: t, on, disabled, onToggle }: { template: Templ
       {/* eslint-disable-next-line @next/next/no-img-element -- small static file */}
       <img src={templateThumb(t.id)} alt="" className="size-full object-cover transition-transform duration-200 group-enabled:group-hover:scale-[1.03] motion-reduce:transition-none" />
       <span className="absolute bottom-2.5 left-2.5 rounded-full bg-card px-3 py-1 text-[13px] font-medium text-card-foreground shadow-card">{t.name}</span>
+      {used && <span className="absolute top-2.5 left-2.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">Made before</span>}
       {on && (
         <span className="absolute top-2.5 right-2.5 rounded-full bg-foreground p-1.5 text-background">
           <CheckIcon className="size-3.5" aria-hidden />

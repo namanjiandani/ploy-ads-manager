@@ -378,8 +378,10 @@ finished ad with its headline and button, not a bare photo.
 
 1. **Pick a product**: the catalog, with the picker's search and filters
    (§1.4a). One click goes on. Recent product ads sit above it.
-2. **Choose templates**: two groups of tiles, Styles and Product shots. **Six
-   are already picked** to suit the kind of product and the season. At six the
+2. **Choose templates**: **Suggested for this product** comes first, six tiles
+   with a short reason under each, **already picked**. One suits the season,
+   the rest the kind of product. Templates this product has ads from say "Made
+   before" and are suggested last. More styles and More product shots follow. At six the
    rest are off until one is removed. The left panel shows the product, with
    Change product, and the templates picked. A bar at the bottom says "6 of 6
    picked" and holds **Make 6 ads**.

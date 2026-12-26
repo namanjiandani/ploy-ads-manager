@@ -594,8 +594,10 @@ approve, download) is the same code.
 1. **Templates** are a list in code (`src/lib/product-ads/templates.ts`): a
    name, what the picture shows, and sometimes its own look or camera angle.
    `kindOf` reads Shopify's product type (then the title) to sort a product
-   into food, beauty, fashion, home or general, and `suggestTemplates` picks
-   six for that kind, with one style for the season. No model call.
+   into food, beauty, fashion, home, tech (phone cases and the like) or
+   general. `suggestTemplates` takes the season's style and that kind's ranked
+   list, moves templates the product already has ads from to the end, and
+   returns the first six, each with its reason. No model call.
 2. **Make ads** (`makeProductAds`, `product-ads-actions.ts`): the browser makes
    the set's id and shows its page with empty frames straight away. The server
    checks the product, the templates and today's images, saves the set and
