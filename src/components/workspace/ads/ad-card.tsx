@@ -7,11 +7,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { BrandAd } from "@/lib/brand-live/types";
 import { ANGLE_PLAIN } from "@/lib/briefs/rules";
 import type { LibraryAd } from "@/lib/jobs/library-types";
-import { templateById } from "@/lib/product-ads/templates";
 import { cn } from "@/lib/utils";
 import { AdCanvas } from "./ad-canvas";
 import { AdDrift } from "./ad-drift";
 import type { Decide } from "./use-decide";
+import { useFindTemplate } from "../product-ads/template-thumb";
 
 /** Running states: a job is drawing or checking this ad. */
 export function isRunning(ad: Pick<LibraryAd, "status">): boolean {
@@ -25,13 +25,14 @@ const TILT_DEG = 5;
 
 /** One ad in a grid (spec §1.6 table). A click opens the editor; ✓ and ✕ decide in place. */
 export function AdCard({ ad, slot, decide, onOpen }: { ad: BrandAd; /** Place in the grid. */ slot: number; decide: Decide; onOpen: () => void }) {
+  const findTemplate = useFindTemplate();
   const running = isRunning(ad);
   const failed = ad.status === "failed";
   const pending = !!decide.pending[ad.id];
   // A first picture stays covered until it has loaded, then the cover fades.
   const [loaded, setLoaded] = useState(!!ad.image_url);
   // A product ad is known by its template, a campaign ad by its angle.
-  const angle = templateById(ad.template)?.name ?? (ad.angle ? ANGLE_PLAIN[ad.angle] : null);
+  const angle = findTemplate(ad.template)?.name ?? (ad.angle ? ANGLE_PLAIN[ad.angle] : null);
   const label = [angle, ad.headline].filter(Boolean).join(": ") || "ad";
 
   // Where the pointer is goes straight to CSS (`tilt` in globals.css), so moving it never re-renders.

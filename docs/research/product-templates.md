@@ -13,3 +13,13 @@
 **Decision.** Keep all 12.
 
 **Limits.** Judged by one reviewer (Claude), one picture per pair, four stores with good photos.
+
+## Own styles (#325)
+**Question.** Does a style from the user's words, or read from their picture, reach the ad without changing the product or bringing the picture's contents along?
+
+**Method.** `spikes/product-templates/styles.ts`: one typed style and one read from a paper-craft ad for a made-up soda with SUMMER SALE on it, each on a Loopy case and a Fishwife box. 2026-12-25, about $0.40.
+
+**Findings.** All four passed the app's check and show the style clearly. Both products kept their shape and print. No soda, brand or text came through. See the [sheet](../../spikes/product-templates/out/styles/sheet.jpg) (the reference is first).
+- In the first round the paper sun sat where the headline goes. Styles now ask for big shapes below the top third; the sheet shows the redraw.
+
+**Limits.** Two styles, two products, one picture each, judged by one reviewer (Claude).

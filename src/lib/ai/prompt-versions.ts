@@ -21,6 +21,8 @@ export const PROMPT_VERSIONS = {
   ocr: "ocr@1",
   /** src/lib/jobs/picture-check.ts */
   picture_check: "picture_check@1",
+  /** src/lib/product-ads/styles.ts: a reference picture's style in words (#325) */
+  style_read: "style_read@1",
   /** src/lib/jobs/picture-prompt.ts picturePrompt (@4: a text-free picture, R11; before that jobs/prompt.ts: @2: placement layouts, #231; @3: website lower zone 70-84%, button ends above 86%, #232) */
   image_generate: "image_generate@4",
   /** Layered ads: src/lib/jobs/picture-prompt.ts pictureEditPrompt (@5). Older ads: src/lib/jobs/prompt.ts editPrompt (@2: placement band, keep-everything wording, #231; @3: website button ends above 86%, #232; @4: "Fix text" names the price line and extra text, #83) */

@@ -5,6 +5,7 @@
 export const LIMITS = {
   starterCampaigns: 3, adsPerCampaign: 4, addAds: 2,       // [R11 D2]
   productTemplatesMax: 6,                                  // one ad per template [R13]
+  stylesPerBrand: 12, styleNameMaxChars: 30, styleDescriptionMaxChars: 600, // the brand's own styles [#325]
   campaignProductsMax: 4,                                  // one product per ad [R11 D9]
   campaignPromptMaxChars: 1000,
   briefProductsMax: 150,                                   // products the campaign brief may pick from [#311]

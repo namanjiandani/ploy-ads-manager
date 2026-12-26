@@ -9,7 +9,7 @@ import { kitStatusLine } from "@/lib/kit-summary";
 import { startRegenerate } from "@/lib/jobs/regenerate";
 import { noteInputSchema, saveStandingNote, type NoteRow, type NoteSource } from "@/lib/notes/notes";
 import { priceText } from "@/lib/price";
-import { templateById } from "@/lib/product-ads/templates";
+import { loadTemplates } from "@/lib/product-ads/styles";
 import { setAdText } from "@/lib/ads/text";
 import { offerLine } from "@/lib/campaigns/types";
 import type { createClient } from "@/lib/supabase/server";
@@ -47,7 +47,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
     .maybeSingle();
   const brandId = ad?.brand_id;
   if (!ad || !brandId) return null;
-  const [{ data: brand }, { data: versions }] = await Promise.all([
+  const [{ data: brand }, { data: versions }, [template]] = await Promise.all([
     supabase
       .from("brands")
       .select("domain, currency, brand_kits(name, one_liner, kit_status, confirmed_at, kit_updated_at)")
@@ -58,6 +58,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
       .select("id, version_no, kind, instruction, feedback(text)")
       .eq("ad_id", adId)
       .order("version_no"),
+    loadTemplates(supabase, ad.briefs?.template ? [ad.briefs.template] : []),
   ]);
   if (!brand) return null;
   const kit = brand.brand_kits;
@@ -83,7 +84,7 @@ export async function loadAdState(supabase: Supabase, adId: string): Promise<AdS
       priceLine: ad.products ? priceText(ad.products.price, ad.products.compare_at_price, brand.currency) : null,
     },
     brief: ad.briefs
-      ? { angle: ad.briefs.angle, headline: ad.headline ?? "", cta: ad.cta ?? "", showPrice: ad.show_price, scene: ad.briefs.scene, template: templateById(ad.briefs.template)?.name ?? null }
+      ? { angle: ad.briefs.angle, headline: ad.headline ?? "", cta: ad.cta ?? "", showPrice: ad.show_price, scene: ad.briefs.scene, template: template?.name ?? null }
       : null,
     versions: (versions ?? []).map((v) => ({
       no: v.version_no,

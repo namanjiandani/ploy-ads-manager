@@ -1,0 +1,32 @@
+"use client";
+
+import Image from "next/image";
+import { findTemplate, templateThumb, type Template } from "@/lib/product-ads/templates";
+import { cn } from "@/lib/utils";
+import { useBrandLive } from "../use-brand-live";
+
+/** Looks a template up by id, the brand's own styles included (#325). */
+export function useFindTemplate(): (id: string | null) => Template | undefined {
+  const { data } = useBrandLive();
+  return (id) => findTemplate(id, data?.styles ?? []);
+}
+
+/**
+ * A template's thumbnail, filling its parent. One of the brand's own styles
+ * shows its reference picture, else the newest ad made from it, else its words.
+ */
+export function TemplateThumb({ id, alt = "", className }: { id: string; alt?: string; className?: string }) {
+  const { data } = useBrandLive();
+  const style = data?.styles.find((s) => s.id === id);
+  if (!style) {
+    // eslint-disable-next-line @next/next/no-img-element -- small static file
+    return <img src={templateThumb(id)} alt={alt} className={cn("size-full object-cover", className)} />;
+  }
+  const src = style.image_url ?? data?.ads.findLast((a) => a.template === id && a.image_url && !a.rejected_at)?.image_url;
+  if (src) return <Image src={src} alt={alt} fill sizes="(min-width: 640px) 280px, 50vw" className={cn("object-cover", className)} />;
+  return (
+    <span className={cn("block size-full overflow-hidden bg-secondary p-3 text-left text-sm leading-snug text-secondary-foreground", className)}>
+      <span className="line-clamp-5">{style.description}</span>
+    </span>
+  );
+}

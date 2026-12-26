@@ -610,6 +610,14 @@ approve, download) is the same code.
 5. **Retry** compares the set's templates with its briefs and makes only the
    missing ones.
 
+**Your own styles** (#325) are rows in `brand_styles`, and their id is used
+like a built-in template's. `readStyle` (`src/lib/product-ads/styles.ts`)
+turns an uploaded picture into words; the user can change them before saving.
+`styleTemplate` wraps the words as a normal template: a scene instruction for
+the writer and a look for the image model. The picture itself is only a
+thumbnail. On the server `loadTemplates` finds both sorts by id; in the
+browser `useFindTemplate` does.
+
 Thumbnails are static files in `public/templates/`, drawn once by
 `spikes/product-templates/run.ts`.
 

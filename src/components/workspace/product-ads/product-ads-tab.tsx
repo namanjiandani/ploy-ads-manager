@@ -1,11 +1,13 @@
 "use client";
 
-import { CheckIcon, SparklesIcon } from "lucide-react";
+import { CheckIcon, PlusIcon, SparklesIcon, XIcon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+import { removeStyle } from "@/app/brands/[brandId]/style-actions";
 import { Button } from "@/components/ui/button";
-import type { BrandAd, BrandCampaign } from "@/lib/brand-live/types";
+import type { BrandAd, BrandCampaign, BrandStyle } from "@/lib/brand-live/types";
 import { LIMITS } from "@/lib/limits";
-import { kindOf, suggestTemplates, templateById, templatesFor, templateThumb, type Suggestion, type Template } from "@/lib/product-ads/templates";
+import { kindOf, styleTemplate, suggestTemplates, templateById, templatesFor, type Suggestion, type Template } from "@/lib/product-ads/templates";
 import { unusableReason, type CatalogProduct } from "@/lib/products/catalog-types";
 import { cn } from "@/lib/utils";
 import { AdCanvas } from "../ads/ad-canvas";
@@ -14,6 +16,8 @@ import { progress } from "../campaigns/ideas-state";
 import { ProductGrid } from "../campaigns/product-picker";
 import { useCatalog } from "../campaigns/use-catalog";
 import { useBrandLive } from "../use-brand-live";
+import { AddStyleDialog } from "./add-style-dialog";
+import { TemplateThumb, useFindTemplate } from "./template-thumb";
 
 /** The templates picked for each product; a product that isn't here has the suggested six. */
 export type TemplatePicks = Record<string, string[]>;
@@ -63,6 +67,8 @@ export function ProductAdsTab({
   return (
     <PickTemplates
       key={productId}
+      brandId={brandId}
+      styles={live.styles.filter((s) => !s.removed_at)}
       product={product}
       suggest={() => suggestTemplates(kind, today, used)}
       used={used}
@@ -129,6 +135,8 @@ const GROUPS = [
 ] as const;
 
 function PickTemplates({
+  brandId,
+  styles,
   product,
   suggest,
   used,
@@ -138,6 +146,9 @@ function PickTemplates({
   onBack,
   onMake,
 }: {
+  brandId: string;
+  /** The brand's own styles, newest first. */
+  styles: BrandStyle[];
   product: CatalogProduct;
   suggest: () => Suggestion[];
   /** Templates this product already has ads from. */
@@ -152,9 +163,28 @@ function PickTemplates({
   const max = LIMITS.productTemplatesMax;
   // Kept while the page is open: an ad landing in the background mustn't move the tiles.
   const [suggested] = useState(suggest);
-  const picked = picks ?? suggested.map((s) => s.id);
+  const live = useBrandLive();
+  const findTemplate = useFindTemplate();
+  const [adding, setAdding] = useState(false);
+  // A style removed since it was picked, here or in another tab, is no longer a pick.
+  const offered = (id: string) => templates.some((t) => t.id === id) || styles.some((s) => s.id === id);
+  const picked = (picks ?? suggested.map((s) => s.id)).filter(offered);
   const full = picked.length >= max;
   const toggle = (id: string) => onChange(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  // A style someone just made is one they want to use: with six picked, it takes the last one's place.
+  const saved = async (style: BrandStyle) => {
+    setAdding(false);
+    const out = full ? picked.at(-1) : undefined;
+    await live.reload();
+    onChange([...picked.filter((id) => id !== out), style.id]);
+    toast(out ? `${style.name} is picked, in place of ${findTemplate(out)?.name}` : `${style.name} is picked`);
+  };
+  const remove = async (style: BrandStyle) => {
+    const res = await removeStyle(style.id).catch(() => ({ ok: false as const, error: "We couldn't reach the server. Try again." }));
+    if (!res.ok) return void toast.error(res.error);
+    await live.reload();
+    toast(`Removed ${style.name}. Ads made from it stay.`);
+  };
   return (
     <div className="mx-auto w-full max-w-6xl p-4 sm:px-8 sm:pt-12">
       <div className="space-y-2 text-center">
@@ -178,11 +208,8 @@ function PickTemplates({
             <h2 className="text-sm font-semibold">Templates</h2>
             <ul className="grid grid-cols-3 gap-2">
               {Array.from({ length: max }, (_, i) => (
-                <li key={picked[i] ?? `empty-${i}`} className="aspect-[4/5] overflow-hidden rounded-lg bg-muted">
-                  {picked[i] && (
-                    // eslint-disable-next-line @next/next/no-img-element -- small static file
-                    <img src={templateThumb(picked[i])} alt={templateById(picked[i])?.name ?? ""} className="size-full animate-in object-cover duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none" />
-                  )}
+                <li key={picked[i] ?? `empty-${i}`} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
+                  {picked[i] && <TemplateThumb id={picked[i]} alt={findTemplate(picked[i])?.name} className="animate-in duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none" />}
                 </li>
               ))}
             </ul>
@@ -206,6 +233,38 @@ function PickTemplates({
                 );
               })}
             </ul>
+          </section>
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">Your styles</h2>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+              {styles.length < LIMITS.stylesPerBrand && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setAdding(true)}
+                    className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-4 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <PlusIcon className="size-5" aria-hidden /> Add your own style
+                  </button>
+                </li>
+              )}
+              {styles.map((s) => (
+                <li key={s.id} className="group/style relative">
+                  <TemplateTile template={styleTemplate(s)} used={used.has(s.id)} on={picked.includes(s.id)} disabled={full && !picked.includes(s.id)} onToggle={() => toggle(s.id)} />
+                  <Button
+                    size="icon-sm"
+                    variant="outline"
+                    aria-label={`Remove ${s.name}`}
+                    title="Remove this style"
+                    onClick={() => void remove(s)}
+                    className="absolute right-2 bottom-2 rounded-full bg-card transition-opacity focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover/style:opacity-100"
+                  >
+                    <XIcon aria-hidden />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <AddStyleDialog brandId={brandId} open={adding} onOpenChange={setAdding} onSaved={(s) => void saved(s)} />
           </section>
           {GROUPS.map(([group, label]) => (
             <section key={group} className="space-y-3">
@@ -251,9 +310,8 @@ function TemplateTile({ template: t, reasonId, used, on, disabled, onToggle }: {
         on && "ring-2 ring-foreground",
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- small static file */}
-      <img src={templateThumb(t.id)} alt="" className="size-full object-cover transition-transform duration-200 group-enabled:group-hover:scale-[1.03] motion-reduce:transition-none" />
-      <span className="absolute bottom-2.5 left-2.5 rounded-full bg-card px-3 py-1 text-[13px] font-medium text-card-foreground shadow-card">{t.name}</span>
+      <TemplateThumb id={t.id} className="transition-transform duration-200 group-enabled:group-hover:scale-[1.03] motion-reduce:transition-none" />
+      <span className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-3.5rem)] truncate rounded-full bg-card px-3 py-1 text-[13px] font-medium text-card-foreground shadow-card">{t.name}</span>
       {used && <span className="absolute top-2.5 left-2.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">Made before</span>}
       {on && (
         <span className="absolute top-2.5 right-2.5 rounded-full bg-foreground p-1.5 text-background">

@@ -239,7 +239,31 @@ export function templatePrompt(t: Template, askedFor: boolean): Pick<Template, "
 
 const SCENE_FRAMING = `Framing: take the camera angle from the scene. The product sits in the middle and lower part of the frame, its top edge below the top third. The scene's own background carries on up to the top edge. ${CALM_TOP}`;
 
+/**
+ * One of the brand's own styles (#325) as a template. The style is words, so
+ * it goes to the writer (which scene) and to the image model (which look).
+ */
+export function styleTemplate(s: { id: string; name: string; description: string }): Template {
+  return {
+    id: s.id,
+    name: s.name,
+    group: "styles",
+    shot: `The shopkeeper's own style: "${s.description}" Write a scene that shows this exact product in that style. The style sets the light, colours, setting and mood; the product stays the one in the facts, even if the style mentions another.`,
+    look: `A vertical 9:16 advertising image, one continuous picture from edge to edge, in this style: "${s.description}" The style is for the surroundings; the product itself stays real and true to its reference.`,
+    framing: `${SCENE_FRAMING} Big or bright shapes the style brings (a sun, a sign, a flower) go beside or behind the product, never in the top third.`,
+  };
+}
+
+/** A template by id, whether it's in the list or one of the brand's own. */
+export function findTemplate(id: string | null | undefined, styles: { id: string; name: string; description: string }[]): Template | undefined {
+  const own = styles.find((s) => s.id === id);
+  return own ? styleTemplate(own) : templateById(id);
+}
+
 /** False for a template with its own look: the brand's picture style isn't in its prompt, so changing the style changes nothing. */
 export function usesPictureStyle(template: string | null | undefined): boolean {
-  return !templateById(template)?.look;
+  if (!template) return true;
+  // Not in the list: one of the brand's own styles, which has its own look.
+  const t = templateById(template);
+  return !!t && !t.look;
 }

@@ -381,7 +381,8 @@ finished ad with its headline and button, not a bare photo.
 2. **Choose templates**: **Suggested for this product** comes first, six tiles
    with a short reason under each, **already picked**. One suits the season,
    the rest the kind of product. Templates this product has ads from say "Made
-   before" and are suggested last. More styles and More product shots follow. At six the
+   before" and are suggested last. **Your styles** is next: Add your own style,
+   and the ones saved for this brand (below). More styles and More product shots follow. At six the
    rest are off until one is removed. The left panel shows the product, with
    Change product, and the templates picked. A bar at the bottom says "6 of 6
    picked" and holds **Make 6 ads**.
@@ -400,8 +401,19 @@ finished ad with its headline and button, not a bare photo.
   shoes only). Styles: Cozy winter, On ice, Golden hour, Watercolour, In my
   bag. Thumbnails show one made-up bottle, so they read as examples.
 
+- **Your own style** [#325]: a dialog with a picture (optional), what it
+  should look like (up to 600 characters) and a name (up to 30). A picture is
+  read into words, which fill the fields the user hasn't typed in. Only the
+  words reach the writer and the image model, so nothing in the picture ends up
+  in an ad. Saving picks the style; with six picked, it takes the last one's
+  place and a toast says so. Up to 12 per brand, for any product. The tile
+  shows the picture, else the newest ad made from it, else the words. Remove
+  takes it out of the picker; its ads, and Retry, keep working.
+
 | Case | Behaviour |
 |---|---|
+| We can't read the picture's style | "Describe it in your own words", with the picture kept |
+| A picked style was removed in another tab | The set isn't made: "One of your styles is no longer there" |
 | Fewer images left today than templates | The first ones picked are made, and a line says how many images are left, with Retry for the rest |
 | Some ads couldn't be written | "We couldn't make the ads for Flat lay.", with Retry for those only |
 | The server refuses the set | Back to the templates, still picked, with the reason |
@@ -696,7 +708,7 @@ overwritten [D1.4].
 |---|---|---|
 | `brand_id` | uuid | |
 | `origin` | text | `'suggested'` \| `'prompt'` \| `'product'` (a product set, §1.5c) |
-| `templates` | text[], default `{}` | The template ids of a product set, in the order picked [R13] |
+| `templates` | text[], default `{}` | The template ids of a product set, in the order picked [R13]. A built-in id or a `brand_styles` id |
 | `status` | `campaign_status` | §2.4 |
 | `title` | text | ≤ 60 chars |
 | `description` | text | ≤ 300 chars |
@@ -707,6 +719,10 @@ overwritten [D1.4].
 | `placement` | text, default `'website'` | `'website'` or `'instagram'` (§6.3). Always `website` until R11 D13 is lifted |
 | `position` | smallint null | 1-3 for suggested ones, which keeps their order |
 | `error` | text null | Plain-language reason, when `failed` |
+
+**`brand_styles`** [#325]: `brand_id`, `name` (≤ 30), `description` (≤ 600,
+what the models are told), `image_url` null (the reference picture, only a
+thumbnail) and `removed_at` null (out of the picker, the row stays).
 
 **`campaign_products`**: `campaign_id`, `product_id` (unique together) and
 `position`, the order they were picked.
@@ -1532,6 +1548,7 @@ export const LIMITS = {
   starterCampaigns: 3, adsPerCampaign: 4, addAds: 2,       // [R11 D2]
   campaignProductsMax: 4,                                  // one product per ad [R11 D9]
   productTemplatesMax: 6,                                  // one ad per template [R13]
+  stylesPerBrand: 12, styleNameMaxChars: 30, styleDescriptionMaxChars: 600, // [#325]
   campaignTitleMaxChars: 60, campaignDescriptionMaxChars: 300, goalMaxChars: 120, // [R11]
   textSaveDelayMs: 600,                                    // typing → save (§1.7) [R11 D7]
   minTextContrast: 4.5,                                    // [R11 D4]

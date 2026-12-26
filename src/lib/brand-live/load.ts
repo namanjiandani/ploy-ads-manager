@@ -54,17 +54,21 @@ function toBrandCampaign(c: CampaignRow): BrandCampaign {
 
 /** Every campaign and ad of the brand. Null if a read fails, so a failure never looks like "no ads". */
 export async function readBrandLive(supabase: Supabase, brandId: string): Promise<BrandLiveData | null> {
-  const [ads, campaigns, brand] = await Promise.all([
+  const [ads, campaigns, brand, styles] = await Promise.all([
     adQuery(supabase).eq("brand_id", brandId).order("created_at").order("id").range(0, 4999),
     campaignQuery(supabase).eq("brand_id", brandId).order("created_at").order("id").range(0, 999),
     supabase.from("brands").select("starter_claimed_at, brand_kits(ad_font, picture_style_changed_at)").eq("id", brandId).maybeSingle(),
+    supabase.from("brand_styles").select("id, name, description, image_url, removed_at").eq("brand_id", brandId).order("created_at", { ascending: false }),
   ]);
   const error = ads.error ?? campaigns.error ?? brand.error;
   if (error || !ads.data || !campaigns.data) {
     console.error("[workspace] live read failed", error);
     return null;
   }
+  // Without them only the brand's own styles are missing, so the page still loads.
+  if (styles.error) console.error("[workspace] styles read failed", styles.error);
   return {
+    styles: styles.data ?? [],
     ads: ads.data.map(toBrandAd),
     campaigns: campaigns.data.map(toBrandCampaign),
     font: (brand.data?.brand_kits?.ad_font ?? null) as AdFont | null,
