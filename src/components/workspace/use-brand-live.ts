@@ -20,7 +20,7 @@ export type BrandLive = {
 
 const AD_KEYS = [
   "status", "status_changed_at", "current_version_id", "approved_version_id", "rejected_at", "warning", "error",
-  "layered", "headline", "cta", "show_price", "text_tone", "final_url", "text_updating_at", "text_before",
+  "layered", "headline", "cta", "show_price", "text_tone", "text_font", "final_url", "text_updating_at", "text_before",
 ] as const;
 const CAMPAIGN_KEYS = ["status", "title", "description", "goal", "offer", "error"] as const;
 

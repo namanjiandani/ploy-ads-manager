@@ -27,6 +27,7 @@ import { AdCanvas, type AdWords } from "./ad-canvas";
 import { isRunning, TAG } from "./ad-card";
 import { AdDrift } from "./ad-drift";
 import { useDecide } from "./use-decide";
+import { FontMenu } from "./font-menu";
 import { useFindTemplate } from "../product-ads/template-thumb";
 
 type Result = { ok: true; note?: string } | { ok: false; error: string };
@@ -107,16 +108,17 @@ export function AdEditor({
  */
 function useWords(ad: BrandAd, avoid: string[]) {
   const { patchAd } = useBrandLive();
-  const [draft, setDraft] = useState<{ headline?: string; cta?: string }>({});
+  const [draft, setDraft] = useState<{ headline?: string; cta?: string; font?: string | null }>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const pending = useRef<{ headline?: string; cta?: string }>({});
+  const pending = useRef<{ headline?: string; cta?: string; font?: string | null }>({});
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const inFlight = useRef<Promise<boolean>>(Promise.resolve(true));
   const id = ad.id;
 
   const headline = draft.headline ?? ad.headline ?? "";
   const cta = draft.cta ?? ad.cta ?? "";
+  const font = draft.font !== undefined ? draft.font : ad.text_font;
   const problems = checkBriefFields({ headline, cta, scene: "-" }, avoid);
 
   const flush = useCallback((): Promise<boolean> => {
@@ -129,7 +131,12 @@ function useWords(ad: BrandAd, avoid: string[]) {
       const res = await saveAdText(id, patch).catch(() => UNREACHABLE);
       setSaving(false);
       setError(res.ok ? null : res.error);
-      if (res.ok) patchAd(id, patch);
+      if (res.ok) {
+        const { font: saved, ...text } = patch;
+        patchAd(id, { ...text, ...(saved === undefined ? {} : { text_font: saved }) });
+        // Follow the ad again, unless another font was picked meanwhile.
+        if (saved !== undefined) setDraft((d) => (d.font === saved ? { ...d, font: undefined } : d));
+      }
       // Kept for the next try, under anything typed since.
       else pending.current = { ...patch, ...pending.current };
       return res.ok;
@@ -147,6 +154,12 @@ function useWords(ad: BrandAd, avoid: string[]) {
     pending.current = { ...pending.current, [field]: value.trim() };
     timer.current = setTimeout(() => void flush(), LIMITS.textSaveDelayMs);
   };
+  // A pick is one click, so it's saved at once.
+  const pickFont = (value: string | null) => {
+    setDraft((d) => ({ ...d, font: value }));
+    pending.current = { ...pending.current, font: value };
+    void flush();
+  };
   // Left the field: once saved, follow the ad again (the agent may change the words next).
   const settle = (field: "headline" | "cta") => {
     if (problems[field]) return;
@@ -154,7 +167,7 @@ function useWords(ad: BrandAd, avoid: string[]) {
   };
   useEffect(() => () => void flush(), [flush]);
 
-  return { headline, cta, problems, error, saving, type, settle, flush };
+  return { headline, cta, font, problems, error, saving, type, pickFont, settle, flush };
 }
 
 /** The ad just left, over the new one until that has loaded, then fading off it. */
@@ -235,8 +248,8 @@ function Editor({
   const shown = preview ?? current;
   const before = shown ? (versions.filter((v) => v.version_no < shown.version_no).sort((a, b) => b.version_no - a.version_no)[0] ?? null) : null;
   const typed = useMemo<AdWords>(
-    () => ({ headline: words.headline, cta: words.cta, price: ad.show_price ? ad.price : null }),
-    [words.headline, words.cta, ad.show_price, ad.price],
+    () => ({ headline: words.headline, cta: words.cta, price: ad.show_price ? ad.price : null, font: words.font }),
+    [words.headline, words.cta, words.font, ad.show_price, ad.price],
   );
   const canApprove = !closed && !busy && ad.status === "ready" && !ad.text_updating_at && !words.problems.headline && !words.problems.cta;
   const canReject = !closed && !busy && (ad.status === "ready" || ad.status === "failed");
@@ -438,6 +451,7 @@ function Editor({
               <>
                 <LiveField label="Headline" value={words.headline} max={LIMITS.headlineMaxChars} problem={words.problems.headline} disabled={closed} onType={(v) => words.type("headline", v)} onLeave={() => words.settle("headline")} />
                 <LiveField label="Button" value={words.cta} max={LIMITS.ctaMaxChars} problem={words.problems.cta} disabled={closed} onType={(v) => words.type("cta", v)} onLeave={() => words.settle("cta")} />
+                <FontMenu value={words.font} brandFont={live.data?.font ?? null} disabled={closed} onPick={words.pickFont} />
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <label htmlFor="show-price" className="font-medium">
                     Show price {ad.price && <span className="font-normal text-muted-foreground">{ad.price}</span>}
@@ -459,7 +473,7 @@ function Editor({
                   />
                 </div>
                 <p className={cn("text-xs text-muted-foreground", closed && "hidden")} role="status">
-                  {words.error ? <span className="text-destructive">{words.error} <button type="button" className="underline" onClick={() => void words.flush()}>Save again</button></span> : words.saving ? "Saving…" : "Changes show on the ad as you type."}
+                  {words.error ? <span className="text-destructive">{words.error} <button type="button" className="underline" onClick={() => void words.flush()}>Save again</button></span> : words.saving ? "Saving…" : "Changes show on the ad right away."}
                 </p>
               </>
             ) : (

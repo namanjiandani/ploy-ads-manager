@@ -85,7 +85,7 @@ export async function loadAdDetail(adId: string): Promise<AdDetail | null> {
 }
 
 /**
- * The Headline and Button fields and the price switch (spec §1.7, R11 D7): no
+ * The Headline and Button fields, the font and the price switch (spec §1.7, R11 D7): no
  * agent. Saved as typed on a layered ad; an edit job on one from before R11.
  */
 export async function saveAdText(adId: string, patch: TextPatch): Promise<Result> {
@@ -218,6 +218,7 @@ export async function approveAd(adId: string): Promise<Result> {
     .filter("headline", ad.headline === null ? "is" : "eq", ad.headline)
     .filter("cta", ad.cta === null ? "is" : "eq", ad.cta)
     .eq("show_price", ad.show_price)
+    .filter("text_font", ad.text_font === null ? "is" : "eq", ad.text_font)
     .select("id");
   if (data?.length) return { ok: true };
   await removeFinished(ad.owner_id, file?.path ?? null);

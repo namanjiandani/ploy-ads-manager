@@ -628,7 +628,7 @@ products borrow the home ones.
 | What changed | What happens to ads not yet approved |
 |---|---|
 | Colours | Nothing to do: the button is drawn with the brand's colour as it is now |
-| Heading font | The new font is fetched, and every ad uses it |
+| Heading font | The new font is fetched, and every ad uses it, except ads with a font picked in the editor |
 | What you do, audience, voice, a removed fact, a new word to avoid | Headlines and buttons are rewritten, one call per campaign (`retext.ts`). Campaigns says "We updated 4 headlines" with **Undo** and **Looks good** |
 | Picture style | Campaigns offers "Redraw 14 ads, about $0.82" or **Keep them**. Pictures cost money, so it asks |
 
@@ -661,6 +661,8 @@ call draws the picture and doesn't report how far it is.
 - **Headline, button and price** change on the ad as you type. They save
   shortly after (`saveAdText` → `setAdText`, `src/lib/ads/text.ts`) with the
   same length and avoid-list checks. Nothing is redrawn.
+- **Font** (`ads/font-menu.tsx`) is saved the same way, as soon as it's picked.
+  Opening the menu loads the fonts, so a pick shows without a flash.
 - **Use another photo**, **Try a different picture** and the **agent** change
   the picture. Each makes a new version.
 - **Versions** are pictures, not text edits (R11 D7), so going back to v1
@@ -678,6 +680,10 @@ the headline at the top, the price and a pill button at the bottom.
   stored once per brand in `ad-images`. Themes often drop the spaces in a
   name, so "Exo2" is also tried as "Exo 2" (`font-name.ts`). A font that isn't
   there falls back to Archivo.
+- **A font picked in the editor** (`ads.text_font`) is one of 14 in
+  `curated-fonts.ts`, a file made by `scripts/ad-fonts.mjs` with each font's
+  letter widths. The browser and the finished file read the same TTF from
+  `public/ad-fonts/`. Empty means the brand's font.
 - **Dark or light text** is picked in code by measuring the picture behind the
   headline.
 - **The finished file** (`finish.ts`): Approve renders and stores a 1080×1920

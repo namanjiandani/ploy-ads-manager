@@ -2034,3 +2034,12 @@ Owner agreed: about ten more templates, mostly bold ("Build all four"). We had f
 - **The product stays a photograph** in every style, so what's sold is what's shown.
 - **Suggestions now mix one or two bold styles in** with the shots that suit each kind of product.
 - **All ten kept** after 20 test pictures on four real stores (docs/research/product-templates.md).
+
+## 2026-12-25: A font menu in the ad editor
+Owner's request: change an ad's font from a curated set of 10 to 15, with the text updating live.
+- **Fourteen Google Fonts in four groups** (clean, tall, serif, character), each at a heavy weight. All were rendered on screen and as the finished PNG and compared. No script face made it: Caveat was too thin to read on the price and button, and Pacifico's tails ran into the line below.
+- **The pick is per ad, and the brand's font stays the default.** Every ad is in the brand's font until someone chooses otherwise. Alternative not taken: a pick that changes the whole campaign or brand, which is a brand kit setting, not an ad edit.
+- **One font for all the ad's text**, not a separate one for the headline and button: one choice, and pairs can clash.
+- **The files and letter widths ship with the app** (1.6 MB, loaded only when the menu opens or an ad uses one). Alternative rejected: fetching from Google on first pick, as for the brand's font, which adds a wait to something that should feel instant.
+- **A menu that stays open after a pick**, not a select, so fonts can be tried in a row. A focused select also jumps to a font by letter, which would clash with A for Approve.
+- **The ad's agent can't change the font** yet.

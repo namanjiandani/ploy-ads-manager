@@ -468,6 +468,10 @@ left at full height; everything that changes it is on the right.
   every keystroke**, with nothing redrawn. Saved 600 ms after the last
   change. Over the limit, or using a "Never say" term, the field says why and
   the change isn't saved.
+- **Font**: a menu with the brand's font (the default) and 14 curated ones,
+  each name in its own face. A pick shows on the ad at once and is saved; the
+  menu stays open so several can be tried. It sets the headline, offer, price
+  and button of this ad only (§4.4).
 - **Show price**: a switch. The price is formatted in code from Shopify, and
   sits just above the button.
 - **Change the picture** is the ad's agent (§2.2): its conversation, an input,
@@ -756,6 +760,7 @@ to.
 | `headline`, `cta` | text | The live text, saved as the user types [R11 D7] |
 | `show_price` | boolean | |
 | `text_tone` | text | `'dark'` \| `'light'`: chosen by code from the picture (§4.4) |
+| `text_font` | text null | The id of a curated font the user picked (§4.4). Null: the brand's font |
 | `text_updating_at` | timestamptz null | Set while a brand edit rewrites the words. Approve waits for it |
 | `text_before` | jsonb null | `{ headline, cta }` before that rewrite, for Undo. Cleared by the user's own edit |
 | `text_by_user` | boolean, default false | True once the user or their agent changes the text. Never rewritten automatically [R11 D8] |
@@ -1309,6 +1314,10 @@ composition and light the instruction doesn't mention. Add no text."
   per brand as a TTF at weight 800 (or the nearest) and stored in `ad-images`.
   Otherwise Archivo. The brand's own web font files come with the
   polish.
+- **A curated font** picked in the editor (§1.7) replaces it on that ad. The 14
+  files and their letter widths ship with the app (`public/ad-fonts/`,
+  `src/lib/ads/curated-fonts.ts`), so a pick needs no wait. A new heading font
+  in the kit doesn't change an ad with its own pick.
 - **On screen** the text is HTML over the picture, sized to its container.
 - **The finished file** is made when the user approves or downloads: `next/og`
   draws the text layer on a transparent canvas, and `sharp` puts it on the
