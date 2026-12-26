@@ -702,8 +702,12 @@ the headline at the top, the price and a pill button at the bottom.
   widths (`font-metrics.ts`), so both break in the same place.
 - **The font** (`font.ts`) is the brand's heading font from Google Fonts,
   stored once per brand in `ad-images`. Themes often drop the spaces in a
-  name, so "Exo2" is also tried as "Exo 2" (`font-name.ts`). A font that isn't
-  there falls back to Archivo.
+  name, so "Exo2" is also tried as "Exo 2" (`font-name.ts`). For a font that isn't
+  there, such as a paid one, a small model call names the closest Google font
+  (under $0.001, 1-3 s, while the ads are being written), and the name is used
+  only if Google has it. If that fails, a serif gets Playfair Display and the
+  rest Archivo. Brands made before #333 keep the font they have until their
+  heading font changes.
 - **A font picked in the editor** (`ads.text_font`) is one of 14 in
   `curated-fonts.ts`, a file made by `scripts/ad-fonts.mjs` with each font's
   letter widths. The browser and the finished file read the same TTF from

@@ -25,6 +25,8 @@ export const PROMPT_VERSIONS = {
   style_read: "style_read@1",
   /** src/lib/product-ads/photo-fit.ts: what a store photo shows and where, for "Your photo" */
   photo_read: "photo_read@1",
+  /** src/lib/ads/font.ts: the closest Google font to a brand's own (#333) */
+  font_match: "font_match@1",
   /** src/lib/jobs/picture-prompt.ts picturePrompt (@4: a text-free picture, R11; before that jobs/prompt.ts: @2: placement layouts, #231; @3: website lower zone 70-84%, button ends above 86%, #232) */
   image_generate: "image_generate@4",
   /** Layered ads: src/lib/jobs/picture-prompt.ts pictureEditPrompt (@5). Older ads: src/lib/jobs/prompt.ts editPrompt (@2: placement band, keep-everything wording, #231; @3: website button ends above 86%, #232; @4: "Fix text" names the price line and extra text, #83) */
