@@ -2065,3 +2065,10 @@ Owner's request, after ten new brands ran through the default flow and seven cam
 - **Serif or not comes from the site's CSS**, and decides the last resort: Playfair Display or Archivo.
 - **Hyphens in a font name are spaces.** "Freight-Big-Pro" was thrown away before it was looked up.
 - **Existing brands keep their font**, so ads people have already reviewed don't change under them. For the same reason the finished file uses the stored font.
+
+## 2026-12-26: A redraw shows from the click
+Owner's report: after Use another photo, the old ad stayed on screen for seconds as if nothing had happened.
+- **The browser marks the ad busy at once**, for every action that ends in a new picture (another photo, a different picture, Retry, the agent). The server only marks it after rewriting the scene, about 5 s later.
+- **Laid over the live rows, not written into them**, so a reload or a Realtime event during the wait can't bring the old ad back.
+- **Alternative rejected: mark the row before the rewrite on the server.** Other tabs would see it too, but a failed rewrite or a dead server would leave a good ad stuck as drawing until the sweep.
+- **The old picture stays covered until the new one has loaded**, and Approve waits for that too.

@@ -41,7 +41,7 @@ export function CampaignPage({
 }) {
   const live = useBrandLive();
   const findTemplate = useFindTemplate();
-  const decide = useDecide(live.reload);
+  const decide = useDecide();
   const [dialog, setDialog] = useState<"add" | "delete" | null>(null);
   // How many ads there were when Add ads was pressed, for the right number of empty frames.
   const [base, setBase] = useState<number | null>(null);
