@@ -8,7 +8,14 @@ import type { Database } from "@/lib/supabase/database.types";
 export type CampaignStatus = Database["public"]["Enums"]["campaign_status"];
 
 /** An ad of the brand: the card's fields plus its campaign, product and current version number. */
-export type BrandAd = LibraryAd & { campaign_id: string | null; product_title: string; created_at: string; version_no: number | null };
+export type BrandAd = LibraryAd & {
+  campaign_id: string | null;
+  product_title: string;
+  created_at: string;
+  version_no: number | null;
+  /** This tab asked for a new picture and the server hasn't started drawing yet: what it's doing meanwhile. Never in the database. */
+  starting?: string;
+};
 
 export type BrandCampaign = {
   id: string;
