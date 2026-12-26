@@ -2043,3 +2043,8 @@ Owner's request: change an ad's font from a curated set of 10 to 15, with the te
 - **The files and letter widths ship with the app** (1.6 MB, loaded only when the menu opens or an ad uses one). Alternative rejected: fetching from Google on first pick, as for the brand's font, which adds a wait to something that should feel instant.
 - **A menu that stays open after a pick**, not a select, so fonts can be tried in a row. A focused select also jumps to a font by letter, which would clash with A for Approve.
 - **The ad's agent can't change the font** yet.
+
+## 2026-12-26: Product ads: stop suggesting In use
+Owner's choice, after judging In use ads blind twice: 7 of 18 with today's wording got a Run mark, against 10 of 10 for the other realistic templates. The rejected ones look fake or staged.
+- **In use is never among the suggested six**, for any kind of product. It was first for phone cases and general products. It stays in the list for anyone who wants it. Alternative not taken: leaving it suggested.
+- **The template's wording stays.** Two rewrites (a real action; the same as a phone snapshot) did no better than today's: 1 and 2 of 8 against 3 of 8 (docs/research/product-templates.md).

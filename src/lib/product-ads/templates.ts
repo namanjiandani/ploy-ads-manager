@@ -235,12 +235,15 @@ export function kindOf(p: { productType: string | null; title: string }): Produc
   return "general";
 }
 
-/** Every kind's templates, best first, each with the reason the shopkeeper reads. */
+/**
+ * Every kind's suggestions, best first, each with the reason the shopkeeper
+ * reads. In use is left out on purpose: its pictures often look staged
+ * (spikes/in-use). It can still be picked.
+ */
 const RANKED: Record<ProductKind, [TemplateId, string][]> = {
   food: [
     ["made-of", "Shows what's in it"],
     ["splash", "Makes it look fresh"],
-    ["in-use", "Shows it being enjoyed"],
     ["colour-pop", "Stops the scroll"],
     ["flat-lay", "Sets the table around it"],
     ["on-ice", "Looks fresh and cold"],
@@ -257,7 +260,6 @@ const RANKED: Record<ProductKind, [TemplateId, string][]> = {
   beauty: [
     ["made-of", "Shows what's in it"],
     ["splash", "Fresh and full of life"],
-    ["in-use", "Shows how it goes on"],
     ["podium", "Clean, like a beauty counter"],
     ["in-bloom", "Lush and giftable"],
     ["floating", "Shows off the packaging"],
@@ -272,7 +274,6 @@ const RANKED: Record<ProductKind, [TemplateId, string][]> = {
   ],
   fashion: [
     ["on-model", "Shows the fit"],
-    ["in-use", "Worn in real life"],
     ["colour-pop", "Looks like a magazine shoot"],
     ["flat-lay", "Shows the whole outfit"],
     ["neon-night", "A night-out mood"],
@@ -287,7 +288,6 @@ const RANKED: Record<ProductKind, [TemplateId, string][]> = {
   ],
   home: [
     ["setting", "Shows it in a real home"],
-    ["in-use", "Shows it doing its job"],
     ["podium", "Shows it like a design piece"],
     ["made-of", "Shows the material up close"],
     ["paper-craft", "Gives it a story"],
@@ -302,7 +302,6 @@ const RANKED: Record<ProductKind, [TemplateId, string][]> = {
     ["in-my-bag", "Just bought, on its way home"],
   ],
   tech: [
-    ["in-use", "Shows it in the hand"],
     ["neon-night", "Makes the design glow"],
     ["floating", "Shows off the design"],
     ["colour-pop", "Stops the scroll"],
@@ -318,7 +317,6 @@ const RANKED: Record<ProductKind, [TemplateId, string][]> = {
     ["made-of", "Shows the finish up close"],
   ],
   general: [
-    ["in-use", "Shows what it's for"],
     ["colour-pop", "Stops the scroll"],
     ["setting", "Shows it in real life"],
     ["larger-than-life", "Turns it into a landmark"],
