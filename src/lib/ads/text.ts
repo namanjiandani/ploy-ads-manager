@@ -1,4 +1,4 @@
-// An ad's words (spec §1.7, R11 D7): the headline, button and price switch.
+// An ad's words (spec §1.7, R11 D7): the headline, button, price switch and font.
 // On a layered ad they are a row in the database, so a change shows at once
 // and nothing is redrawn. On an ad from before R11 they are drawn into the
 // image, so the same change starts an edit job. Runs as the visitor (RLS).
@@ -7,8 +7,10 @@ import { checkBriefFields, findAvoidTerm } from "@/lib/briefs/rules";
 import { loadBrandContext, type Supabase } from "@/lib/campaigns/context";
 import { EDIT_REFUSALS, startEdit } from "@/lib/jobs/edit";
 import { fieldInstruction } from "@/lib/jobs/prompt";
+import { curatedFont } from "./curated-fonts";
 
-export type TextPatch = { headline?: string; cta?: string; showPrice?: boolean };
+/** `font`: a curated font's id, or null for the brand's own. Layered ads only. */
+export type TextPatch = { headline?: string; cta?: string; showPrice?: boolean; font?: string | null };
 export type TextResult = { ok: true; headline: string; cta: string } | { ok: false; error: string };
 
 /** The start of the warning a brand edit leaves on text the user typed (campaigns/retext.ts). */
@@ -16,6 +18,7 @@ export const AVOID_WARNING = "Your text uses";
 
 /** `feedback`: the user's message, when the ad's agent makes the change. */
 export async function setAdText(supabase: Supabase, adId: string, patch: TextPatch, feedback?: { text: string | null }): Promise<TextResult> {
+  if (patch.font && !curatedFont(patch.font)) return { ok: false, error: "That font isn't one of the choices." };
   const { data: ad } = await supabase
     .from("ads")
     .select("id, brand_id, layered, headline, cta, warning, approved_version_id, rejected_at")
@@ -56,6 +59,7 @@ export async function setAdText(supabase: Supabase, adId: string, patch: TextPat
       ...(patch.cta === undefined ? {} : { cta: next.cta }),
       ...(reworded ? { text_by_user: true, text_before: null } : {}),
       ...(patch.showPrice === undefined ? {} : { show_price: patch.showPrice }),
+      ...(patch.font === undefined ? {} : { text_font: patch.font }),
       ...(ad.warning?.startsWith(AVOID_WARNING) && !findAvoidTerm(`${next.headline} ${next.cta}`, avoid) ? { warning: null } : {}),
       final_path: null,
       final_url: null,

@@ -6,12 +6,15 @@
 // lib/ads/render.tsx: change both together.
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import { curatedFont } from "@/lib/ads/curated-fonts";
 import { buttonColors, FALLBACK_WIDTHS, layoutText, shadeCss, TONES, type AdFont, type TextTone } from "@/lib/ads/text-layer";
 import type { BrandAd } from "@/lib/brand-live/types";
 import { offerText, type OfferText } from "@/lib/campaigns/types";
 import { useBrandLive } from "../use-brand-live";
 
 const loading = new Map<string, Promise<unknown>>();
+/** Fonts the browser has, so switching to one doesn't flash the fallback first. */
+const loaded = new Set<string>();
 
 /** The font family to draw with, once the browser has the file; null until then. */
 export function useAdFont(font: AdFont | null): string | null {
@@ -22,7 +25,10 @@ export function useAdFont(font: AdFont | null): string | null {
     let cancelled = false;
     if (!loading.has(family)) {
       const face = new FontFace(family, `url(${JSON.stringify(font.url)})`);
-      loading.set(family, face.load().then((f) => document.fonts.add(f)));
+      loading.set(family, face.load().then((f) => {
+        document.fonts.add(f);
+        loaded.add(family);
+      }));
     }
     loading
       .get(family)!
@@ -32,15 +38,16 @@ export function useAdFont(font: AdFont | null): string | null {
       cancelled = true;
     };
   }, [font, family]);
-  return ready === family ? family : null;
+  return family && (ready === family || loaded.has(family)) ? family : null;
 }
 
-export type AdWords = { headline: string; cta: string; price: string | null };
+/** `font`: a curated font's id; null for the brand's own. */
+export type AdWords = { headline: string; cta: string; price: string | null; font: string | null };
 
 /** The words over the picture. Sizes are shares of the ad's width, so 1 share = 100cqw. */
 function TextLayer({ words, offer, tone }: { words: AdWords; offer: OfferText | null; tone: TextTone }) {
   const { data, primary } = useBrandLive();
-  const font = data?.font ?? null;
+  const font = curatedFont(words.font) ?? data?.font ?? null;
   const family = useAdFont(font);
   const t = useMemo(() => layoutText({ ...words, offer, widths: font?.widths ?? FALLBACK_WIDTHS }), [words, offer, font]);
   const button = buttonColors(primary);
@@ -120,8 +127,8 @@ export function AdCanvas({
   const deal = data?.campaigns.find((c) => c.id === ad.campaign_id)?.offer;
   const offer = useMemo(() => offerText(deal), [deal]);
   const own = useMemo<AdWords>(
-    () => ({ headline: ad.headline ?? "", cta: ad.cta ?? "", price: ad.show_price ? ad.price : null }),
-    [ad.headline, ad.cta, ad.show_price, ad.price],
+    () => ({ headline: ad.headline ?? "", cta: ad.cta ?? "", price: ad.show_price ? ad.price : null, font: ad.text_font }),
+    [ad.headline, ad.cta, ad.show_price, ad.price, ad.text_font],
   );
   const url = version?.image_url ?? ad.image_url;
   const layered = version ? version.layered : ad.layered;

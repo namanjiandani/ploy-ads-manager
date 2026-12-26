@@ -281,6 +281,7 @@ export type Database = {
           status_changed_at: string
           text_before: Json | null
           text_by_user: boolean
+          text_font: string | null
           text_tone: string
           text_updating_at: string | null
           updated_at: string
@@ -311,6 +312,7 @@ export type Database = {
           status_changed_at?: string
           text_before?: Json | null
           text_by_user?: boolean
+          text_font?: string | null
           text_tone?: string
           text_updating_at?: string | null
           updated_at?: string
@@ -340,6 +342,7 @@ export type Database = {
           status_changed_at?: string
           text_before?: Json | null
           text_by_user?: boolean
+          text_font?: string | null
           text_tone?: string
           text_updating_at?: string | null
           updated_at?: string

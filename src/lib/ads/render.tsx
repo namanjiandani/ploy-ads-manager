@@ -3,10 +3,13 @@
 // PNG. Numbers come from ./text-layer, as they do for the browser's copy in
 // components/workspace/ads/ad-canvas.tsx: change both together.
 import "server-only";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { fetchStored } from "./stored-file";
 import type { OfferText } from "@/lib/campaigns/types";
+import { CURATED_FONTS } from "./curated-fonts";
 import { AD_SIZE, buttonColors, FALLBACK_WIDTHS, layoutText, shadeCss, TONES, type AdFont, type TextTone } from "./text-layer";
 
 export type AdText = { headline: string; cta: string; price: string | null; offer: OfferText | null; tone: TextTone; primary: string | null };
@@ -19,9 +22,15 @@ export async function renderAd(picture: Buffer, text: AdText, font: AdFont | nul
   return sharp(base).composite([{ input: layer }]).png().toBuffer();
 }
 
+/** A curated font ships with the app; the brand's own is in our storage. Only a known name is read from disk. */
+async function fontFile(font: AdFont): Promise<ArrayBuffer | Buffer> {
+  const curated = CURATED_FONTS.find((f) => f.url === font.url);
+  return curated ? readFile(join(process.cwd(), "public", "ad-fonts", `${curated.id}.ttf`)) : fetchStored(font.url);
+}
+
 export async function renderTextLayer(text: AdText, font: AdFont | null): Promise<Buffer> {
   const { width: W, height: H } = AD_SIZE;
-  const file = font ? await fetchStored(font.url) : null;
+  const file = font ? await fontFile(font) : null;
   const t = layoutText({ headline: text.headline, cta: text.cta, price: text.price, offer: text.offer, widths: font?.widths ?? FALLBACK_WIDTHS });
   const button = buttonColors(text.primary);
   const colour = TONES[text.tone].text;

@@ -59,6 +59,6 @@ export const config = {
   matcher: [
     // Everything except Next's static files, image optimizer, and files with
     // an image/font extension (public/ assets).
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf)$).*)",
   ],
 };

@@ -27,6 +27,8 @@ export type LibraryAd = {
   /** The product's price as the ad shows it; null when Shopify has none. */
   price: string | null;
   text_tone: "dark" | "light";
+  /** A curated font's id; null for the brand's own font. */
+  text_font: string | null;
   image_url: string | null;
   /** The finished file, once approved. */
   final_url: string | null;

@@ -8,6 +8,7 @@ import type { Supabase } from "@/lib/campaigns/context";
 import { offerText } from "@/lib/campaigns/types";
 import { priceText } from "@/lib/price";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { curatedFont } from "./curated-fonts";
 import { ensureAdFont } from "./font";
 import { renderAd } from "./render";
 import { fetchStored } from "./stored-file";
@@ -19,7 +20,7 @@ export async function loadFinishable(supabase: Supabase, adId: string) {
   const { data } = await supabase
     .from("ads")
     .select(
-      "id, owner_id, brand_id, layered, headline, cta, show_price, text_tone, final_url, current_version_id, approved_version_id, brands(currency, brand_kits(colors)), products(handle, title, price, compare_at_price), briefs(angle), campaigns(offer), ad_versions!ads_current_version_id_fkey(image_url, version_no)",
+      "id, owner_id, brand_id, layered, headline, cta, show_price, text_tone, text_font, final_url, current_version_id, approved_version_id, brands(currency, brand_kits(colors)), products(handle, title, price, compare_at_price), briefs(angle), campaigns(offer), ad_versions!ads_current_version_id_fkey(image_url, version_no)",
     )
     .eq("id", adId)
     .maybeSingle();
@@ -32,7 +33,7 @@ export async function finishedPng(ad: Finishable): Promise<Buffer> {
   if (!url) throw new Error("no picture");
   const [picture, font] = await Promise.all([
     fetchStored(url).then((file) => Buffer.from(file)),
-    ensureAdFont(ad.brand_id!),
+    curatedFont(ad.text_font) ?? ensureAdFont(ad.brand_id!),
   ]);
   if (!ad.layered) return picture;
   const p = ad.products;

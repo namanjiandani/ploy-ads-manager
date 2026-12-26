@@ -14,7 +14,7 @@ import type { BrandAd, BrandCampaign, BrandLiveData } from "./types";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const AD_COLUMNS =
-  "id, product_id, campaign_id, created_at, status, status_changed_at, current_version_id, approved_version_id, rejected_at, warning, error, layered, headline, cta, show_price, text_tone, final_url, text_updating_at, text_before, briefs(angle, template), products(title, price, compare_at_price), brands(currency), ad_versions!ads_current_version_id_fkey(image_url, created_at, version_no)" as const;
+  "id, product_id, campaign_id, created_at, status, status_changed_at, current_version_id, approved_version_id, rejected_at, warning, error, layered, headline, cta, show_price, text_tone, text_font, final_url, text_updating_at, text_before, briefs(angle, template), products(title, price, compare_at_price), brands(currency), ad_versions!ads_current_version_id_fkey(image_url, created_at, version_no)" as const;
 
 const CAMPAIGN_COLUMNS =
   "id, origin, status, title, description, prompt, goal, offer, position, templates, error, created_at, campaign_products(position, products(id, title, product_type, images))" as const;
