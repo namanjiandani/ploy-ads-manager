@@ -1,0 +1,24 @@
+alpine-1: no
+alpine-2: - FAKE
+alpine-3: no
+raspberry-1: - FAKE
+raspberry-2: - FAKE
+raspberry-3: - BEST FAKE
+trio-1: - FAKE
+trio-2: - FAKE
+trio-3: yes BEST
+salmon-1: yes
+salmon-2: - FAKE
+salmon-3: - FAKE
+face-1: - FAKE
+face-2: yes
+face-3: - FAKE
+kettle-1: - FAKE
+kettle-2: - BEST
+kettle-3: - FAKE
+tube-1: no
+tube-2: no
+tube-3: yes BEST
+espresso-1: yes BEST
+espresso-2: - FAKE
+espresso-3: yes
