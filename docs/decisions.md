@@ -2043,3 +2043,11 @@ Owner's request: change an ad's font from a curated set of 10 to 15, with the te
 - **The files and letter widths ship with the app** (1.6 MB, loaded only when the menu opens or an ad uses one). Alternative rejected: fetching from Google on first pick, as for the brand's font, which adds a wait to something that should feel instant.
 - **A menu that stays open after a pick**, not a select, so fonts can be tried in a row. A focused select also jumps to a font by letter, which would clash with A for Approve.
 - **The ad's agent can't change the font** yet.
+
+## 2026-12-26: A missing brand font gets the closest one, not always Archivo (#333)
+Owner's request, after ten new brands ran through the default flow and seven came out in Archivo.
+- **A model names the closest Google font.** Paid fonts like Freight Big or Domaine are well known by name, and new ones keep turning up. The name is used only if Google Fonts really has it. Alternatives rejected: a hand-written table (covers only the fonts we thought of); choosing among the 14 curated fonts (coarser, and no closer match for most sans fonts); the store's own font files (most are paid, and their licences cover the store's site, not our ads).
+- **The briefs model, not Haiku**, though both named only real fonts for 11 test names: Sonnet was faster (1-3 s against 2-4 s), and it costs under $0.001 a brand. Reused role, so no new setting.
+- **Serif or not comes from the site's CSS**, and decides the last resort: Playfair Display or Archivo.
+- **Hyphens in a font name are spaces.** "Freight-Big-Pro" was thrown away before it was looked up.
+- **Existing brands keep their font**, so ads people have already reviewed don't change under them. For the same reason the finished file uses the stored font.

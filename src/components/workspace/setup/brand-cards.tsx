@@ -18,6 +18,7 @@ import { LIMITS } from "@/lib/limits";
 import type { NoteRow } from "@/lib/notes/notes";
 import { needsSharperLogo, type KitDraft } from "@/lib/setup/types";
 import { cn } from "@/lib/utils";
+import { cleanFamily, spaced } from "@/lib/ads/font-name";
 import { useAdFont } from "../ads/ad-canvas";
 import { useBrandLive } from "../use-brand-live";
 import { ChipsInput, Counter } from "./fields";
@@ -91,6 +92,9 @@ export function BrandCards({
 
   const { data: live } = useBrandLive();
   const adFont = useAdFont(live?.font ?? null);
+  const heading = cleanFamily(kit.fonts.heading);
+  /** The font ads use when the brand's own isn't on Google Fonts (§4.4). */
+  const standIn = heading && live?.font && ![heading, spaced(heading)].includes(live.font.family) ? live.font.family : null;
 
   const cite = (field: CitedField) => {
     const p = provenance[field];
@@ -151,6 +155,7 @@ export function BrandCards({
                 Aa
               </p>
               <p className="font-medium">{[...new Set([kit.fonts.heading, kit.fonts.body].filter(Boolean))].join(", with ")}</p>
+              {standIn && <p className="text-sm text-muted-foreground">Ads use {standIn}, the closest font we have.</p>}
             </>
           ) : (
             <p className="text-muted-foreground">We couldn&apos;t read your fonts, so ads use a clean default.</p>

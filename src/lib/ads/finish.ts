@@ -33,7 +33,7 @@ export async function finishedPng(ad: Finishable): Promise<Buffer> {
   if (!url) throw new Error("no picture");
   const [picture, font] = await Promise.all([
     fetchStored(url).then((file) => Buffer.from(file)),
-    curatedFont(ad.text_font) ?? ensureAdFont(ad.brand_id!),
+    curatedFont(ad.text_font) ?? ensureAdFont(ad.brand_id!, { keep: true }),
   ]);
   if (!ad.layered) return picture;
   const p = ad.products;
