@@ -34,6 +34,13 @@ describe("product ad templates", () => {
       assert.deepEqual(next.slice(0, fresh.length), fresh);
     }
   });
+  it("never suggests In use, even once everything else is used, but still offers it", () => {
+    const others = new Set(TEMPLATES.map((t) => t.id).filter((id) => id !== "in-use"));
+    for (const kind of KINDS) {
+      for (const month of [0, 6]) assert.ok(!suggestTemplates(kind, new Date(2026, month, 15), others).some((s) => s.id === "in-use"), kind);
+      assert.ok(templatesFor(kind).some((t) => t.id === "in-use"), kind);
+    }
+  });
   it("lets the scene decide the camera once the user asks for another picture, and keeps the look", () => {
     const flat = templateById("flat-lay")!;
     assert.match(templatePrompt(flat, false).framing!, /straight down/);

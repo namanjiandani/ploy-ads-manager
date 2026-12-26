@@ -1,0 +1,170 @@
+{
+ "alpine-old": {
+  "scene": "Close, in-use shot of the same woman's hand in a cream knit sweater, a finger through the loop of the Alpine Green case, scrolling her phone mid-moment while wrapping gifts. Kraft-paper parcels with green velvet ribbon sit below. Soft, bright window light, same festive feel. The phone is the sharpest thing, in the lower middle of the frame, seen from a step back. Above it, a softly blurred cozy living room with a warm-lit tree.",
+  "ms": 28395,
+  "cost": 0.048604,
+  "tone": "dark",
+  "problems": []
+ },
+ "raspberry-old": {
+  "scene": "A woman's hand holds up the Raspberry Rose pink leather-look phone case with the finger loop on the back, one finger through the loop, caught mid-moment as she steadies the phone outside. The case and loop are sharp and clearly visible. Bright natural daylight on a calm sunny street, softly blurred buildings and trees. The product sits in the lower middle of the frame, seen from a step back, with a softly blurred street and sky filling the space above it.",
+  "ms": 29609,
+  "cost": 0.048604,
+  "tone": "dark",
+  "problems": []
+ },
+ "tube-action": {
+  "scene": "A person at a bathroom sink in soft morning window light, absorbed in their routine, gently pressing a small amount of serum from the dark green Firm Revival tube onto their fingertips. The tube is held at its real size in the other hand, its front label easy to see. Real, slightly lived-in bathroom with a plain tiled wall. The product sits in the lower middle of the frame, seen from a step back, with the soft blurred tiled wall filling the space above.  Natural skin texture, no retouching look.",
+  "ms": 25015,
+  "cost": 0.054183,
+  "tone": "dark",
+  "problems": []
+ },
+ "tube-snapshot": {
+  "scene": "A person at a bathroom sink in soft morning window light, absorbed in their routine, gently pressing a small amount of serum from the dark green Firm Revival tube onto their fingertips. The tube is held at its real size in the other hand, its front label easy to see. Real, slightly lived-in bathroom with a plain tiled wall. The product sits in the lower middle of the frame, seen from a step back, with the soft blurred tiled wall filling the space above.  Natural skin texture, no retouching look.",
+  "ms": 27510,
+  "cost": 0.054128,
+  "tone": "dark",
+  "problems": []
+ },
+ "raspberry-action": {
+  "scene": "A woman walks along a sunny city sidewalk, her hand gripping the Raspberry Rose Loopy case with one finger through the pink loop, thumb scrolling the screen as she looks down at it. Keep the same woman, dark hair and light skin as in the photo, and the same hot pink textured case. Bright natural daylight, softly blurred buildings and trees behind. The phone sits in the lower middle of the frame, seen from a step back, with the blurred street and pale building facades filling the space above it.",
+  "ms": 28524,
+  "cost": 0.048649,
+  "tone": "dark",
+  "problems": []
+ },
+ "raspberry-snapshot": {
+  "scene": "A woman walks along a sunny city sidewalk, her hand gripping the Raspberry Rose Loopy case with one finger through the pink loop, thumb scrolling the screen as she looks down at it. Keep the same woman, dark hair and light skin as in the photo, and the same hot pink textured case. Bright natural daylight, softly blurred buildings and trees behind. The phone sits in the lower middle of the frame, seen from a step back, with the blurred street and pale building facades filling the space above it.",
+  "ms": 30092,
+  "cost": 0.048399,
+  "tone": "dark",
+  "problems": []
+ },
+ "kettle-old": {
+  "scene": "Close, in-use shot of the polished steel gooseneck kettle with its black handle, sitting on its black base, as a hand tilts it to pour a thin stream of hot water into a mug. Soft morning window light in a real home living room, warm tones, the kettle is the sharpest thing in frame. Kettle sits in the lower middle, seen from a step back. Above it, a softly blurred sofa with a pale blue cushion and a bright window fill the frame.",
+  "ms": 24871,
+  "cost": 0.054257,
+  "tone": "dark",
+  "problems": []
+ },
+ "kettle-action": {
+  "scene": "A person's hand rests on the black handle of the polished steel Corvo EKG kettle, tipping it to pour a thin stream of hot water into a mug on a round stone-topped side table. The kettle keeps its black base, black lid knob and black angled handle, and stays in clear focus. Soft morning window light in a lived-in living room with a mustard sofa and a pale blue cushion behind. Shot from a step back at table height, kettle in the lower middle, with the softly blurred sofa, cushions and window filling the space above.",
+  "ms": 26838,
+  "cost": 0.054307,
+  "tone": "dark",
+  "problems": []
+ },
+ "kettle-snapshot": {
+  "scene": "A person's hand rests on the black handle of the polished steel Corvo EKG kettle, tipping it to pour a thin stream of hot water into a mug on a round stone-topped side table. The kettle keeps its black base, black lid knob and black angled handle, and stays in clear focus. Soft morning window light in a lived-in living room with a mustard sofa and a pale blue cushion behind. Shot from a step back at table height, kettle in the lower middle, with the softly blurred sofa, cushions and window filling the space above.",
+  "ms": 25814,
+  "cost": 0.054177,
+  "tone": "dark",
+  "problems": []
+ },
+ "alpine-action": {
+  "scene": "A woman in a cream knit sweater sits at a table wrapping gifts, scrolling her phone in the Alpine Green case with one finger through the green loop, as in the photo. Her nails are gold glitter and the case is held at its real size with the camera lens side visible. Kraft-paper parcels with green velvet ribbon, a white mug and a blurred softly lit Christmas tree sit nearby. Shot from a step back in warm window light, the phone in the lower middle, with the soft blurred tree and red throw filling the space above.",
+  "ms": 26737,
+  "cost": 0.048669,
+  "tone": "dark",
+  "problems": []
+ },
+ "alpine-snapshot": {
+  "scene": "A woman in a cream knit sweater sits at a table wrapping gifts, scrolling her phone in the Alpine Green case with one finger through the green loop, as in the photo. Her nails are gold glitter and the case is held at its real size with the camera lens side visible. Kraft-paper parcels with green velvet ribbon, a white mug and a blurred softly lit Christmas tree sit nearby. Shot from a step back in warm window light, the phone in the lower middle, with the soft blurred tree and red throw filling the space above.",
+  "ms": 28839,
+  "cost": 0.048419,
+  "tone": "dark",
+  "problems": []
+ },
+ "espresso-old": {
+  "scene": "A pair of hands tamps fresh grounds in the black dosing cup beside the glossy red Rebrew Espresso Series 1, the portafilter with its walnut handle in one hand, mid-prep for the first shot. No face in frame. The red machine with chrome steam wand and black drip tray stays the sharpest thing, set in the lower middle of the frame from a step back on the same oak counter. Warm soft morning light, a softly blurred cream kitchen wall fills the space above.",
+  "ms": 23100,
+  "cost": 0.054568,
+  "tone": "dark",
+  "problems": []
+ },
+ "salmon-action": {
+  "scene": "A home cook at a slightly messy kitchen counter, seen from a step back, pries open one tin of smoked salmon from the black and gold Fishwife 3-pack box. The tin's colorful label is visible in their hands. The other tins stay in the box beside them, with a toasted baguette and a small bowl of rice nearby. Warm morning window light. The box sits in the lower middle of the frame. Above it is a softly blurred tiled kitchen wall with a plant on a shelf.",
+  "ms": 31151,
+  "cost": 0.054663,
+  "tone": "dark",
+  "problems": []
+ },
+ "salmon-snapshot": {
+  "scene": "A home cook at a slightly messy kitchen counter, seen from a step back, pries open one tin of smoked salmon from the black and gold Fishwife 3-pack box. The tin's colorful label is visible in their hands. The other tins stay in the box beside them, with a toasted baguette and a small bowl of rice nearby. Warm morning window light. The box sits in the lower middle of the frame. Above it is a softly blurred tiled kitchen wall with a plant on a shelf.",
+  "ms": 33410,
+  "cost": 0.054488,
+  "tone": "light",
+  "problems": []
+ },
+ "salmon-old": {
+  "scene": "A pair of hands in a bright home kitchen spoons smoked salmon from an opened tin onto a slice of toasted baguette, mid-moment. The black and gold three-tin box from the photo sits in the lower middle, sharp and in focus, with its gold-illustrated panels and window facing the camera, shown as the same closed box. Soft morning window light, a wooden counter, a bowl of rice nearby. Above it, a softly blurred sunlit kitchen wall with shelves fills the frame. No faces.",
+  "ms": 33145,
+  "cost": 0.054678,
+  "tone": "dark",
+  "problems": []
+ },
+ "tube-old": {
+  "scene": "A person with natural, unretouched skin stands at a bathroom mirror in soft morning window light, touching a small drop of serum to one cheek with a fingertip. The other hand holds the dark green Dieux Firm Revival Level 2 tube in the lower middle of the frame, sharp and in focus. Seen from a step back, with a softly blurred pale sage tiled wall filling the space above. Calm, clean, honest skin texture.",
+  "ms": 24462,
+  "cost": 0.054098,
+  "tone": "dark",
+  "problems": []
+ },
+ "face-old": {
+  "scene": "Close, candid shot of a woman's hands at a bright bathroom vanity, one hand smoothing white Instant Angel moisturizer from its tube onto her cheek, the navy Deliverance serum bottle standing sharp beside the sink. The tin kit sits softly blurred behind. Soft morning window light, natural skin texture, no retouching. Product in the lower middle of the frame, seen from a step back, with a calm pale blue-grey tiled wall softly filling the space above.",
+  "ms": 25024,
+  "cost": 0.054078,
+  "tone": "dark",
+  "problems": []
+ },
+ "espresso-action": {
+  "scene": "A home barista, seen only from the shoulders down, stands at a warm oak kitchen counter and locks the wooden-handled portafilter into the glossy red Rebrew Espresso Series 1, absorbed in the task. The red machine with its black drip tray, chrome steam wand and two glasses on top stays sharp and fully visible, with the red knock box and a glass bean canister close by. Soft late-afternoon window light from the side. Shot from a step back, machine in the lower middle of the frame, and above it more of the cream kitchen wall, softly blurred and calm.",
+  "ms": 24007,
+  "cost": 0.054673,
+  "tone": "dark",
+  "problems": []
+ },
+ "espresso-snapshot": {
+  "scene": "A home barista, seen only from the shoulders down, stands at a warm oak kitchen counter and locks the wooden-handled portafilter into the glossy red Rebrew Espresso Series 1, absorbed in the task. The red machine with its black drip tray, chrome steam wand and two glasses on top stays sharp and fully visible, with the red knock box and a glass bean canister close by. Soft late-afternoon window light from the side. Shot from a step back, machine in the lower middle of the frame, and above it more of the cream kitchen wall, softly blurred and calm.",
+  "ms": 28923,
+  "cost": 0.054543,
+  "tone": "dark",
+  "problems": []
+ },
+ "trio-action": {
+  "scene": "Casual home kitchen counter in warm morning window light. A home cook's hands slide the tin out of the orange Slow Smoked Mackerel with Chili Flakes box, beside a bowl of plain spaghetti ready to be topped. The black and pink boxes from the photo sit stacked together close by, fronts clearly visible and in focus. Shot from a step back at counter height, with the trio in the lower middle of the frame. Above them is a softly blurred cream tiled wall with a window and a few hanging utensils.",
+  "ms": 31269,
+  "cost": 0.054648,
+  "tone": "dark",
+  "problems": []
+ },
+ "trio-snapshot": {
+  "scene": "Casual home kitchen counter in warm morning window light. A home cook's hands slide the tin out of the orange Slow Smoked Mackerel with Chili Flakes box, beside a bowl of plain spaghetti ready to be topped. The black and pink boxes from the photo sit stacked together close by, fronts clearly visible and in focus. Shot from a step back at counter height, with the trio in the lower middle of the frame. Above them is a softly blurred cream tiled wall with a window and a few hanging utensils.",
+  "ms": 35264,
+  "cost": 0.054473,
+  "tone": "dark",
+  "problems": []
+ },
+ "trio-old": {
+  "scene": "Bright, sunny kitchen counter, shot from a step back at eye level. The three illustrated boxes from the photo (black, orange, and pink) sit in the lower middle, in focus. A hand with a fork lifts flaked smoked salmon from the opened tin of the black box onto a bowl of pasta beside them. No face is shown. Warm window light and a cheerful colorful feel. Above is a softly blurred pale kitchen wall with open shelves.",
+  "ms": 34921,
+  "cost": 0.054583,
+  "tone": "dark",
+  "problems": []
+ },
+ "face-action": {
+  "scene": "A person stands at a slightly lived-in bathroom sink, absorbed in the task, dispensing the navy Deliverance serum from its bottle onto their fingertips, eyes toward the mirror out of frame. The bottle is held at its real size with the front label easy to see. The white Instant Angel tube and the silver Dieux tin sit together on the counter close by, labels facing the camera. Soft morning window light, natural skin texture. The kit sits in the lower middle of the frame, seen from a step back, with a calm pale blue-grey tiled wall filling the space above.",
+  "ms": 31174,
+  "cost": 0.054203,
+  "tone": "dark",
+  "problems": []
+ },
+ "face-snapshot": {
+  "scene": "A person stands at a slightly lived-in bathroom sink, absorbed in the task, dispensing the navy Deliverance serum from its bottle onto their fingertips, eyes toward the mirror out of frame. The bottle is held at its real size with the front label easy to see. The white Instant Angel tube and the silver Dieux tin sit together on the counter close by, labels facing the camera. Soft morning window light, natural skin texture. The kit sits in the lower middle of the frame, seen from a step back, with a calm pale blue-grey tiled wall filling the space above.",
+  "ms": 28719,
+  "cost": 0.054148,
+  "tone": "dark",
+  "problems": []
+ }
+}

@@ -2052,3 +2052,8 @@ Owner's idea: brands already pay for professional photos, so use one as it is an
 - **Not picked for the user.** The answer takes a few seconds, and ticks that move by themselves would break "the suggestions hold still" (#323).
 - **Answers are kept in Next's remote cache**, not a new column: they depend only on the photo's address, and can be worked out again if lost. No database change.
 - **The photo ad counts against the daily limit** like any other, though it costs almost nothing: one rule for every ad.
+
+## 2026-12-26: Product ads: stop suggesting In use
+Owner's choice, after judging In use ads blind twice: 7 of 18 with today's wording got a Run mark, against 10 of 10 for the other realistic templates. The rejected ones look fake or staged.
+- **In use is never among the suggested six**, for any kind of product. It was first for phone cases and general products. It stays in the list for anyone who wants it. Alternative not taken: leaving it suggested.
+- **The template's wording stays.** Two rewrites (a real action; the same as a phone snapshot) did no better than today's: 1 and 2 of 8 against 3 of 8 (docs/research/product-templates.md).
