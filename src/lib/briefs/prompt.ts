@@ -200,6 +200,15 @@ export function templateTask(templates: { name: string; shot: string }[], perAng
   ].join("\n");
 }
 
+/** A campaign's ads when one of them uses the store's own photo: brief 1 is that one. */
+export function storePhotoTask(count: number): string {
+  return [
+    `Write exactly ${count} brief${count === 1 ? "" : "s"} for this product, each with a different angle from ALLOWED ANGLES.`,
+    `Brief 1 is for the store's own product photo, used exactly as it is with the words on top. Nothing is drawn, so its scene is only "The store's own photo". Its headline has to work beside a plain picture of the product: a fact or a benefit, never a place, a person or an action the photo wouldn't show.`,
+    ...(count > 1 ? ["The other briefs follow every Scene rule as usual."] : []),
+  ].join("\n");
+}
+
 /** The one rewrite after a failed code check (spec §4.3): the same prompt plus what was wrong. */
 export function rewritePrompt(original: string, previous: BriefDraft[], problems: string[]): string {
   return `${original}

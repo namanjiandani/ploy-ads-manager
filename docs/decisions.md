@@ -2057,6 +2057,16 @@ Owner's request, after ten new brands ran through the default flow and seven cam
 - **Hyphens in a font name are spaces.** "Freight-Big-Pro" was thrown away before it was looked up.
 - **Existing brands keep their font**, so ads people have already reviewed don't change under them. For the same reason the finished file uses the stored font.
 
+## 2026-12-26: One ad from the store's own photo
+Owner's request, after 30 prototypes on ten stores: "these all look great, and better than the other ads in most cases. Lets build this for both products and campaigns."
+- **One of a campaign's four ads, not a fifth.** The owner asked for "one ad per campaign". Four stays the promise on the button, and a campaign now draws three pictures instead of four. Alternative not taken: a fifth ad.
+- **In product ads it is a template, first and already picked.** Like the others, it moves to the end once the product has an ad from it.
+- **The photo is never redrawn.** Code extends a plain backdrop with `sharp`, which we already use. Alternative rejected: asking an image model to extend it, which can change the product and costs as much as a new picture.
+- **A vision model describes the photos and code ranks them.** Always taking the store's first photo worked for about 19 of 30 products by eye: others carried icons or text, or were cut off. One call looks at up to 12 photos. If it fails, plain backdrops decide.
+- **There is always a photo to use.** If none has a plain backdrop, the best one is cropped, so no product is left out.
+- **Edits and new pictures through the agent use the image model**, and the agent says so. Choosing another photo doesn't.
+- **It counts toward the daily limit** like any ad, so the count stays one job, one image.
+
 ## 2026-12-26: A redraw shows from the click
 Owner's report: after Use another photo, the old ad stayed on screen for seconds as if nothing had happened.
 - **The browser marks the ad busy at once**, for every action that ends in a new picture (another photo, a different picture, Retry, the agent). The server only marks it after rewriting the scene, about 5 s later.

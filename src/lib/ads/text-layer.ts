@@ -122,6 +122,14 @@ export function layoutText(i: { headline: string; cta: string; price: string | n
   };
 }
 
+/** Where the headline, or the offer under it, ends: in pixels of the finished ad. */
+export function textBottom(i: { headline: string; offer: { text: string; detail: string | null } | null; widths: FontWidths }): number {
+  const { headline: h, offer: o } = layoutText({ ...i, cta: "", price: null });
+  if (!o) return h.top * AD_SIZE.height + h.lines.length * h.size * h.lineHeight * AD_SIZE.width;
+  const lines = o.lines.length * o.size + (o.detail ? o.detailSize : 0);
+  return o.top * AD_SIZE.height + (lines * o.lineHeight + 2 * o.padY) * AD_SIZE.width;
+}
+
 // ---------------------------------------------------------------- colour
 
 export function luminance(r: number, g: number, b: number): number {
