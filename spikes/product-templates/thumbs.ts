@@ -22,6 +22,7 @@ const PRODUCT: Record<ThumbKind, { title: string; ref: string; fit: Record<strin
       setting: "On a kitchen counter, by a cutting board and a lemon.",
       "made-of": "With fresh sardines on ice, lemon, olive oil and sea salt.",
       "flat-lay": "With crackers, a lemon half and a small fork.",
+      splash: "Lemon slices and sprigs of dill fly in the splash.",
     },
   },
   beauty: {
@@ -32,6 +33,7 @@ const PRODUCT: Record<ThumbKind, { title: string; ref: string; fit: Record<strin
       setting: "On a bathroom shelf, by a folded towel and a small plant.",
       "made-of": "With aloe leaves, almonds and a swirl of white cream.",
       "flat-lay": "With a cotton cloth, a wooden comb and a sprig of eucalyptus.",
+      splash: "Orange slices and mint leaves fly in the splash.",
     },
   },
   fashion: {
@@ -76,6 +78,12 @@ const PALETTE: Record<string, [string, string, string]> = {
   "made-of": ["#e8c547", "#ffffff", "#f3dd8d"],
   "on-model": ["#d9cfe8", "#ffffff", "#d9cfe8"],
   "golden-hour": ["#d9793f", "#ffd9a0", "#e8a765"],
+  "colour-pop": ["#ff4fa3", "#ffd400", "#ff4fa3"],
+  splash: ["#4fb3e8", "#ffffff", "#8fd3f5"],
+  "paper-craft": ["#2f8f83", "#f4a259", "#f6ead2"],
+  clay: ["#8ec5a4", "#f2a7a0", "#f9d98c"],
+  podium: ["#c9b8e8", "#f5d6c6", "#efe7f8"],
+  "in-bloom": ["#e7a6bd", "#ffffff", "#e9efe2"],
   "in-my-bag": ["#a8322d", "#f0e6da", "#cfd8d2"],
 };
 

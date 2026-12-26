@@ -2026,3 +2026,11 @@ Owner agreed: "describe a look or upload a reference image, then reuse it across
 Owner agreed: thumbnails that match the product type ("Build all four"). 11 of 12 showed the same orange bottle, mostly on beige, so the page read as one template.
 - **Five made-up products, one per kind**, each template with its own palette. General products show the mug. Alternative rejected: drawing the templates on the user's own product, which adds a wait and a cost before anything is chosen.
 - **Static files**, about $3 once. No text or logo on the products, so no store sees another's.
+
+## 2026-12-25: Product ads: ten bold styles (#324)
+Owner agreed: about ten more templates, mostly bold ("Build all four"). We had five quiet styles; Pomelli has ten, many bold.
+- **Ten added, ideas of our own** rather than Pomelli's list: Colour pop, Splash, Liquid metal, Neon night, Paper craft, Clay world, On a podium, Larger than life, In bloom, Comic book. Liquid metal is the one we share.
+- **Bold happens round the product, never above it**, in one shared framing, because the headline needs the top third.
+- **The product stays a photograph** in every style, so what's sold is what's shown.
+- **Suggestions now mix one or two bold styles in** with the shots that suit each kind of product.
+- **All ten kept** after 20 test pictures on four real stores (docs/research/product-templates.md).

@@ -23,3 +23,14 @@
 - In the first round the paper sun sat where the headline goes. Styles now ask for big shapes below the top third; the sheet shows the redraw.
 
 **Limits.** Two styles, two products, one picture each, judged by one reviewer (Claude).
+
+## Ten bold styles (#324)
+**Question.** Can loud styles still leave the headline its room and the product as it is?
+
+**Method.** `run.ts bold`: 20 pictures over the same four products, each style on two of them. 2026-12-25, about $1.10.
+
+**Findings.** All 20 passed the app's check on the first try. By eye, every product kept its shape and print, the top third stayed calm, and no two styles look alike. No headline repeated within a product. See the [sheet](../../spikes/product-templates/out/sheet-bold.jpg).
+
+**Decision.** Keep all ten.
+
+**Limits.** The same as above: one reviewer (Claude), one picture per pair.
