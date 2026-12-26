@@ -1313,8 +1313,12 @@ composition and light the instruction doesn't mention. Add no text."
 - **Font**: the brand's heading font when it's on Google Fonts (a name with its
   spaces dropped, like "Exo2", is also tried as "Exo 2"), fetched once
   per brand as a TTF at weight 800 (or the nearest) and stored in `ad-images`.
-  Otherwise Archivo. The brand's own web font files come with the
-  polish.
+  Otherwise the closest family Google Fonts has, named by the briefs model
+  from the font's name and whether the site's CSS calls it a serif [#333].
+  If that fails, Playfair Display for a serif and Archivo for the rest. The
+  brand's own web font files come with the polish.
+  The Fonts card says when ads use a stand-in. The finished file always uses
+  the stored font, so it matches the screen.
 - **A curated font** picked in the editor (§1.7) replaces it on that ad. The 14
   files and their letter widths ship with the app (`public/ad-fonts/`,
   `src/lib/ads/curated-fonts.ts`), so a pick needs no wait. A new heading font
