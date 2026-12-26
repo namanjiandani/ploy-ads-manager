@@ -40,3 +40,5 @@ explainer.
 [pomelli-photoshoot.md](pomelli-photoshoot.md) (R13): how Pomelli makes product pictures from templates, step by step. No explainer.
 
 [product-templates.md](product-templates.md) (R13): do our 12 templates leave room for a headline on real products? No explainer.
+
+[test-brands.md](test-brands.md): ten more stores to test with, what each one stresses, and all 120 ads the default flow made for them ([HTML](../explainers/ten-brands-default-flow.html)).
