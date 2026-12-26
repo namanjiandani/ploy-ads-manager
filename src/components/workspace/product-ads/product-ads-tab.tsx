@@ -309,7 +309,7 @@ function TemplateTile({ template: t, kind, reasonId, used, on, disabled, onToggl
       onClick={onToggle}
       title={disabled ? `You can pick up to ${LIMITS.productTemplatesMax}. Remove one first.` : undefined}
       className={cn(
-        "group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/60 disabled:opacity-40",
+        "group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/60 disabled:opacity-65",
         on && "ring-2 ring-foreground",
       )}
     >
