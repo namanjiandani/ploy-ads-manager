@@ -2,14 +2,14 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
-import { findTemplate, kindOf, styleTemplate, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, usesPictureStyle, type ProductKind } from "./templates.ts";
+import { findTemplate, kindOf, styleTemplate, suggestTemplates, templateById, templatePrompt, TEMPLATES, templatesFor, templateThumb, usesPictureStyle, type ProductKind } from "./templates.ts";
 
 const KINDS: ProductKind[] = ["food", "beauty", "fashion", "home", "tech", "general"];
 
 describe("product ad templates", () => {
   it("each has its own id and a thumbnail", () => {
     assert.equal(new Set(TEMPLATES.map((t) => t.id)).size, TEMPLATES.length);
-    for (const t of TEMPLATES) assert.ok(existsSync(`public/templates/${t.id}.jpg`), t.id);
+    for (const kind of KINDS) for (const t of TEMPLATES) assert.ok(existsSync(`public${templateThumb(t.id, kind)}`), `${kind} ${t.id}`);
   });
   it("suggests six different templates that the product is offered, all year", () => {
     for (const kind of KINDS)

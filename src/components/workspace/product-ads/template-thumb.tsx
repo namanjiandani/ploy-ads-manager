@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { findTemplate, templateThumb, type Template } from "@/lib/product-ads/templates";
+import { findTemplate, templateThumb, type ProductKind, type Template } from "@/lib/product-ads/templates";
 import { cn } from "@/lib/utils";
 import { useBrandLive } from "../use-brand-live";
 
@@ -15,12 +15,12 @@ export function useFindTemplate(): (id: string | null) => Template | undefined {
  * A template's thumbnail, filling its parent. One of the brand's own styles
  * shows its reference picture, else the newest ad made from it, else its words.
  */
-export function TemplateThumb({ id, alt = "", className }: { id: string; alt?: string; className?: string }) {
+export function TemplateThumb({ id, kind, alt = "", className }: { id: string; /** What the example shows. */ kind: ProductKind; alt?: string; className?: string }) {
   const { data } = useBrandLive();
   const style = data?.styles.find((s) => s.id === id);
   if (!style) {
     // eslint-disable-next-line @next/next/no-img-element -- small static file
-    return <img src={templateThumb(id)} alt={alt} className={cn("size-full object-cover", className)} />;
+    return <img src={templateThumb(id, kind)} alt={alt} className={cn("size-full object-cover", className)} />;
   }
   const src = style.image_url ?? data?.ads.findLast((a) => a.template === id && a.image_url && !a.rejected_at)?.image_url;
   if (src) return <Image src={src} alt={alt} fill sizes="(min-width: 640px) 280px, 50vw" className={cn("object-cover", className)} />;

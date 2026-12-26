@@ -2021,3 +2021,8 @@ Owner agreed: "describe a look or upload a reference image, then reuse it across
 - **No editing a saved style** for now: changing it would change what older ads are redrawn with. Make another one instead.
 - **A new style is picked straight away**, in place of the last pick when six are picked.
 - **Tested** on two real products with a typed style and one read from a picture full of another product and text: docs/research/product-templates.md.
+
+## 2026-12-25: Product ads: thumbnails per kind of product (#322)
+Owner agreed: thumbnails that match the product type ("Build all four"). 11 of 12 showed the same orange bottle, mostly on beige, so the page read as one template.
+- **Five made-up products, one per kind**, each template with its own palette. General products show the mug. Alternative rejected: drawing the templates on the user's own product, which adds a wait and a cost before anything is chosen.
+- **Static files**, about $3 once. No text or logo on the products, so no store sees another's.
