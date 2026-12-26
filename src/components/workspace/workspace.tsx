@@ -115,7 +115,7 @@ export function Workspace({ brand: initial, live: initialLive }: { brand: Worksp
       templates,
       error: null,
       created_at: new Date().toISOString(),
-      products: [{ id: product.id, title: product.title, image: product.image }],
+      products: [{ id: product.id, title: product.title, productType: product.productType, image: product.image }],
     });
     go({ ...CLEAR, view: "products", campaign: id });
     const res = await makeProductAds({ id, brandId: brand.id, productId: product.id, templates }).catch(() => null);

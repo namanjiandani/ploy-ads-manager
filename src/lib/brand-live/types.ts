@@ -25,7 +25,7 @@ export type BrandCampaign = {
   error: string | null;
   created_at: string;
   /** In the order picked. */
-  products: { id: string; title: string; image: string | null }[];
+  products: { id: string; title: string; productType: string | null; image: string | null }[];
 };
 
 /** One of the brand's own ad styles (#325), used as a template by its id. */

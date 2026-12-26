@@ -618,8 +618,9 @@ the writer and a look for the image model. The picture itself is only a
 thumbnail. On the server `loadTemplates` finds both sorts by id; in the
 browser `useFindTemplate` does.
 
-Thumbnails are static files in `public/templates/`, drawn once by
-`spikes/product-templates/run.ts`.
+Thumbnails are static files in `public/templates/<kind>/`, drawn once by
+`spikes/product-templates/thumbs.ts` on a made-up product per kind. General
+products borrow the home ones.
 
 ### When the brand changes
 `src/lib/campaigns/brand-change.ts` compares the kit before and after:

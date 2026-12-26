@@ -15,6 +15,7 @@ import { LIMITS } from "@/lib/limits";
 import { AdCard, isRunning } from "../ads/ad-card";
 import { AdPlaceholder } from "../ads/ad-drift";
 import { useDecide } from "../ads/use-decide";
+import { kindOf } from "@/lib/product-ads/templates";
 import { TemplateThumb, useFindTemplate } from "../product-ads/template-thumb";
 import { useBrandLive } from "../use-brand-live";
 import { BrandNotes } from "./brand-notes";
@@ -64,6 +65,7 @@ export function CampaignPage({
 
   // A product set keeps the order its templates were picked in.
   const isSet = campaign.origin === "product";
+  const kind = kindOf(campaign.products[0] ?? { productType: null, title: "" });
   const place = (template: string | null) => (template ? campaign.templates.indexOf(template) : -1);
   const ads = live.data.ads.filter((a) => a.campaign_id === campaignId).sort((a, b) => place(a.template) - place(b.template));
   const missing = isSet ? campaign.templates.filter((t) => !ads.some((a) => a.template === t)) : [];
@@ -122,7 +124,7 @@ export function CampaignPage({
               <ul className="grid grid-cols-6 gap-2 lg:grid-cols-3">
                 {campaign.templates.map((t) => (
                   <li key={t} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted" title={findTemplate(t)?.name}>
-                    <TemplateThumb id={t} alt={findTemplate(t)?.name} />
+                    <TemplateThumb id={t} kind={kind} alt={findTemplate(t)?.name} />
                   </li>
                 ))}
               </ul>

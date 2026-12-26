@@ -115,7 +115,17 @@ export type TemplateId = (typeof LIST)[number]["id"];
 
 const byId = new Map(TEMPLATES.map((t) => [t.id, t]));
 export const templateById = (id: string | null | undefined): Template | undefined => (id ? byId.get(id) : undefined);
-export const templateThumb = (id: string) => `/templates/${id}.jpg`;
+
+/** The kinds with their own thumbnails: each shows one made-up product, so a case store doesn't see hand cream. */
+export const THUMB_KINDS = ["food", "beauty", "fashion", "home", "tech"] as const;
+export type ThumbKind = (typeof THUMB_KINDS)[number];
+
+/** A template's example picture for a kind of product. */
+export function templateThumb(id: string, kind: ProductKind): string {
+  const only = templateById(id)?.only;
+  const shown = only && !only.includes(kind) ? only[0] : kind;
+  return `/templates/${shown === "general" ? "home" : shown}/${id}.jpg`;
+}
 
 const KINDS: [Exclude<ProductKind, "general">, RegExp][] = [
   // Cases, bags and bottles are named after what they go with, so they are ruled out first (kindOf).

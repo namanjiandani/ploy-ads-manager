@@ -17,7 +17,7 @@ const AD_COLUMNS =
   "id, product_id, campaign_id, created_at, status, status_changed_at, current_version_id, approved_version_id, rejected_at, warning, error, layered, headline, cta, show_price, text_tone, final_url, text_updating_at, text_before, briefs(angle, template), products(title, price, compare_at_price), brands(currency), ad_versions!ads_current_version_id_fkey(image_url, created_at, version_no)" as const;
 
 const CAMPAIGN_COLUMNS =
-  "id, origin, status, title, description, prompt, goal, offer, position, templates, error, created_at, campaign_products(position, products(id, title, images))" as const;
+  "id, origin, status, title, description, prompt, goal, offer, position, templates, error, created_at, campaign_products(position, products(id, title, product_type, images))" as const;
 
 const adQuery = (s: Supabase) => s.from("ads").select(AD_COLUMNS);
 const campaignQuery = (s: Supabase) => s.from("campaigns").select(CAMPAIGN_COLUMNS);
@@ -48,7 +48,7 @@ function toBrandCampaign(c: CampaignRow): BrandCampaign {
     offer: c.offer as CampaignOffer | null,
     products: [...campaign_products]
       .sort((a, b) => a.position - b.position)
-      .flatMap((p) => (p.products ? [{ id: p.products.id, title: p.products.title, image: packshotUrl(p.products.images as Json) }] : [])),
+      .flatMap((p) => (p.products ? [{ id: p.products.id, title: p.products.title, productType: p.products.product_type, image: packshotUrl(p.products.images as Json) }] : [])),
   };
 }
 
