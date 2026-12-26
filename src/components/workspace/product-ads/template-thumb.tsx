@@ -20,7 +20,7 @@ export function TemplateThumb({ id, kind, alt = "", className }: { id: string; /
   const style = data?.styles.find((s) => s.id === id);
   if (!style) {
     // eslint-disable-next-line @next/next/no-img-element -- small static file
-    return <img src={templateThumb(id, kind)} alt={alt} className={cn("size-full object-cover", className)} />;
+    return <img src={templateThumb(id, kind)} alt={alt} className={cn("size-full object-cover object-[50%_85%]", className)} />; // low, where the product is
   }
   const src = style.image_url ?? data?.ads.findLast((a) => a.template === id && a.image_url && !a.rejected_at)?.image_url;
   if (src) return <Image src={src} alt={alt} fill sizes="(min-width: 640px) 280px, 50vw" className={cn("object-cover", className)} />;

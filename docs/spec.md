@@ -399,7 +399,9 @@ finished ad with its headline and button, not a bare photo.
 - **Templates** (`src/lib/product-ads/templates.ts`). Shots: Studio, Floating,
   In use, In its setting, Flat lay, What it's made of, On a model (clothes and
   shoes only). Styles: Cozy winter, On ice, Golden hour, Watercolour, In my
-  bag. Thumbnails show one made-up product per kind of product (a tin, a pump
+  bag, and the bold ones [#324]: Colour pop, Splash (food and beauty only),
+  Liquid metal, Neon night, Paper craft, Clay world, On a podium, Larger than
+  life, In bloom, Comic book. Thumbnails show one made-up product per kind of product (a tin, a pump
   bottle, an overshirt, a mug, a phone case), so they read as examples [#322].
 
 - **Your own style** [#325]: a dialog with a picture (optional), what it

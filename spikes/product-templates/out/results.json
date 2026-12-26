@@ -289,5 +289,212 @@
   "headline": "Too hot to cook? Open a tin.",
   "cta": "Stock your pantry",
   "scene": "The black and gold Fishwife 3-pack box, exactly as in the photo, standing on a bed of crushed ice with a few large clear ice blocks beside it. Frost and tiny water droplets catch crisp, cool light. The box is not frozen into the ice, and the front and side stay fully visible. It sits in the lower middle of the frame, seen from a step back, before a pale, icy blue-white backdrop that continues above it."
+ },
+ "dieux-writing-bold": {
+  "ms": 6385,
+  "problems": [],
+  "rewrites": 0
+ },
+ "fishwife-writing-bold": {
+  "ms": 19227,
+  "problems": [
+   "social-proof brief, headline: Over 40 characters. (\"Tins so pretty, the press calls them art.\")"
+  ],
+  "rewrites": 1
+ },
+ "loopy-writing-bold": {
+  "ms": 19236,
+  "problems": [
+   "feature brief, cta: Over 20 characters. (\"Shop Gingerbread Lane\")"
+  ],
+  "rewrites": 1
+ },
+ "allbirds-writing-bold": {
+  "ms": 22572,
+  "problems": [
+   "feature brief, headline: Over 40 characters. (\"Merino wool with a water-repellent shield\")",
+   "social-proof brief, headline: Over 40 characters. (\"Natural materials, not petroleum plastics\")"
+  ],
+  "rewrites": 1
+ },
+ "dieux-podium": {
+  "ms": 22591,
+  "cost": 0.053678,
+  "problems": [],
+  "angle": "feature",
+  "headline": "2.5% peptide blend. Zero greasy feel.",
+  "cta": "Meet the formula",
+  "scene": "The white Dieux Instant Angel tube, upright with its black oval logo facing us, stands on a round podium in the lower middle of the frame, seen from a step back. Beside it sit an arch, a sphere and a few steps in two or three soft tones of pale blue and cream. Soft side light casts gentle shadows. A calm, softly graded pale blue wall fills the space above. No people, no text."
+ },
+ "dieux-liquid-metal": {
+  "ms": 23427,
+  "cost": 0.053628,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "100% improved barrier function in 24h",
+  "cta": "See the proof",
+  "scene": "The white Dieux Instant Angel tube, upright with its black oval logo facing us, rises from a pool of liquid chrome in the lower middle of the frame, seen from a step back. Smooth molten silver ribbons curl around its base and beside it. The tube stays white matte plastic, not metal. A soft silver-grey backdrop with cool studio light fills the space above. No people, no text."
+ },
+ "dieux-splash": {
+  "ms": 24104,
+  "cost": 0.053653,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Dry skin? Drink this in.",
+  "cta": "Hydrate my skin",
+  "scene": "The white Dieux Instant Angel tube, upright with its black oval logo facing us, stands in the lower middle of the frame, seen from a step back. A crown of clear water bursts around its base, with a few drops of glycerin-clear liquid caught mid-splash beside it. Bright, clean pale blue backdrop with soft daylight; the same smooth blue wall fills the space above the tube. No people, no text."
+ },
+ "dieux-in-bloom": {
+  "ms": 27894,
+  "cost": 0.053638,
+  "problems": [],
+  "angle": "gift",
+  "headline": "For the friend with dry, glowy goals",
+  "cta": "Gift Instant Angel",
+  "scene": "The white Dieux Instant Angel tube, upright with its black oval logo facing us, nestles in a thick bed of fresh white and soft blush flowers in the lower middle of the frame, seen from a step back. Petals sit close at its sides and base, never covering the tube or its logo. Warm, gentle morning light. A plain, softly blurred pale cream backdrop fills the space above. No people, no text."
+ },
+ "loopy-colour-pop": {
+  "ms": 22509,
+  "cost": 0.047979,
+  "problems": [],
+  "angle": "feature",
+  "headline": "Drop tested. Still looking cute.",
+  "cta": "Shop the design",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, cream with gingerbread men, trees, mittens and holly, matte finish, Candy Red loop clearly visible, standing upright on a glossy block of vivid tomato red. Behind it a clashing vivid teal backdrop. Hard flash, one sharp shadow. Seen from a step back, product in the lower middle, smooth teal backdrop filling the space above. No props, no people."
+ },
+ "fishwife-colour-pop": {
+  "ms": 24373,
+  "cost": 0.054058,
+  "problems": [],
+  "angle": "feature",
+  "headline": "Smoked over beech, maple and birch.",
+  "cta": "Taste the smoke",
+  "scene": "The black and gold Fishwife gift box of three Smoked Salmon with Fly By Jing Chili Crisp tins, exactly as in the photo, sits on a glossy block of vivid tomato red in front of a clashing electric teal backdrop. Hard direct flash makes one sharp shadow. The box sits in the lower middle, seen from a step back, with the smooth teal wall filling the space above it. No props, no people."
+ },
+ "loopy-comic": {
+  "ms": 27219,
+  "cost": 0.047939,
+  "problems": [],
+  "angle": "feature",
+  "headline": "Slim enough for your pocket.",
+  "cta": "Shop the case",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, cream festive pattern with the Candy Red loop clearly visible, bursting out of a comic-book background. Speed lines, star shapes in ink and halftone dots sit behind its lower half. No speech bubbles, letters or sound words. Product in the lower middle from a step back, bright flat comic sky with halftone dots filling the space above."
+ },
+ "allbirds-podium": {
+  "ms": 23786,
+  "cost": 0.054038,
+  "problems": [],
+  "angle": "lifestyle",
+  "headline": "Errands, commute, weekend. Same pair.",
+  "cta": "Find your pair",
+  "scene": "The grey wool high-top shoe from the photo, medium grey with light grey sole, stands in clean side profile on a round podium in the lower middle of the frame. Beside it sit a soft arch, a sphere and a few steps, all in two or three pale grey and off-white tones. Soft even studio light, shot from a step back, the smooth wall in the same pale tone filling the space above."
+ },
+ "fishwife-paper-craft": {
+  "ms": 27289,
+  "cost": 0.054023,
+  "problems": [],
+  "angle": "gift",
+  "headline": "The gift for the friend who has it all.",
+  "cta": "Gift the trio",
+  "scene": "The black and gold Fishwife box of three Smoked Salmon with Fly By Jing Chili Crisp tins, as in the photo, stands in the lower middle of a little world of cut paper. Layered paper hills in warm orange, teal and cream rise around its base, with paper waves and small paper fish. Soft studio light casts gentle paper shadows. Plain layered cream paper sky fills the space above, seen from a step back."
+ },
+ "fishwife-comic": {
+  "ms": 28087,
+  "cost": 0.054113,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "The press calls these tins art.",
+  "cta": "See the tins",
+  "scene": "The black and gold Fishwife box of three Smoked Salmon with Fly By Jing Chili Crisp tins, as in the photo, bursts out of a comic-book background in the lower middle. Bold ink speed lines and star shapes with halftone dots radiate behind its lower half, in red, yellow and teal. Dramatic bright light, with a clean halftone-dotted color wash filling the space above, seen from a step back. No speech bubbles, letters or sound words."
+ },
+ "fishwife-splash": {
+  "ms": 28632,
+  "cost": 0.054028,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Dinner stuck? Mix it into rice.",
+  "cta": "Fix dinner",
+  "scene": "The black and gold Fishwife 3-pack box of Smoked Salmon with Fly By Jing Chili Crisp, as in the photo, stands in the lower middle with a crown of clear water bursting around its base. Water droplets catch flakes of smoked salmon, a few garlic salt crystals and brown sugar grains beside it. A bright, clean sky-blue backdrop fills the space above, with soft even light, shot from a step back."
+ },
+ "loopy-neon-night": {
+  "ms": 29118,
+  "cost": 0.047929,
+  "problems": [],
+  "angle": "gift",
+  "headline": "The stocking filler that stops drops.",
+  "cta": "Gift this case",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, cream with gingerbread men, Christmas trees and mittens, red loop visible, lying on wet dark ground at night. Pink and blue neon light glows on it from both sides and mirrors in the puddles. Dark blurred street far behind with no readable signs. Product in the lower middle from a step back, dark blurred night sky and street bokeh above."
+ },
+ "allbirds-larger-than-life": {
+  "ms": 24738,
+  "cost": 0.053953,
+  "problems": [],
+  "angle": "gift",
+  "headline": "For the one who hates soggy socks",
+  "cta": "Gift a pair",
+  "scene": "The grey wool high-top shoe from the photo, medium grey with light grey sole, as big as a building, standing on a quiet city plaza in soft morning light. Tiny people with umbrellas and small trees and cars at its foot show the scale. Shot from a step back with the shoe in the lower middle and a wide clear pale sky above. No signs or readable writing."
+ },
+ "loopy-clay": {
+  "ms": 29304,
+  "cost": 0.047939,
+  "problems": [],
+  "angle": "lifestyle",
+  "headline": "Cocoa in one hand. Phone in the other.",
+  "cta": "Find your design",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, cream festive pattern and Candy Red loop clearly visible, in a cheerful miniature clay scene. Small clay mugs of cocoa, clay gingerbread cookies, pine trees and fluffy clouds sit around its base, at its feet and beside it. No clay people. Product in the lower middle from a step back, soft pastel clay sky filling the space above."
+ },
+ "allbirds-paper-craft": {
+  "ms": 25103,
+  "cost": 0.054013,
+  "problems": [],
+  "angle": "feature",
+  "headline": "Sugarcane foam underfoot. Grip, too.",
+  "cta": "See the details",
+  "scene": "The grey wool high-top shoe from the photo, medium grey with light grey sole, sits in the lower middle of a little world of cut paper in soft greys, off-white and muted green. Layered paper hills, a few paper leaves and tall paper sugarcane stalks wrap its base. Soft side light, shot from a step back, with plain layered paper hills and a pale paper sky filling the space above."
+ },
+ "allbirds-in-bloom": {
+  "ms": 26888,
+  "cost": 0.053968,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "Natural over synthetic, wherever we can",
+  "cta": "Shop natural",
+  "scene": "The grey wool high-top shoe from the photo, medium grey with light grey sole and grey laces, nestled in a thick bed of fresh white and soft pink flowers with a few green leaves. Petals sit close at its sides and base but never cover the shoe. Soft daylight, shot from a step back, shoe in the lower middle, a plain soft pale backdrop filling the space above."
+ },
+ "fishwife-clay": {
+  "ms": 31349,
+  "cost": 0.054083,
+  "problems": [],
+  "angle": "lifestyle",
+  "headline": "Rice bowl, but make it Sichuan.",
+  "cta": "Build a bowl",
+  "scene": "The black and gold Fishwife box of three Smoked Salmon with Fly By Jing Chili Crisp tins, as in the photo, stands in the lower middle of a cheerful miniature clay scene. At its feet sit a small clay rice bowl, clay chopsticks, a clay red chili and green scallion pieces, with puffy clay clouds. No clay people. Warm daylight, with a pastel clay sky filling the space above, seen from a step back."
+ },
+ "loopy-larger-than-life": {
+  "ms": 31212,
+  "cost": 0.047904,
+  "problems": [],
+  "angle": "social-proof",
+  "headline": "70,000+ five-star reviews. Loop in.",
+  "cta": "See why",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, cream with gingerbread men, trees and holly, red loop visible, as big as a building standing in a snowy town square. Tiny people, trees and parked cars at its foot show the scale. Wide clear winter sky. No signs or readable writing. Product in the lower middle from a step back, open pale blue sky filling the space above."
+ },
+ "allbirds-neon-night": {
+  "ms": 30126,
+  "cost": 0.053993,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Puddles everywhere. Dry feet anyway.",
+  "cta": "Shop Mizzles",
+  "scene": "The grey wool high-top shoe from the photo, medium grey with light grey sole and grey laces, in clean side profile on wet dark pavement at night. Pink and blue neon light glows on it from both sides and mirrors in the puddles around it. Shot from a step back, shoe in the lower middle, a dark softly blurred street far behind filling the space above. No readable signs."
+ },
+ "loopy-liquid-metal": {
+  "ms": 56328,
+  "cost": 0.047904,
+  "problems": [],
+  "angle": "problem-solution",
+  "headline": "Tired of drops? Loop a finger in.",
+  "cta": "Get in the Loop",
+  "scene": "The Gingerbread Lane Loopy Case from the photo, cream festive pattern with the Candy Red loop clearly visible, rising from a pool of liquid chrome with smooth molten metal ribbons curling round its base and beside it. The case itself stays matte and printed, not metal. Soft silver-grey backdrop. Product in the lower middle from a step back, soft silver-grey gradient filling the space above."
  }
 }
