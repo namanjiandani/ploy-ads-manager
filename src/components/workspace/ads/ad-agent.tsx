@@ -2,20 +2,21 @@
 
 // "Change the picture" (spec §1.7, §2.2): the ad's agent and its saved chat.
 import type { UIMessage } from "ai";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { loadAdSession } from "@/app/brands/[brandId]/session-actions";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { BrandAd } from "@/lib/brand-live/types";
 import type { Angle } from "@/lib/briefs/rules";
 import type { AdVersionItem } from "@/lib/jobs/detail-types";
-import type { LibraryAd } from "@/lib/jobs/library-types";
 import { cn } from "@/lib/utils";
 import { SessionPanel, useSession } from "../session/session-panel";
 import { LoadingLine } from "../loading-line";
+import { useBrandLive } from "../use-brand-live";
 import { isRunning } from "./ad-card";
 import { LINES } from "./drift-label";
 
 type Props = {
-  ad: LibraryAd;
+  ad: BrandAd;
   /** Undefined while loading. */
   versions: AdVersionItem[] | undefined;
   onViewVersion: (versionId: string) => void;
@@ -53,7 +54,18 @@ export function AdAgent(props: Props) {
 function Panel({ ad, versions = [], onViewVersion, focusKey, initial }: Props & { initial: UIMessage[] }) {
   // The route finds or creates the ad's chat from `adId` (spec §4.1).
   const session = useSession(`ad-${ad.id}`, { adId: ad.id }, initial);
+  const { startAd } = useBrandLive();
   const running = isRunning(ad);
+  // The agent has called for a new picture and the call hasn't answered: the ad is busy already.
+  const redrawing =
+    session.busy && !!session.messages.at(-1)?.parts.some((p) => (p.type === "tool-regenerateAd" || p.type === "tool-editAd") && "state" in p && p.state === "input-available");
+  const begin = useEffectEvent((until: Promise<void>) => void startAd(ad.id, "Planning a new picture", () => until));
+  useEffect(() => {
+    if (!redrawing) return;
+    let answered = () => {};
+    begin(new Promise<void>((resolve) => (answered = resolve)));
+    return () => answered();
+  }, [redrawing]);
   const closed = !!(ad.rejected_at || ad.approved_version_id);
   const angle = ad.angle ? ANGLE_PROMPTS[ad.angle] : undefined;
   return (
@@ -71,8 +83,17 @@ function Panel({ ad, versions = [], onViewVersion, focusKey, initial }: Props & 
         return v ? { no: v.version_no, onView: () => onViewVersion(v.id) } : null;
       }}
       status={
-        running && (
-          <LoadingLine lines={ad.status === "checking_text" ? LINES.checking : [`Drawing v${Math.max(0, ...versions.map((v) => v.version_no)) + 1}`, ...LINES.updating.slice(1)]} />
+        // The agent's own line says it while its call is out.
+        running && !redrawing && (
+          <LoadingLine
+            lines={
+              ad.starting
+                ? [ad.starting]
+                : ad.status === "checking_text"
+                  ? LINES.checking
+                  : [`Drawing v${Math.max(0, ...versions.map((v) => v.version_no)) + 1}`, ...LINES.updating.slice(1)]
+            }
+          />
         )
       }
       focusKey={focusKey}

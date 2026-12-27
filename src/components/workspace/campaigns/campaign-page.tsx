@@ -41,7 +41,7 @@ export function CampaignPage({
 }) {
   const live = useBrandLive();
   const findTemplate = useFindTemplate();
-  const decide = useDecide(live.reload);
+  const decide = useDecide();
   const [dialog, setDialog] = useState<"add" | "delete" | null>(null);
   // How many ads there were when Add ads was pressed, for the right number of empty frames.
   const [base, setBase] = useState<number | null>(null);
@@ -124,7 +124,7 @@ export function CampaignPage({
               <ul className="grid grid-cols-6 gap-2 lg:grid-cols-3">
                 {campaign.templates.map((t) => (
                   <li key={t} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted" title={findTemplate(t)?.name}>
-                    <TemplateThumb id={t} kind={kind} alt={findTemplate(t)?.name} />
+                    <TemplateThumb id={t} kind={kind} photo={campaign.products[0]?.image} alt={findTemplate(t)?.name} />
                   </li>
                 ))}
               </ul>

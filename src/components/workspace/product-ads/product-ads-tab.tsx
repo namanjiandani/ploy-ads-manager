@@ -212,7 +212,7 @@ function PickTemplates({
             <ul className="grid grid-cols-3 gap-2">
               {Array.from({ length: max }, (_, i) => (
                 <li key={picked[i] ?? `empty-${i}`} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
-                  {picked[i] && <TemplateThumb id={picked[i]} kind={kind} alt={findTemplate(picked[i])?.name} className="animate-in duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none" />}
+                  {picked[i] && <TemplateThumb id={picked[i]} kind={kind} photo={product.image} alt={findTemplate(picked[i])?.name} className="animate-in duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none" />}
                 </li>
               ))}
             </ul>
@@ -227,7 +227,7 @@ function PickTemplates({
                 return (
                   t && (
                     <li key={id} className="space-y-2">
-                      <TemplateTile template={t} kind={kind} reasonId={`why-${id}`} used={used.has(id)} on={picked.includes(id)} disabled={full && !picked.includes(id)} onToggle={() => toggle(id)} />
+                      <TemplateTile template={t} kind={kind} photo={product.image} reasonId={`why-${id}`} used={used.has(id)} on={picked.includes(id)} disabled={full && !picked.includes(id)} onToggle={() => toggle(id)} />
                       <p id={`why-${id}`} className="px-1 text-sm text-muted-foreground">
                         {reason}
                       </p>
@@ -253,7 +253,7 @@ function PickTemplates({
               )}
               {styles.map((s) => (
                 <li key={s.id} className="group/style relative">
-                  <TemplateTile template={styleTemplate(s)} kind={kind} used={used.has(s.id)} on={picked.includes(s.id)} disabled={full && !picked.includes(s.id)} onToggle={() => toggle(s.id)} />
+                  <TemplateTile template={styleTemplate(s)} kind={kind} photo={product.image} used={used.has(s.id)} on={picked.includes(s.id)} disabled={full && !picked.includes(s.id)} onToggle={() => toggle(s.id)} />
                   <Button
                     size="icon-sm"
                     variant="outline"
@@ -277,7 +277,7 @@ function PickTemplates({
                   .filter((t) => t.group === group && !suggested.some((s) => s.id === t.id))
                   .map((t) => (
                     <li key={t.id}>
-                      <TemplateTile template={t} kind={kind} used={used.has(t.id)} on={picked.includes(t.id)} disabled={full && !picked.includes(t.id)} onToggle={() => toggle(t.id)} />
+                      <TemplateTile template={t} kind={kind} photo={product.image} used={used.has(t.id)} on={picked.includes(t.id)} disabled={full && !picked.includes(t.id)} onToggle={() => toggle(t.id)} />
                     </li>
                   ))}
               </ul>
@@ -299,7 +299,7 @@ function PickTemplates({
   );
 }
 
-function TemplateTile({ template: t, kind, reasonId, used, on, disabled, onToggle }: { template: Template; kind: ProductKind; reasonId?: string; used: boolean; on: boolean; disabled: boolean; onToggle: () => void }) {
+function TemplateTile({ template: t, kind, photo, reasonId, used, on, disabled, onToggle }: { template: Template; kind: ProductKind; /** The product's own, for Store photo. */ photo: string | null; reasonId?: string; used: boolean; on: boolean; disabled: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
@@ -313,7 +313,7 @@ function TemplateTile({ template: t, kind, reasonId, used, on, disabled, onToggl
         on && "ring-2 ring-foreground",
       )}
     >
-      <TemplateThumb id={t.id} kind={kind} className="transition-transform duration-200 group-enabled:group-hover:scale-[1.03] motion-reduce:transition-none" />
+      <TemplateThumb id={t.id} kind={kind} photo={photo} className="transition-transform duration-200 group-enabled:group-hover:scale-[1.03] motion-reduce:transition-none" />
       <span className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-3.5rem)] truncate rounded-full bg-card px-3 py-1 text-[13px] font-medium text-card-foreground shadow-card">{t.name}</span>
       {used && <span className="absolute top-2.5 left-2.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">Made before</span>}
       {on && (

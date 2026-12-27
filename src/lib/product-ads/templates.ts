@@ -31,7 +31,16 @@ const STYLED = (look: string) => `A vertical 9:16 advertising image, one continu
 /** For bold styles: the action stays round the product, so the headline still has its room. */
 const STYLED_FRAMING = `Framing: the product stands in the lower middle of the frame, its top edge just above the centre, large and in crisp focus. Everything bold (shapes, splashes, flowers, lights) stays beside and below it, and thins out above it. The same background carries on up to the top edge. ${CALM_TOP}`;
 
+/** The store's own photo with the words on top: no image model draws it (jobs/run.ts). Also one ad of every campaign. */
+export const STORE_PHOTO = "store-photo";
+
 const LIST = [
+  {
+    id: STORE_PHOTO,
+    name: "Store photo",
+    group: "shots",
+    shot: `The store's own product photo, used exactly as it is: the product on its plain backdrop. Nothing is drawn, so the scene is only "The store's own photo". The headline has to work beside a plain picture of the product: a fact or a benefit, never a place, a person or an action the photo wouldn't show.`,
+  },
   {
     id: "studio",
     name: "Studio",
@@ -206,7 +215,7 @@ export const templateById = (id: string | null | undefined): Template | undefine
 export const THUMB_KINDS = ["food", "beauty", "fashion", "home", "tech"] as const;
 export type ThumbKind = (typeof THUMB_KINDS)[number];
 
-/** A template's example picture for a kind of product. */
+/** A template's example picture for a kind of product. Store photo has none: its tile shows the product's own photo. */
 export function templateThumb(id: string, kind: ProductKind): string {
   const only = templateById(id)?.only;
   const shown = only && !only.includes(kind) ? only[0] : kind;
@@ -334,7 +343,7 @@ const RANKED: Record<ProductKind, [TemplateId, string][]> = {
 export type Suggestion = { id: TemplateId; reason: string };
 
 /**
- * Six to start with: one for the season, then the best for the product.
+ * Six to start with: the store's own photo, one for the season, then the best for the product.
  * Templates the product already has ads from come last, so coming back
  * suggests something new.
  */
@@ -343,7 +352,8 @@ export function suggestTemplates(kind: ProductKind, date: Date, used: ReadonlySe
   const golden: [TemplateId, string] = ["golden-hour", "Warm, flattering light"];
   const winter = month === 11 || month <= 1;
   // Golden hour suits any month, so in winter it waits at the end of the list.
-  const ranked = winter ? [["cozy-winter", "Right for the season"] as const, ...RANKED[kind], golden] : [golden, ...RANKED[kind]];
+  const own = [STORE_PHOTO, "Your real photo, nothing redrawn"] as const;
+  const ranked = winter ? [own, ["cozy-winter", "Right for the season"] as const, ...RANKED[kind], golden] : [own, golden, ...RANKED[kind]];
   const all = ranked.map(([id, reason]) => ({ id, reason }));
   return [...all.filter((s) => !used.has(s.id)), ...all.filter((s) => used.has(s.id))].slice(0, LIMITS.productTemplatesMax);
 }
@@ -385,9 +395,10 @@ export function findTemplate(id: string | null | undefined, styles: { id: string
   return own ? styleTemplate(own) : templateById(id);
 }
 
-/** False for a template with its own look: the brand's picture style isn't in its prompt, so changing the style changes nothing. */
+/** False for the store's own photo and for a template with its own look: the brand's picture style isn't in them, so changing the style changes nothing. */
 export function usesPictureStyle(template: string | null | undefined): boolean {
   if (!template) return true;
+  if (template === STORE_PHOTO) return false;
   // Not in the list: one of the brand's own styles, which has its own look.
   const t = templateById(template);
   return !!t && !t.look;

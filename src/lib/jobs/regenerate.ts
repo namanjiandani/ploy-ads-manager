@@ -6,6 +6,8 @@ import "server-only";
 import { productPhotoUrls } from "@/lib/briefs/photo";
 import { rewriteScene } from "@/lib/briefs/rewrite";
 import type { Supabase } from "@/lib/campaigns/context";
+import { chooseStorePhoto } from "@/lib/product-ads/choose-photo";
+import { STORE_PHOTO } from "@/lib/product-ads/templates";
 import { toPlacement } from "@/lib/placement";
 import { imagesLeftToday, limitMessage } from "./daily-limit";
 import { NEW_PHOTO_LABEL } from "./detail-types";
@@ -49,7 +51,7 @@ export async function startRegenerate(
     .single();
   if (feedbackError) console.error("[regenerate] feedback insert failed", feedbackError);
 
-  const snapshot = { ...ad.briefs, scene: rewrite.scene, placement: toPlacement(ad.campaigns?.placement) } satisfies BriefSnapshot;
+  const snapshot = { ...snapshotOf(ad.briefs), scene: rewrite.scene, placement: toPlacement(ad.campaigns?.placement) } satisfies BriefSnapshot;
   const { failed, jobIds } = await startJobs(supabase, [
     { ad_id: ad.id, kind: "regenerate", input: { brief_snapshot: snapshot, source_version_id: ad.current_version_id, feedback_id: feedback?.id ?? null } },
   ]);
@@ -68,33 +70,52 @@ export async function startPhotoSwap(supabase: Supabase, brandId: string, input:
   if (!checked.ok) return checked;
   const { ad } = checked;
   if (!productPhotoUrls(ad.products?.images).includes(input.photoUrl)) return { ok: false, error: "That photo isn't one of this product's." };
-  if (input.photoUrl === ad.briefs.reference_image_url) return { ok: false, error: "The ad is already drawn from that photo." };
+  if (input.photoUrl === ad.briefs.reference_image_url) return { ok: false, error: "The ad already uses that photo." };
 
-  const refit = await rewriteScene(supabase, {
-    campaignId: ad.campaign_id,
-    productId: ad.product_id,
-    current: ad.briefs,
-    mode: "photo",
-    siblings: await siblingScenes(supabase, ad),
-    photoUrl: input.photoUrl,
-  });
+  // A Store photo ad is the photo itself, so there is no scene to fit and nothing to draw.
+  const storePhoto = ad.briefs.template === STORE_PHOTO;
+  const refit = storePhoto
+    ? { ok: true as const, scene: ad.briefs.scene }
+    : await rewriteScene(supabase, {
+        campaignId: ad.campaign_id,
+        productId: ad.product_id,
+        current: ad.briefs,
+        mode: "photo",
+        siblings: await siblingScenes(supabase, ad),
+        photoUrl: input.photoUrl,
+      });
   if (!(await claim(supabase, ad))) return { ok: false, error: EDIT_REFUSALS.running };
 
   const snapshot = {
-    ...ad.briefs,
+    ...snapshotOf(ad.briefs),
     scene: refit.ok ? refit.scene : ad.briefs.scene,
     reference_image_url: input.photoUrl,
     placement: toPlacement(ad.campaigns?.placement),
   } satisfies BriefSnapshot;
   const { failed, jobIds } = await startJobs(supabase, [
     // The instruction isn't sent to the image model on a regenerate; it labels the version.
-    { ad_id: ad.id, kind: "regenerate", input: { brief_snapshot: snapshot, source_version_id: ad.current_version_id, instruction: NEW_PHOTO_LABEL } },
+    { ad_id: ad.id, kind: "regenerate", input: { brief_snapshot: snapshot, source_version_id: ad.current_version_id, instruction: NEW_PHOTO_LABEL, store_photo: storePhoto || undefined } },
   ]);
   return failed.length ? { ok: false, error: NOT_STARTED } : { ok: true, jobId: jobIds[ad.id], sceneRefit: refit.ok };
 }
 
 const REDRAW_COLUMNS =
-  "id, brand_id, campaign_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id), campaigns(placement), products(images)" as const;
+  "id, brand_id, campaign_id, product_id, status, current_version_id, approved_version_id, rejected_at, briefs(id, angle, headline, cta, show_price, scene, reference_image_url, product_id, template), campaigns(placement), products(title, images)" as const;
+
+/** The brief as a job's snapshot stores it: the template isn't part of it. */
+function snapshotOf({ template, ...brief }: BriefSnapshot & { template: string | null }): BriefSnapshot {
+  void template;
+  return brief;
+}
+
+/** Try a different picture on a Store photo ad: the product's next best photo. Null when it has no other, or it isn't one. */
+export async function nextStorePhoto(supabase: Supabase, adId: string): Promise<string | null> {
+  const { data: ad } = await supabase.from("ads").select("campaign_id, brand_id, briefs(template, reference_image_url), products(title, images)").eq("id", adId).maybeSingle();
+  const now = ad?.briefs?.reference_image_url;
+  if (!ad?.products || ad.briefs?.template !== STORE_PHOTO || !now) return null;
+  const others = productPhotoUrls(ad.products.images).filter((u) => u !== now);
+  return others.length ? chooseStorePhoto({ images: others.map((url) => ({ url })), main: null, title: ad.products.title, trace: { brandId: ad.brand_id, campaignId: ad.campaign_id, adId } }) : null;
+}
 
 /** The ad, if a new picture may be drawn for it: in this brand, not approved or rejected, no job running, under today's limit. */
 async function loadForRedraw(supabase: Supabase, brandId: string, adId: string) {

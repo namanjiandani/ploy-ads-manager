@@ -2057,10 +2057,28 @@ Owner's request, after ten new brands ran through the default flow and seven cam
 - **Hyphens in a font name are spaces.** "Freight-Big-Pro" was thrown away before it was looked up.
 - **Existing brands keep their font**, so ads people have already reviewed don't change under them. For the same reason the finished file uses the stored font.
 
+## 2026-12-26: One ad from the store's own photo
+Owner's request, after 30 prototypes on ten stores: "these all look great, and better than the other ads in most cases. Lets build this for both products and campaigns."
+- **One of a campaign's four ads, not a fifth.** The owner asked for "one ad per campaign". Four stays the promise on the button, and a campaign now draws three pictures instead of four. Alternative not taken: a fifth ad.
+- **In product ads it is a template, first and already picked.** Like the others, it moves to the end once the product has an ad from it.
+- **The photo is never redrawn.** Code extends a plain backdrop with `sharp`, which we already use. Alternative rejected: asking an image model to extend it, which can change the product and costs as much as a new picture.
+- **A vision model describes the photos and code ranks them.** Always taking the store's first photo worked for about 19 of 30 products by eye: others carried icons or text, or were cut off. One call looks at up to 12 photos. If it fails, plain backdrops decide.
+- **There is always a photo to use.** If none has a plain backdrop, the best one is cropped, so no product is left out.
+- **Edits and new pictures through the agent use the image model**, and the agent says so. Choosing another photo doesn't.
+- **It counts toward the daily limit** like any ad, so the count stays one job, one image.
+
+## 2026-12-26: A redraw shows from the click
+Owner's report: after Use another photo, the old ad stayed on screen for seconds as if nothing had happened.
+- **The browser marks the ad busy at once**, for every action that ends in a new picture (another photo, a different picture, Retry, the agent). The server only marks it after rewriting the scene, about 5 s later.
+- **Laid over the live rows, not written into them**, so a reload or a Realtime event during the wait can't bring the old ad back.
+- **Alternative rejected: mark the row before the rewrite on the server.** Other tabs would see it too, but a failed rewrite or a dead server would leave a good ad stuck as drawing until the sweep.
+- **The old picture stays covered until the new one has loaded**, and Approve waits for that too.
+
 ## 2026-12-26: The ad editor has no clock
 Owner's request: no ticking timers. Say what is happening, in text that loops, beside the loader.
 - **The editor uses the ad cards' changing line** in place of "Drawing the new picture · 0:23". It was the last clock in the app; the research page lost its own on 2026-12-25.
 - **The estimate stays** ("Usually less than a minute", then "Taking a little longer than usual" after 60 s). Owner's choice. Alternative rejected: removing every estimate too.
+- **Before the drawing starts, one line names the click** ("Planning a new picture"), as "A redraw shows from the click" set up. The changing lines take over once it draws.
 - **Redraws get three lines instead of one**, so the text loops there and on the cards. Checking keeps its single line.
 - **Every other wait on a model gets the same loader** (`loading-line.tsx`): the brief, campaign ideas, Refresh from site, reading a style picture, a new photo and the ad's agent. The lines name only work that wait does, as on the research page. Quick saves and page loads keep their button spinners and grey blocks.
 - **Refresh from site says it in a bar under the title**, not in its button, which would change width with every line.

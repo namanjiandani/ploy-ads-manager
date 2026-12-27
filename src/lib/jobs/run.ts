@@ -12,8 +12,12 @@ import type { AiTrace } from "@/lib/ai/calls";
 import type { TextAttempt } from "@/lib/ai/text";
 import type { KitColors, KitVoice } from "@/lib/brand-kit";
 import { IMAGE_MODELS, LIMITS, MODELS } from "@/lib/config";
+import { curatedFont } from "@/lib/ads/curated-fonts";
+import { ensureAdFont } from "@/lib/ads/font";
+import { layStorePhoto } from "@/lib/ads/store-photo";
+import { offerText, type OfferText } from "@/lib/campaigns/types";
 import { loadTemplates } from "@/lib/product-ads/styles";
-import { templatePrompt } from "@/lib/product-ads/templates";
+import { STORE_PHOTO, templatePrompt } from "@/lib/product-ads/templates";
 import { toPlacement, type AdPlacement } from "@/lib/placement";
 import { priceText } from "@/lib/price";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -22,10 +26,10 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 type JsonValue = NonNullable<Json>;
 import { callImageModel, fetchReference, ImageCallError, type ImageModelId, type ImageResult } from "./image";
 import { checkText, ocrScore, passed, TEXT_NOT_CHECKED, warningFor } from "./ocr";
-import type { TextTone } from "@/lib/ads/text-layer";
-import { checkPicture } from "./picture-check";
+import { AD_SIZE, FALLBACK_WIDTHS, textBottom, type TextTone } from "@/lib/ads/text-layer";
+import { checkPicture, measureTone } from "./picture-check";
 import { pictureEditPrompt, picturePrompt, type PicturePromptInput } from "./picture-prompt";
-import { picturePassed, pictureScore, pictureWarning, type PictureCheck } from "./picture-rules";
+import { judgePicture, picturePassed, pictureScore, pictureWarning, type PictureCheck } from "./picture-rules";
 import { editPrompt, retryNote } from "./prompt";
 import type { JobInput } from "./start";
 import { sweepStaleJobs } from "./sweep";
@@ -65,7 +69,10 @@ export const MESSAGES = {
 /** What either check concluded, in one shape: the layered ads' picture check, or the text check of ads from before R11. */
 type Verdict = { ok: boolean; score: number; problems: string[]; warning: string | null; tone: TextTone | null; stored: object };
 
-type Drawn = { image: ImageResult; prompt: string; path: string; versionId: string; verdict: Verdict | null; tone: TextTone | null };
+/** `model` is the template's id when no image model made the picture. */
+type Picture = Omit<ImageResult, "model"> & { model: ImageModelId | typeof STORE_PHOTO };
+
+type Drawn = { image: Picture; prompt: string; path: string; versionId: string; verdict: Verdict | null; tone: TextTone | null };
 
 export const PICTURE_NOT_CHECKED = "We couldn't check this picture. Look it over before you approve.";
 
@@ -110,21 +117,27 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     // ai_calls trace ids for this job's image and OCR calls (spec §3.2).
     const trace = { ownerId: owner, brandId: ctx.brandId, campaignId: ctx.campaignId, adId: job.ad_id, jobId };
     const imageTrace: AiTrace = { ...trace, skill: job.kind === "edit" ? "image_edit" : "image_generate" };
-    const plan = job.kind === "edit" ? await editPlan(admin, owner, job.ad_id, input, ctx) : await generatePlan(ctx);
+    const plan = job.kind === "edit" ? await editPlan(admin, owner, job.ad_id, input, ctx) : ctx.template === STORE_PHOTO && (job.kind === "generate" || input.store_photo) ? await storePhotoPlan(ctx) : await generatePlan(ctx);
     attempts.push({ phase: "prepare", ms: Date.now() - t0, ok: true });
     if (!(await beat("generating"))) return;
 
     // --- image, upload, ocr (first try) -----------------------------------
     const draw = async (note: string | null, models?: ImageModelId[]): Promise<Drawn> => {
-      const image = await drawWithFallback(plan, note, remaining, attempts, imageTrace, models);
+      const image: Picture = plan.ready?.image ?? (await drawWithFallback(plan, note, remaining, attempts, imageTrace, models));
+      if (plan.ready) attempts.push({ phase: "image", model: image.model, ms: image.ms, ok: true });
       if (!(await beat())) throw new SweptError();
       const versionId = randomUUID();
       const path = `${owner}/${job.ad_id}/${versionId}.png`;
       await upload(admin, path, image.png, attempts);
       uploaded.push(path);
-      return { image, prompt: plan.prompt(image.model, note), path, versionId, verdict: null, tone: null };
+      return { image, prompt: plan.prompt(image.model as ImageModelId, note), path, versionId, verdict: null, tone: null };
     };
     const check = async (d: Drawn) => {
+      if (plan.ready?.verdict) {
+        d.verdict = plan.ready.verdict;
+        d.tone = d.verdict.tone;
+        return true;
+      }
       if (!(await beat("checking_text"))) throw new SweptError();
       const t = Date.now();
       const r = await (plan.layered ? pictureVerdict(d.image.png, trace) : textVerdict(d.image.png, ctx, trace));
@@ -140,13 +153,13 @@ export async function runAdJob(jobId: string, claimedAt = Date.now()): Promise<v
     const checked = await check(first);
 
     // --- one retry on a miss (spec §4.4) ------------------------------------
-    if (checked && first.verdict && !first.verdict.ok) {
+    if (checked && first.verdict && !first.verdict.ok && !plan.ready) {
       if (remaining() >= LIMITS.job.minMsForImageCall) {
         if (!(await beat("generating"))) return;
         try {
           // The retry stays on the model that drew the first image: if that was
           // the fallback, the generate model just failed.
-          const second = await draw(retryNote(first.verdict.problems), [first.image.model]);
+          const second = await draw(retryNote(first.verdict.problems), [first.image.model as ImageModelId]);
           const ok = await check(second);
           if (ok && second.verdict && second.verdict.score > first.verdict.score) best = second;
         } catch (error) {
@@ -279,7 +292,35 @@ type DrawPlan = {
   models: ImageModelId[];
   prompt: (model: ImageModelId, note: string | null) => string;
   refused: string;
+  /** Already made, with no image model: the store's own photo. Its verdict is null when the vision model has to look (a cropped photo). */
+  ready?: { image: Picture; verdict: Verdict | null };
 };
+
+/** The price tag's top edge, in pixels of the ad. Kept clear with the price off too: it can be switched on later. */
+const PRICE_TOP = 1555;
+
+/** The Store photo ad (spec §4.4): the store's own photo, laid out by code under the ad's real last line. */
+async function storePhotoPlan(ctx: JobContext): Promise<DrawPlan> {
+  const photo = ctx.referenceUrl ? await fetchReference(ctx.referenceUrl).catch(() => null) : null;
+  if (!photo) throw new JobFailure(MESSAGES.noReference);
+  const font = curatedFont(ctx.textFont) ?? (await ensureAdFont(ctx.brandId).catch(() => null));
+  const t = Date.now();
+  const headlineEnd = textBottom({ headline: ctx.headline, offer: ctx.offer, widths: font?.widths ?? FALLBACK_WIDTHS });
+  const { png, how } = await layStorePhoto(photo, { headlineEnd, priceTop: PRICE_TOP });
+  // On a plain backdrop code placed the product, so only the tone is left to measure.
+  const c = how === "extended" ? judgePicture({ strayText: [], productTopPct: null, pastedBand: false }, await measureTone(png), STORE_PHOTO) : null;
+  return {
+    layered: true,
+    images: [photo],
+    models: [],
+    prompt: () => `No image model: the store's own photo, ${how}. ${ctx.referenceUrl}`,
+    refused: MESSAGES.refused,
+    ready: {
+      image: { model: STORE_PHOTO, png, ...AD_SIZE, ms: Date.now() - t, costUsd: null, warnings: [] },
+      verdict: c && { ok: picturePassed(c), score: pictureScore(c), problems: c.problems, warning: pictureWarning(c), tone: c.tone, stored: c },
+    },
+  };
+}
 
 async function generatePlan(ctx: JobContext): Promise<DrawPlan> {
   const reference = ctx.referenceUrl ? await fetchReference(ctx.referenceUrl).catch(() => null) : null;
@@ -307,7 +348,8 @@ async function editPlan(admin: Admin, owner: string, adId: string, input: JobInp
   if (error || !file) throw new JobFailure(MESSAGES.noSource);
   // The model that made the version being edited, so an edit never changes
   // the look (D1.5). `imageEditCrossModel` stays null until #22 says otherwise.
-  const model = (MODELS.imageEditCrossModel ?? source.model) as ImageModelId;
+  // A store's own photo had no model: the generate model takes over.
+  const model = (MODELS.imageEditCrossModel ?? (source.model === STORE_PHOTO ? MODELS.imageGenerate : source.model)) as ImageModelId;
   if (!(model in IMAGE_MODELS)) throw new Error(`edit: unknown image model ${model}`);
   const instruction = input.instruction;
   const layered = isLayered(source.ocr);
@@ -423,6 +465,11 @@ type JobContext = {
   placement: AdPlacement;
   referenceUrl: string | null;
   currentVersionId: string | null;
+  template: string | null;
+  /** The words as they are on the ad now, which a Store photo is laid out under. */
+  headline: string;
+  textFont: string | null;
+  offer: OfferText | null;
   priceText: string | null;
   promptInput: PicturePromptInput;
 };
@@ -432,7 +479,7 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
   const { data: ad } = await admin
     .from("ads")
     .select(
-      "id, current_version_id, brand_id, campaign_id, products(title, product_type, price, compare_at_price, images), campaigns(rules, placement), briefs(template)",
+      "id, current_version_id, brand_id, campaign_id, headline, text_font, products(title, product_type, price, compare_at_price, images), campaigns(rules, placement, offer), briefs(template)",
     )
     .eq("id", adId)
     .eq("owner_id", owner)
@@ -480,6 +527,10 @@ async function loadJobContext(admin: Admin, owner: string, adId: string, input: 
     placement,
     referenceUrl: brief.reference_image_url ?? packshotUrl(p.images),
     currentVersionId: ad.current_version_id,
+    template: ad.briefs?.template ?? null,
+    headline: ad.headline ?? brief.headline,
+    textFont: ad.text_font,
+    offer: offerText(ad.campaigns?.offer),
     priceText: brief.show_price ? priceText(p.price, p.compare_at_price, brand.currency) : null,
     promptInput: {
       product: { title: p.title, productType: p.product_type },

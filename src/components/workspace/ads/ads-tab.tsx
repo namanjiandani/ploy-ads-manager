@@ -32,8 +32,8 @@ export function AdsTab({
   /** Opens the editor; `list` is the grid's order, for ← and →. */
   onOpenAd: (adId: string, list: string[]) => void;
 }) {
-  const { data, reload } = useBrandLive();
-  const decide = useDecide(reload);
+  const { data } = useBrandLive();
+  const decide = useDecide();
   const [campaign, setCampaign] = useState(ALL);
   const [product, setProduct] = useState(ALL);
   const [angle, setAngle] = useState(ALL);

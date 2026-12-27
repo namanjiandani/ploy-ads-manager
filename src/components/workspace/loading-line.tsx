@@ -10,7 +10,7 @@ export const WAITS = {
   ideas: ["Thinking up your first campaigns", "Looking through your products", "Writing up the ideas"],
   refresh: ["Reading your homepage", "Checking your colours and fonts", "Looking for your logo", "Learning how you sound", "Comparing it with your brand kit"],
   style: ["Looking at your picture", "Reading its colours and light", "Putting the style into words"],
-  photo: ["Looking at the photo", "Fitting the scene to it"],
+  photo: ["Looking at the photo", "Fitting the scene to it", "Drawing the new picture"],
   thinking: ["Reading your message", "Thinking it through", "Working out what to change"],
   newPicture: ["Thinking of a new picture", "Planning the scene", "Checking it fits your brand"],
 } satisfies Record<string, string[]>;

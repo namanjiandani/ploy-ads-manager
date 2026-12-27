@@ -326,6 +326,8 @@ the product and closes the panel. A picked product is a chip with a ✕, and
   description, and "4 ads ready to review" or "2 of 4 ads ready". The picture
   is a real ad from the campaign, with its headline and button, not a separate
   cover.
+- **One of a campaign's four ads is the store's own photo** (§4.4), usually
+  the first to land, because nothing has to be drawn.
 - **Ads still drawing**: the card is there from the start with its title. Its
   picture is the drifting brand colours until the first ad lands. The prompt box works throughout.
 - Below a "picture style changed" note, when there is one (§2.5).
@@ -382,8 +384,8 @@ finished ad with its headline and button, not a bare photo.
 1. **Pick a product**: the catalog, with the picker's search and filters
    (§1.4a). One click goes on. Recent product ads sit above it.
 2. **Choose templates**: **Suggested for this product** comes first, six tiles
-   with a short reason under each, **already picked**. One suits the season,
-   the rest the kind of product. Templates this product has ads from say "Made
+   with a short reason under each, **already picked**. Store photo is first, one
+   suits the season, the rest the kind of product. Templates this product has ads from say "Made
    before" and are suggested last. In use is never suggested, because its
    pictures often look staged; it can still be picked. **Your styles** is next: Add your own style,
    and the ones saved for this brand (below). More styles and More product shots follow. At six the
@@ -400,7 +402,9 @@ finished ad with its headline and button, not a bare photo.
 - **Cards** show the template's name where campaign ads show their angle.
   Editing, the agent, approving and downloading are the same (§1.6, §1.7).
 - Sets are listed here, not under Campaigns. Their ads are under Ads too.
-- **Templates** (`src/lib/product-ads/templates.ts`). Shots: Studio, Floating,
+- **Store photo** is the product's own photo with the words on top (§4.4). Its
+  tile shows this product's photo.
+- **Templates** (`src/lib/product-ads/templates.ts`). Shots: Store photo, Studio, Floating,
   In use, In its setting, Flat lay, What it's made of, On a model (clothes and
   shoes only). Styles: Cozy winter, On ice, Golden hour, Watercolour, In my
   bag, and the bold ones [#324]: Colour pop, Splash (food and beauty only),
@@ -483,7 +487,8 @@ left at full height; everything that changes it is on the right.
   one for the angle). Each finished change links to the version it made.
 - **Use another photo**: the product's photos in the shared picker (large
   preview, uncropped tiles). Draws a new version from the same idea, with the
-  scene rewritten to fit [#267].
+  scene rewritten to fit [#267]. On a Store photo ad the photo is used as it
+  is, with nothing rewritten or drawn.
 - **Versions**: v1…vN under the ad. **A version is a picture** [R11 D7]: going
   back to an older one keeps the current headline and button. Text edits make
   no version.
@@ -492,7 +497,10 @@ left at full height; everything that changes it is on the right.
   with the same changing line as on the ad cards (§1.1, Motion) and "usually
   less than a minute" ("taking a little longer than usual" after 60 s). There
   is no clock [2026-12-26]. The picture controls wait. Headline and Button keep working and apply to
-  the new picture. Approve and Reject wait.
+  the new picture. Approve and Reject wait. This starts on the click, before
+  the server has rewritten the scene, and ends once the new picture has loaded.
+  The next version shows as a waiting chip, and older versions can be looked at
+  uncovered meanwhile.
 - **Moving between ads** keeps the page still: the ad stays one size, and the
   one before it stays up until the new picture has loaded (1.2 s at most),
   then fades off it in 200 ms. The ads on either side are loaded ahead.
@@ -559,7 +567,7 @@ these rules, which are in its instructions with examples:
 | Feedback | Route | Tool | Image model |
 |---|---|---|---|
 | New words for the headline or button, or "make it punchier" | **Set the text** | `setText` | None: no redraw |
-| A local change to the picture: light, colour, "less busy", remove an object | **Edit** the current picture | `editAd` | The model that made the current version [D1.5] |
+| A local change to the picture: light, colour, "less busy", remove an object | **Edit** the current picture | `editAd` | The model that made the current version [D1.5]; the generate model on a Store photo |
 | A different scene, pose or idea ("show it in use") | **New picture**: rewrite the scene and draw again | `regenerateAd` | Generate model |
 | A rule: "never…", "always…", "for all ads…" | **Propose a rule** (and fix this ad too if asked) | `proposeStandingNote` | n/a |
 | Unclear ("make it pop") | **Ask**, with 2-3 concrete options | `askUser` | n/a |
@@ -752,8 +760,8 @@ snapshot.
 | `cta` | text | ≤ 20 chars, ≤ 4 words. Same |
 | `show_price` | boolean | The price text itself is formatted in code |
 | `scene` | text | ≤ 700 chars |
-| `reference_image_url` | text | The packshot chosen in code (§4.4) |
-| `template` | text null | The template a product ad was made from [R13] |
+| `reference_image_url` | text | The packshot chosen in code, or a Store photo ad's chosen photo (§4.4) |
+| `template` | text null | The template a product ad was made from [R13]. `store-photo` also marks a campaign's Store photo ad |
 | `set_no` | int | Per campaign: 1 for its first ads, one more for each Add ads |
 | `model` | text | The model id that wrote it |
 
@@ -855,7 +863,7 @@ and isn't recorded.
 
 | Column | Type | Notes |
 |---|---|---|
-| `skill` | text | `research` \| `campaign_brief` \| `retext` \| `briefs` \| `brief_rewrite` \| `ocr` \| `image_generate` \| `image_edit` \| `ad_agent` (and `run_agent` on old rows) |
+| `skill` | text | `research` \| `campaign_brief` \| `retext` \| `briefs` \| `brief_rewrite` \| `ocr` \| `photo_pick` \| `image_generate` \| `image_edit` \| `ad_agent` (and `run_agent` on old rows) |
 | `prompt_version` | text | `PROMPT_VERSIONS[skill]` (`src/lib/ai/prompt-versions.ts`), e.g. `briefs@1`. Bumped in the PR that changes what that model is told |
 | `model_requested` | text | The role's model (§6.1) |
 | `model` | text | The model that answered or failed. Differs from `model_requested` on a fallback attempt |
@@ -1285,6 +1293,29 @@ passes at least 10 of 12, stop and bring it back to the owner.
 - Call settings come from `IMAGE_MODELS` in §6.2. Each call has a 120 s abort
   timeout and SDK `maxRetries: 2`. `warnings` go into `jobs.attempts`.
 
+**The Store photo ad** (one per campaign, and a product-ad template): the
+store's own photo, never redrawn. No image model runs.
+- **Which photo** (`choose-photo.ts`): every product an ad can be made from has
+  a photo, but not every photo works as a whole ad. The `ocr` model looks once
+  at up to 12 photos on a numbered sheet, starting at the main one, and says
+  what each shows, whether text is laid over it, whether the product is cut off
+  and whether it is the right version. `sharp` says whether the backdrop is
+  plain. Code ranks them (`store-photo-rank.ts`), and a photo already on an ad
+  of this product goes down the list. If the model fails, plain backdrops and
+  the store's order decide.
+- **A plain backdrop is carried on** to fill 9:16 (`src/lib/ads/store-photo.ts`),
+  with the product placed between the headline's last line (or the offer) and
+  the price. **Any other photo is cropped** to fill the frame.
+- **The words** come from the same writer call as the campaign's other ads. It
+  is told that this ad's picture is a plain photo of the product.
+- **Checks**: contrast only, since code placed the product. A cropped photo gets
+  the full picture check. A miss shows its warning; there is no second try.
+- **Changing it**: another photo is laid out the same way. The agent's edits and
+  new pictures use the generate model, and the agent says the result is AI-made.
+- `ad_versions.model` is `store-photo`. It counts as one image against the daily
+  limit, like any other job.
+- **+ Add ads** makes one only for a campaign that has none.
+
 **Edits**: the current picture plus "Change only X. Keep the exact product,
 composition and light the instruction doesn't mention. Add no text."
 
@@ -1569,6 +1600,7 @@ export const SAFE_BAND = SAFE_BANDS.instagram; // older callers (/safe-area)
 ```ts
 export const LIMITS = {
   starterCampaigns: 3, adsPerCampaign: 4, addAds: 2,       // [R11 D2]
+  storePhotosConsidered: 12,                               // photos looked at for a Store photo ad
   campaignProductsMax: 4,                                  // one product per ad [R11 D9]
   productTemplatesMax: 6,                                  // one ad per template [R13]
   stylesPerBrand: 12, styleNameMaxChars: 30, styleDescriptionMaxChars: 600, // [#325]

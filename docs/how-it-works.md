@@ -547,7 +547,12 @@ user leaves.
    avoid, no price or discount in the headline, no stock hype, distinct
    angles, buttons and scenes. A miss gets one rewrite with the problems
    named. An ad that still breaks a rule is dropped and written once more.
-5. **Start**: the briefs and ads are inserted and their jobs start at once.
+5. **One ad is the store's own photo.** Brief 1 of the first product's call is
+   for it (`storePhotoTask`), so its headline suits a plain picture of the
+   product. While the model writes, `chooseStorePhoto` picks the photo. The
+   brief is marked `template: 'store-photo'`. Add ads makes one only if the
+   campaign has none.
+6. **Start**: the briefs and ads are inserted and their jobs start at once.
    The call isn't streamed: the checks need the whole set.
 
 The campaign ends `live`, or `failed` if it has no ads. If the server dies,
@@ -595,8 +600,8 @@ approve, download) is the same code.
    name, what the picture shows, and sometimes its own look or camera angle.
    `kindOf` reads Shopify's product type (then the title) to sort a product
    into food, beauty, fashion, home, tech (phone cases and the like) or
-   general. `suggestTemplates` takes the season's style and that kind's ranked
-   list, moves templates the product already has ads from to the end, and
+   general. `suggestTemplates` takes Store photo, the season's style and that kind's
+   ranked list, moves templates the product already has ads from to the end, and
    returns the first six, each with its reason. In use is in no ranked list, so
    it is never suggested, but it can be picked. No model call.
 2. **Make ads** (`makeProductAds`, `product-ads-actions.ts`): the browser makes
@@ -666,7 +671,11 @@ call draws the picture and doesn't report how far it is.
 - **Font** (`ads/font-menu.tsx`) is saved the same way, as soon as it's picked.
   Opening the menu loads the fonts, so a pick shows without a flash.
 - **Use another photo**, **Try a different picture** and the **agent** change
-  the picture. Each makes a new version.
+  the picture. Each makes a new version. The server first rewrites the scene
+  (about 5 s; not when a Store photo ad gets another photo) and only then marks the ad as generating, so `startAd`
+  (`use-brand-live.ts`) shows it as busy from the click, in this tab, on every
+  screen. If the action fails, the ad goes back to how it was, with the error.
+  When a new picture is ready, the colours stay until its file has loaded.
 - **Versions** are pictures, not text edits (R11 D7), so going back to v1
   keeps today's words. **Hold to compare** shows the one before.
 - **Keys**: A approves, X rejects, U undoes, ← and → move through the ads.
@@ -733,8 +742,25 @@ the job's owner. Each phase writes a heartbeat and the card's status:
 5. **Finalize**: a new `ad_versions` row (model, prompt, check, cost, time),
    and the ad points at it. The picture that lost is deleted.
 
+**A Store photo ad** skips the image model (`storePhotoPlan` in `run.ts`).
+`layStorePhoto` (`src/lib/ads/store-photo.ts`) works on pixels only:
+1. **Is the backdrop plain?** It measures how even the top edge and the upper
+   half of both sides are.
+2. **Where is the product?** Everything that differs from the backdrop, compared
+   row by row with the photo's two sides.
+3. **Place it** between the real end of the headline and the price, and repeat
+   the photo's edge colours outward, blurred, to fill the frame. The photo's own
+   edges fade into that. A photo with a busy backdrop is cropped instead.
+
+Longer words typed later don't move the product, so a much longer headline can
+reach it. Every product with ads has a photo; the hard part is which one. Some
+have text or icons on them, cut the product off or show a room.
+`chooseStorePhoto` sends the first 12 on one numbered sheet to the vision model
+and ranks its answers in code (`store-photo-rank.ts`).
+
 **An edit** (`startEdit`, `src/lib/jobs/edit.ts`) sends the current picture
-with "Change only X" to the model that made it, so the look never drifts. If
+with "Change only X" to the model that made it, so the look never drifts (a Store photo goes to the
+generate model). If
 it fails, the old picture stays, with Retry and Dismiss. **A new picture**
 (`startRegenerate`, `regenerate.ts`) first has the scene rewritten; the words
 stay. Edits of ads from before R11 use the old prompt and the old text check
