@@ -93,6 +93,9 @@ about 20-25 s to write the first ad, then 26 s to draw it and 10 s to check.
   until the picture has loaded, then fade off it in 400 ms as it settles. Over an older picture that is being
   redrawn they are see-through. A brand with no colours gets greys. Other
   placeholders (the brand screen, the brief) are grey with a light passing.
+- **Every other wait on a model** (the brief, campaign ideas, Refresh from site,
+  reading a style picture, a new photo, the ad's agent) shows the spinner and
+  the same kind of looping line. No wait shows a running clock [2026-12-26].
 - **Time estimates** are round and in words ("about a minute", "just a few
   seconds"), and round up from what the logs show, so most waits end early.
 - **The spinner** is four dots that gather and spread as they turn, the same
@@ -329,7 +332,7 @@ the product and closes the panel. A picked product is a chip with a ✕, and
 
 | Case | Behaviour |
 |---|---|
-| The ideas aren't written yet | Three placeholder cards, "Thinking up your first campaigns" |
+| The ideas aren't written yet | Three placeholder cards under a looping line that starts "Thinking up your first campaigns" |
 | Writing the ideas failed | "We couldn't come up with ideas." with **Try again**. The prompt box still works |
 | Daily limit reached | Ideas keep their title and text. The picture says "You've hit today's limit of 60 images". Generate brief answers with the same line in its dialog |
 
@@ -353,7 +356,7 @@ the product and closes the panel. A picked product is a chip with a ✕, and
 ### 1.5b Campaign brief (pause 2) [R11 D1]
 
 For the user's own prompt only. A dialog over Campaigns:
-1. "Writing your brief", with a shimmer. Target 5 s. With a product and no
+1. "Writing your brief", with a looping line and a shimmer. Target 5 s. With a product and no
    words, the agent finds the strongest honest idea for that product.
 2. **"Campaign brief. Does this sound right?"**: Title (max 60), What it's about (max 300),
    Goal (max 120) and Offer (optional), all filled in and editable. The offer
@@ -485,8 +488,10 @@ left at full height; everything that changes it is on the right.
   back to an older one keeps the current headline and button. Text edits make
   no version.
 - **Hold to compare** shows the version before this one while pressed.
-- **While a picture is drawing**, the brand's colours drift over the ad, with "usually less than a minute" ("taking a little longer than usual" after 60 s) and
-  the picture controls wait. Headline and Button keep working and apply to
+- **While a picture is drawing**, the brand's colours drift over the ad,
+  with the same changing line as on the ad cards (§1.1, Motion) and "usually
+  less than a minute" ("taking a little longer than usual" after 60 s). There
+  is no clock [2026-12-26]. The picture controls wait. Headline and Button keep working and apply to
   the new picture. Approve and Reject wait.
 - **Moving between ads** keeps the page still: the ad stays one size, and the
   one before it stays up until the new picture has loaded (1.2 s at most),
@@ -508,7 +513,8 @@ The same cards as §1.4, edited the same way, with no bottom bar and no agent.
 Each save applies to unapproved ads by §2.5. It also has:
 - **Refresh from site**: re-runs the branding and inferring steps (not the
   catalog). Shows each change, old → new, to accept one by one. Fields the
-  user edited are listed as kept. Nothing is saved until **Apply**.
+  user edited are listed as kept. Nothing is saved until **Apply**. While it
+  reads, a bar says what is happening and "Usually about a minute".
 - **Never say** lists saved rules one by one, each with Remove.
 - **Delete brand** (#184), last on the page: a confirm that says what goes
   with it ("This deletes 3 campaigns and 14 ads (2 approved) with their
@@ -767,7 +773,7 @@ to.
 | `text_by_user` | boolean, default false | True once the user or their agent changes the text. Never rewritten automatically [R11 D8] |
 | `final_path`, `final_url` | text null | The finished 1080×1920 PNG, with the text in it. Rendered on Approve or Download, cleared by any change to an unapproved ad |
 | `status` | `ad_status` | The state of the latest job |
-| `status_changed_at` | timestamptz | For the elapsed-time label |
+| `status_changed_at` | timestamptz | When that started. After 60 s the editor says a picture is running late |
 | `current_version_id` | uuid null | FK → `ad_versions` |
 | `approved_version_id` | uuid null | Set means approved and locked [D2.3] |
 | `approved_at` | timestamptz null | |

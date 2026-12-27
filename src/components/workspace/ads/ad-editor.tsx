@@ -18,6 +18,7 @@ import { ANGLE_PLAIN, checkBriefFields } from "@/lib/briefs/rules";
 import { NEW_PHOTO_LABEL, type AdDetail, type AdVersionItem } from "@/lib/jobs/detail-types";
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
+import { LoadingLine, WAITS } from "../loading-line";
 import { PhotoPicker } from "../photo-picker";
 import { Counter } from "../setup/fields";
 import { useBrandLive } from "../use-brand-live";
@@ -26,6 +27,7 @@ import { AdAgent } from "./ad-agent";
 import { AdCanvas, type AdWords } from "./ad-canvas";
 import { isRunning, TAG } from "./ad-card";
 import { AdDrift } from "./ad-drift";
+import { DriftLine } from "./drift-label";
 import { useDecide } from "./use-decide";
 import { FontMenu } from "./font-menu";
 import { useFindTemplate } from "../product-ads/template-thumb";
@@ -359,9 +361,8 @@ function Editor({
               {!comparing && (
                 <AdDrift key={ad.id} show={running} veil={!!ad.image_url}>
                   <div className="absolute top-1/2 left-1/2 -translate-1/2 rounded-2xl bg-card px-4 py-2.5 text-center text-sm font-medium shadow-card">
-                    <p className="flex items-center justify-center gap-2 tabular-nums">
-                      <Spinner aria-hidden role="presentation" />
-                      {ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · {clock(now - Date.parse(ad.status_changed_at))}
+                    <p className="flex w-48 items-center justify-center gap-2 overflow-hidden whitespace-nowrap">
+                      <DriftLine phase={ad.status === "checking_text" ? "checking" : ad.image_url ? "updating" : "drawing"} slot={0} />
                     </p>
                     <p className="text-xs font-normal text-muted-foreground">{now - Date.parse(ad.status_changed_at) > 60_000 ? "Taking a little longer than usual" : "Usually less than a minute"}</p>
                   </div>
@@ -491,7 +492,7 @@ function Editor({
                 images={detail.photos}
                 current={detail.photoUrl}
                 disabled={busy}
-                hint={acting === "photo" ? "Fitting the scene to it…" : "Drawn from this photo"}
+                hint={acting === "photo" ? <LoadingLine lines={WAITS.photo} /> : "Drawn from this photo"}
                 description="We'll draw a new picture from this photo, with the scene changed to fit. The one you have stays under Versions."
                 onPick={(url) => void act("photo", () => changeAdPhoto(ad.id, url))}
               />
@@ -652,9 +653,4 @@ function Notice({ text, bad, children }: { text: string; bad?: boolean; children
       <div className="flex flex-wrap gap-2 empty:hidden">{children}</div>
     </div>
   );
-}
-
-function clock(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }

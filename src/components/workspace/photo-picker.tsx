@@ -4,7 +4,7 @@
 // a dialog with a large preview of the hovered, focused or selected photo
 // beside a grid of uncropped tiles. On a phone it is a full-height sheet.
 import { ImageIcon } from "lucide-react";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,7 @@ export function PhotoPicker({
   description: string;
   disabled?: boolean;
   /** Beside the thumbnail. */
-  hint?: string;
+  hint?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const canPick = images.length > 1 && !disabled;

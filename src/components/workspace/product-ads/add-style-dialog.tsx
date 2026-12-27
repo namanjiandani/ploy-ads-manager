@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { BrandStyle } from "@/lib/brand-live/types";
 import { LIMITS } from "@/lib/limits";
+import { LoadingLine, WAITS } from "../loading-line";
 
 const UNREACHABLE = { ok: false as const, error: "We couldn't reach the server. Try again." };
 const MAX_SIDE = 1280;
@@ -186,9 +187,7 @@ function Body({ brandId, onSaved }: { brandId: string; onSaved: (style: BrandSty
         )}
         <div className="flex items-center justify-end gap-4">
           {busy === "reading" && (
-            <span role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Spinner /> Reading the picture&apos;s style
-            </span>
+            <LoadingLine lines={WAITS.style} className="mr-auto" />
           )}
           <Button type="submit" size="pill" disabled={!!busy || !name.trim() || !description.trim()}>
             {busy === "saving" && <Spinner />} Save style

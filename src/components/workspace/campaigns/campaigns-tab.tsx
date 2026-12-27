@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { AdCanvas } from "../ads/ad-canvas";
 import { AdDrift, AdPlaceholder } from "../ads/ad-drift";
 import { useBrandLive } from "../use-brand-live";
+import { LoadingLine, WAITS } from "../loading-line";
 import { useNow } from "../use-now";
 import { BrandNotes } from "./brand-notes";
 import { BriefDialog, useBrief, type PromptDraft } from "./brief-dialog";
@@ -275,8 +276,8 @@ function NoIdeas({ brandId, claimedAt, askedAt, onAsked, reload }: { brandId: st
 
   if (waiting && !error) {
     return (
-      <div className="space-y-4" role="status">
-        <p className="text-sm text-muted-foreground">Thinking up your first campaigns</p>
+      <div className="space-y-4" aria-busy>
+        <LoadingLine lines={WAITS.ideas} />
         <div className={GRID} aria-hidden>
           {Array.from({ length: LIMITS.starterCampaigns }, (_, i) => (
             <div key={i} className="rounded-3xl bg-card p-6 shadow-card">

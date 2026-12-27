@@ -2056,3 +2056,11 @@ Owner's request, after ten new brands ran through the default flow and seven cam
 - **Serif or not comes from the site's CSS**, and decides the last resort: Playfair Display or Archivo.
 - **Hyphens in a font name are spaces.** "Freight-Big-Pro" was thrown away before it was looked up.
 - **Existing brands keep their font**, so ads people have already reviewed don't change under them. For the same reason the finished file uses the stored font.
+
+## 2026-12-26: The ad editor has no clock
+Owner's request: no ticking timers. Say what is happening, in text that loops, beside the loader.
+- **The editor uses the ad cards' changing line** in place of "Drawing the new picture · 0:23". It was the last clock in the app; the research page lost its own on 2026-12-25.
+- **The estimate stays** ("Usually less than a minute", then "Taking a little longer than usual" after 60 s). Owner's choice. Alternative rejected: removing every estimate too.
+- **Redraws get three lines instead of one**, so the text loops there and on the cards. Checking keeps its single line.
+- **Every other wait on a model gets the same loader** (`loading-line.tsx`): the brief, campaign ideas, Refresh from site, reading a style picture, a new photo and the ad's agent. The lines name only work that wait does, as on the research page. Quick saves and page loads keep their button spinners and grey blocks.
+- **Refresh from site says it in a bar under the title**, not in its button, which would change width with every line.
