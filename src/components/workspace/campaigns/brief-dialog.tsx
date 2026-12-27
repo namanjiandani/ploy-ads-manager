@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { BrandCampaign } from "@/lib/brand-live/types";
 import { BriefInput, type CampaignBrief, type CampaignOffer } from "@/lib/campaigns/types";
 import { LIMITS } from "@/lib/limits";
+import { LoadingLine, WAITS } from "../loading-line";
 import { Counter } from "../setup/fields";
 import { OfferFields } from "./offer-fields";
 import { ProductChips } from "./product-picker";
@@ -68,6 +69,7 @@ export function BriefDialog({
               <DialogTitle className="text-2xl">Writing your brief</DialogTitle>
               <DialogDescription>Just a few seconds. You can change anything next.</DialogDescription>
             </DialogHeader>
+            <LoadingLine lines={WAITS.brief} />
             <div className="space-y-3" aria-busy>
               {["h-10", "h-24", "h-10"].map((h, i) => (
                 <div key={i} className={`sweep rounded-xl bg-muted ${h}`} />

@@ -20,6 +20,7 @@ import type { KitSummary } from "@/lib/kit-summary";
 import type { RefreshResult } from "@/lib/research/refresh";
 import { BrandNotes } from "./campaigns/brand-notes";
 import { KitRefreshDiff } from "./kit-refresh";
+import { LoadingLine, WAITS } from "./loading-line";
 import { BrandCards } from "./setup/brand-cards";
 import { KitLoading, useKitScreen } from "./setup/brand-screen";
 import { useBrandLive } from "./use-brand-live";
@@ -55,13 +56,19 @@ export function BrandKitPanel({ brandId, brandName, onSaved, onMakeCampaign }: {
         </div>
         <div className="flex items-center gap-1">
           <Button size="pill" variant="outline" className="bg-card" onClick={startRefresh} disabled={refresh === "loading"}>
-            {refresh === "loading" ? <Spinner /> : <RefreshCwIcon aria-hidden />} {refresh === "loading" ? "Reading your site, about a minute" : "Refresh from site"}
+            <RefreshCwIcon aria-hidden /> Refresh from site
           </Button>
           {/* The rail has no room for it on a phone. */}
           <ThemeMenu className="sm:hidden" />
         </div>
       </div>
       <BrandNotes brandId={brandId} />
+      {refresh === "loading" && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-card px-5 py-3.5 text-sm shadow-card">
+          <LoadingLine lines={WAITS.refresh} className="text-foreground" />
+          <p className="text-muted-foreground">Usually about a minute</p>
+        </div>
+      )}
       {refresh && refresh !== "loading" && !refresh.ok && (
         <p role="alert" className="text-sm text-destructive">
           {refresh.error}

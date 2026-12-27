@@ -5,14 +5,15 @@ import type { UIMessage } from "ai";
 import { useEffect, useEffectEvent, useState } from "react";
 import { loadAdSession } from "@/app/brands/[brandId]/session-actions";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import type { BrandAd } from "@/lib/brand-live/types";
 import type { Angle } from "@/lib/briefs/rules";
 import type { AdVersionItem } from "@/lib/jobs/detail-types";
 import { cn } from "@/lib/utils";
 import { SessionPanel, useSession } from "../session/session-panel";
+import { LoadingLine } from "../loading-line";
 import { useBrandLive } from "../use-brand-live";
 import { isRunning } from "./ad-card";
+import { LINES } from "./drift-label";
 
 type Props = {
   ad: BrandAd;
@@ -84,10 +85,15 @@ function Panel({ ad, versions = [], onViewVersion, focusKey, initial }: Props & 
       status={
         // The agent's own line says it while its call is out.
         running && !redrawing && (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <Spinner className="size-3.5" />
-            {ad.starting ? `${ad.starting}…` : ad.status === "checking_text" ? "Checking the picture…" : `Drawing v${Math.max(0, ...versions.map((v) => v.version_no)) + 1}…`}
-          </p>
+          <LoadingLine
+            lines={
+              ad.starting
+                ? [ad.starting]
+                : ad.status === "checking_text"
+                  ? LINES.checking
+                  : [`Drawing v${Math.max(0, ...versions.map((v) => v.version_no)) + 1}`, ...LINES.updating.slice(1)]
+            }
+          />
         )
       }
       focusKey={focusKey}

@@ -17,6 +17,7 @@ import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, Pro
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { LoadingLine, LoopingText, WAITS } from "../loading-line";
 
 /**
  * The session's `useChat`. Each send carries only the newest message; the
@@ -153,11 +154,7 @@ export function SessionPanel({
               </MessageContent>
             </Message>
           ))}
-          {status === "submitted" && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Spinner className="size-3.5" /> Thinking…
-            </p>
-          )}
+          {status === "submitted" && <LoadingLine lines={WAITS.thinking} />}
           {error && <p className="text-sm text-destructive">The agent didn&apos;t answer. Try sending your message again.</p>}
           {statusLine}
         </ConversationContent>
@@ -233,7 +230,7 @@ function Part({ part, active, session, versionFor }: { part: AnyPart; active: bo
     case "regenerateAd": {
       const label = tool === "editAd" ? `Edit: ${String(part.input?.instruction ?? "")}` : "New picture";
       if (failed) return <Line bad>{tool === "editAd" ? "The edit didn't start." : "The new image didn't start."}</Line>;
-      if (!out) return <Line busy>{tool === "editAd" ? label : "Thinking of a new picture…"}</Line>;
+      if (!out) return <Line busy>{tool === "editAd" ? label : <LoopingText lines={WAITS.newPicture} />}</Line>;
       if (!out.ok) return <Line bad>{String(out.error)}</Line>;
       const made = typeof out.jobId === "string" ? versionFor?.(out.jobId) : null;
       const link = made && (

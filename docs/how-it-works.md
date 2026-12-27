@@ -660,7 +660,8 @@ different order. The movement is CSS (`drift` in `globals.css`). Every frame
 counts its motion from page load, so when an ad goes from being written to being drawn
 the colours carry on instead of starting over. They stay until the picture has
 loaded, then fade. The changing line (`ads/drift-label.tsx`) reads the clock for
-the same reason. Its lines describe the phase, not real sub-steps: one model
+the same reason. It is `LoopingText` (`loading-line.tsx`), which every other
+wait on a model uses too, starting at its first line; `WAITS` there holds their words. Its lines describe the phase, not real sub-steps: one model
 call draws the picture and doesn't report how far it is.
 
 **The editor** (`ads/ad-editor.tsx`, `?ad=<id>`) opens over the page:

@@ -18,6 +18,7 @@ import { ANGLE_PLAIN, checkBriefFields } from "@/lib/briefs/rules";
 import { NEW_PHOTO_LABEL, type AdDetail, type AdVersionItem } from "@/lib/jobs/detail-types";
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
+import { LoadingLine, WAITS } from "../loading-line";
 import { PhotoPicker } from "../photo-picker";
 import { Counter } from "../setup/fields";
 import { useBrandLive } from "../use-brand-live";
@@ -26,6 +27,7 @@ import { AdAgent } from "./ad-agent";
 import { AdCanvas, type AdWords } from "./ad-canvas";
 import { isRunning, TAG } from "./ad-card";
 import { AdDrift } from "./ad-drift";
+import { DriftLine } from "./drift-label";
 import { useDecide } from "./use-decide";
 import { FontMenu } from "./font-menu";
 import { useFindTemplate } from "../product-ads/template-thumb";
@@ -385,12 +387,15 @@ function Editor({
               {!comparing && (
                 <AdDrift key={ad.id} show={(running || landing) && !preview} veil={hadPicture}>
                   <div className="absolute top-1/2 left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-1/2 rounded-2xl bg-card px-4 py-2.5 text-center text-sm font-medium shadow-card">
-                    <p className="flex items-center justify-center gap-2 tabular-nums">
-                      <Spinner aria-hidden role="presentation" />
-                      {/* The clock counts the drawing, so it starts when that does. */}
-                      {landing
-                        ? "Loading the new picture"
-                        : (ad.starting ?? `${ad.status === "checking_text" ? "Checking the picture" : ad.image_url ? "Drawing the new picture" : "Drawing"} · ${clock(now - Date.parse(ad.status_changed_at))}`)}
+                    {/* As wide as the longest changing line, so only the words move. */}
+                    <p className="flex min-w-48 items-center justify-center gap-2 overflow-hidden whitespace-nowrap">
+                      {landing || ad.starting ? (
+                        <>
+                          <Spinner aria-hidden role="presentation" className="size-3.5 shrink-0" /> {landing ? "Loading the new picture" : ad.starting}
+                        </>
+                      ) : (
+                        <DriftLine phase={ad.status === "checking_text" ? "checking" : ad.image_url ? "updating" : "drawing"} slot={0} />
+                      )}
                     </p>
                     <p className={cn("text-xs font-normal text-muted-foreground", landing && "hidden")}>{!ad.starting && now - Date.parse(ad.status_changed_at) > 60_000 ? "Taking a little longer than usual" : "Usually less than a minute"}</p>
                   </div>
@@ -521,7 +526,9 @@ function Editor({
                 images={detail.photos}
                 current={picked ?? detail.photoUrl}
                 disabled={busy}
-                hint={isStorePhoto ? (picked && running ? "Switching to this photo…" : "Made from this photo") : picked && running ? "Drawing from this photo…" : "Drawn from this photo"}
+                hint={
+                  picked && running ? <LoadingLine lines={isStorePhoto ? ["Switching to this photo"] : WAITS.photo} /> : isStorePhoto ? "Made from this photo" : "Drawn from this photo"
+                }
                 description={isStorePhoto ? "The ad will use this photo as it is. The one you have stays under Versions." : "We'll draw a new picture from this photo, with the scene changed to fit. The one you have stays under Versions."}
                 onPick={(url) => {
                   setPicked(url);
@@ -694,9 +701,4 @@ function Notice({ text, bad, children }: { text: string; bad?: boolean; children
       <div className="flex flex-wrap gap-2 empty:hidden">{children}</div>
     </div>
   );
-}
-
-function clock(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
